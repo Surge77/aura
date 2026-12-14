@@ -2,21 +2,54 @@
 
 Runs a fixed argument list (no shell, nothing from the model reaches the command line) with a
 timeout, in the project root only.
+
+`git status` is not purely a read: a repository's own config can make it run commands
+(`core.fsmonitor`, clean filters for attribute-matched files, and more). `.git/config` is not
+copied by `git clone`, but a project folder that arrives with its `.git` (an archive, a shared
+drive) can carry one. So the tool refuses to run git when the repository-level config defines
+anything git could execute, and disables fsmonitor on the command line regardless.
 """
 
 from __future__ import annotations
 
 import asyncio
+import re
 import shutil
 from collections.abc import Mapping
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from aura.policy import Policy, is_sensitive
 from aura.tools.base import Capability, ToolResult
 
 TIMEOUT_S = 10.0
-_ARGS = ("status", "--porcelain=v1", "--branch", "--untracked-files=normal")
+# Command-line config has the highest precedence, so this beats any repository setting.
+_SAFETY = ("--no-optional-locks", "-c", "core.fsmonitor=false")
+_STATUS = ("status", "--porcelain=v1", "--branch", "--untracked-files=normal")
+_CONFIG = ("config", "--list", "--show-scope", "--name-only")
+
+# Config keys that can make git run a program. Only repository-level scopes are checked: the
+# user's own global and system config are trusted.
+RISKY_KEYS = re.compile(
+    r"^(?:core\.(?:fsmonitor|hookspath|sshcommand|pager|editor|askpass|gitproxy)"
+    r"|filter\..+\.(?:clean|smudge|process)"
+    r"|diff\..+\.(?:textconv|command)"
+    r"|merge\..+\.driver"
+    r"|include\.path|includeif\..+\.path"
+    r"|credential\..*helper|uploadpack\.packobjectshook|sequence\.editor|gpg\..*program)$",
+    re.IGNORECASE,
+)
+_REPO_SCOPES = {"local", "worktree"}
+
+
+def risky_repo_keys(config_listing: str) -> list[str]:
+    """Keys from `git config --list --show-scope --name-only` that could run a program."""
+    found: list[str] = []
+    for line in config_listing.splitlines():
+        scope, _, key = line.partition("\t")
+        if scope in _REPO_SCOPES and RISKY_KEYS.match(key.strip()):
+            found.append(key.strip())
+    return found
 
 
 def summarize(porcelain: str) -> str:
@@ -45,6 +78,25 @@ def summarize(porcelain: str) -> str:
     return "\n".join(out)
 
 
+async def _git(git: str, cwd: Path, *args: str) -> tuple[int, str, str]:
+    proc = await asyncio.create_subprocess_exec(
+        git,
+        *_SAFETY,
+        *args,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        out, err = await asyncio.wait_for(proc.communicate(), TIMEOUT_S)
+    except TimeoutError:
+        proc.kill()
+        await proc.wait()
+        raise
+    code = proc.returncode if proc.returncode is not None else -1
+    return code, out.decode(errors="replace"), err.decode(errors="replace").strip()
+
+
 class GitStatus:
     name = "git_status"
     description = "The git branch and changed files of the current project."
@@ -58,20 +110,19 @@ class GitStatus:
         git = shutil.which("git")
         if git is None:
             return ToolResult("git is not installed", untrusted=False, error=True)
-        proc = await asyncio.create_subprocess_exec(
-            git,
-            *_ARGS,
-            cwd=self._policy.project_root,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
+        root = self._policy.project_root
         try:
-            out, err = await asyncio.wait_for(proc.communicate(), TIMEOUT_S)
+            code, listing, _ = await _git(git, root, *_CONFIG)
+            if code == 0 and (risky := risky_repo_keys(listing)):
+                return ToolResult(
+                    "This repository's own git config can run programs "
+                    f"({', '.join(sorted(set(risky)))}), so AURA will not run git here.",
+                    untrusted=False,
+                    error=True,
+                )
+            code, out, err = await _git(git, root, *_STATUS)
         except TimeoutError:
-            proc.kill()
-            await proc.wait()
-            return ToolResult("git status timed out", untrusted=False, error=True)
-        if proc.returncode != 0:
-            message = err.decode(errors="replace").strip()
-            return ToolResult(f"git status failed: {message}", untrusted=False, error=True)
-        return ToolResult(summarize(out.decode(errors="replace")))
+            return ToolResult("git timed out", untrusted=False, error=True)
+        if code != 0:
+            return ToolResult(f"git status failed: {err}", untrusted=False, error=True)
+        return ToolResult(summarize(out))
