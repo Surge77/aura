@@ -1,6 +1,6 @@
 # ADR-0004: Cancel echo on the client, fall back to half-duplex
 
-- **Status:** accepted; synthetic check passed (22.3 dB, spike B), live speaker test pending
+- **Status:** accepted; synthetic check passed (21.5–22.9 dB, no echoed words heard; spike B), live speaker test pending
 - **Date:** 2026-12-14
 
 ## Context
@@ -23,8 +23,17 @@ frames, with the speaker signal fed in as a reverse stream.
    otherwise half-duplex. The choice is logged in the trace so latency numbers say which mode
    produced them.
 
-Spike B decides whether (1) is viable on this Windows machine: play AURA's voice through the
-speakers for a minute and count self-interruptions with and without the APM.
+Two tests decide whether (1) is viable on this Windows machine:
+
+- **Spike B (M0), offline.** Play about 12 s of AURA's voice through the laptop speakers while
+  recording the laptop microphone, run the recording through the APM, and transcribe raw and
+  processed audio with Gemini Live. **Pass:** the processed transcription completes with no words
+  of the played speech while the raw one contains them, and echo reduction is at least 15 dB.
+  A transcription that times out is inconclusive, not a pass.
+- **M1 acceptance, live.** In a real session on speakers, ask AURA for a 60-second answer and
+  count `interrupted` events with no human speaking, with the APM on and off. **Pass:** zero with
+  the APM on. This is the number the ADR is really about; spike B only says whether it is worth
+  building.
 
 ## Consequences
 

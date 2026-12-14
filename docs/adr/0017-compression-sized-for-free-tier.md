@@ -21,6 +21,12 @@ would ever run: at ~30,000 tokens of history, two turns in one minute already bi
   about half that, so a single turn's prompt stays well under the per-minute cap.
 - Make both numbers config values; on a paid tier they can rise toward the defaults.
 - Record prompt token counts per turn in the trace so the effect is visible.
+- **The trigger alone does not guarantee the per-minute limit.** Three quick turns at ~22,000
+  tokens of history each stay under the trigger but bill ~66,000 in one minute. So AURA also keeps
+  a quota meter: the sum of billed tokens (from `usage_metadata`) over a sliding 60 s. Above 80% of
+  the limit it lowers the trigger for the rest of the session; at the limit it tells the user it
+  needs a moment instead of sending a turn that would be rejected. The M1 long-session test runs
+  rapid turns at high history to check both.
 
 ## Consequences
 

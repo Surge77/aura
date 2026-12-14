@@ -10,7 +10,14 @@ Spike A measured end of speech → first reply audio with the same spoken questi
 - Server-side voice detection decides the turn is over: **1,169–1,464 ms**.
 - The client sends `audio_stream_end` as soon as speech stops: **765–795 ms**.
 
-The difference is the server waiting for enough silence before it believes the user is done.
+The difference is mostly the server waiting for enough silence before it believes the user is
+done.
+
+**What these numbers are, exactly:** the timer starts when the last chunk of a *generated* clip
+has been sent, not when a local detector finds the last voiced frame, and each run generated a
+new clip. So they are clip-end measurements: they show the size of the server's silence wait,
+not the latency of the detector proposed below. M1's latency bench measures the real path
+(detector decision → `audio_stream_end` → first audio played) over fixed recorded utterances.
 
 ## Decision
 
