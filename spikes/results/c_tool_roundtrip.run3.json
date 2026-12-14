@@ -1,0 +1,298 @@
+{
+  "model": "gemini-4-live",
+  "tool_delay_s": 1.5,
+  "events": [
+    {
+      "ms": 0.0,
+      "kind": "phase",
+      "name": "record_interruption"
+    },
+    {
+      "ms": 703.2,
+      "kind": "audio"
+    },
+    {
+      "ms": 703.2,
+      "kind": "said",
+      "text": "Wait, stop. "
+    },
+    {
+      "ms": 738.3,
+      "kind": "audio"
+    },
+    {
+      "ms": 946.9,
+      "kind": "said",
+      "text": "Never mind."
+    },
+    {
+      "ms": 952.1,
+      "kind": "audio"
+    },
+    {
+      "ms": 2919.1,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 6048.4,
+      "kind": "recorded",
+      "seconds": 2.22
+    },
+    {
+      "ms": 6048.4,
+      "kind": "phase",
+      "name": "tool_answered"
+    },
+    {
+      "ms": 6367.5,
+      "kind": "tool_call",
+      "id": "call_13988673616499513740",
+      "name": "get_git_status"
+    },
+    {
+      "ms": 6369.7,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 7884.2,
+      "kind": "tool_response_sent",
+      "id": "call_13988673616499513740"
+    },
+    {
+      "ms": 8548.5,
+      "kind": "audio"
+    },
+    {
+      "ms": 8548.5,
+      "kind": "said",
+      "text": "You have two "
+    },
+    {
+      "ms": 8560.4,
+      "kind": "audio"
+    },
+    {
+      "ms": 8759.9,
+      "kind": "said",
+      "text": "files modified"
+    },
+    {
+      "ms": 8769.0,
+      "kind": "audio"
+    },
+    {
+      "ms": 9330.7,
+      "kind": "said",
+      "text": " in your repository:"
+    },
+    {
+      "ms": 9530.4,
+      "kind": "audio"
+    },
+    {
+      "ms": 10330.7,
+      "kind": "said",
+      "text": " src app"
+    },
+    {
+      "ms": 10499.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 11347.3,
+      "kind": "said",
+      "text": " py and"
+    },
+    {
+      "ms": 11744.2,
+      "kind": "audio"
+    },
+    {
+      "ms": 12342.3,
+      "kind": "said",
+      "text": " tests test app"
+    },
+    {
+      "ms": 12780.1,
+      "kind": "audio"
+    },
+    {
+      "ms": 13380.1,
+      "kind": "said",
+      "text": " py."
+    },
+    {
+      "ms": 13624.3,
+      "kind": "audio"
+    },
+    {
+      "ms": 14885.5,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 15900.0,
+      "kind": "phase",
+      "name": "tool_interrupted"
+    },
+    {
+      "ms": 16204.3,
+      "kind": "tool_call",
+      "id": "call_4102530820304923607",
+      "name": "get_git_status"
+    },
+    {
+      "ms": 16204.4,
+      "kind": "barge_in_start",
+      "pending_id": "call_4102530820304923607"
+    },
+    {
+      "ms": 16220.9,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 19516.7,
+      "kind": "barge_in_end"
+    },
+    {
+      "ms": 19760.9,
+      "kind": "heard",
+      "text": "Wait, stop. Never mind."
+    },
+    {
+      "ms": 20303.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 20304.0,
+      "kind": "said",
+      "text": "Understood, "
+    },
+    {
+      "ms": 20327.1,
+      "kind": "audio"
+    },
+    {
+      "ms": 20544.4,
+      "kind": "said",
+      "text": "canceling"
+    },
+    {
+      "ms": 20550.5,
+      "kind": "audio"
+    },
+    {
+      "ms": 21266.3,
+      "kind": "said",
+      "text": " that request."
+    },
+    {
+      "ms": 21511.7,
+      "kind": "audio"
+    },
+    {
+      "ms": 22768.3,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 27524.4,
+      "kind": "phase",
+      "name": "speech_interrupted"
+    },
+    {
+      "ms": 28234.3,
+      "kind": "audio"
+    },
+    {
+      "ms": 28234.4,
+      "kind": "said",
+      "text": "One... "
+    },
+    {
+      "ms": 28243.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 28468.8,
+      "kind": "said",
+      "text": "Two..."
+    },
+    {
+      "ms": 28472.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 29065.5,
+      "kind": "said",
+      "text": " Three..."
+    },
+    {
+      "ms": 29184.4,
+      "kind": "audio"
+    },
+    {
+      "ms": 29730.3,
+      "kind": "barge_in_start"
+    },
+    {
+      "ms": 29863.8,
+      "kind": "audio"
+    },
+    {
+      "ms": 30073.1,
+      "kind": "said",
+      "text": " Four..."
+    },
+    {
+      "ms": 30230.0,
+      "kind": "audio"
+    },
+    {
+      "ms": 30304.0,
+      "kind": "interrupted"
+    },
+    {
+      "ms": 30304.3,
+      "kind": "turn_complete"
+    },
+    {
+      "ms": 33815.8,
+      "kind": "barge_in_end"
+    },
+    {
+      "ms": 34249.2,
+      "kind": "heard",
+      "text": "Wait, stop. Never mind."
+    },
+    {
+      "ms": 34757.7,
+      "kind": "audio"
+    },
+    {
+      "ms": 34757.7,
+      "kind": "said",
+      "text": "Got it. Stopping "
+    },
+    {
+      "ms": 34757.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 34998.7,
+      "kind": "said",
+      "text": "the count"
+    },
+    {
+      "ms": 34998.9,
+      "kind": "audio"
+    },
+    {
+      "ms": 35705.6,
+      "kind": "said",
+      "text": " now."
+    },
+    {
+      "ms": 36741.2,
+      "kind": "turn_complete"
+    }
+  ]
+}

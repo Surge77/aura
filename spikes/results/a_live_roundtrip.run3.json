@@ -1,0 +1,69 @@
+{
+  "model": "gemini-4-live",
+  "python": "3.12.13",
+  "connect_ms": 2024.8,
+  "turn1_text_in": {
+    "first_audio_ms": 789.3,
+    "done_ms": 2390.9,
+    "said": "What is seven times six?",
+    "heard": "",
+    "events": [
+      "resumable_handle@27.2",
+      "turn_complete@2390.9"
+    ],
+    "tool_calls": [],
+    "usage": {
+      "prompt_token_count": 70,
+      "response_token_count": 47,
+      "thoughts_token_count": 32,
+      "total_token_count": 149,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 50
+        }
+      ],
+      "response_tokens_details": [
+        {
+          "modality": "AUDIO",
+          "token_count": 47
+        }
+      ]
+    },
+    "audio_seconds": 1.67
+  },
+  "turn2_audio_in": {
+    "first_audio_ms": 1169.2,
+    "done_ms": 3387.2,
+    "said": "Seven times six is forty-two.",
+    "heard": "What is seven times six?",
+    "events": [
+      "turn_complete@3387.2"
+    ],
+    "tool_calls": [],
+    "usage": {
+      "prompt_token_count": 185,
+      "response_token_count": 58,
+      "thoughts_token_count": 32,
+      "total_token_count": 275,
+      "prompt_tokens_details": [
+        {
+          "modality": "TEXT",
+          "token_count": 63
+        },
+        {
+          "modality": "AUDIO",
+          "token_count": 86
+        }
+      ],
+      "response_tokens_details": [
+        {
+          "modality": "AUDIO",
+          "token_count": 58
+        }
+      ]
+    },
+    "audio_seconds": 2.23
+  },
+  "note_turn2": "t0 = end of spoken question; first_audio_ms includes the server's end-of-speech wait"
+}

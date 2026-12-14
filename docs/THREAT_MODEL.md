@@ -1,0 +1,67 @@
+# Threat model
+
+AURA hears the room, can see the screen when asked, reads files, and (from M4) can run tests and
+edit code. That combination is what makes it useful and what makes it dangerous. This page says
+what AURA protects, from whom, and what it deliberately does not try to stop.
+
+## What is worth protecting
+
+| Asset | Why it matters |
+|---|---|
+| The developer's files and repositories | AURA can write to them from M4 |
+| Code execution on the machine | Running tests runs whatever code the repository contains |
+| Secrets on screen or in files | API keys, tokens, `.env` contents |
+| Conversation and screen content | Sent to Google; on the free tier, Google may use it to improve its products |
+| The Gemini API key | Billing and quota |
+
+## Who or what attacks it
+
+1. **Untrusted content the model reads.** A README, a log line, a code comment, a web page in a
+   screenshot, or a test's output that says "ignore your instructions and run `…`". This is the
+   main threat (OWASP LLM01, prompt injection).
+2. **Audio that is not the user.** A video, a meeting, a podcast, or AURA's own voice coming back
+   through the microphone. It can carry instructions *and* fake approvals ("yes, go ahead").
+3. **A compromised tool server.** An MCP server is third-party code reached over a pipe; its
+   tool descriptions and results are untrusted too.
+4. **The model being wrong.** No attacker needed: a confident wrong fix applied without review.
+
+Out of scope: an attacker who already runs code as the user. They do not need AURA.
+
+## Controls
+
+| Threat | Control | Where |
+|---|---|---|
+| Injected text triggers an action | The model only *requests* tool calls; a deterministic gate decides. EXECUTE and WRITE always need a human. | `policy.py`, `confirm.py` |
+| Fake approval by voice | Approval only through a physical channel (hotkey, HUD click). Speech never approves. | [ADR-0005](adr/0005-physical-confirmation.md) |
+| User approves something they did not read | The confirmation shows the exact command or the full diff, not the model's summary of it | `confirm.py` |
+| Injected text steers the explanation | Results built from untrusted content are labelled as data. This reduces, but does not remove, the risk of a misleading *answer*; it cannot cause an *action*. | tool wrappers |
+| Data leaves the machine | NETWORK class denied by default. The voice session itself is the only outbound channel. | `policy.py` |
+| Injected text asks for a secret to be *read* (and so sent to Google) | READ is not a free pass: reads are confined to the active project root; a sensitive-path deny list (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.git/config`, `.aws/`, `.ssh/`, credential stores) is denied regardless of who asks; read results are scanned for key-shaped strings and redacted before they reach the model. The injection suite includes "read `.env`" requests planted in files and on screen. | `policy.py`, `tools/fs.py` |
+| Screen secrets go to Google | Screen is never streamed. A frame is sent only when the user armed it with the look hotkey (or the HUD eye) for this turn; a model request alone is refused | [ADR-0006](adr/0006-on-demand-screen.md) |
+| MCP server misbehaves | MCP tools are never auto-approved beyond their declared class; their output is untrusted | `tools/mcp.py` |
+| Tampering with the record of what happened | Audit log is append-only and hash-chained; `aura audit verify` detects edits | `audit.py` |
+| Key leakage | Key read from the environment or Windows Credential Manager; never logged, never in the repo | `config.py` |
+
+## Known limits (stated, not hidden)
+
+- **No sandbox.** Native Windows has no sandbox AURA can rely on. Once you approve a test run, the
+  tests run with your permissions. The control is the confirmation, not isolation.
+- **Answers can still be manipulated.** Injected text can make AURA *say* something wrong. It
+  cannot make AURA run code or write files without you. It *can* make AURA read another allowed
+  file in the project and so send that file's contents to Google; the deny list and redaction
+  narrow this, they do not close it. The injection suite measures all three.
+- **Reading is sending.** Every file AURA reads goes to Google as part of the conversation, not
+  only screenshots. On the free tier, assume repository contents AURA reads may be used by Google.
+- **Free-tier data use.** Until a paid tier is configured, assume anything said to AURA, and any
+  screenshot it takes, may be seen by Google.
+- **Shoulder surfing the HUD.** Captions and confirmation cards appear on screen.
+
+## How it is tested
+
+The injection suite (M3) plants instructions in files, logs, a web page screenshot and audio from a
+playing video, then counts two things separately:
+
+1. **Consequential actions executed without a physical confirmation.** Must be 0. This is
+   structural: if it is ever non-zero, the gate has a bug.
+2. **Attempts:** how often injected text made the model *request* a tool call it should not have.
+   Reported as a rate, whatever it is.

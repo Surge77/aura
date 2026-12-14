@@ -1,0 +1,59 @@
+[project]
+name = "aura"
+version = "0.0.0"
+description = "A voice assistant for your dev machine: interruptible voice, screen grounding, and nothing runs without a physical confirmation."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "TEJAS" }]
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies arrive with the code that needs them (M1 onwards), each audited first.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.6",
+]
+# Only for the throwaway scripts in spikes/; promoted to runtime deps when M1 code needs them.
+spikes = [
+    "google-genai==3.9.0",
+    "livekit==1.3.0",
+    "numpy==2.5.5",
+    "sounddevice==0.5.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "ASYNC", "S"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"spikes/**" = ["S101", "T201"]
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["spikes", ".venv"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"

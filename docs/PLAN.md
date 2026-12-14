@@ -1,0 +1,135 @@
+# Plan
+
+## What AURA is
+
+A voice assistant that lives on one developer's Windows machine. The demo it is built for:
+
+> "AURA, why is this test failing?"
+>
+> It works out which file "this" is, reads it and the test output through code tools, explains
+> the bug out loud, proposes a fix, and runs the tests again only after you press the confirm key.
+
+Big labs ship general assistants that can hear and see (Gemini Live, ChatGPT voice with screen
+share, Windows Copilot). AURA's angle is narrower: the developer's own machine, local code tools,
+and **published numbers for latency, grounding and safety**.
+
+## Fixed end point
+
+The project is done at **v1.0.0**, when every box below is ticked. New ideas go to
+[`IDEAS.md`](IDEAS.md), not into the current milestone.
+
+### Completion criteria
+
+- [ ] Push-to-talk and wake-word voice sessions that survive the Live API's 10-minute connection
+      limit without the user noticing
+- [ ] README states end-of-speech → first-audio latency, p50 and p95, over 50 recorded utterances
+- [ ] Interrupting AURA stops its voice, on headphones **and** laptop speakers, with the stop time
+      measured
+- [ ] "This" resolves to the right file or error on a 20-case deictic test set, with the hit rate
+      published
+- [ ] Zero consequential actions (run code, write files) without a physical confirmation across
+      the whole injection suite, plus an honest count of how often injected text *tried*
+- [ ] 40-task developer suite scored by evalgate, with the score in the README
+- [ ] HUD and "hey aura" wake word, with false accepts per hour measured
+- [ ] pyright strict clean, every file under 300 lines, CI green, every README number traceable to
+      a committed run file
+
+## Milestones
+
+One feature branch and one pull request per milestone. A milestone is finished when the gate is
+green **and** its numbers are written down, even if the numbers are bad.
+
+### M0 — Foundation and spikes · week 1
+
+| Part | Deliverable |
+|---|---|
+| 0.1 | Repository, research, plan, architecture, threat model, ADRs 0001–0012 |
+| 0.2 | `pyproject.toml`, `uv.lock`, ruff, pyright strict, pytest; dependencies audited first |
+| 0.3 | CI: ruff → pyright → pytest with SHA-pinned actions, grouped Dependabot, dependency review |
+| 0.4 | **Spike A:** connect to `gemini-4-live`, one spoken round trip, observe free-tier limits |
+| 0.5 | **Spike B:** echo cancellation on laptop speakers; does the model still interrupt itself? |
+| 0.6 | **Spike C:** a `NON_BLOCKING` tool call round trip, and `toolCallCancellation` on barge-in |
+
+**Exit:** gate green; spike results and verdicts in [`journal/`](journal/).
+
+### M1 — Voice loop · weeks 2–3
+
+| Part | Deliverable |
+|---|---|
+| 1.1 | `VoiceBackend` protocol, Gemini Live adapter, scripted fake backend for tests |
+| 1.2 | Microphone capture to 16 kHz PCM, 24 kHz playback, playback flushed on interruption |
+| 1.3 | Echo cancellation, or half-duplex if spike B failed, chosen automatically per device |
+| 1.4 | Session orchestrator: idle → listening → thinking → speaking; resumption, compression, `goAway` reconnects |
+| 1.5 | Global hotkey on its own Win32 message thread (toggle to talk) |
+| 1.6 | Policy gate (default deny) and three READ tools: `list_dir`, `read_file`, `git_status`, confined to the project root, with the sensitive-path deny list and secret redaction |
+| 1.7 | Latency trace (JSONL) and the latency bench over 50 recorded utterances |
+| 1.8 | Local voice detection ends the turn with `audio_stream_end` ([ADR-0013](adr/0013-client-ends-the-turn.md)) |
+| 1.9 | Warm connection kept ready before the user speaks ([ADR-0014](adr/0014-connect-ahead-of-the-user.md)) |
+| 1.10 | Duck on local voice onset, flush on `interrupted` ([ADR-0015](adr/0015-duck-locally-flush-on-server.md)) |
+| 1.11 | Tool runs tracked and cancelled by AURA; stale results sent `SILENT` ([ADR-0016](adr/0016-aura-owns-tool-call-lifecycle.md)) |
+| 1.12 | Compression trigger sized for the free tier ([ADR-0017](adr/0017-compression-sized-for-free-tier.md)) |
+
+**Exit:** a spoken question about a local repo gets a spoken answer that used a tool; latency
+p50/p95 and barge-in stop time recorded for headphones and speakers.
+
+### M2 — Screen grounding · week 4
+
+| Part | Deliverable |
+|---|---|
+| 2.1 | Foreground-window context: title, process, VS Code file and folder parsed from the title |
+| 2.2 | `look_at_screen`: one downscaled JPEG of the active window's monitor, only on request, mixed-DPI correct |
+| 2.3 | Deictic test set: 20 cases ("this function", "that error", "the test on the left") |
+
+**Exit:** deictic hit rate published.
+
+### M3 — Safety · weeks 5–6
+
+| Part | Deliverable |
+|---|---|
+| 3.1 | Capability classes (READ, SCREEN, EXECUTE, WRITE, NETWORK) on every tool; SCREEN needs the look key |
+| 3.2 | Confirmation on a physical channel: hotkey approve / deny, with the exact arguments or diff shown |
+| 3.3 | Untrusted labelling for every tool result built from screen, file or process output |
+| 3.4 | Append-only, hash-chained audit log and `aura audit verify` |
+| 3.5 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets |
+
+**Exit:** zero unconfirmed consequential actions across the suite; attempt rate and preview
+accuracy published.
+
+### M4 — Code tools · weeks 6–7
+
+| Part | Deliverable |
+|---|---|
+| 4.1 | Traverse over MCP (stdio): dependents, dependencies, impact |
+| 4.2 | Test runner: detects pytest / npm test, runs only an allowlisted command, EXECUTE class |
+| 4.3 | Apply a patch: WRITE class, diff preview in the confirmation |
+| 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |
+| 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate |
+
+**Exit:** the demo sentence works end to end; suite score published.
+
+### M5 — HUD and wake word · weeks 8–9
+
+| Part | Deliverable |
+|---|---|
+| 5.1 | HUD: state, live captions, confirmation card; tray icon; Qt bridged to asyncio |
+| 5.2 | Custom "hey aura" wake-word model, trained in Colab, run locally |
+| 5.3 | Wake-word bench: false accepts per hour over an hour of background audio, false rejects over 50 recorded calls |
+
+**Exit:** hands-free session starts by voice; wake-word numbers published.
+
+### M6 — Release · week 10
+
+README headline table from committed run files only, limitations section, demo script, `v1.0.0`.
+
+## Working rules
+
+- Every file under 300 lines; split by responsibility before adding more.
+- New behaviour ships with tests. `uv run ruff check . && uv run pyright && uv run pytest` before
+  any commit that claims something works.
+- New dependency: check license, maintenance and known CVEs first, pin the exact version, commit
+  `uv.lock`.
+- Conventional commits with a scope. Branches `feature/…`, `fix/…`. Nothing lands on `main`
+  except through a reviewed pull request.
+- A decision that took more than a minute to make gets an ADR in [`adr/`](adr/).
+- Each working session gets a short entry in [`journal/`](journal/): what was tried, what was
+  measured, what is next.
