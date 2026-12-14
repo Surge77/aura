@@ -109,8 +109,10 @@ def chunks(pcm: bytes, ms: int = 20, rate: int = IN_RATE) -> list[bytes]:
     return [pcm[i : i + step] for i in range(0, len(pcm), step)]
 
 
-def save(name: str, result: dict[str, Any]) -> Path:
+def save(name: str, result: dict[str, Any], mode: str = "default") -> Path:
+    """Write one run's result under a unique name, so no run ever overwrites another."""
     RESULTS.mkdir(exist_ok=True)
-    path = RESULTS / f"{name}.json"
+    stamp = time.strftime("%Y%m%dT%H%M%S")
+    path = RESULTS / f"{name}.{mode}.{stamp}.json"
     path.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     return path

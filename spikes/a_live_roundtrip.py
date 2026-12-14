@@ -86,7 +86,7 @@ def main() -> None:
         result = asyncio.run(run())
     except Exception as exc:  # spike: record the failure itself as the finding
         result = {"model": MODEL, "error": f"{type(exc).__name__}: {exc}"}
-    path = save("a_live_roundtrip", result)
+    path = save("a_live_roundtrip", result, mode="stream_end" if STREAM_END else "server_vad")
     for key, value in result.items():
         print(f"{key}: {value}")
     print(f"\nsaved {path}")
