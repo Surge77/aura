@@ -1,0 +1,133 @@
+# Architecture
+
+How the pieces fit and why they are shaped this way. For what is built when, see
+[`PLAN.md`](PLAN.md); for the reasoning behind each choice, the [ADRs](adr/).
+
+## Layering
+
+Dependencies point down only. Nothing in a lower layer imports from a higher one.
+
+```
+                         app shell
+            aura.cli (typer) · aura.app.tray · aura.app.hud
+                              │
+                    session orchestrator
+       aura.session — state machine, reconnects, turns, interruptions
+                              │
+   ┌──────────┬───────────┬───┴────────┬────────────┬─────────────┐
+ voice      audio      tools + gate   context     audit + trace
+backend      io        policy/confirm  window/screen
+   └──────────┴───────────┴────────────┴────────────┴─────────────┘
+                              │
+                       aura.platform (Win32)
+          ctypes, DPI awareness, monitors, hotkey message thread
+```
+
+The rule that keeps it testable: **only `aura.platform` calls Win32**, and **only
+`aura.voice.gemini_live` imports `google-genai`**. Everything else runs headless in tests against
+fakes.
+
+## One spoken turn
+
+```
+hotkey (Win32 thread) ──▶ session: idle → listening
+mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ 16 kHz PCM ─▶ voice.send_audio()
+                                                    └─▶ VAD (timing only) marks end of speech
+server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
+                               ◀─ send_tool_response(result, labelled untrusted)
+server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
+server: interrupted ─▶ playback.flush(); pending tool calls cancelled
+server: turn_complete ─▶ session: speaking → listening
+```
+
+### Latency spans
+
+Every turn emits one trace record with these timestamps (monotonic clock):
+
+| Span | From | To |
+|---|---|---|
+| `user_speech` | first voiced frame (VAD) | last voiced frame (VAD) |
+| `server_first_byte` | last voiced frame | first audio chunk received |
+| `playback_start` | first audio chunk received | first sample written to the output device |
+| **`perceived`** | **last voiced frame** | **first sample played** |
+| `barge_in_stop` | user voice onset during playback | output silenced |
+
+`perceived` is the headline number, because it is what the user feels. The server's own
+end-of-turn detection is not used for it: that would measure the model's view, not the user's.
+
+## Threads and the event loop
+
+| Thread | Owns | Talks to the loop by |
+|---|---|---|
+| main (asyncio) | session, voice backend, tools, policy, audit | — |
+| PortAudio input / output callbacks | raw frames | `loop.call_soon_threadsafe` into bounded queues |
+| Win32 hotkey thread | `RegisterHotKey` + its message pump | `loop.call_soon_threadsafe` |
+| Qt (M5) | HUD and tray | `qasync` runs the asyncio loop on Qt's loop |
+
+Audio callbacks never block and never allocate large buffers. A full queue drops the oldest frame
+and counts the drop in the trace, so overload is visible instead of silent.
+
+## The policy gate
+
+Every tool declares a capability class:
+
+| Class | Examples | Default |
+|---|---|---|
+| READ | `list_dir`, `read_file`, `git_status`, Traverse queries, `look_at_screen` | allow |
+| EXECUTE | run tests, `regin fix` | ask |
+| WRITE | apply a patch, create a file | ask |
+| NETWORK | anything that sends data off the machine besides the voice session itself | deny |
+
+"Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
+approval: the confirm hotkey or a HUD click. Voice cannot approve
+([ADR-0005](adr/0005-physical-confirmation.md)). No answer within the timeout is a refusal. A
+refusal is returned to the model as a normal tool result, so it can explain instead of retrying.
+
+Tool results that contain screen, file or process output are wrapped and labelled as untrusted
+data before they go back to the model. The label is a mitigation, not a defence: the defence is
+that the gate, not the model, decides what runs.
+
+## Session lifecycle
+
+```
+connect(config with compression + resumption)
+  │  sessionResumptionUpdate(handle) ─▶ keep latest resumable handle
+  │  goAway(timeLeft) ─▶ finish the current turn, reconnect with the handle
+  │  socket closed unexpectedly ─▶ reconnect with the handle, back off on repeated failure
+  └─ idle for 100 s ─▶ close cleanly (the server closes at 120 s without warning)
+```
+
+The user should never hear a reconnect. If one happens mid-sentence, the trace records it.
+
+## Module map
+
+```
+src/aura/
+  cli.py                typer entry points: talk, bench, audit
+  config.py             settings (env + aura.toml), validated at startup
+  session.py            orchestrator state machine (budget: 300 lines)
+  voice/
+    base.py             VoiceBackend protocol + event types
+    gemini_live.py      the only google-genai import
+    fake.py             scripted server events for tests
+  audio/
+    devices.py          device selection, sample-rate conversion
+    aec.py              echo canceller wrapper + half-duplex fallback
+    playback.py         output queue, flush on interruption
+    vad.py              end-of-speech timing (Silero)
+  tools/
+    base.py             Tool protocol, registry, capability classes
+    fs.py, git.py       READ tools
+    tests.py, patch.py  EXECUTE / WRITE tools (M4)
+    mcp.py              Traverse over MCP (M4)
+  policy.py             allow / ask / deny decisions
+  confirm.py            physical-channel confirmation
+  context/
+    window.py           foreground window, process, VS Code title parsing
+    screen.py           on-demand capture (ported from snipline)
+  audit.py              hash-chained append-only JSONL
+  trace.py              latency spans, per-turn records
+  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py
+  app/                  tray.py, hud.py (M5)
+  bench/                latency.py, deictic.py, injection.py, wake.py
+```
