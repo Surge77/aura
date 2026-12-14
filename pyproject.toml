@@ -15,7 +15,7 @@ dev = [
     "pyright==1.1.414",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 # Only for the throwaway scripts in spikes/; promoted to runtime deps when M1 code needs them.
 spikes = [
