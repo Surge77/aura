@@ -93,3 +93,26 @@ def test_sensitive_paths(path: str) -> None:
 )
 def test_ordinary_paths_are_not_sensitive(path: str) -> None:
     assert not is_sensitive(PurePosixPath(path))
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".env:$DATA",  # alternate data stream syntax
+        ".env::$DATA",
+        "src/app.py:hidden",  # a hidden stream on an ordinary file
+        ".env ",  # Windows drops trailing spaces...
+        ".env.",  # ...and trailing dots, so these name .env itself
+        ".env...",
+        "ENV~1",  # 8.3 short name (resolves to .env when short names are enabled)
+    ],
+)
+def test_windows_path_tricks_never_reach_a_secret(project: Path, path: str) -> None:
+    policy = Policy(project)
+    try:
+        resolved = policy.resolve(path)
+    except PathDeniedError:
+        return
+    # If a trick resolves at all, it must not be the .env file under another name.
+    assert resolved.name.lower() != ".env"
+    assert ":" not in resolved.name

@@ -80,6 +80,11 @@ class Policy:
         if not candidate.is_relative_to(root):
             raise PathDeniedError(f"{path!r} is outside the project")
         relative = PurePosixPath(candidate.relative_to(root).as_posix())
+        for part in relative.parts:
+            # ':' names an NTFS alternate data stream; Windows silently drops trailing dots
+            # and spaces. Either can make a name look harmless and open something else.
+            if ":" in part or part.endswith((".", " ")):
+                raise PathDeniedError(f"{path!r} is not a plain file path")
         if is_sensitive(relative):
             raise PathDeniedError(f"{path!r} may hold secrets; AURA never reads it")
         return candidate
