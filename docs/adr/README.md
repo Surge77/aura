@@ -8,7 +8,7 @@ by editing history.
 |---|---|---|
 | [0001](0001-voice-model-gemini-4-live.md) | `gemini-4-live` as the voice model | accepted |
 | [0002](0002-own-pipeline-not-a-framework.md) | Own asyncio pipeline, not Pipecat or LiveKit Agents | accepted |
-| [0003](0003-python-uv-strict-typing.md) | Python 3.11, uv, pyright strict, 300-line files | accepted |
+| [0003](0003-python-uv-strict-typing.md) | Python 3.12, uv, pyright strict, 300-line files | accepted |
 | [0004](0004-echo-cancellation.md) | WebRTC echo cancellation, half-duplex fallback | accepted, pending spike B |
 | [0005](0005-physical-confirmation.md) | Approvals from a physical input, never speech | accepted |
 | [0006](0006-on-demand-screen.md) | Screen sent only on request, one frame at a time | accepted |

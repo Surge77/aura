@@ -1,4 +1,4 @@
-# ADR-0003: Python 3.11, uv, pyright strict, 300-line files
+# ADR-0003: Python 3.12, uv, pyright strict, 300-line files
 
 - **Status:** accepted
 - **Date:** 2026-12-14
@@ -6,12 +6,14 @@
 ## Context
 
 Everything AURA reuses is Python: snipline (capture, DPI, hotkey), regin (permissions, tools, MCP),
-and evalgate (scoring). The Live API's Python SDK is first-party. The machine's interpreter is
-Python 3.11.
+and evalgate (scoring). The Live API's Python SDK is first-party. The machine's system interpreter
+is Python 3.11; uv can install and pin a newer one per project.
 
 ## Decision
 
-- Python **3.11**, asyncio throughout.
+- Python **3.12** (uv-managed interpreter), asyncio throughout. First drafted as 3.11, the
+  machine's system Python; changed the same day because numpy 2.5 has dropped 3.11, and the
+  audio and ML stack (numpy, onnxruntime, livekit, PySide6) ships 3.12 wheels.
 - **uv** for environments, with `uv.lock` committed and every dependency pinned to an exact version.
 - **pyright strict**, **ruff**, **pytest** (with `pytest-asyncio`).
 - Every file under **300 lines**; split by responsibility before adding more.
