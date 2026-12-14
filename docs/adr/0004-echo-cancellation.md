@@ -1,6 +1,6 @@
 # ADR-0004: Cancel echo on the client, fall back to half-duplex
 
-- **Status:** accepted, pending spike B
+- **Status:** accepted; synthetic check passed (22.3 dB, spike B), live speaker test pending
 - **Date:** 2026-12-14
 
 ## Context
