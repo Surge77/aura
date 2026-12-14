@@ -32,7 +32,10 @@ fakes.
 ```
 hotkey (Win32 thread) ──▶ session: idle → listening
 mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ 16 kHz PCM ─▶ voice.send_audio()
-                                                    └─▶ VAD (timing only) marks end of speech
+                                                    └─▶ VAD: onset ─▶ duck playback (ADR-0015)
+                                                         end of speech ─▶ voice.end_turn()
+                                                         = send audio_stream_end (ADR-0013),
+                                                           and timestamp the last voiced frame
 server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
 server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
@@ -73,7 +76,8 @@ Every tool declares a capability class:
 
 | Class | Examples | Default |
 |---|---|---|
-| READ | `list_dir`, `read_file`, `git_status`, Traverse queries, `look_at_screen` | allow |
+| READ | `list_dir`, `read_file`, `git_status`, Traverse queries | allow, inside the project root, minus the sensitive-path deny list |
+| SCREEN | `look_at_screen` | allow only if the user armed it for this turn (look hotkey or HUD eye), else deny |
 | EXECUTE | run tests, `regin fix` | ask |
 | WRITE | apply a patch, create a file | ask |
 | NETWORK | anything that sends data off the machine besides the voice session itself | deny |
@@ -82,6 +86,14 @@ Every tool declares a capability class:
 approval: the confirm hotkey or a HUD click. Voice cannot approve
 ([ADR-0005](adr/0005-physical-confirmation.md)). No answer within the timeout is a refusal. A
 refusal is returned to the model as a normal tool result, so it can explain instead of retrying.
+
+Each pending approval carries a request ID, and at most one is open at a time. A confirm press
+approves only the request that is open at that instant; when a request is abandoned (new turn,
+cancellation, timeout) its ID is invalidated, so a late press approves nothing
+([ADR-0016](adr/0016-aura-owns-tool-call-lifecycle.md)).
+
+READ results pass a secret scanner (key-shaped strings, private-key blocks) that redacts before
+the result is sent, because reading a file means sending it to Google.
 
 Tool results that contain screen, file or process output are wrapped and labelled as untrusted
 data before they go back to the model. The label is a mitigation, not a defence: the defence is
@@ -95,6 +107,9 @@ connect(config with compression + resumption)
   │  goAway(timeLeft) ─▶ finish the current turn, reconnect with the handle
   │  socket closed unexpectedly ─▶ reconnect with the handle, back off on repeated failure
   └─ idle for 100 s ─▶ close cleanly (the server closes at 120 s without warning)
+                       ─▶ open a fresh connection at once, resuming with the handle (ADR-0014)
+     hotkey pressed while (re)connecting ─▶ mic audio buffered locally (up to 15 s),
+                       flushed in order once connected; the turn is marked "cold" in the trace
 ```
 
 The user should never hear a reconnect. If one happens mid-sentence, the trace records it.

@@ -18,7 +18,10 @@ confirmation would still be waiting.
 
 - Every tool run is an asyncio task tracked by call ID in the session.
 - When the user starts a new turn (local voice onset or the talk hotkey) while calls are pending,
-  AURA cancels the pending READ runs and withdraws any open confirmation card.
+  AURA cancels the pending READ runs and **invalidates any open approval in the gate**, not just
+  its HUD card. Approvals are bound to a request ID; once invalidated, a confirm press arriving
+  later approves nothing and is logged as a rejected late press. This matters most in headless
+  mode, where there is no card to see disappear.
 - If a result arrives for a call AURA has abandoned, it is sent with scheduling `SILENT` (so the
   model knows the call ended without speaking about it), or dropped if the session has moved on.
 - `toolCallCancellation` from the server, when it does arrive, goes through the same path.

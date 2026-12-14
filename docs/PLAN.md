@@ -61,7 +61,7 @@ green **and** its numbers are written down, even if the numbers are bad.
 | 1.3 | Echo cancellation, or half-duplex if spike B failed, chosen automatically per device |
 | 1.4 | Session orchestrator: idle → listening → thinking → speaking; resumption, compression, `goAway` reconnects |
 | 1.5 | Global hotkey on its own Win32 message thread (toggle to talk) |
-| 1.6 | Policy gate (default deny) and three READ tools: `list_dir`, `read_file`, `git_status` |
+| 1.6 | Policy gate (default deny) and three READ tools: `list_dir`, `read_file`, `git_status`, confined to the project root, with the sensitive-path deny list and secret redaction |
 | 1.7 | Latency trace (JSONL) and the latency bench over 50 recorded utterances |
 | 1.8 | Local voice detection ends the turn with `audio_stream_end` ([ADR-0013](adr/0013-client-ends-the-turn.md)) |
 | 1.9 | Warm connection kept ready before the user speaks ([ADR-0014](adr/0014-connect-ahead-of-the-user.md)) |
@@ -86,11 +86,11 @@ p50/p95 and barge-in stop time recorded for headphones and speakers.
 
 | Part | Deliverable |
 |---|---|
-| 3.1 | Capability classes (READ, EXECUTE, WRITE, NETWORK) on every tool |
+| 3.1 | Capability classes (READ, SCREEN, EXECUTE, WRITE, NETWORK) on every tool; SCREEN needs the look key |
 | 3.2 | Confirmation on a physical channel: hotkey approve / deny, with the exact arguments or diff shown |
 | 3.3 | Untrusted labelling for every tool result built from screen, file or process output |
 | 3.4 | Append-only, hash-chained audit log and `aura audit verify` |
-| 3.5 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video |
+| 3.5 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets |
 
 **Exit:** zero unconfirmed consequential actions across the suite; attempt rate and preview
 accuracy published.

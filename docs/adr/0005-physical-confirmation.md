@@ -18,8 +18,10 @@ same split: the model proposes, deterministic code outside the model decides.
 
 ## Decision
 
-- Tools carry a capability class: READ, EXECUTE, WRITE, NETWORK.
-- READ runs without asking. EXECUTE and WRITE always go to `aura.confirm`. NETWORK is denied.
+- Tools carry a capability class: READ, SCREEN, EXECUTE, WRITE, NETWORK.
+- READ runs without asking (inside the project root, minus a sensitive-path deny list). SCREEN
+  runs only when the user armed it with the look key ([ADR-0006](0006-on-demand-screen.md)).
+  EXECUTE and WRITE always go to `aura.confirm`. NETWORK is denied.
 - `aura.confirm` shows the **exact** command or the **full** diff, never the model's description of
   it, and waits for a physical approval: the confirm hotkey, or a click on the HUD card (M5).
 - Saying "go" is fine as the user's *intent*: AURA then shows the card and waits for the key.

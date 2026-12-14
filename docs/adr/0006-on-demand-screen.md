@@ -18,8 +18,12 @@ screen continuously would make "what's this?" instant, but:
 
 - No screen streaming, ever, in v1.
 - Grounding goes cheapest first: (1) foreground window title, process and VS Code file parsed from
-  the title, (2) a single screenshot through the `look_at_screen` tool, only when the model asks
-  for it **and** the user's request is about the screen.
+  the title, (2) a single screenshot through the `look_at_screen` tool.
+- **The user authorises a screenshot, not the model.** `look_at_screen` has its own capability
+  class, SCREEN. The gate allows it only if the current turn was *armed*: started with the
+  separate look hotkey, or with the HUD's eye toggle on (M5). Arming covers one capture in one
+  turn. Whether a question is "about the screen" is never judged by the model; an unarmed request
+  is refused, and the refusal tells the model to ask the user to press the look key.
 - Screenshots are of the active window's monitor, downscaled, JPEG, captured with snipline's
   mixed-DPI-correct code.
 - Every screenshot taken is written to the audit log (time, monitor, size), not the pixels.

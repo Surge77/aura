@@ -9,4 +9,4 @@ current milestone. Each entry says why it waits.
 | OpenAI Realtime as a second voice backend | The `VoiceBackend` protocol allows it; it costs about 5x more per token and adds no measurement v1 needs. |
 | VS Code extension that reports active file, selection and diagnostics | Better grounding than title parsing, but a second codebase in a second language. Revisit if the deictic hit rate is poor. |
 | UI Automation text from Windows Terminal | Electron and terminal accessibility support is uneven; screenshots cover it for now. |
-| Paid Gemini tier toggle | Needed before AURA ever sees anything private; v1 runs on the free tier with screen opt-in. |
+| Paid Gemini tier toggle | v1 runs on the free tier. Screen opt-in only limits screenshots: everything else AURA sends, including the contents of files it reads, may be used by Google on the free tier. A paid-tier switch is what changes that; until then the README says so. |
