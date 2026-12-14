@@ -63,6 +63,11 @@ green **and** its numbers are written down, even if the numbers are bad.
 | 1.5 | Global hotkey on its own Win32 message thread (toggle to talk) |
 | 1.6 | Policy gate (default deny) and three READ tools: `list_dir`, `read_file`, `git_status` |
 | 1.7 | Latency trace (JSONL) and the latency bench over 50 recorded utterances |
+| 1.8 | Local voice detection ends the turn with `audio_stream_end` ([ADR-0013](adr/0013-client-ends-the-turn.md)) |
+| 1.9 | Warm connection kept ready before the user speaks ([ADR-0014](adr/0014-connect-ahead-of-the-user.md)) |
+| 1.10 | Duck on local voice onset, flush on `interrupted` ([ADR-0015](adr/0015-duck-locally-flush-on-server.md)) |
+| 1.11 | Tool runs tracked and cancelled by AURA; stale results sent `SILENT` ([ADR-0016](adr/0016-aura-owns-tool-call-lifecycle.md)) |
+| 1.12 | Compression trigger sized for the free tier ([ADR-0017](adr/0017-compression-sized-for-free-tier.md)) |
 
 **Exit:** a spoken question about a local repo gets a spoken answer that used a tool; latency
 p50/p95 and barge-in stop time recorded for headphones and speakers.
