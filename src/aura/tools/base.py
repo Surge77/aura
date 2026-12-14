@@ -1,0 +1,78 @@
+"""Tool protocol, capability classes and registry.
+
+Adapted from regin `src/regin/tools/base.py` @ a06160a (ADR-0008): same Tool/registry shape, plus
+a capability class on every tool, because the policy gate decides by class (ADR-0005).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Protocol
+
+
+class Capability(StrEnum):
+    READ = "read"  # inspect the project: allowed inside the root, minus sensitive paths
+    SCREEN = "screen"  # one screenshot: only when the user armed it this turn (ADR-0006)
+    EXECUTE = "execute"  # runs code: always needs a physical confirmation
+    WRITE = "write"  # changes files: always needs a physical confirmation
+    NETWORK = "network"  # sends data anywhere but the voice session: denied
+
+
+@dataclass(frozen=True)
+class ToolResult:
+    """What a tool hands back to the model.
+
+    `untrusted` marks output built from files, screens or processes. The session labels it as
+    data before it reaches the model; the label is a mitigation, the gate is the defence.
+    """
+
+    output: str
+    untrusted: bool = True
+    error: bool = False
+
+
+class ToolError(Exception):
+    """A tool refused or failed in a way the model should hear about (not a crash)."""
+
+
+class Tool(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def description(self) -> str: ...
+
+    @property
+    def capability(self) -> Capability: ...
+
+    @property
+    def parameters(self) -> Mapping[str, Any]:
+        """JSON Schema for the arguments."""
+        ...
+
+    async def run(self, args: Mapping[str, Any]) -> ToolResult: ...
+
+
+class ToolRegistry:
+    def __init__(self) -> None:
+        self._tools: dict[str, Tool] = {}
+
+    def register(self, tool: Tool) -> None:
+        if tool.name in self._tools:
+            raise ValueError(f"tool {tool.name!r} is already registered")
+        self._tools[tool.name] = tool
+
+    def get(self, name: str) -> Tool | None:
+        return self._tools.get(name)
+
+    def names(self) -> list[str]:
+        return sorted(self._tools)
+
+    def declarations(self) -> list[dict[str, Any]]:
+        """Name, description and parameter schema for every tool, for the voice backend."""
+        return [
+            {"name": t.name, "description": t.description, "parameters": dict(t.parameters)}
+            for t in (self._tools[n] for n in self.names())
+        ]
