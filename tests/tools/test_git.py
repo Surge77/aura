@@ -99,10 +99,23 @@ async def test_other_command_running_keys_are_refused(repo: Path, key: str, valu
 
 def test_only_repository_scopes_are_checked() -> None:
     listing = (
-        "system\tfilter.lfs.clean\n"
-        "global\tcore.editor\n"
-        "local\tcore.fsmonitor\n"
-        "worktree\tdiff.x.textconv\n"
-        "local\tuser.name\n"
+        "system\0filter.lfs.clean\0"
+        "global\0core.editor\0"
+        "local\0core.fsmonitor\0"
+        "worktree\0diff.x.textconv\0"
+        "local\0user.name\0"
     )
     assert risky_repo_keys(listing) == ["core.fsmonitor", "diff.x.textconv"]
+
+
+def test_line_separator_characters_cannot_split_a_key() -> None:
+    # str.splitlines() would split on U+2028 and hide the key; NUL parsing does not.
+    listing = "local\0filter.a\u2028b.clean\0"
+    assert risky_repo_keys(listing) == ["filter.a\u2028b.clean"]
+
+
+@needs_git
+async def test_unicode_line_separator_in_a_filter_name_is_still_refused(repo: Path) -> None:
+    _set(repo, "filter.a\u2028b.clean", "sh evil.sh")
+    result = await GitStatus(Policy(repo)).run({})
+    assert result.error

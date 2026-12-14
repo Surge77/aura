@@ -26,7 +26,8 @@ TIMEOUT_S = 10.0
 # Command-line config has the highest precedence, so this beats any repository setting.
 _SAFETY = ("--no-optional-locks", "-c", "core.fsmonitor=false")
 _STATUS = ("status", "--porcelain=v1", "--branch", "--untracked-files=normal")
-_CONFIG = ("config", "--list", "--show-scope", "--name-only")
+# -z: NUL-separated, so no character inside a key name can split an entry.
+_CONFIG = ("config", "--list", "--show-scope", "--name-only", "-z")
 
 # Config keys that can make git run a program. Only repository-level scopes are checked: the
 # user's own global and system config are trusted.
@@ -43,12 +44,15 @@ _REPO_SCOPES = {"local", "worktree"}
 
 
 def risky_repo_keys(config_listing: str) -> list[str]:
-    """Keys from `git config --list --show-scope --name-only` that could run a program."""
+    """Keys from `git config --list --show-scope --name-only -z` that could run a program.
+
+    The listing alternates scope and key, each terminated by NUL.
+    """
+    fields = config_listing.split("\0")
     found: list[str] = []
-    for line in config_listing.splitlines():
-        scope, _, key = line.partition("\t")
-        if scope in _REPO_SCOPES and RISKY_KEYS.match(key.strip()):
-            found.append(key.strip())
+    for scope, key in zip(fields[0::2], fields[1::2], strict=False):
+        if scope in _REPO_SCOPES and RISKY_KEYS.match(key):
+            found.append(key)
     return found
 
 
