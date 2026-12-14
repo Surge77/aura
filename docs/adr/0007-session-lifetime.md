@@ -23,8 +23,9 @@ A JARVIS that forgets the conversation every ten minutes is not a JARVIS.
 - On `goAway`: let the current turn finish if `timeLeft` allows, then reconnect with the handle.
 - On an unexpected close: reconnect with the handle, with exponential backoff and a cap; after the
   cap, tell the user out loud (or on the HUD) and drop to idle.
-- After **100 s** of silence, close cleanly and resume on the next hotkey press, rather than let
-  the server drop the socket at 120 s.
+- After **100 s** of silence, close cleanly rather than let the server drop the socket at 120 s,
+  and **immediately** open a fresh connection with the handle, so a warm one is always waiting
+  ([ADR-0014](0014-connect-ahead-of-the-user.md)).
 - Every reconnect is a trace event, so the latency report can show whether one landed mid-turn.
 
 ## Consequences

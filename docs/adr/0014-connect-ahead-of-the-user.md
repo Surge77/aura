@@ -15,8 +15,13 @@ AURA connected when the hotkey is pressed, the first answer of every session wou
 - Because the server closes a connection after 120 s without input ([ADR-0007](0007-session-lifetime.md)),
   AURA closes idle sessions itself at 100 s and immediately opens a fresh one (resuming with the
   stored handle), so a warm connection is always waiting.
-- Connect time is still recorded in the trace, separately from turn latency, so a slow network
-  shows up as itself.
+- If the hotkey is pressed while no connection is ready (between the idle close and the new
+  session, or after a network drop), microphone audio is **buffered locally** from the press, up
+  to 15 s, and sent in order as soon as the session opens. Nothing the user says is lost; the reply
+  is just later. Past 15 s, AURA says it is reconnecting and drops the oldest audio.
+- Connect time is still recorded in the trace, separately from turn latency, and turns that
+  waited on a connection are marked "cold", so a slow network shows up as itself and never hides
+  inside the latency percentiles.
 
 ## Consequences
 
