@@ -75,3 +75,37 @@ def test_json_export_and_commented_assignments_are_redacted(line: str) -> None:
     assert REDACTED in result.text
     for secret in ("hunter2hunter2", "abcd1234efgh5678", "zyxwvutsrq987654"):
         assert secret not in result.text
+
+
+@pytest.mark.parametrize(
+    ("text", "secret"),
+    [
+        ('{"password":"hunter2hunter2"}', "hunter2hunter2"),
+        ('{"user":"bob","api_key":"abcd1234efgh"}', "abcd1234efgh"),
+        ("export DB_PASSWORD='correct horse battery staple'", "correct horse battery staple"),
+        ("url = https://deploy:pa55w0rd-xyz@git.example.com/repo.git", "pa55w0rd-xyz"),
+    ],
+)
+def test_compact_json_spaced_values_and_url_credentials(text: str, secret: str) -> None:
+    result = redact(text)
+    assert secret not in result.text
+    assert REDACTED in result.text
+
+
+def test_url_without_credentials_is_untouched() -> None:
+    text = "see https://example.com:8080/path and git@github.com:Surge77/aura.git"
+    assert redact(text).text == text
+
+
+def test_unterminated_private_key_block_is_redacted_to_the_end() -> None:
+    result = redact("cert ok\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0B")
+    assert result.text == f"cert ok\n{REDACTED}"
+
+
+def test_adversarial_input_stays_fast() -> None:
+    import time
+
+    start = time.perf_counter()
+    redact("password" * 8_000)
+    redact("a=" + "token" * 12_000)
+    assert time.perf_counter() - start < 1.0
