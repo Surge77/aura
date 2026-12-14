@@ -47,7 +47,13 @@ class ListDir:
         if not target.is_dir():
             return ToolResult(f"{args.get('path')!r} is not a directory", False, error=True)
         lines: list[str] = []
-        for entry in sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower())):
+        try:
+            entries = sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
+        except OSError as exc:
+            return ToolResult(
+                f"cannot list {args.get('path')!r}: {exc.strerror}", False, error=True
+            )
+        for entry in entries:
             rel = entry.relative_to(self._policy.project_root.resolve()).as_posix()
             try:
                 self._policy.resolve(rel)
@@ -79,8 +85,13 @@ class ReadFile:
             return ToolResult(str(exc), untrusted=False, error=True)
         if not target.is_file():
             return ToolResult(f"{args.get('path')!r} is not a file", False, error=True)
-        with target.open("rb") as handle:
-            raw = handle.read(MAX_READ_BYTES + 1)
+        try:
+            with target.open("rb") as handle:
+                raw = handle.read(MAX_READ_BYTES + 1)
+        except OSError as exc:
+            return ToolResult(
+                f"cannot read {args.get('path')!r}: {exc.strerror}", False, error=True
+            )
         if b"\x00" in raw[:4096]:
             return ToolResult(f"{args.get('path')!r} looks binary; not read", False, error=True)
         text = raw[:MAX_READ_BYTES].decode("utf-8", errors="replace")

@@ -89,3 +89,9 @@ def test_registry_declares_tools_with_their_schemas(project: Path) -> None:
     assert tool.capability is Capability.READ
     with pytest.raises(ValueError, match="already registered"):
         registry.register(ReadFile(Policy(project)))
+
+
+async def test_read_file_refuses_alternate_data_streams(project: Path) -> None:
+    result = await ReadFile(Policy(project)).run({"path": "src/app.py:hidden"})
+    assert result.error
+    assert "plain file path" in result.output
