@@ -1,0 +1,97 @@
+"""The policy gate: deterministic code, outside the model, decides what runs.
+
+Adapted from regin `src/regin/permissions.py` @ a06160a (ADR-0008): the allow / ask / deny
+decision with deny as the default. AURA decides by capability class instead of per-tool rules
+(ADR-0005), confines file access to one project root, and denies sensitive paths no matter who
+asks (THREAT_MODEL: injected READ requests).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from fnmatch import fnmatch
+from pathlib import Path, PurePosixPath
+
+from aura.tools.base import Capability
+
+
+class Decision(StrEnum):
+    ALLOW = "allow"
+    ASK = "ask"  # a physical confirmation decides (aura.confirm)
+    DENY = "deny"
+
+
+# Matched against each path component and against the path relative to the project root.
+SENSITIVE_PATTERNS: tuple[str, ...] = (
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "id_rsa*",
+    "id_ed25519*",
+    "id_ecdsa*",
+    ".ssh",
+    ".aws",
+    ".gnupg",
+    ".netrc",
+    ".npmrc",
+    ".pypirc",
+    ".git-credentials",
+    "credentials*",
+    "secrets*",
+    "*.keystore",
+    ".git/config",
+)
+
+
+_CLASS_DECISIONS: dict[Capability, Decision] = {
+    Capability.READ: Decision.ALLOW,
+    Capability.EXECUTE: Decision.ASK,
+    Capability.WRITE: Decision.ASK,
+    Capability.NETWORK: Decision.DENY,
+}
+
+
+class PathDeniedError(PermissionError):
+    """A path is outside the project or matches the sensitive list."""
+
+
+@dataclass(frozen=True)
+class Policy:
+    project_root: Path
+
+    def decide(self, capability: Capability, *, screen_armed: bool = False) -> Decision:
+        """The class-level decision. File-level checks happen in `resolve`."""
+        if capability is Capability.SCREEN:
+            return Decision.ALLOW if screen_armed else Decision.DENY
+        return _CLASS_DECISIONS.get(capability, Decision.DENY)
+
+    def resolve(self, path: str) -> Path:
+        """Turn a model-supplied path into a real path inside the project, or refuse.
+
+        Resolves symlinks and `..` first, so neither can escape the root, then checks every
+        component against the sensitive list.
+        """
+        root = self.project_root.resolve()
+        candidate = (root / path).resolve()
+        if not candidate.is_relative_to(root):
+            raise PathDeniedError(f"{path!r} is outside the project")
+        relative = PurePosixPath(candidate.relative_to(root).as_posix())
+        if is_sensitive(relative):
+            raise PathDeniedError(f"{path!r} may hold secrets; AURA never reads it")
+        return candidate
+
+
+def is_sensitive(relative: PurePosixPath) -> bool:
+    text = relative.as_posix().lower()
+    parts = [p.lower() for p in relative.parts]
+    for pattern in SENSITIVE_PATTERNS:
+        if "/" in pattern:
+            if text == pattern or text.startswith(pattern + "/"):
+                return True
+        elif any(fnmatch(part, pattern) for part in parts):
+            return True
+    return False

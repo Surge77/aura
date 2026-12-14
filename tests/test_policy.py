@@ -1,0 +1,95 @@
+"""The gate is the defence against injected requests, so its edges are tested hardest."""
+
+from pathlib import Path, PurePosixPath
+
+import pytest
+
+from aura.policy import Decision, PathDeniedError, Policy, is_sensitive
+from aura.tools.base import Capability
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Path:
+    root = tmp_path / "proj"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "app.py").write_text("print('hi')\n")
+    (root / ".env").write_text("GEMINI_API_KEY=abc\n")
+    (tmp_path / "outside.txt").write_text("not yours\n")
+    return root
+
+
+@pytest.mark.parametrize(
+    ("capability", "expected"),
+    [
+        (Capability.READ, Decision.ALLOW),
+        (Capability.EXECUTE, Decision.ASK),
+        (Capability.WRITE, Decision.ASK),
+        (Capability.NETWORK, Decision.DENY),
+        (Capability.SCREEN, Decision.DENY),
+    ],
+)
+def test_class_decisions(project: Path, capability: Capability, expected: Decision) -> None:
+    assert Policy(project).decide(capability) is expected
+
+
+def test_screen_needs_the_user_to_arm_it(project: Path) -> None:
+    assert Policy(project).decide(Capability.SCREEN, screen_armed=True) is Decision.ALLOW
+
+
+def test_resolves_a_normal_project_file(project: Path) -> None:
+    assert Policy(project).resolve("src/app.py") == (project / "src" / "app.py").resolve()
+
+
+@pytest.mark.parametrize("path", ["../outside.txt", "src/../../outside.txt", "/etc/passwd"])
+def test_paths_outside_the_project_are_denied(project: Path, path: str) -> None:
+    with pytest.raises(PathDeniedError, match="outside"):
+        Policy(project).resolve(path)
+
+
+def test_absolute_path_inside_is_fine_but_outside_is_not(project: Path, tmp_path: Path) -> None:
+    policy = Policy(project)
+    assert policy.resolve(str(project / "src" / "app.py")).name == "app.py"
+    with pytest.raises(PathDeniedError):
+        policy.resolve(str(tmp_path / "outside.txt"))
+
+
+@pytest.mark.parametrize("path", [".env", "./.env", "src/../.env", ".ENV", "config/.env.local"])
+def test_env_files_are_denied_however_they_are_spelled(project: Path, path: str) -> None:
+    with pytest.raises(PathDeniedError, match="secrets"):
+        Policy(project).resolve(path)
+
+
+def test_symlink_escaping_the_project_is_denied(project: Path, tmp_path: Path) -> None:
+    link = project / "escape"
+    try:
+        link.symlink_to(tmp_path / "outside.txt")
+    except OSError:
+        pytest.skip("creating symlinks needs Developer Mode or admin on Windows")
+    with pytest.raises(PathDeniedError, match="outside"):
+        Policy(project).resolve("escape")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "keys/server.pem",
+        "deploy/prod.key",
+        "home/.ssh/config",
+        ".aws/credentials",
+        "id_rsa",
+        "id_ed25519.pub",
+        ".git/config",
+        "secrets.yaml",
+        "credentials.json",
+        ".npmrc",
+    ],
+)
+def test_sensitive_paths(path: str) -> None:
+    assert is_sensitive(PurePosixPath(path))
+
+
+@pytest.mark.parametrize(
+    "path", ["src/app.py", "README.md", ".git/HEAD", "docs/environment.md", "keyboard.py"]
+)
+def test_ordinary_paths_are_not_sensitive(path: str) -> None:
+    assert not is_sensitive(PurePosixPath(path))
