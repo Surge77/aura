@@ -6,6 +6,7 @@ import pytest
 
 from aura.policy import Decision, PathDeniedError, Policy, is_sensitive
 from aura.tools.base import Capability
+from aura.tools.fs import ReadFile
 
 
 @pytest.fixture
@@ -123,14 +124,29 @@ def test_unresolvable_paths_are_denied_not_raised(project: Path) -> None:
         Policy(project).resolve("src/a\x00b.py")
 
 
-def test_symlink_loop_is_denied_not_raised(project: Path) -> None:
+def _make_loop(project: Path) -> None:
     loop = project / "loop"
     try:
         loop.symlink_to(loop)
     except OSError:
         pytest.skip("creating symlinks needs Developer Mode or admin on Windows")
-    with pytest.raises(PathDeniedError):
-        Policy(project).resolve("loop/x.py")
+
+
+def test_symlink_loop_neither_crashes_nor_escapes(project: Path) -> None:
+    # POSIX raises on a loop (turned into PathDeniedError); Windows resolves it to a path inside
+    # the project. Either is safe: what must never happen is an exception or an escape.
+    _make_loop(project)
+    try:
+        resolved = Policy(project).resolve("loop/x.py")
+    except PathDeniedError:
+        return
+    assert resolved.is_relative_to(project.resolve())
+
+
+async def test_reading_through_a_symlink_loop_returns_an_error(project: Path) -> None:
+    _make_loop(project)
+    result = await ReadFile(Policy(project)).run({"path": "loop/x.py"})
+    assert result.error
 
 
 @pytest.mark.parametrize("path", ["vendor/repo/.git/config", "a/b/c/.git/config"])
