@@ -20,6 +20,7 @@ dev = [
 # Only for the throwaway scripts in spikes/; promoted to runtime deps when M1 code needs them.
 spikes = [
     "google-genai==3.9.0",
+    "livekit==1.3.0",
     "numpy==2.5.5",
     "sounddevice==0.5.6",
 ]
