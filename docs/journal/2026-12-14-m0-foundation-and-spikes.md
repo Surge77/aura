@@ -39,6 +39,9 @@ each turn's prompt count includes the whole history (turn 2 billed 185–193 pro
 | `tool_call_cancellation` messages | 0 | 0 |
 
 An earlier run (result file overwritten by the final script) gave 413 ms, 612 ms and 554 ms.
+`spikes/common.py` now names every result file by mode and timestamp, so this cannot happen again;
+the review fix run is `c_tool_roundtrip.default.20261214T113618.json`, and spike C now waits for
+the recording turn to finish before reusing it.
 
 - The model does **not** speak while a NON_BLOCKING call is pending: it ends its turn right after
   the call and speaks once the result arrives.
@@ -50,9 +53,23 @@ An earlier run (result file overwritten by the final script) gave 413 ms, 612 ms
 ### Spike B: echo cancellation (synthetic only)
 
 WebRTC's audio processing module through `livekit.rtc` 1.3.0 loads and runs on Windows. With a
-simulated echo (the model's own 11.7 s of speech, delayed 60 ms, smeared, halved, plus noise):
-**22.3 dB** echo reduction; Gemini transcribes the raw microphone as "1 2 3 … 12" and the processed
-signal as nothing.
+simulated echo (the model's own ~11 s of counting, delayed 60 ms, smeared, halved, plus noise),
+three runs: **21.5 / 22.9 / 22.4 dB** echo reduction. Each transcription ends with a spoken
+sentinel question, so an empty answer can be told apart from a turn that never completed. The raw
+microphone transcribes as all twelve numbers; the processed signal, in a **completed**
+transcription, contains **no** number words, only the sentinel.
+
+**Correction (from the PR #1 review).** The first version of this spike reported "the processed
+signal transcribes as nothing", but it sent audio at 4x real time with no sentinel, and the server
+does not complete a turn for audio paced like that: even a clean question alone went unanswered.
+That result was inconclusive, not a pass, and its file was removed. Two more runs from
+intermediate script versions were discarded for the same reason. The three runs above use
+real-time pacing (the two earlier ones record the transcript before the sentinel instead of an
+`echo_words` list; same transcription path).
+
+Side finding for M1: **audio must be sent at real-time pace.** Faster-than-real-time audio was
+heard (transcribed) only when it was mixed with longer speech, and a short utterance alone never
+produced a turn.
 
 **Not yet done:** the live test. Headphones were plugged in, so the only microphone was the
 headset's. The live mode (`spikes/b_echo_cancel.py live --out 5 --in <laptop mic>`) needs the
