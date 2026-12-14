@@ -1,0 +1,29 @@
+{
+  "mode": "synthetic",
+  "devices": null,
+  "speech_seconds": 12.32,
+  "erle_db": 22.4,
+  "raw_mic": {
+    "status": "inconclusive_no_sentinel",
+    "heard": "one two three four five six seven eight nine 10 11 12",
+    "echo_words": [
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "10",
+      "11",
+      "12"
+    ]
+  },
+  "after_aec": {
+    "status": "complete",
+    "heard": "What color is a ripe banana?",
+    "echo_words": []
+  }
+}

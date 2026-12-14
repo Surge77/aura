@@ -1,0 +1,16 @@
+{
+  "mode": "synthetic",
+  "devices": null,
+  "speech_seconds": 12.04,
+  "erle_db": 21.5,
+  "raw_mic": {
+    "status": "inconclusive_no_sentinel",
+    "heard": "1 2 3 4 5 6 7 8 9 10 11 12",
+    "heard_before_sentinel": "1 2 3 4 5 6 7 8 9 10 11 12"
+  },
+  "after_aec": {
+    "status": "complete",
+    "heard": "What color is a ripe banana?",
+    "heard_before_sentinel": "what color is a ripe"
+  }
+}
