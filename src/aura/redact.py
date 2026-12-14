@@ -28,8 +28,9 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "assignment of a secret-named variable",
         re.compile(
-            r"(?im)^(\s*[\w.]*(?:secret|token|password|passwd|api[_-]?key|private[_-]?key)"
-            r"[\w.]*\s*[:=]\s*)([\"']?)[^\s\"'()\[\]{},]{8,}\2(?=\s*(?:#.*)?$)"
+            r"(?im)^(\s*(?:export\s+)?[\"']?[\w.-]*"
+            r"(?:secret|token|password|passwd|api[_-]?key|private[_-]?key)"
+            r"[\w.-]*[\"']?\s*[:=]\s*)([\"']?)[^\s\"'()\[\]{},]{8,}\2(?=\s*,?\s*(?:#.*)?$)"
         ),
     ),
 )

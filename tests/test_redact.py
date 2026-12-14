@@ -60,3 +60,18 @@ def test_ordinary_code_is_untouched(code: str) -> None:
     result = redact(code)
     assert result.text == code
     assert result.found == ()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '  "password": "hunter2hunter2",',
+        "export API_KEY=abcd1234efgh5678",
+        "client_secret: 'zyxwvutsrq987654'  # from the console",
+    ],
+)
+def test_json_export_and_commented_assignments_are_redacted(line: str) -> None:
+    result = redact(line)
+    assert REDACTED in result.text
+    for secret in ("hunter2hunter2", "abcd1234efgh5678", "zyxwvutsrq987654"):
+        assert secret not in result.text
