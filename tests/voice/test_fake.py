@@ -74,3 +74,14 @@ async def test_close_is_idempotent() -> None:
 
 def test_usage_total() -> None:
     assert Usage(prompt_tokens=185, response_tokens=123).total == 308
+
+
+async def test_reconnecting_before_reading_the_old_stream_keeps_new_events() -> None:
+    fake = FakeBackend()
+    await fake.connect()
+    fake.drop_connection()  # its close marker is never consumed
+    await fake.connect()
+    fake.emit(TurnComplete())
+    await fake.close()
+
+    assert [e async for e in fake.events()] == [TurnComplete()]

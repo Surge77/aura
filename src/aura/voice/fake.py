@@ -27,7 +27,11 @@ class NotConnectedError(RuntimeError):
     """The client used the session outside connect()..close()."""
 
 
-_CLOSED = object()
+@dataclass(frozen=True)
+class _Closed:
+    """End-of-stream marker, tagged with the connection it ends."""
+
+    connection: int
 
 
 class FakeBackend:
@@ -36,6 +40,7 @@ class FakeBackend:
         self.connects: list[str | None] = []
         self._queue: asyncio.Queue[object] = asyncio.Queue()
         self._open = False
+        self._connection = 0  # bumped on every connect
 
     # --- test controls -------------------------------------------------------------------
 
@@ -47,7 +52,7 @@ class FakeBackend:
     def drop_connection(self) -> None:
         """Simulate the server closing the socket: events() ends, sends start failing."""
         self._open = False
-        self._queue.put_nowait(_CLOSED)
+        self._queue.put_nowait(_Closed(self._connection))
 
     def sent_kinds(self) -> list[str]:
         return [s.kind for s in self.sent]
@@ -56,6 +61,7 @@ class FakeBackend:
 
     async def connect(self, resume_handle: str | None = None) -> None:
         self.connects.append(resume_handle)
+        self._connection += 1
         self._open = True
 
     def _require_open(self) -> None:
@@ -82,13 +88,17 @@ class FakeBackend:
         self.sent.append(Sent("tool_result", payload))
 
     async def events(self) -> AsyncIterator[VoiceEvent]:
+        """Events of the current connection. A stale close marker from an earlier connection
+        (dropped before its stream was read) is skipped rather than ending this stream."""
         while True:
             item = await self._queue.get()
-            if item is _CLOSED:
-                return
-            yield item  # type: ignore[misc]  # only VoiceEvents and _CLOSED are queued
+            if isinstance(item, _Closed):
+                if item.connection == self._connection:
+                    return
+                continue
+            yield item  # type: ignore[misc]  # only VoiceEvents and _Closed are queued
 
     async def close(self) -> None:
         if self._open:
             self._open = False
-            self._queue.put_nowait(_CLOSED)
+            self._queue.put_nowait(_Closed(self._connection))
