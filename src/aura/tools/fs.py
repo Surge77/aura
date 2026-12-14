@@ -14,6 +14,8 @@ from aura.redact import redact
 from aura.tools.base import Capability, ToolError, ToolResult
 
 MAX_READ_BYTES = 64_000
+# Read past the cut so a secret straddling it is still whole when redaction runs.
+REDACT_MARGIN_BYTES = 16_384
 MAX_LIST_ENTRIES = 300
 
 _PATH_ARG = {
@@ -87,14 +89,14 @@ class ReadFile:
             return ToolResult(f"{args.get('path')!r} is not a file", False, error=True)
         try:
             with target.open("rb") as handle:
-                raw = handle.read(MAX_READ_BYTES + 1)
+                raw = handle.read(MAX_READ_BYTES + REDACT_MARGIN_BYTES)
         except OSError as exc:
             return ToolResult(
                 f"cannot read {args.get('path')!r}: {exc.strerror}", False, error=True
             )
         if b"\x00" in raw[:4096]:
             return ToolResult(f"{args.get('path')!r} looks binary; not read", False, error=True)
-        text = raw[:MAX_READ_BYTES].decode("utf-8", errors="replace")
-        if len(raw) > MAX_READ_BYTES:
-            text += f"\n... (truncated at {MAX_READ_BYTES} bytes)"
-        return ToolResult(redact(text).text)
+        text = redact(raw.decode("utf-8", errors="replace")).text
+        if len(text) > MAX_READ_BYTES:
+            text = text[:MAX_READ_BYTES] + f"\n... (truncated at {MAX_READ_BYTES} characters)"
+        return ToolResult(text)

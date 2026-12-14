@@ -95,3 +95,17 @@ async def test_read_file_refuses_alternate_data_streams(project: Path) -> None:
     result = await ReadFile(Policy(project)).run({"path": "src/app.py:hidden"})
     assert result.error
     assert "plain file path" in result.output
+
+
+async def test_a_key_straddling_the_truncation_point_is_not_leaked(project: Path) -> None:
+    key = "AIza" + "Sy" + "Q" * 33
+    (project / "big.cfg").write_text("x" * (MAX_READ_BYTES - 20) + key + "\n" + "y" * 500)
+    result = await ReadFile(Policy(project)).run({"path": "big.cfg"})
+    assert "AIzaSy" not in result.output
+    assert "truncated" in result.output
+
+
+async def test_a_private_key_cut_off_by_the_file_end_is_redacted(project: Path) -> None:
+    (project / "key.txt").write_text("-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA")
+    result = await ReadFile(Policy(project)).run({"path": "key.txt"})
+    assert "MIIEow" not in result.output
