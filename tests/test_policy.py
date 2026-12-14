@@ -116,3 +116,27 @@ def test_windows_path_tricks_never_reach_a_secret(project: Path, path: str) -> N
     # If a trick resolves at all, it must not be the .env file under another name.
     assert resolved.name.lower() != ".env"
     assert ":" not in resolved.name
+
+
+def test_unresolvable_paths_are_denied_not_raised(project: Path) -> None:
+    with pytest.raises(PathDeniedError):
+        Policy(project).resolve("src/a\x00b.py")
+
+
+def test_symlink_loop_is_denied_not_raised(project: Path) -> None:
+    loop = project / "loop"
+    try:
+        loop.symlink_to(loop)
+    except OSError:
+        pytest.skip("creating symlinks needs Developer Mode or admin on Windows")
+    with pytest.raises(PathDeniedError):
+        Policy(project).resolve("loop/x.py")
+
+
+@pytest.mark.parametrize("path", ["vendor/repo/.git/config", "a/b/c/.git/config"])
+def test_nested_repository_config_is_sensitive(path: str) -> None:
+    assert is_sensitive(PurePosixPath(path))
+
+
+def test_nested_git_metadata_other_than_config_is_readable() -> None:
+    assert not is_sensitive(PurePosixPath("vendor/repo/.git/HEAD"))

@@ -75,8 +75,11 @@ class Policy:
         Resolves symlinks and `..` first, so neither can escape the root, then checks every
         component against the sensitive list.
         """
-        root = self.project_root.resolve()
-        candidate = (root / path).resolve()
+        try:
+            root = self.project_root.resolve()
+            candidate = (root / path).resolve()
+        except (OSError, RuntimeError, ValueError) as exc:  # loops, invalid names
+            raise PathDeniedError(f"{path!r} cannot be resolved") from exc
         if not candidate.is_relative_to(root):
             raise PathDeniedError(f"{path!r} is outside the project")
         relative = PurePosixPath(candidate.relative_to(root).as_posix())
@@ -95,7 +98,7 @@ def is_sensitive(relative: PurePosixPath) -> bool:
     parts = [p.lower() for p in relative.parts]
     for pattern in SENSITIVE_PATTERNS:
         if "/" in pattern:
-            if text == pattern or text.startswith(pattern + "/"):
+            if f"/{pattern}/" in f"/{text}/":  # the sequence at any depth
                 return True
         elif any(fnmatch(part, pattern) for part in parts):
             return True
