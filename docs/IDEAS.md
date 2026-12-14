@@ -1,0 +1,12 @@
+# Ideas parking lot
+
+Things worth doing that are **not** in v1.0.0. Adding one here is how an idea gets out of the
+current milestone. Each entry says why it waits.
+
+| Idea | Why it waits |
+|---|---|
+| Hold-to-talk (key down / key up) via a low-level keyboard hook | Toggle-to-talk via `RegisterHotKey` is enough to measure latency; a global keyboard hook is a bigger security surface. |
+| OpenAI Realtime as a second voice backend | The `VoiceBackend` protocol allows it; it costs about 5x more per token and adds no measurement v1 needs. |
+| VS Code extension that reports active file, selection and diagnostics | Better grounding than title parsing, but a second codebase in a second language. Revisit if the deictic hit rate is poor. |
+| UI Automation text from Windows Terminal | Electron and terminal accessibility support is uneven; screenshots cover it for now. |
+| Paid Gemini tier toggle | Needed before AURA ever sees anything private; v1 runs on the free tier with screen opt-in. |
