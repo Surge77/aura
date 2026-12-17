@@ -105,6 +105,10 @@ VoiceEvent = (
 )
 
 
+class NotConnectedError(RuntimeError):
+    """A send outside connect()..close(), or on a connection the server already closed."""
+
+
 class VoiceBackend(Protocol):
     """A live, bidirectional voice session."""
 
@@ -128,6 +132,11 @@ class VoiceBackend(Protocol):
         self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
     ) -> None:
         """Answer a tool call. `silent` tells the model the call ended without it speaking."""
+        ...
+
+    def set_compression_trigger(self, trigger_tokens: int) -> None:
+        """Compress context once history reaches this many tokens, from the next connect on
+        (ADR-0017 lowers it when the free-tier quota runs hot)."""
         ...
 
     def events(self) -> AsyncIterator[VoiceEvent]:

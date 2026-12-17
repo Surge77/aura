@@ -12,7 +12,9 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from aura.voice.base import VoiceEvent
+from aura.voice.base import NotConnectedError, VoiceEvent
+
+__all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 
 
 @dataclass(frozen=True)
@@ -21,10 +23,6 @@ class Sent:
 
     kind: str  # "audio" | "end_turn" | "text" | "tool_result"
     payload: Any = None
-
-
-class NotConnectedError(RuntimeError):
-    """The client used the session outside connect()..close()."""
 
 
 @dataclass(frozen=True)
@@ -38,6 +36,8 @@ class FakeBackend:
     def __init__(self) -> None:
         self.sent: list[Sent] = []
         self.connects: list[str | None] = []
+        self.compression_triggers: list[int] = []
+        self.fail_connects = 0  # the next N connect() calls raise ConnectionError
         self._queue: asyncio.Queue[object] = asyncio.Queue()
         self._open = False
         self._connection = 0  # bumped on every connect
@@ -61,6 +61,9 @@ class FakeBackend:
 
     async def connect(self, resume_handle: str | None = None) -> None:
         self.connects.append(resume_handle)
+        if self.fail_connects > 0:
+            self.fail_connects -= 1
+            raise ConnectionError("scripted connect failure")
         self._connection += 1
         self._open = True
 
@@ -86,6 +89,9 @@ class FakeBackend:
         self._require_open()
         payload = {"call_id": call_id, "name": name, "result": dict(result), "silent": silent}
         self.sent.append(Sent("tool_result", payload))
+
+    def set_compression_trigger(self, trigger_tokens: int) -> None:
+        self.compression_triggers.append(trigger_tokens)
 
     async def events(self) -> AsyncIterator[VoiceEvent]:
         """Events of the current connection. A stale close marker from an earlier connection
