@@ -120,7 +120,15 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 src/aura/
   cli.py                typer entry points: talk, bench, audit
   config.py             settings (env + aura.toml), validated at startup
-  session.py            orchestrator state machine (budget: 300 lines)
+  prompt.py             the system instruction sent on every connection
+  session/
+    orchestrator.py     turns and states, barge-in, quota decisions
+    link.py             warm connection: resumption, goAway, idle recycle, backoff
+    events.py           link states, settings and boundary events
+    buffer.py           input kept in order while no connection is ready
+    dispatch.py         tool calls through the gate; cancellation and SILENT results
+    untrusted.py        labels tool output as data
+    quota.py            tokens billed per sliding minute
   voice/
     base.py             VoiceBackend protocol + event types
     gemini_live.py      the only google-genai import
