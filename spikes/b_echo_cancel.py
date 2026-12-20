@@ -16,8 +16,8 @@ Both report echo return loss enhancement (ERLE, dB) and what Gemini Live transcr
 and the processed microphone signal. If the processed signal still transcribes as words, the model
 would interrupt itself.
 
-Run: uv run --group spikes python spikes/b_echo_cancel.py synthetic
-     uv run --group spikes python spikes/b_echo_cancel.py live --out 5 --in 1
+Run: uv run python spikes/b_echo_cancel.py synthetic
+     uv run python spikes/b_echo_cancel.py live --out 5 --in 1
 """
 
 from __future__ import annotations

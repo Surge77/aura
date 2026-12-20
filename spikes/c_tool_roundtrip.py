@@ -5,7 +5,7 @@ Phase 1: ask (by text) for something only a tool can answer. The tool is NON_BLO
 Phase 2: ask for the tool again, but never answer it. Instead stream speech in, as a user
 interrupting would, and record whether the server sends `interrupted` and `tool_call_cancellation`.
 
-Run: uv run --group spikes python spikes/c_tool_roundtrip.py
+Run: uv run python spikes/c_tool_roundtrip.py
 """
 
 from __future__ import annotations

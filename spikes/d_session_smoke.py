@@ -10,7 +10,7 @@ something only turn 1's context can answer.
 Turn 3 (audio): the model speaks a question; that audio is streamed back in real time and the
 turn ended locally with audio_stream_end, exercising send_audio and end_turn.
 
-Run: uv run --group spikes python spikes/d_session_smoke.py
+Run: uv run python spikes/d_session_smoke.py
 """
 
 from __future__ import annotations

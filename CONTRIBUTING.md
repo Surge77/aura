@@ -9,7 +9,7 @@ Windows 10 or 11, and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync                     # Python 3.12 + dev tools, from uv.lock
-uv sync --group spikes      # plus the libraries the M0 experiments use
+uv run aura talk            # in a project folder: Ctrl+Alt+A, then talk
 ```
 
 Set the Gemini key in your environment (never in a file inside the repo):
@@ -36,7 +36,9 @@ CI runs the same steps on Windows.
 - Every file under 300 lines. Split by responsibility before adding more.
 - New behaviour ships with tests. Tests never call the real Gemini API; they use the scripted fake
   backend.
-- Only `aura/platform/` calls Win32, and only `aura/voice/gemini_live.py` imports `google-genai`.
+- Only `aura/platform/` calls Win32. One module each imports `google-genai`
+  (`aura/voice/gemini_live.py`), `livekit` (`aura/audio/echo.py`) and `sounddevice`
+  (`aura/audio/devices.py`).
 - New dependency: check its license, maintenance and known vulnerabilities first, pin the exact
   version, and commit `uv.lock`.
 - Conventional commits with a scope, for example `feat(audio): flush playback on interruption`.

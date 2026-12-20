@@ -10,7 +10,14 @@ requires-python = ">=3.12,<3.13"
 # Each runtime dependency is audited (license, maintenance, advisories) before it is added.
 dependencies = [
     "google-genai==3.9.0", # Apache-2.0; the only importer is aura.voice.gemini_live (ADR-0002)
+    "livekit==1.3.0",      # Apache-2.0; WebRTC echo cancellation only (ADR-0004, aura.audio.echo)
+    "numpy==2.5.5",        # BSD-3-Clause
+    "onnxruntime==1.32.0", # MIT; runs the Silero voice detector (ADR-0013, aura.audio.vad)
+    "sounddevice==0.5.6",  # MIT; PortAudio streams (aura.audio.devices)
 ]
+
+[project.scripts]
+aura = "aura.cli:main"
 
 [dependency-groups]
 dev = [
@@ -19,12 +26,6 @@ dev = [
     "pytest-asyncio==1.5.0",
     "ruff==0.17.7",
 ]
-# Only for the throwaway scripts in spikes/; promoted to runtime deps when M1 code needs them.
-spikes = [
-    "livekit==1.3.0",
-    "numpy==2.5.5",
-    "sounddevice==0.5.6",
-]
 
 [build-system]
 requires = ["uv_build>=0.11.8,<0.12"]
@@ -32,6 +33,9 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev"]
+# livekit asks for these stubs, but their `google` package hides google.genai from pyright, and
+# nothing imports them at run time.
+override-dependencies = ["types-protobuf ; python_version < '0'"]
 
 [tool.ruff]
 line-length = 100
