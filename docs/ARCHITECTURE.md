@@ -123,7 +123,9 @@ src/aura/
   prompt.py             the system instruction sent on every connection
   session/
     orchestrator.py     turns and states, barge-in, quota decisions
+    ports.py            states, and the Speaker and Observer protocols
     link.py             warm connection: resumption, goAway, idle recycle, backoff
+    activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
     dispatch.py         tool calls through the gate; cancellation and SILENT results
