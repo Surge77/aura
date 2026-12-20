@@ -276,3 +276,25 @@ async def test_a_fresh_recycle_forgets_the_conversation(run: Run) -> None:
 
     assert run.fake.connects == [None, None]
     assert run.link.handle is None
+
+
+async def test_a_fresh_start_requested_while_connecting_is_not_lost() -> None:
+    class SlowBackend(FakeBackend):
+        async def connect(self, resume_handle: str | None = None) -> None:
+            await super().connect(resume_handle)
+            if len(self.connects) == 2:
+                link.recycle("outgrown", fresh=True)  # this connection is already resuming
+
+    fake = SlowBackend()
+    link = Link(fake, FAST)
+    link.start()
+    run = Run(link, fake)
+    await wait_until(lambda: link.state is LinkState.READY)
+    fake.emit(ResumptionHandle("h1", resumable=True))
+    await wait_until(lambda: link.handle == "h1")
+
+    fake.drop_connection()
+    await wait_until(lambda: len(run.of(Connected)) == 3)
+
+    assert fake.connects == [None, "h1", None]
+    await run.close()

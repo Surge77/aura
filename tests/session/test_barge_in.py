@@ -86,8 +86,8 @@ async def test_a_late_confirmation_does_not_reopen_a_finished_turn(rig: Rig) -> 
     rig.session.voice_onset()
     await rig.session.send_audio(b"\x00\x00")
     await rig.session.end_turn()  # "stop" is over before the server has said anything
-    rig.fake.emit(HeardText("stop"))
-    await wait_until(lambda: "flush" in rig.speaker.calls)
+    rig.fake.emit(HeardText("stop"), Interrupted())  # both confirmations, as one message has them
+    await wait_until(lambda: rig.speaker.calls.count("flush") == 2)
     assert rig.session.state is State.THINKING
 
     rig.fake.emit(AudioOut(b"\x02\x00"), TurnComplete())

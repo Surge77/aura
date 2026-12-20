@@ -200,6 +200,8 @@ class Session:
                 self._on_disconnect(reason)
             case Connected(generation=generation, resumed=resumed, reason=reason):
                 log.info("connected #%d (%s, resumed=%s)", generation, reason, resumed)
+                if not resumed:
+                    self._last_prompt_tokens = 0  # a new conversation has no history to bill
             case _:
                 pass
 
@@ -207,7 +209,8 @@ class Session:
         self._cancel_duck()
         self._speaker.flush()
         self._speaker.unduck()
-        finished = self._finished_early  # a late confirmation must not reopen a finished turn
+        # A late confirmation, or a second one, must not reopen a turn the user has finished.
+        finished = self._finished_early or self.state is State.THINKING
         self._new_turn()
         self._set(State.THINKING if finished else State.LISTENING)
 
@@ -238,8 +241,8 @@ class Session:
             self._observer.on_notice(
                 "This conversation outgrew the free-tier limit. Starting a new one; ask again."
             )
-            self._last_prompt_tokens = 0
             self.link.recycle("outgrown", fresh=True)
+            self.link.ensure_ready()
         elif self._refused:
             self._observer.on_notice(
                 f"Free-tier limit reached; ready again in {math.ceil(wait)} s."

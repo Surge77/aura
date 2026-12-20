@@ -173,6 +173,10 @@ class Link:
     async def _supervise(self) -> None:
         reason = "start"
         while True:
+            # Cleared before connecting, not after: a request made meanwhile (a fresh start, a new
+            # compression setting) came too late for this connection and needs the next one.
+            self._plan = None
+            self._plan_event.clear()
             if not await self._connect(reason):
                 self.state = LinkState.OFFLINE
                 self._queue.put_nowait(Disconnected("offline", self.busy))
@@ -199,7 +203,7 @@ class Link:
                 await self._backend.connect(handle)
                 if handle is None:
                     self.handle = None  # a new conversation; the old handle is not ours any more
-                self._fresh = False
+                    self._fresh = False
                 self.generation += 1
                 self._activity.connection_lost()  # nothing from the old connection carries over
                 self._last_input = self._clock()
@@ -233,8 +237,6 @@ class Link:
 
     async def _serve(self) -> str:
         """Run one connection until something wants a reconnect; return what did."""
-        self._plan = None
-        self._plan_event.clear()
         pump = asyncio.create_task(self._pump(), name="voice-pump")
         watchers = {
             asyncio.create_task(self._planned(), name="voice-planned"),

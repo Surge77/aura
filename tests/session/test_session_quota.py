@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from aura.session.events import LinkState
 from aura.session.ports import State
+from aura.session.quota import QuotaMeter
 from aura.voice.base import AudioOut, ResumptionHandle, Usage
 from helpers import wait_until
 from session_rig import Rig
@@ -64,3 +65,29 @@ async def test_a_conversation_over_the_limit_starts_again_instead_of_waiting(rig
     assert "Starting a new one" in rig.observer.notices[-1]
     await wait_until(lambda: len(rig.fake.connects) == 3)
     assert rig.fake.connects == [None, "h1", None]
+
+
+async def test_a_second_press_waits_for_the_new_conversation_too(rig: Rig) -> None:
+    rig.fake.emit(ResumptionHandle("h1", resumable=True), Usage(70_000, 0))
+    await wait_until(lambda: len(rig.fake.connects) == 2)
+    await wait_until(lambda: rig.session.link.state is LinkState.READY)
+
+    assert not rig.session.begin_turn()
+    assert not rig.session.begin_turn()  # still the old connection, with all its history
+
+    await wait_until(lambda: len(rig.fake.connects) == 3)
+    rig.session.quota = QuotaMeter()  # a minute later
+    await wait_until(rig.session.begin_turn)
+
+
+async def test_an_outgrown_conversation_starts_again_from_offline(rig: Rig) -> None:
+    rig.fake.emit(ResumptionHandle("h1", resumable=True), Usage(70_000, 0))
+    await wait_until(lambda: len(rig.fake.connects) == 2)
+    await wait_until(lambda: rig.session.link.state is LinkState.READY)
+    rig.fake.fail_connects = 2
+    rig.fake.drop_connection()
+    await wait_until(lambda: rig.session.link.state is LinkState.OFFLINE)
+
+    assert not rig.session.begin_turn()
+    await wait_until(lambda: rig.session.link.state is LinkState.READY)
+    assert rig.fake.connects[-1] is None
