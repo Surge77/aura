@@ -1,0 +1,85 @@
+"""The `aura` command."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import io
+import logging
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from aura.audio.devices import list_devices
+from aura.audio.echo import EchoMode
+from aura.platform.keys import HotkeySpec, parse_hotkey
+from aura.talk import SetupError, TalkOptions, talk
+
+DEFAULT_KEY = "Ctrl+Alt+A"
+
+
+def _folder(text: str) -> Path:
+    path = Path(text).resolve()
+    if not path.is_dir():
+        raise argparse.ArgumentTypeError(f"{text!r} is not a folder")
+    return path
+
+
+def _hotkey(text: str) -> HotkeySpec:
+    try:
+        return parse_hotkey(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="aura", description="A voice assistant for your project.")
+    parser.add_argument("-v", "--verbose", action="store_true", help="log what happens inside")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    talk_parser = commands.add_parser("talk", help="start a voice session")
+    talk_parser.add_argument(
+        "root", nargs="?", type=_folder, default=".", help="project folder (default: this one)"
+    )
+    talk_parser.add_argument(
+        "--key", type=_hotkey, default=DEFAULT_KEY, help=f"talk key (default: {DEFAULT_KEY})"
+    )
+    talk_parser.add_argument("--microphone", help="part of the device name (default: Windows')")
+    talk_parser.add_argument("--speaker", help="part of the device name (default: Windows')")
+    talk_parser.add_argument(
+        "--echo",
+        type=EchoMode,
+        choices=list(EchoMode),
+        help="how to ignore AURA's own voice (default: off on headphones, cancel on speakers)",
+    )
+    commands.add_parser("devices", help="list microphones and speakers")
+    return parser
+
+
+def _print_devices() -> None:
+    for title, is_input in (("Microphones", True), ("Speakers", False)):
+        print(title)
+        for device in list_devices():
+            if device.is_input is is_input:
+                print(f"  {'*' if device.is_default else ' '} {device.name}")
+    print("* Windows default")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    out: object = sys.stdout
+    if isinstance(out, io.TextIOWrapper):
+        out.reconfigure(errors="replace")  # captions can be in any language; some consoles cannot
+    args = build_parser().parse_args(argv)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.ERROR)
+    if args.command == "devices":
+        _print_devices()
+        return 0
+    options = TalkOptions(args.root, args.key, args.microphone, args.speaker, args.echo)
+    try:
+        asyncio.run(talk(options))
+    except KeyboardInterrupt:
+        return 0
+    except SetupError as exc:
+        print(f"aura: {exc}", file=sys.stderr)
+        return 1
+    return 0
