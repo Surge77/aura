@@ -9,7 +9,7 @@ import pytest
 
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings, LinkState
 from aura.session.link import Link
-from aura.voice.base import AudioOut, GoAway, ResumptionHandle, TurnComplete
+from aura.voice.base import AudioOut, GoAway, ResumptionHandle, SaidText, TurnComplete
 from aura.voice.fake import FakeBackend
 from helpers import wait_until
 
@@ -236,3 +236,43 @@ async def test_a_model_turn_ends_a_user_turn_that_never_sent_end_turn(run: Run) 
     await wait_until(lambda: run.of(TurnComplete) != [])
 
     assert not run.link.busy
+
+
+async def test_go_away_waits_for_an_answer_that_has_not_started(run: Run) -> None:
+    await run.link.send_text("what changed?")
+    run.fake.emit(GoAway(seconds_left=30))
+    await asyncio.sleep(0.05)
+    assert run.fake.connects == [None]  # nothing generated yet, but an answer is owed
+
+    run.fake.emit(AudioOut(b"\x01\x00"), TurnComplete())
+    await wait_until(lambda: len(run.fake.connects) == 2)
+
+
+async def test_a_turn_the_server_never_answers_does_not_block_reconnects() -> None:
+    settings = LinkSettings(backoff_s=(), poll_s=0.005, answer_wait_s=0.05)
+    run = await make_run(settings)
+    await wait_until(lambda: run.link.state is LinkState.READY)
+    await run.link.send_audio(b"\x00\x00")
+    await run.link.end_turn()  # a cough: the server has nothing to answer
+
+    run.link.recycle()
+    await wait_until(lambda: len(run.fake.connects) == 2)
+    await run.close()
+
+
+async def test_a_late_caption_does_not_make_the_link_busy(run: Run) -> None:
+    run.fake.emit(AudioOut(b"\x01\x00"), TurnComplete(), SaidText("the end."))
+    await wait_until(lambda: run.of(SaidText) != [])
+
+    assert not run.link.busy
+
+
+async def test_a_fresh_recycle_forgets_the_conversation(run: Run) -> None:
+    run.fake.emit(ResumptionHandle("h1", resumable=True))
+    await wait_until(lambda: run.link.handle == "h1")
+
+    run.link.recycle("outgrown", fresh=True)
+    await wait_until(lambda: len(run.of(Connected)) == 2)
+
+    assert run.fake.connects == [None, None]
+    assert run.link.handle is None

@@ -7,6 +7,7 @@ AURA can tighten compression early and refuse a turn the service would reject an
 
 from __future__ import annotations
 
+import math
 import time
 from collections import deque
 from collections.abc import Callable
@@ -51,7 +52,9 @@ class QuotaMeter:
         return self.used() + tokens <= self.limit
 
     def seconds_until_affordable(self, tokens: int) -> float:
-        """How long until `can_afford(tokens)`; 0.0 if it already is."""
+        """How long until `can_afford(tokens)`: 0.0 if it already is, `math.inf` if never."""
+        if tokens > self.limit:
+            return math.inf
         now = self._prune()
         excess = self.used() + tokens - self.limit
         if excess <= 0:
@@ -60,4 +63,4 @@ class QuotaMeter:
             excess -= spent
             if excess <= 0:
                 return max(0.0, at + self._window_s - now)
-        return self._window_s  # `tokens` alone exceeds the cap; wait out a whole window
+        raise AssertionError("unreachable: an empty window affords anything within the limit")

@@ -1,5 +1,7 @@
 """The quota meter decides when AURA refuses a turn, so its arithmetic has to be exact."""
 
+import math
+
 import pytest
 
 from aura.session.quota import QuotaMeter
@@ -66,10 +68,20 @@ def test_wait_is_until_enough_old_entries_expire() -> None:
     assert meter.seconds_until_affordable(900) == pytest.approx(50.0)
 
 
-def test_a_request_bigger_than_the_cap_waits_a_whole_window() -> None:
+def test_a_request_bigger_than_the_cap_is_never_affordable() -> None:
     meter = QuotaMeter(1000, clock=Clock())
 
-    assert meter.seconds_until_affordable(1500) == 60.0
+    assert meter.seconds_until_affordable(1001) == math.inf
+    assert meter.seconds_until_affordable(1000) == 0.0
+
+
+def test_a_request_of_exactly_the_cap_waits_for_an_empty_window() -> None:
+    clock = Clock()
+    meter = QuotaMeter(1000, clock=clock)
+    meter.record(1)
+    clock.now += 20
+
+    assert meter.seconds_until_affordable(1000) == pytest.approx(40.0)
 
 
 def test_limit_must_be_positive() -> None:

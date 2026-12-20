@@ -20,13 +20,13 @@ import math
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any
 
 from aura.policy import Policy
 from aura.session.dispatch import TOOL_TIMEOUT_S, ToolDispatcher
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings
 from aura.session.link import Link
+from aura.session.ports import Observer, QuietObserver, Speaker, State
 from aura.session.quota import FREE_TIER_TOKENS_PER_MINUTE, QuotaMeter
 from aura.tools.base import ToolRegistry
 from aura.voice.base import (
@@ -42,49 +42,6 @@ from aura.voice.base import (
 )
 
 log = logging.getLogger(__name__)
-
-
-class State(StrEnum):
-    IDLE = "idle"
-    LISTENING = "listening"
-    THINKING = "thinking"
-    SPEAKING = "speaking"
-
-
-class Speaker(Protocol):
-    """Playback of the model's 24 kHz speech (aura.audio, M1 part 3)."""
-
-    @property
-    def playing(self) -> bool: ...
-
-    def play(self, pcm: bytes) -> None: ...
-
-    def flush(self) -> None: ...
-
-    def duck(self) -> None: ...
-
-    def unduck(self) -> None: ...
-
-
-class Observer(Protocol):
-    """What a HUD or console shows."""
-
-    def on_state(self, state: State) -> None: ...
-
-    def on_caption(self, who: str, text: str) -> None: ...  # who: "user" | "aura"
-
-    def on_notice(self, text: str) -> None: ...
-
-
-class QuietObserver:
-    def on_state(self, state: State) -> None:
-        pass
-
-    def on_caption(self, who: str, text: str) -> None:
-        pass
-
-    def on_notice(self, text: str) -> None:
-        pass
 
 
 @dataclass(frozen=True)
@@ -123,6 +80,8 @@ class Session:
         self._last_prompt_tokens = 0
         self._pressure_applied = False
         self._muted = False  # drop the rest of a model turn the user cut off with the hotkey
+        self._refused = False  # the quota turned this user turn down: send none of it
+        self._finished_early = False  # the user stopped before their barge-in was confirmed
         self._duck_timer: asyncio.TimerHandle | None = None
         self._consumer: asyncio.Task[None] | None = None
 
@@ -144,27 +103,34 @@ class Session:
 
     def begin_turn(self) -> bool:
         """The talk key was pressed. False if the per-minute quota cannot cover another turn."""
-        if not self.quota.can_afford(self._last_prompt_tokens):
-            wait = math.ceil(self.quota.seconds_until_affordable(self._last_prompt_tokens))
-            self._observer.on_notice(f"Free-tier limit reached; ready again in {wait} s.")
-            return False
-        if self._speaker.playing:  # the key is an explicit interruption
+        # The key is an explicit interruption, so it silences AURA even when the quota says no.
+        self._cancel_duck()
+        if self._speaker.playing:
             self._speaker.flush()
-            self._muted = self.link.generating
+        self._speaker.unduck()
+        self._muted = self.link.generating  # even with nothing queued yet: more may be coming
         self._new_turn()
+        if not self._admit():
+            self._set(State.IDLE)
+            return False
         self.link.cold = False
         self.link.ensure_ready()
         self._set(State.LISTENING)
         return True
 
     async def send_audio(self, pcm: bytes) -> None:
-        await self.link.send_audio(pcm)
+        if not self._refused:
+            await self.link.send_audio(pcm)
 
     async def end_turn(self) -> None:
         """Local voice detection decided the user finished (ADR-0013)."""
-        await self.link.end_turn()
+        if self._refused:
+            return
         if self.state is State.LISTENING:
             self._set(State.THINKING)
+        else:
+            self._finished_early = True
+        await self.link.end_turn()
 
     async def ask(self, text: str) -> bool:
         """A whole user turn as text (the task suite, ADR-0009)."""
@@ -174,16 +140,23 @@ class Session:
         self._set(State.THINKING)
         return True
 
-    def voice_onset(self) -> None:
-        """The local detector heard the user start talking."""
+    def voice_onset(self) -> bool:
+        """The local detector heard the user start talking. False if this turn was refused.
+
+        Over playback the quota is not checked: letting the user stop AURA comes first.
+        """
         if self._speaker.playing:
+            self._refused = self._finished_early = False
             self._speaker.duck()  # maybe a cough: wait for the server to agree before flushing
             self._cancel_duck()
             loop = asyncio.get_running_loop()
             self._duck_timer = loop.call_later(self.settings.duck_hold_s, self._restore_volume)
-        else:
-            self._new_turn()
-            self._set(State.LISTENING)
+            return True
+        if not self._admit():
+            return False
+        self._new_turn()
+        self._set(State.LISTENING)
+        return True
 
     # --- the server's side -----------------------------------------------------------------
 
@@ -234,8 +207,9 @@ class Session:
         self._cancel_duck()
         self._speaker.flush()
         self._speaker.unduck()
+        finished = self._finished_early  # a late confirmation must not reopen a finished turn
         self._new_turn()
-        self._set(State.LISTENING)
+        self._set(State.THINKING if finished else State.LISTENING)
 
     def _on_usage(self, usage: Usage) -> None:
         self.quota.record(usage.total)
@@ -247,6 +221,7 @@ class Session:
             self.link.recycle("compression")  # applies from the next connection
 
     def _on_disconnect(self, reason: str) -> None:
+        self._muted = False  # the answer being dropped ended with its connection
         if reason == "offline":
             self._observer.on_notice("Cannot reach the voice service. Press the talk key to retry.")
         if self.state in (State.THINKING, State.SPEAKING):
@@ -255,7 +230,24 @@ class Session:
 
     # --- helpers ---------------------------------------------------------------------------
 
+    def _admit(self) -> bool:
+        """Can the per-minute quota cover another turn (ADR-0017)? If not, tell the user."""
+        wait = self.quota.seconds_until_affordable(self._last_prompt_tokens)
+        self._refused = wait > 0
+        if math.isinf(wait):  # waiting cannot help: the history alone is over the limit
+            self._observer.on_notice(
+                "This conversation outgrew the free-tier limit. Starting a new one; ask again."
+            )
+            self._last_prompt_tokens = 0
+            self.link.recycle("outgrown", fresh=True)
+        elif self._refused:
+            self._observer.on_notice(
+                f"Free-tier limit reached; ready again in {math.ceil(wait)} s."
+            )
+        return not self._refused
+
     def _new_turn(self) -> None:
+        self._finished_early = False
         abandoned = self.dispatcher.abandon_all()
         if abandoned:
             log.info("new turn: abandoned %d pending tool call(s)", abandoned)

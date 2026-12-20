@@ -48,3 +48,18 @@ def test_push_back_counts_toward_the_cap() -> None:
     buffer.add(Pending("audio", audio=b"\x01" * 2))
 
     assert buffer.dropped_audio_bytes == BYTES_PER_SECOND
+
+
+def test_push_back_trims_audio_that_arrived_during_the_failed_send() -> None:
+    buffer = InputBuffer(max_audio_s=1.0)
+    buffer.add(Pending("audio", audio=b"\x01" * BYTES_PER_SECOND))
+    sending = buffer.pop()
+    buffer.add(Pending("audio", audio=b"\x02" * BYTES_PER_SECOND))
+    buffer.add(Pending("end_turn"))
+
+    buffer.push_back(sending)
+
+    kept = drain(buffer)
+    assert [item.kind for item in kept] == ["audio", "end_turn"]
+    assert kept[0].audio[:1] == b"\x02"
+    assert buffer.dropped_audio_bytes == BYTES_PER_SECOND

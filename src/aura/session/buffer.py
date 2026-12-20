@@ -36,6 +36,9 @@ class InputBuffer:
     def add(self, item: Pending) -> None:
         self._items.append(item)
         self._audio_bytes += len(item.audio)
+        self._trim()
+
+    def _trim(self) -> None:
         while self._audio_bytes > self._max_audio_bytes:
             self._drop_oldest_audio()
 
@@ -56,3 +59,4 @@ class InputBuffer:
         """Return an item that failed to send to the front, so order is kept on the next try."""
         self._items.appendleft(item)
         self._audio_bytes += len(item.audio)
+        self._trim()  # more audio may have arrived while this item was being sent

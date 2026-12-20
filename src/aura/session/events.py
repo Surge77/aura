@@ -45,6 +45,7 @@ class LinkSettings:
     max_buffered_audio_s: float = 15.0
     backoff_s: tuple[float, ...] = (0.5, 1.0, 2.0, 4.0, 8.0)
     go_away_margin_s: float = 1.0  # reconnect this long before a goAway deadline at the latest
+    answer_wait_s: float = 10.0  # how long a finished user turn keeps the connection busy
     poll_s: float = 0.05
 
 

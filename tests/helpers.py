@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from aura.session.orchestrator import State
+from aura.session.ports import State
 from aura.tools.base import Capability, ToolResult
 
 
