@@ -9,7 +9,7 @@ Dependencies point down only. Nothing in a lower layer imports from a higher one
 
 ```
                          app shell
-            aura.cli (typer) · aura.app.tray · aura.app.hud
+            aura.cli, aura.talk · aura.app.tray · aura.app.hud
                               │
                     session orchestrator
        aura.session — state machine, reconnects, turns, interruptions
@@ -31,16 +31,16 @@ fakes.
 
 ```
 hotkey (Win32 thread) ──▶ session: idle → listening
-mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ 16 kHz PCM ─▶ voice.send_audio()
-                                                    └─▶ VAD: onset ─▶ duck playback (ADR-0015)
-                                                         end of speech ─▶ voice.end_turn()
-                                                         = send audio_stream_end (ADR-0013),
-                                                           and timestamp the last voiced frame
+mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms windows)
+                                     onset ─▶ new turn, or duck playback (ADR-0015);
+                                              send the last 0.3 s, then the speech (ADR-0019)
+                                     end of speech ─▶ voice.end_turn()
+                                              = send audio_stream_end (ADR-0013)
 server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
 server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
 server: interrupted ─▶ playback.flush(); pending tool calls cancelled
-server: turn_complete ─▶ session: speaking → listening
+server: turn_complete, and the last word played ─▶ session: speaking → idle
 ```
 
 ### Latency spans
@@ -118,13 +118,16 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/aura/
-  cli.py                typer entry points: talk, bench, audit
+  cli.py                the `aura` command: talk, devices (later: bench, audit)
+  talk.py               builds the real thing: devices, hotkey, session, Gemini
+  conversation.py       what the talk key means; one queue for keys and frames
   config.py             settings (env + aura.toml), validated at startup
   prompt.py             the system instruction sent on every connection
   session/
     orchestrator.py     turns and states, barge-in, quota decisions
     ports.py            states, and the Speaker and Observer protocols
     link.py             warm connection: resumption, goAway, idle recycle, backoff
+    ducking.py          volume down on a possible barge-in, back up if it was nothing
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
@@ -136,10 +139,12 @@ src/aura/
     gemini_live.py      the only google-genai import
     fake.py             scripted server events for tests
   audio/
-    devices.py          device selection, sample-rate conversion
-    aec.py              echo canceller wrapper + half-duplex fallback
-    playback.py         output queue, flush on interruption
-    vad.py              end-of-speech timing (Silero)
+    devices.py          device selection and streams; the only sounddevice import
+    echo.py             echo canceller, half-duplex fallback; the only livekit import
+    playback.py         output queue: duck, flush, and what the canceller must remove
+    vad.py              speech detector (Silero) and the onset / end-of-speech rules
+    ears.py             microphone frames in, the user's speech out to the session
+    models/             the vendored Silero model
   tools/
     base.py             Tool protocol, registry, capability classes
     fs.py, git.py       READ tools
@@ -152,7 +157,7 @@ src/aura/
     screen.py           on-demand capture (ported from snipline)
   audit.py              hash-chained append-only JSONL
   trace.py              latency spans, per-turn records
-  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py
+  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py
   app/                  tray.py, hud.py (M5)
   bench/                latency.py, deictic.py, injection.py, wake.py
 ```

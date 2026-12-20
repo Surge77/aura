@@ -22,3 +22,11 @@ All notable changes to this project are recorded here. The format follows
   two-stage barge-in. ADR-0018.
 - Spike D: the real session stack end to end against `gemini-4-live` (tool call, resumed
   connection, audio in).
+- `aura talk` and `aura devices`: the first version you can talk to. WASAPI audio, echo
+  cancellation on speakers with a half-duplex fallback, local voice detection, a global talk key,
+  and only speech sent to the service. ADR-0019, ADR-0020.
+- Spike E: the whole voice loop live in a simulated room.
+
+### Fixed
+
+- Twelve findings from the review of the session layer; see the journal for 2026-12-20.
