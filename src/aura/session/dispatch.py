@@ -35,9 +35,15 @@ class _Run:
     call: ToolCall
     generation: int
     task: asyncio.Task[None] | None = None
+    started: bool = False  # cancelling a task before its first step skips its cleanup
     abandoned: bool = False  # by AURA: answer SILENT
     withdrawn: bool = False  # by the server: do not answer
     sending: bool = False  # the result is on its way; cancelling now could cut a frame
+
+    def stop(self) -> None:
+        """Cancel the work in progress. A run that has not started sees its flags instead."""
+        if self.started and not self.sending and self.task is not None:
+            self.task.cancel()
 
 
 class ToolDispatcher:
@@ -78,8 +84,7 @@ class ToolDispatcher:
         runs = list(self._runs.values())
         for run in runs:
             run.abandoned = True
-            if run.task is not None and not run.sending:
-                run.task.cancel()
+            run.stop()
         return len(runs)
 
     def withdraw(self, call_ids: Iterable[str]) -> None:
@@ -88,21 +93,24 @@ class ToolDispatcher:
             run = self._runs.get(call_id)
             if run is not None and not run.sending:
                 run.withdrawn = True
-                if run.task is not None:
-                    run.task.cancel()
+                run.stop()
 
     async def aclose(self) -> None:
         self._closing = True
         tasks = [run.task for run in self._runs.values() if run.task is not None]
-        for task in tasks:
-            task.cancel()
+        for run in self._runs.values():
+            if run.started and run.task is not None:
+                run.task.cancel()  # even mid-send: the connection is going away
         await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _lifecycle(self, run: _Run) -> None:
         call = run.call
+        run.started = True
         try:
+            if self._closing or run.withdrawn:
+                return
             try:
-                result = await self._execute(call)
+                result = CANCELLED if run.abandoned else await self._execute(call)
             except asyncio.CancelledError:
                 if self._closing or run.withdrawn or not run.abandoned:
                     raise

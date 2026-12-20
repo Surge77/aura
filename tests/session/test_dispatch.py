@@ -226,3 +226,39 @@ async def test_close_cancels_without_answering(tmp_path: Path) -> None:
 
     assert sender.results == []
     assert dispatcher.pending == frozenset()
+
+
+async def test_abandoning_a_call_before_it_starts_still_answers_silently(tmp_path: Path) -> None:
+    tool = ScriptedTool()
+    dispatcher, sender = make(tmp_path, tool)
+
+    dispatcher.submit(ToolCall("c1", "probe"), generation=1)
+    dispatcher.abandon_all()  # ToolCall and Interrupted arrived together: no loop turn between
+    await finish(dispatcher)
+
+    assert tool.runs == []
+    assert sender.results == [(1, "c1", "probe", CANCELLED, True)]
+
+
+async def test_withdrawing_a_call_before_it_starts_leaves_nothing_behind(tmp_path: Path) -> None:
+    tool = ScriptedTool()
+    dispatcher, sender = make(tmp_path, tool)
+
+    dispatcher.submit(ToolCall("c1", "probe"), generation=1)
+    dispatcher.withdraw(["c1"])
+    await finish(dispatcher)
+
+    assert tool.runs == []
+    assert sender.results == []
+
+
+async def test_closing_before_a_call_starts_leaves_nothing_behind(tmp_path: Path) -> None:
+    tool = ScriptedTool()
+    dispatcher, sender = make(tmp_path, tool)
+
+    dispatcher.submit(ToolCall("c1", "probe"), generation=1)
+    await dispatcher.aclose()
+
+    assert tool.runs == []
+    assert sender.results == []
+    assert dispatcher.pending == frozenset()
