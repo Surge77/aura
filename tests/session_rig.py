@@ -26,6 +26,12 @@ class Rig:
     def results(self) -> list[dict[str, object]]:
         return [s.payload for s in self.fake.sent if s.kind == "tool_result"]
 
+    async def hear_out(self) -> None:
+        """The model's turn arrives in full and its speech plays to the end."""
+        await wait_until(lambda: self.speaker.playing and not self.session.link.generating)
+        self.speaker.drain()
+        self.session.playback_drained()
+
 
 async def make_rig(tmp_path: Path, **settings: float) -> Rig:
     fake, speaker, observer = FakeBackend(), RecordingSpeaker(), RecordingObserver()

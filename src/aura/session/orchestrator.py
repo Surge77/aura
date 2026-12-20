@@ -24,6 +24,7 @@ from typing import Any
 
 from aura.policy import Policy
 from aura.session.dispatch import TOOL_TIMEOUT_S, ToolDispatcher
+from aura.session.ducking import Ducker
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings
 from aura.session.link import Link
 from aura.session.ports import Observer, QuietObserver, Speaker, State
@@ -68,6 +69,7 @@ class Session:
     ) -> None:
         self.settings = settings or SessionSettings()
         self._speaker = speaker
+        self._ducker = Ducker(speaker, self.settings.duck_hold_s)
         self._observer = observer or QuietObserver()
         self.dispatcher = ToolDispatcher(
             registry, policy, self._deliver_result, timeout_s=self.settings.tool_timeout_s
@@ -82,7 +84,7 @@ class Session:
         self._muted = False  # drop the rest of a model turn the user cut off with the hotkey
         self._refused = False  # the quota turned this user turn down: send none of it
         self._finished_early = False  # the user stopped before their barge-in was confirmed
-        self._duck_timer: asyncio.TimerHandle | None = None
+        self._user_talking = False  # between the local detector's onset and end of speech
         self._consumer: asyncio.Task[None] | None = None
 
     async def start(self) -> None:
@@ -92,7 +94,7 @@ class Session:
             self._consumer = asyncio.create_task(self._consume(), name="session")
 
     async def close(self) -> None:
-        self._cancel_duck()
+        self._ducker.cancel()
         await self.dispatcher.aclose()
         await self.link.close()  # ends the event stream, so the consumer returns
         if self._consumer is not None:
@@ -103,19 +105,11 @@ class Session:
 
     def begin_turn(self) -> bool:
         """The talk key was pressed. False if the per-minute quota cannot cover another turn."""
-        # The key is an explicit interruption, so it silences AURA even when the quota says no.
-        self._cancel_duck()
-        if self._speaker.playing:
-            self._speaker.flush()
-        self._speaker.unduck()
-        self._muted = self.link.generating  # even with nothing queued yet: more may be coming
-        self._new_turn()
+        self._silence()  # the key is an interruption even when the quota says no
         if not self._admit():
             self._set(State.IDLE)
             return False
-        self.link.cold = False
-        self.link.ensure_ready()
-        self._set(State.LISTENING)
+        self._listen()
         return True
 
     async def send_audio(self, pcm: bytes) -> None:
@@ -124,6 +118,7 @@ class Session:
 
     async def end_turn(self) -> None:
         """Local voice detection decided the user finished (ADR-0013)."""
+        self._user_talking = False
         if self._refused:
             return
         if self.state is State.LISTENING:
@@ -140,22 +135,35 @@ class Session:
         self._set(State.THINKING)
         return True
 
+    def hush(self) -> None:
+        """Stop talking and listening, and drop whatever the last turn was still doing."""
+        self._silence()
+        self._set(State.IDLE)
+
+    @property
+    def busy(self) -> bool:
+        """Is anyone mid-turn, or an answer still expected?"""
+        return self.link.busy
+
+    def playback_drained(self) -> None:
+        """The speaker finished everything it had. Between chunks of one answer that is a gap."""
+        if self.state is State.SPEAKING and not self.link.generating:
+            self._set(self._at_rest())
+
     def voice_onset(self) -> bool:
         """The local detector heard the user start talking. False if this turn was refused.
 
         Over playback the quota is not checked: letting the user stop AURA comes first.
         """
-        if self._speaker.playing:
+        self._user_talking = True
+        if self._speaker.playing or self.state is State.SPEAKING:
             self._refused = self._finished_early = False
-            self._speaker.duck()  # maybe a cough: wait for the server to agree before flushing
-            self._cancel_duck()
-            loop = asyncio.get_running_loop()
-            self._duck_timer = loop.call_later(self.settings.duck_hold_s, self._restore_volume)
+            self._ducker.duck()  # maybe a cough: wait for the server to agree before flushing
             return True
         if not self._admit():
             return False
         self._new_turn()
-        self._set(State.LISTENING)
+        self._listen()
         return True
 
     # --- the server's side -----------------------------------------------------------------
@@ -172,6 +180,8 @@ class Session:
             case AudioOut(pcm=pcm):
                 if self._muted:
                     return
+                if self._user_talking and not self._ducker.active:
+                    self._ducker.duck()  # it answers half a sentence: the user went on talking
                 self._speaker.play(pcm)
                 if self.state is not State.LISTENING:
                     self._set(State.SPEAKING)
@@ -179,7 +189,7 @@ class Session:
                 self._observer.on_caption("aura", text)
             case HeardText(text=text):
                 self._observer.on_caption("user", text)
-                if self._duck_timer is not None:  # words, not a cough: the user has the floor
+                if self._ducker.active:  # words, not a cough: the user has the floor
                     self._yield_floor()
             case ToolCall():
                 self.dispatcher.submit(event, self.link.generation)
@@ -193,7 +203,7 @@ class Session:
             case TurnComplete():
                 self._muted = False
                 if self.state is not State.LISTENING:
-                    self._set(State.THINKING if self.dispatcher.pending else State.IDLE)
+                    self._set(self._at_rest())
             case Usage():
                 self._on_usage(event)
             case Disconnected(reason=reason):
@@ -206,9 +216,8 @@ class Session:
                 pass
 
     def _yield_floor(self) -> None:
-        self._cancel_duck()
         self._speaker.flush()
-        self._speaker.unduck()
+        self._ducker.restore()
         # A late confirmation, or a second one, must not reopen a turn the user has finished.
         finished = self._finished_early or self.state is State.THINKING
         self._new_turn()
@@ -233,6 +242,19 @@ class Session:
 
     # --- helpers ---------------------------------------------------------------------------
 
+    def _listen(self) -> None:
+        self.link.cold = False
+        self.link.ensure_ready()
+        self._set(State.LISTENING)
+
+    def _silence(self) -> None:
+        if self._speaker.playing:
+            self._speaker.flush()
+        self._ducker.restore()
+        self._user_talking = False
+        self._muted = self.link.generating  # even with nothing queued yet: more may be coming
+        self._new_turn()
+
     def _admit(self) -> bool:
         """Can the per-minute quota cover another turn (ADR-0017)? If not, tell the user."""
         wait = self.quota.seconds_until_affordable(self._last_prompt_tokens)
@@ -255,19 +277,16 @@ class Session:
         if abandoned:
             log.info("new turn: abandoned %d pending tool call(s)", abandoned)
 
+    def _at_rest(self) -> State:
+        """The state once the model's turn is over: what the user still hears or waits for."""
+        if self._speaker.playing:
+            return State.SPEAKING
+        return State.THINKING if self.dispatcher.pending else State.IDLE
+
     def _set(self, state: State) -> None:
         if state is not self.state:
             self.state = state
             self._observer.on_state(state)
-
-    def _restore_volume(self) -> None:
-        self._duck_timer = None
-        self._speaker.unduck()
-
-    def _cancel_duck(self) -> None:
-        if self._duck_timer is not None:
-            self._duck_timer.cancel()
-            self._duck_timer = None
 
     async def _deliver_result(
         self, generation: int, call_id: str, name: str, result: Mapping[str, Any], silent: bool

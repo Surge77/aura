@@ -91,7 +91,8 @@ async def test_a_late_confirmation_does_not_reopen_a_finished_turn(rig: Rig) -> 
     assert rig.session.state is State.THINKING
 
     rig.fake.emit(AudioOut(b"\x02\x00"), TurnComplete())
-    await wait_until(lambda: rig.session.state is State.IDLE)
+    await rig.hear_out()
+    assert rig.session.state is State.IDLE
 
 
 async def test_a_drop_after_the_key_does_not_mute_the_next_answer(rig: Rig) -> None:
@@ -104,7 +105,8 @@ async def test_a_drop_after_the_key_does_not_mute_the_next_answer(rig: Rig) -> N
 
     await rig.session.ask("again")
     rig.fake.emit(AudioOut(b"\x02\x00"), TurnComplete())
-    await wait_until(lambda: rig.session.state is State.IDLE)
+    await rig.hear_out()
+    assert rig.session.state is State.IDLE
 
     assert rig.speaker.played == [b"\x01\x00", b"\x02\x00"]
 
@@ -131,3 +133,59 @@ async def test_the_key_restores_a_ducked_volume(rig: Rig) -> None:
     rig.session.begin_turn()
 
     assert not rig.speaker.ducked
+
+
+async def test_aura_is_speaking_until_the_last_word_is_heard(rig: Rig) -> None:
+    await rig.session.ask("talk")
+    rig.fake.emit(AudioOut(b"\x01\x00"), TurnComplete())
+    await wait_until(lambda: rig.speaker.playing and not rig.session.link.generating)
+    assert rig.session.state is State.SPEAKING  # generated in full, still queued
+
+    rig.session.voice_onset()
+    assert rig.speaker.ducked  # so talking over the tail is a barge-in, not a new turn
+
+    rig.speaker.drain()
+    rig.session.playback_drained()
+    assert rig.session.state is State.IDLE
+
+
+async def test_a_gap_between_chunks_is_not_the_end_of_the_answer(rig: Rig) -> None:
+    await rig.session.ask("talk")
+    rig.fake.emit(AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing)
+
+    rig.speaker.drain()
+    rig.session.playback_drained()
+    assert rig.session.state is State.SPEAKING
+
+    rig.session.voice_onset()  # a cough in the gap must not count as a new turn
+    assert rig.speaker.ducked
+    assert rig.session.state is State.SPEAKING
+
+
+async def test_an_answer_to_half_a_sentence_starts_ducked(rig: Rig) -> None:
+    rig.session.voice_onset()
+    await rig.session.end_turn()  # a pause long enough to look like the end
+    rig.session.voice_onset()  # but the user goes on
+
+    rig.fake.emit(AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing)
+    assert rig.speaker.ducked
+
+    rig.fake.emit(Interrupted())
+    await wait_until(lambda: not rig.speaker.playing)
+    assert rig.session.state is State.LISTENING
+
+
+async def test_hush_drops_the_answer_and_the_tools(rig: Rig) -> None:
+    rig.tool.delay_s = 5
+    await rig.session.ask("check and tell me")
+    rig.fake.emit(ToolCall("c1", "probe"), AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing and rig.tool.runs != [])
+
+    rig.session.hush()
+    await wait_until(lambda: rig.results() != [])
+
+    assert rig.session.state is State.IDLE
+    assert not rig.speaker.playing
+    assert rig.results()[0]["silent"] is True
