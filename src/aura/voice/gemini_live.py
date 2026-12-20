@@ -122,6 +122,19 @@ def parse_duration(text: str | None) -> float:
     return float(match.group(1)) if match else 0.0
 
 
+def _turn_is_over(content: types.LiveServerContent) -> bool:
+    """The SDK's own completion rule: `interaction_status` decides when the server sends it.
+
+    The SDK's `receive()` keeps reading until IDLE, so reporting a bare `turn_complete` with work
+    still in progress would let the link recycle a connection whose answer is not finished.
+    gemini-4-live sent no status on 2026-12-20, so there `turn_complete` decides.
+    """
+    status = content.interaction_status
+    if status is None or status == types.InteractionStatus.INTERACTION_STATUS_UNSPECIFIED:
+        return bool(content.turn_complete)
+    return status == types.InteractionStatus.IDLE
+
+
 def translate(msg: types.LiveServerMessage) -> list[VoiceEvent]:
     """One server message as AURA events, in the order the session should handle them."""
     out: list[VoiceEvent] = []
@@ -139,7 +152,7 @@ def translate(msg: types.LiveServerMessage) -> list[VoiceEvent]:
             out.append(SaidText(content.output_transcription.text))
         if content.interrupted:
             out.append(Interrupted())
-        if content.turn_complete:
+        if _turn_is_over(content):
             out.append(TurnComplete())
     if msg.tool_call and msg.tool_call.function_calls:
         for call in msg.tool_call.function_calls:
