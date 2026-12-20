@@ -25,11 +25,12 @@ from common import MODEL, chunks, save, to_16k
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
-from aura.session.orchestrator import Session, State
+from aura.session.orchestrator import Session
+from aura.session.ports import State
 from aura.tools.base import ToolRegistry
 from aura.tools.fs import ListDir, ReadFile
 from aura.tools.git import GitStatus
-from aura.voice.base import Usage
+from aura.voice.base import TurnComplete, Usage
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,6 +99,7 @@ class Recording(GeminiLiveBackend):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.log: list[dict[str, Any]] = []
+        self.completed = 0  # turns the model finished, as opposed to turns that just stopped
 
     async def send_tool_result(self, call_id, name, result, *, silent=False):  # type: ignore[no-untyped-def]
         self.log.append(
@@ -123,6 +125,8 @@ class Recording(GeminiLiveBackend):
                 entry["args"] = dict(event.args)  # type: ignore[attr-defined]
             if type(event).__name__ != "AudioOut":
                 self.log.append(entry)
+            if isinstance(event, TurnComplete):
+                self.completed += 1
             yield event
 
 
@@ -134,15 +138,25 @@ async def wait_for(predicate: Any, within_s: float, what: str) -> None:
         await asyncio.sleep(0.02)
 
 
-async def answered(session: Session, speaker: Speaker, within_s: float = 45) -> None:
-    """Wait until the model spoke and is idle with no tool work left."""
-    await wait_for(
-        lambda: (
-            speaker.chunks > 0 and session.state is State.IDLE and not session.dispatcher.pending
-        ),
-        within_s,
-        "a spoken answer",
-    )
+async def answered(
+    session: Session, backend: Recording, speaker: Speaker, within_s: float = 45
+) -> None:
+    """Wait until the model spoke a whole answer. A connection lost on the way is a failure:
+    the session goes idle then too, with the answer cut short."""
+    generation, before = session.link.generation, backend.completed
+
+    def done() -> bool:
+        if session.link.generation != generation:
+            raise ConnectionError("the connection dropped before the answer was complete")
+        return (
+            speaker.chunks > 0
+            and backend.completed > before
+            and session.state is State.IDLE
+            and session.link.state is LinkState.READY
+            and not session.dispatcher.pending
+        )
+
+    await wait_for(done, within_s, "a spoken answer")
     await asyncio.sleep(1.0)  # late transcripts and usage
 
 
@@ -152,7 +166,7 @@ async def run(result: dict[str, Any]) -> None:
     for tool in (ListDir(policy), ReadFile(policy), GitStatus(policy)):
         registry.register(tool)
     backend = Recording(
-        registry.declarations(), LiveSettings(system_instruction=SYSTEM_INSTRUCTION)
+        registry.declarations(), LiveSettings(model=MODEL, system_instruction=SYSTEM_INSTRUCTION)
     )
     speaker, observer = Speaker(), Observer()
     session = Session(backend, registry, policy, speaker, observer=observer)
@@ -166,7 +180,7 @@ async def run(result: dict[str, Any]) -> None:
             "Which files are in the src/aura/tools folder of my project? "
             "Check with your list_dir tool, then answer in one sentence."
         )
-        await answered(session, speaker)
+        await answered(session, backend, speaker)
         _, first = speaker.take()
         said, _ = observer.take()
         result["turn1"] = {
@@ -176,16 +190,18 @@ async def run(result: dict[str, Any]) -> None:
         }
 
         # Turn 2: recycle (resume with the handle), then rely on turn 1's context.
-        handle_before = session.link.handle
+        handle_before, generation = session.link.handle, session.link.generation
         session.link.recycle()
         await wait_for(
-            lambda: session.link.generation == 2 and session.link.state is LinkState.READY,
+            lambda: session.link.generation > generation and session.link.state is LinkState.READY,
             30,
             "the resumed connection",
         )
+        if not session.link.attempts[-1].resumed:
+            raise ConnectionError("the new connection did not resume the conversation")
         speaker.chunks = 0
         await session.ask("Which folder did I just ask you about? Answer in five words or fewer.")
-        await answered(session, speaker)
+        await answered(session, backend, speaker)
         speaker.take()
         said, _ = observer.take()
         result["turn2"] = {"had_handle": handle_before is not None, "said": said}
@@ -193,7 +209,7 @@ async def run(result: dict[str, Any]) -> None:
         # Turn 3: real speech in, turn ended locally.
         speaker.chunks = 0
         await session.ask('Say exactly this and nothing else: "How many tools can you use?"')
-        await answered(session, speaker)
+        await answered(session, backend, speaker)
         question, _ = speaker.take()
         observer.take()
         speech = to_16k(question)
@@ -204,7 +220,7 @@ async def run(result: dict[str, Any]) -> None:
             await asyncio.sleep(0.02)  # real-time pacing, like a microphone
         ended_at = ms()
         await session.end_turn()
-        await answered(session, speaker)
+        await answered(session, backend, speaker)
         _, first = speaker.take()
         said, heard = observer.take()
         result["turn3"] = {
