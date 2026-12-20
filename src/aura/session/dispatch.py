@@ -149,9 +149,10 @@ class ToolDispatcher:
             return {"error": f"{call.name} failed unexpectedly."}
         # Tools redact their own output; this is the last line before it leaves the machine.
         text = redact(result.output).text
-        if result.error:
-            return {"error": text}
-        return label(tool.name, text) if result.untrusted else {"output": text}
+        answer = label(tool.name, text) if result.untrusted else {"output": text}
+        if result.error:  # an error message can quote a file or a program just as output can
+            answer["error"] = answer.pop("output")
+        return answer
 
 
 def _refusal(capability: Capability, decision: Decision) -> str:
