@@ -120,9 +120,7 @@ class AudioStreams:
             raise RuntimeError("the audio streams are already open")
         try:
             output = self._start(_sd.RawOutputStream, self._speaker, OUT_RATE, self._write)
-            self._start(
-                _sd.RawInputStream, self._microphone, IN_RATE, self._read, self._raw_microphone
-            )
+            self._open_microphone()
         except _sd.PortAudioError as exc:
             self.close()
             raise AudioDeviceError(
@@ -130,6 +128,15 @@ class AudioStreams:
                 "that they are plugged in and that Windows lets desktop apps use the microphone."
             ) from exc
         return float(output.latency)
+
+    def _open_microphone(self) -> None:
+        if self._raw_microphone:
+            try:
+                self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read, raw=True)
+                return
+            except _sd.PortAudioError:
+                log.warning("%s does not open raw; using its own effects", self._microphone.name)
+        self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read)
 
     def close(self) -> None:
         streams, self._streams = self._streams, []  # cleared first: these ends are ours

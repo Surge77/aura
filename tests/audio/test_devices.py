@@ -1,10 +1,22 @@
-"""Choosing devices is plain logic; opening them is checked by hand (no devices in CI)."""
+"""Choosing devices is plain logic; opening real ones is checked by hand (no devices in CI)."""
 
 from __future__ import annotations
 
-import pytest
+from types import SimpleNamespace
+from typing import Any
 
-from aura.audio.devices import AudioDeviceError, Device, choose, echo_mode, wasapi_settings
+import pytest
+import sounddevice  # pyright: ignore[reportMissingTypeStubs]
+
+from aura.audio import devices
+from aura.audio.devices import (
+    AudioDeviceError,
+    AudioStreams,
+    Device,
+    choose,
+    echo_mode,
+    wasapi_settings,
+)
 from aura.audio.echo import EchoMode
 
 HEADPHONE = Device(13, "Headphone (Realtek(R) Audio)", is_input=False, is_default=True)
@@ -58,3 +70,45 @@ def test_a_raw_stream_asks_portaudio_to_skip_the_devices_effects() -> None:
     assert wasapi_settings()._streaminfo.streamOption == 0
     for settings in (wasapi_settings(), wasapi_settings(raw=True)):
         assert settings._streaminfo.version == 1  # PortAudio refuses any other version
+
+
+class FakeStream:
+    def __init__(self, *, extra_settings: Any, refuse_raw: bool, **_: Any) -> None:
+        self.raw = extra_settings._streaminfo.streamOption == 1
+        if self.raw and refuse_raw:
+            raise sounddevice.PortAudioError("Incompatible host API specific stream info")
+        self.latency = 0.02
+
+    def start(self) -> None: ...
+
+    def close(self) -> None: ...
+
+
+@pytest.mark.parametrize("refuse_raw", [False, True])
+def test_a_microphone_that_will_not_open_raw_opens_with_its_effects(
+    monkeypatch: pytest.MonkeyPatch, refuse_raw: bool
+) -> None:
+    opened: list[FakeStream] = []
+
+    def stream(**kwargs: Any) -> FakeStream:
+        opened.append(FakeStream(refuse_raw=refuse_raw, **kwargs))
+        return opened[-1]
+
+    fake = SimpleNamespace(
+        RawOutputStream=stream,
+        RawInputStream=stream,
+        PortAudioError=sounddevice.PortAudioError,
+        WasapiSettings=sounddevice.WasapiSettings,
+    )
+    monkeypatch.setattr(devices, "_sd", fake)
+    streams = AudioStreams(
+        ARRAY,
+        SPEAKER,
+        render=bytes,
+        on_frame=lambda _: None,
+        on_lost=lambda: None,
+        raw_microphone=True,
+    )
+
+    assert streams.open() == 0.02
+    assert [s.raw for s in opened] == [False, not refuse_raw]

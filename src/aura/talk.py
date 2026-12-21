@@ -110,7 +110,14 @@ async def talk(options: TalkOptions) -> None:
         ears,
         console,
         lambda on_frame, on_lost: AudioStreams(
-            microphone, speaker, render=render, on_frame=on_frame, on_lost=on_lost
+            microphone,
+            speaker,
+            render=render,
+            on_frame=on_frame,
+            on_lost=on_lost,
+            # On speakers, AURA's canceller works on the raw signal: a laptop array's own echo
+            # canceller and noise gate in front of it made AURA hear itself (ADR-0022).
+            raw_microphone=echo is EchoMode.CANCEL,
         ),
     )
     hotkey = Hotkey(options.key, conversation.press)
