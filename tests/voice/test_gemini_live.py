@@ -1,0 +1,191 @@
+"""The Gemini adapter's configuration and socket handling, checked without opening a socket."""
+
+from __future__ import annotations
+
+import contextlib
+from collections.abc import AsyncGenerator, AsyncIterator
+from typing import Any
+
+import pytest
+from google.genai import errors, types
+from websockets.exceptions import ConnectionClosed
+
+from aura.voice.base import AudioOut, NotConnectedError, TurnComplete
+from aura.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
+from gemini_messages import audio_part, server
+
+DECLARATION = {
+    "name": "read_file",
+    "description": "Read a file.",
+    "parameters": {"type": "object", "properties": {"path": {"type": "string"}}},
+}
+
+
+# --- build_config ----------------------------------------------------------------------------
+
+
+def test_config_declares_non_blocking_tools_with_json_schema() -> None:
+    config = build_config(LiveSettings(), [DECLARATION], resume_handle=None, trigger_tokens=24_000)
+
+    dumped = config.model_dump(exclude_none=True, mode="json")
+    [fn] = dumped["tools"][0]["function_declarations"]
+    assert fn["name"] == "read_file"
+    assert fn["behavior"] == "NON_BLOCKING"
+    assert fn["parameters_json_schema"] == DECLARATION["parameters"]
+
+
+def test_config_always_enables_resumption_compression_and_transcripts() -> None:
+    config = build_config(
+        LiveSettings(system_instruction="Be brief."), [], resume_handle="h1", trigger_tokens=24_000
+    )
+
+    dumped = config.model_dump(exclude_none=True, mode="json")
+    assert "tools" not in dumped
+    assert config.session_resumption == types.SessionResumptionConfig(handle="h1")
+    assert config.context_window_compression is not None
+    assert config.context_window_compression.trigger_tokens == 24_000
+    window = config.context_window_compression.sliding_window
+    assert window is not None
+    assert window.target_tokens == 12_000
+    assert config.input_audio_transcription is not None
+    assert config.output_audio_transcription is not None
+    assert dumped["system_instruction"] == "Be brief."
+
+
+def test_a_lowered_trigger_keeps_the_target_below_it() -> None:
+    config = build_config(LiveSettings(), [], resume_handle=None, trigger_tokens=8_000)
+
+    assert config.context_window_compression is not None
+    window = config.context_window_compression.sliding_window
+    assert window is not None
+    assert window.target_tokens == 4_000
+
+
+# --- the backend over a stub session ---------------------------------------------------------
+
+
+class StubSession:
+    """Behaves like the SDK: receive() stops after each turn, a closed socket raises APIError."""
+
+    def __init__(self, messages: list[types.LiveServerMessage]) -> None:
+        self.messages = messages
+        self.calls: list[tuple[str, Any]] = []
+        self.closed_socket = False
+
+    async def send_realtime_input(
+        self, *, audio: types.Blob | None = None, audio_stream_end: bool | None = None
+    ) -> None:
+        if self.closed_socket:
+            raise ConnectionClosed(None, None)
+        self.calls.append(("realtime", audio if audio is not None else audio_stream_end))
+
+    async def send_client_content(self, *, turns: types.Content, turn_complete: bool) -> None:
+        self.calls.append(("content", (turns, turn_complete)))
+
+    async def send_tool_response(self, *, function_responses: list[types.FunctionResponse]) -> None:
+        self.calls.append(("tool", function_responses))
+
+    async def receive(self) -> AsyncIterator[types.LiveServerMessage]:
+        while self.messages:
+            msg = self.messages.pop(0)
+            yield msg
+            if msg.server_content and msg.server_content.turn_complete:
+                return
+        raise errors.APIError(1000, {"error": {"message": "closed"}})
+
+
+class Connector:
+    def __init__(self, session: StubSession) -> None:
+        self.session = session
+        self.configs: list[tuple[str, types.LiveConnectConfig]] = []
+        self.exits = 0
+
+    @contextlib.asynccontextmanager
+    async def __call__(
+        self, model: str, config: types.LiveConnectConfig
+    ) -> AsyncGenerator[LiveSession]:
+        self.configs.append((model, config))
+        try:
+            yield self.session
+        finally:
+            self.exits += 1
+
+
+def backend(messages: list[types.LiveServerMessage] | None = None) -> tuple[Any, Connector]:
+    connector = Connector(StubSession(messages or []))
+    return GeminiLiveBackend([DECLARATION], connector=connector), connector
+
+
+async def test_connect_passes_the_model_and_the_resume_handle() -> None:
+    live, connector = backend()
+    live.set_compression_trigger(10_000)
+    await live.connect(resume_handle="h9")
+
+    [(model, config)] = connector.configs
+    assert model == "gemini-4-live"
+    assert config.session_resumption == types.SessionResumptionConfig(handle="h9")
+    assert config.context_window_compression is not None
+    assert config.context_window_compression.trigger_tokens == 10_000
+
+
+async def test_sends_map_to_the_sdk() -> None:
+    live, connector = backend()
+    await live.connect()
+
+    await live.send_audio(b"\x00\x00")
+    await live.end_turn()
+    await live.send_text("hello")
+    await live.send_tool_result("c1", "read_file", {"output": "x"})
+    await live.send_tool_result("c2", "read_file", {"error": "gone"}, silent=True)
+
+    calls = connector.session.calls
+    assert calls[0] == ("realtime", types.Blob(data=b"\x00\x00", mime_type="audio/pcm;rate=16000"))
+    assert calls[1] == ("realtime", True)
+    turns, complete = calls[2][1]
+    assert turns.parts[0].text == "hello"
+    assert complete is True
+    [answered] = calls[3][1]
+    assert (answered.id, answered.response) == ("c1", {"output": "x"})
+    assert answered.scheduling == types.FunctionResponseScheduling.WHEN_IDLE
+    assert calls[4][1][0].scheduling == types.FunctionResponseScheduling.SILENT
+
+
+async def test_events_span_turns_and_end_when_the_socket_closes() -> None:
+    live, _ = backend(
+        [server(turn_complete=True), server(model_turn=types.Content(parts=[audio_part(b"\x01")]))]
+    )
+    await live.connect()
+
+    assert [e async for e in live.events()] == [TurnComplete(), AudioOut(b"\x01")]
+
+
+async def test_using_it_before_connect_or_after_close_fails() -> None:
+    live, connector = backend()
+    with pytest.raises(NotConnectedError):
+        await live.send_text("early")
+
+    await live.connect()
+    await live.close()
+    await live.close()
+
+    assert connector.exits == 1
+    with pytest.raises(NotConnectedError):
+        await live.end_turn()
+
+
+async def test_a_socket_the_server_closed_reads_as_not_connected() -> None:
+    live, connector = backend()
+    await live.connect()
+    connector.session.closed_socket = True
+
+    with pytest.raises(NotConnectedError, match="server closed"):
+        await live.send_audio(b"\x00\x00")
+
+
+async def test_reconnecting_closes_the_previous_connection() -> None:
+    live, connector = backend()
+    await live.connect()
+    await live.connect(resume_handle="h1")
+
+    assert connector.exits == 1
+    assert len(connector.configs) == 2

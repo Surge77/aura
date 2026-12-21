@@ -23,3 +23,4 @@ by editing history.
 | [0015](0015-duck-locally-flush-on-server.md) | Duck on local voice onset, flush on server `interrupted` | accepted |
 | [0016](0016-aura-owns-tool-call-lifecycle.md) | AURA cancels stale tool runs itself | accepted |
 | [0017](0017-compression-sized-for-free-tier.md) | Compression triggered early, sized to the free tier | accepted |
+| [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | accepted |

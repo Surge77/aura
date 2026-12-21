@@ -1,0 +1,274 @@
+{
+  "model": "gemini-4-live",
+  "turn1": {
+    "said": "The `src/aura/tools` folder contains an initialization file, a cache directory, and several Python modules including base, fs, and git.",
+    "first_audio_ms": 1680.9,
+    "sent": [
+      [
+        "call_6667915931663235448",
+        false
+      ]
+    ]
+  },
+  "turn2": {
+    "had_handle": true,
+    "said": "The src aura tools folder."
+  },
+  "turn3": {
+    "speech_s": 1.96,
+    "heard": "How many tools can you use?",
+    "said": "I have three tools available to check project status, list directory contents, and read file contents.",
+    "end_turn_to_first_audio_ms": 411.8
+  },
+  "connects": [
+    {
+      "reason": "start",
+      "resumed": false,
+      "ms": 937.0,
+      "ok": true
+    },
+    {
+      "reason": "request",
+      "resumed": true,
+      "ms": 891.0,
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "ms": 934.7,
+      "kind": "ResumptionHandle"
+    },
+    {
+      "ms": 1247.3,
+      "kind": "ToolCall",
+      "name": "list_dir",
+      "args": {
+        "path": "src/aura/tools"
+      }
+    },
+    {
+      "ms": 1259.6,
+      "kind": "tool_result",
+      "name": "list_dir",
+      "silent": false,
+      "keys": [
+        "note",
+        "output"
+      ],
+      "labelled": true,
+      "error": null
+    },
+    {
+      "ms": 1265.4,
+      "kind": "TurnComplete"
+    },
+    {
+      "ms": 1265.4,
+      "kind": "Usage",
+      "total": 2868
+    },
+    {
+      "ms": 1680.9,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 1949.5,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 2445.4,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 3453.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 4485.0,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 5467.5,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 6505.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 7459.0,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 8459.8,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 9579.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 11525.7,
+      "kind": "TurnComplete"
+    },
+    {
+      "ms": 11525.7,
+      "kind": "Usage",
+      "total": 3782
+    },
+    {
+      "ms": 13522.1,
+      "kind": "ResumptionHandle"
+    },
+    {
+      "ms": 13981.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 14192.6,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 14953.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 17346.3,
+      "kind": "TurnComplete"
+    },
+    {
+      "ms": 17346.3,
+      "kind": "Usage",
+      "total": 4009
+    },
+    {
+      "ms": 18853.4,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 19014.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 19834.8,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 20847.2,
+      "kind": "TurnComplete"
+    },
+    {
+      "ms": 20847.2,
+      "kind": "Usage",
+      "total": 4117
+    },
+    {
+      "ms": 24959.2,
+      "kind": "HeardText"
+    },
+    {
+      "ms": 25252.1,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 25389.2,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 26048.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 27041.3,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 28055.1,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 29255.6,
+      "kind": "SaidText"
+    },
+    {
+      "ms": 31505.4,
+      "kind": "TurnComplete"
+    },
+    {
+      "ms": 31505.4,
+      "kind": "Usage",
+      "total": 4625
+    }
+  ],
+  "states": [
+    {
+      "ms": 933.7,
+      "state": "listening"
+    },
+    {
+      "ms": 934.3,
+      "state": "thinking"
+    },
+    {
+      "ms": 1265.5,
+      "state": "idle"
+    },
+    {
+      "ms": 1680.9,
+      "state": "speaking"
+    },
+    {
+      "ms": 11525.7,
+      "state": "idle"
+    },
+    {
+      "ms": 13521.8,
+      "state": "listening"
+    },
+    {
+      "ms": 13522.0,
+      "state": "thinking"
+    },
+    {
+      "ms": 13981.4,
+      "state": "speaking"
+    },
+    {
+      "ms": 17346.3,
+      "state": "idle"
+    },
+    {
+      "ms": 18387.5,
+      "state": "listening"
+    },
+    {
+      "ms": 18388.0,
+      "state": "thinking"
+    },
+    {
+      "ms": 18853.4,
+      "state": "speaking"
+    },
+    {
+      "ms": 20847.2,
+      "state": "idle"
+    },
+    {
+      "ms": 21874.7,
+      "state": "listening"
+    },
+    {
+      "ms": 24840.7,
+      "state": "thinking"
+    },
+    {
+      "ms": 25252.2,
+      "state": "speaking"
+    },
+    {
+      "ms": 31505.4,
+      "state": "idle"
+    }
+  ]
+}
