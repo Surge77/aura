@@ -40,7 +40,7 @@ override-dependencies = ["types-protobuf ; python_version < '0'"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "bench"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "ASYNC", "S"]
@@ -49,15 +49,16 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "spikes/**" = ["S101", "T201"]
+"bench/**" = ["T201"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "bench"]
 exclude = ["spikes", ".venv"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
 venv = ".venv"
-extraPaths = ["tests"]
+extraPaths = ["tests", "bench"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
