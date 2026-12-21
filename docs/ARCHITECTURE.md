@@ -45,18 +45,21 @@ server: turn_complete, and the last word played ─▶ session: speaking → idl
 
 ### Latency spans
 
-Every turn emits one trace record with these timestamps (monotonic clock):
+`aura talk --trace FILE` and the bench write one JSON line per event (`aura.trace`), marked by
+wrappers around the backend, the observer, the detector's side of the session and the speaker's
+render callback. `aura latency FILE` (`aura.latency`) turns them into these spans
+([ADR-0021](adr/0021-how-latency-is-measured.md)):
 
 | Span | From | To |
 |---|---|---|
-| `user_speech` | first voiced frame (VAD) | last voiced frame (VAD) |
-| `server_first_byte` | last voiced frame | first audio chunk received |
-| `playback_start` | first audio chunk received | first sample written to the output device |
-| **`perceived`** | **last voiced frame** | **first sample played** |
-| `barge_in_stop` | user voice onset during playback | output silenced |
+| `to_first_audio` | last voiced sample | first audio chunk received |
+| **`to_first_sound`** | **last voiced sample** | **first block handed to the speaker** |
+| `barge_in_to_silent` | user voice onset during playback | AURA leaves the speaking state (flush) |
 
-`perceived` is the headline number, because it is what the user feels. The server's own
-end-of-turn detection is not used for it: that would measure the model's view, not the user's.
+`to_first_sound` is the headline number, because it is what the user waits through (the device's
+own output latency, about 25 ms, comes on top). The last voiced sample is known in the bench; in a
+live run it is estimated as the detector's end of turn minus its 0.4 s of silence. A trace holds
+times, states and tool names, never words.
 
 ## Threads and the event loop
 
@@ -118,7 +121,7 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/aura/
-  cli.py                the `aura` command: talk, devices (later: bench, audit)
+  cli.py                the `aura` command: talk, devices, latency (later: audit)
   talk.py               builds the real thing: devices, hotkey, session, Gemini
   conversation.py       what the talk key means; one queue for keys and frames
   config.py             settings (env + aura.toml), validated at startup
@@ -156,8 +159,11 @@ src/aura/
     window.py           foreground window, process, VS Code title parsing
     screen.py           on-demand capture (ported from snipline)
   audit.py              hash-chained append-only JSONL
-  trace.py              latency spans, per-turn records
+  trace.py              timing events as JSON lines, from wrappers around the seams
+  latency.py            per-turn and barge-in spans, percentiles
   platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py
   app/                  tray.py, hud.py (M5)
-  bench/                latency.py, deictic.py, injection.py, wake.py
 ```
+
+`bench/` (beside `src/`, not in the package): `latency.py` with its simulated `room.py` and
+`make_utterances.py`; later `deictic.py`, `injection.py` and `wake.py`.

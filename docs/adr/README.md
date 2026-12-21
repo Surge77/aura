@@ -26,3 +26,4 @@ by editing history.
 | [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | accepted |
 | [0019](0019-only-speech-leaves-the-machine.md) | Send only speech; end turns after 0.4 s of silence | accepted |
 | [0020](0020-what-the-talk-key-does.md) | One key opens, finishes, interrupts and closes | accepted |
+| [0021](0021-how-latency-is-measured.md) | Latency from the true end of speech; traces hold no words | accepted |
