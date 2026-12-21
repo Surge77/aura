@@ -8,7 +8,7 @@ speech.
 Measures: connect time, text-in -> first audio, end of user audio -> first audio, transcripts,
 token usage, and any quota or protocol errors.
 
-Run: uv run --group spikes python spikes/a_live_roundtrip.py
+Run: uv run python spikes/a_live_roundtrip.py
 """
 
 from __future__ import annotations

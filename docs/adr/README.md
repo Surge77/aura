@@ -24,3 +24,5 @@ by editing history.
 | [0016](0016-aura-owns-tool-call-lifecycle.md) | AURA cancels stale tool runs itself | accepted |
 | [0017](0017-compression-sized-for-free-tier.md) | Compression triggered early, sized to the free tier | accepted |
 | [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | accepted |
+| [0019](0019-only-speech-leaves-the-machine.md) | Send only speech; end turns after 0.4 s of silence | accepted |
+| [0020](0020-what-the-talk-key-does.md) | One key opens, finishes, interrupts and closes | accepted |

@@ -14,7 +14,7 @@ from session_rig import Rig, make_rig
 async def test_a_text_turn_goes_through_every_state(rig: Rig) -> None:
     assert await rig.session.ask("hello")
     rig.fake.emit(AudioOut(b"\x01\x00"), SaidText("Hi."), TurnComplete())
-    await wait_until(lambda: rig.session.state is State.IDLE)
+    await rig.hear_out()
 
     assert rig.fake.sent_kinds() == ["text"]
     assert rig.observer.states == [State.LISTENING, State.THINKING, State.SPEAKING, State.IDLE]
@@ -78,3 +78,16 @@ async def test_user_words_are_captioned(rig: Rig) -> None:
     await wait_until(lambda: rig.observer.captions != [])
 
     assert rig.observer.captions == [("user", "what changed?")]
+
+
+async def test_speaking_revives_an_offline_link_like_the_key_does(rig: Rig) -> None:
+    rig.fake.fail_connects = 2
+    rig.fake.drop_connection()
+    await wait_until(lambda: rig.session.link.state is LinkState.OFFLINE)
+
+    rig.session.voice_onset()
+    await rig.session.send_audio(b"\x00\x00")
+    await rig.session.end_turn()
+    await wait_until(lambda: rig.session.link.state is LinkState.READY)
+
+    assert rig.fake.sent_kinds() == ["audio", "end_turn"]  # nothing said meanwhile was lost

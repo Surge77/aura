@@ -1,0 +1,62 @@
+{
+  "model": "gemini-4-live",
+  "echo": "off",
+  "question": {
+    "said": "The session module has seen updates to both its link and orchestrator files, indicating recent modifications to how sessions are connected and managed.",
+    "heard": "What changed in the session module?",
+    "last_word_to_end_turn_ms": 441.9,
+    "last_word_to_audio_received_ms": 1338.2,
+    "last_word_to_first_sound_ms": 1360.5,
+    "tools": [
+      "git_status"
+    ],
+    "self_interruptions": 0,
+    "false_onsets": 5
+  },
+  "barge_in": {
+    "by": "voice",
+    "user_onset_to_ducked_ms": -739.6,
+    "user_onset_to_silent_ms": 327.2,
+    "interrupted_ms": 326.8,
+    "transcript_ms": null
+  },
+  "states": [
+    {
+      "ms": 842.2,
+      "state": "listening"
+    },
+    {
+      "ms": 3768.9,
+      "state": "thinking"
+    },
+    {
+      "ms": 4665.4,
+      "state": "speaking"
+    },
+    {
+      "ms": 12977.5,
+      "state": "idle"
+    },
+    {
+      "ms": 13078.7,
+      "state": "listening"
+    },
+    {
+      "ms": 15219.1,
+      "state": "thinking"
+    },
+    {
+      "ms": 15697.7,
+      "state": "speaking"
+    },
+    {
+      "ms": 17085.4,
+      "state": "listening"
+    },
+    {
+      "ms": 17085.7,
+      "state": "idle"
+    }
+  ],
+  "dropped_frames": 0
+}

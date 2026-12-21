@@ -98,7 +98,8 @@ class Link:
 
     @property
     def busy(self) -> bool:
-        return self._activity.busy or self._external_busy()
+        waiting = len(self.buffer) > 0 and self.state is not LinkState.OFFLINE
+        return waiting or self._activity.busy or self._external_busy()
 
     async def events(self) -> AsyncIterator[LinkEvent]:
         """Server events across every connection, with a marker at each boundary."""
