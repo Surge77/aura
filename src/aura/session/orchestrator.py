@@ -281,7 +281,8 @@ class Session:
         """The state once the model's turn is over: what the user still hears or waits for."""
         if self._speaker.playing:
             return State.SPEAKING
-        return State.THINKING if self.dispatcher.pending else State.IDLE
+        owed = self.dispatcher.pending or self.link.activity.owed
+        return State.THINKING if owed else State.IDLE
 
     def _set(self, state: State) -> None:
         if state is not self.state:

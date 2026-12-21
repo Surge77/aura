@@ -91,3 +91,34 @@ async def test_speaking_revives_an_offline_link_like_the_key_does(rig: Rig) -> N
     await wait_until(lambda: rig.session.link.state is LinkState.READY)
 
     assert rig.fake.sent_kinds() == ["audio", "end_turn"]  # nothing said meanwhile was lost
+
+
+async def test_an_answer_after_a_tool_result_is_still_owed_when_its_turn_completes(
+    rig: Rig,
+) -> None:
+    # Live order (bench trace, 2026-12-21): call, result sent, then the call's turn_complete.
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe"))
+    await wait_until(lambda: rig.results() != [])
+    rig.fake.emit(TurnComplete())
+    await wait_until(lambda: not rig.session.link.generating)
+
+    assert rig.session.state is State.THINKING
+    assert rig.session.busy
+
+    rig.fake.emit(AudioOut(b"\x01\x00"), TurnComplete())
+    await rig.hear_out()
+    assert rig.session.state is State.IDLE
+    assert not rig.session.busy
+
+
+async def test_an_answer_is_owed_when_the_tools_turn_completes_before_the_result(
+    rig: Rig,
+) -> None:
+    rig.tool.delay_s = 0.05
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe"), TurnComplete())
+    await wait_until(lambda: rig.results() != [])
+    await wait_until(lambda: rig.session.state is State.THINKING)
+
+    assert rig.session.busy

@@ -21,11 +21,16 @@ class TurnActivity:
         self.generating = False
         self._user_talking = False
         self._answer_due: float | None = None  # an answer is owed, until then at the latest
+        self._called_tool = False  # this model turn asked for a tool: its answer comes later
+
+    @property
+    def owed(self) -> bool:
+        """The server has something to answer and has not started, or not finished, yet."""
+        return self._answer_due is not None and self._clock() < self._answer_due
 
     @property
     def busy(self) -> bool:
-        owed = self._answer_due is not None and self._clock() < self._answer_due
-        return self.generating or self._user_talking or owed
+        return self.generating or self._user_talking or self.owed
 
     def user_talks(self) -> None:
         self._user_talking = True
@@ -42,16 +47,19 @@ class TurnActivity:
         # turn_complete would leave the connection looking busy for good.
         if isinstance(event, AudioOut | ToolCall):
             self.generating = True
+            self._called_tool = self._called_tool or isinstance(event, ToolCall)
         elif isinstance(event, TurnComplete):
-            if self.generating:  # else it closes an interrupted turn, and the answer is still owed
+            # Not after a tool call: the spoken answer follows the result, in a turn of its own.
+            # Not after nothing: that closes an interrupted turn, and the answer is still owed.
+            if self.generating and not self._called_tool:
                 self._answer_due = None
-            self.generating = False
+            self.generating = self._called_tool = False
             # The model answered, so the user's turn is over even if no end_turn was sent.
             self._user_talking = False
         elif isinstance(event, Interrupted):
-            self.generating = False
+            self.generating = self._called_tool = False
 
     def connection_lost(self) -> None:
         """The model's side is gone with the connection; the user may well still be talking."""
-        self.generating = False
+        self.generating = self._called_tool = False
         self._answer_due = None
