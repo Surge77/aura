@@ -12,8 +12,10 @@ from pathlib import Path
 
 from aura.audio.devices import list_devices
 from aura.audio.echo import EchoMode
+from aura.latency import describe, summary
 from aura.platform.keys import HotkeySpec, parse_hotkey
 from aura.talk import SetupError, TalkOptions, talk
+from aura.trace import read_trace
 
 DEFAULT_KEY = "Ctrl+Alt+A"
 
@@ -52,7 +54,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=list(EchoMode),
         help="how to ignore AURA's own voice (default: off on headphones, cancel on speakers)",
     )
+    talk_parser.add_argument(
+        "--trace", type=Path, help="write a latency trace (timings only, no words) to this file"
+    )
     commands.add_parser("devices", help="list microphones and speakers")
+    latency_parser = commands.add_parser("latency", help="latency numbers from a trace")
+    latency_parser.add_argument("trace", type=Path, help="a file written by aura talk --trace")
     return parser
 
 
@@ -65,6 +72,16 @@ def _print_devices() -> None:
     print("* Windows default")
 
 
+def _print_latency(path: Path) -> int:
+    try:
+        records = read_trace(path)
+    except (OSError, ValueError) as exc:  # json.JSONDecodeError is a ValueError
+        print(f"aura: cannot read {path}: {exc}", file=sys.stderr)
+        return 1
+    print(describe(summary(records)))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     out: object = sys.stdout
     if isinstance(out, io.TextIOWrapper):
@@ -74,7 +91,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "devices":
         _print_devices()
         return 0
-    options = TalkOptions(args.root, args.key, args.microphone, args.speaker, args.echo)
+    if args.command == "latency":
+        return _print_latency(args.trace)
+    options = TalkOptions(args.root, args.key, args.microphone, args.speaker, args.echo, args.trace)
     try:
         asyncio.run(talk(options))
     except KeyboardInterrupt:

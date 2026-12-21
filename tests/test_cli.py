@@ -50,3 +50,35 @@ def test_talk_without_a_key_says_so(
 
     assert main(["talk"]) == 1
     assert "Set GEMINI_API_KEY" in capsys.readouterr().err
+
+
+def test_talk_takes_a_trace_file(tmp_path: Path) -> None:
+    args = build_parser().parse_args(["talk", "--trace", str(tmp_path / "t.jsonl")])
+
+    assert args.trace == tmp_path / "t.jsonl"
+
+
+def test_latency_prints_numbers_from_a_trace(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "t.jsonl"
+    path.write_text(
+        '{"ms": 0, "event": "end_turn"}\n{"ms": 700, "event": "first_audio"}\n', encoding="utf-8"
+    )
+
+    assert main(["latency", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "turns 1 (unanswered 0)" in out
+    assert "p50=   1100" in out
+
+
+@pytest.mark.parametrize("content", [None, "not json\n"])
+def test_latency_explains_an_unreadable_trace(
+    tmp_path: Path, content: str | None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "t.jsonl"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+
+    assert main(["latency", str(path)]) == 1
+    assert "cannot read" in capsys.readouterr().err
