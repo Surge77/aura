@@ -153,8 +153,8 @@ class Session:
         Over playback the quota is not checked: letting the user stop AURA comes first.
         """
         self._user_talking = True
-        if self._speaker.playing or self.state is State.SPEAKING:
-            self._ducker.duck()  # maybe echo or a cough: wait for the detector to confirm
+        if self._speaker.playing or self.state in (State.SPEAKING, State.THINKING):
+            self._ducker.duck()  # maybe echo, a cough, the room: wait for the detector to confirm
             return Onset.OVER_AURA
         if not self._admit():
             return Onset.REFUSED
@@ -163,9 +163,9 @@ class Session:
         return Onset.TURN
 
     def confirm_barge_in(self) -> None:
-        """The speech over AURA is the user's: they have the floor."""
-        self._refused = False
+        """The user's: they take the floor, and the answer still streaming in is dropped."""
         self._yield_floor()
+        self._refused, self._muted = False, self.link.generating  # until interrupted or complete
 
     def dismiss_barge_in(self) -> None:
         """It was not the user: AURA carries on at full volume."""
@@ -223,8 +223,8 @@ class Session:
         self._speaker.flush()
         self._ducker.restore()
         # The server's `interrupted` follows a confirmed barge-in: it must not reopen a turn the
-        # user has finished since.
-        finished = self.state is State.THINKING
+        # user has finished since. A barge-in confirmed while AURA was thinking is still talking.
+        finished = self.state is State.THINKING and not self._user_talking
         self._new_turn()
         self._set(State.THINKING if finished else State.LISTENING)
 

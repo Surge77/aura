@@ -78,14 +78,20 @@ class Listener:
         return None
 
 
-async def speak(session: Any, audio: bytes) -> None:
+async def speak(session: Any, audio: bytes, burst_s: float = 0.0) -> None:
+    """Real time, as a microphone would; `burst_s` of it at once, as AURA sends held speech."""
     await session.send_realtime_input(activity_start=types.ActivityStart())
+    burst = int(burst_s * 16_000) * 2
     for i in range(0, len(audio), CHUNK):
         await session.send_realtime_input(
             audio=types.Blob(data=audio[i : i + CHUNK], mime_type="audio/pcm;rate=16000")
         )
-        await asyncio.sleep(0.02)  # real time, as a microphone would
+        if i >= burst:
+            await asyncio.sleep(0.02)
     await session.send_realtime_input(activity_end=types.ActivityEnd())
+
+
+BURST_S = 0.0
 
 
 async def trial(question: int, cut: int, mode: str) -> dict[str, Any]:
@@ -108,7 +114,7 @@ async def trial(question: int, cut: int, mode: str) -> dict[str, Any]:
             cut_at = ear.ms()
             before = [e for e in ear.since(ended) if e[0] < cut_at]
             done_before_cut = any(e[1] == "turn_complete" for e in before)
-            await speak(session, pcm(cut))
+            await speak(session, pcm(cut), BURST_S)
             cut_end = ear.ms()
             interrupted = next((e[0] for e in ear.since(cut_at) if e[1] == "interrupted"), None)
             answer = await ear.wait_for("audio", cut_end, 15)
@@ -119,6 +125,7 @@ async def trial(question: int, cut: int, mode: str) -> dict[str, Any]:
             task.cancel()
     return {
         "mode": mode,
+        "burst_s": BURST_S,
         "question": question,
         "cut": cut,
         "answer_ms": round(first - ended, 1) if first else None,
@@ -145,4 +152,7 @@ async def main(trials: int) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, default=3)
-    asyncio.run(main(parser.parse_args().trials))
+    parser.add_argument("--burst", type=float, default=0.0, help="seconds of a cut sent at once")
+    args = parser.parse_args()
+    BURST_S = args.burst
+    asyncio.run(main(args.trials))

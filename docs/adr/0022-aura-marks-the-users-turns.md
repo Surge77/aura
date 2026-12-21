@@ -30,14 +30,18 @@ ms after `activity_start`) or had finished its turn and the client was still pla
   audio chunk of a turn is preceded by `activity_start`, and the local detector's end of speech
   sends `activity_end` (instead of `audio_stream_end`). `activity_start` cuts off any answer in
   progress (`START_OF_ACTIVITY_INTERRUPTS`).
-- **Over AURA's voice, speech is held until the detector confirms it is the user's**, and nothing
-  reaches the server before that. The onset still ducks playback at once (ADR-0015, stage one).
+- **While AURA has the floor (speaking, or an answer owed), speech is held until the detector
+  confirms it is the user's**, and nothing reaches the server before that: a sound in the room
+  must not cut off an answer being prepared either. The onset still ducks playback at once (ADR-0015, stage one).
   Confirmation (`BargeInRule`), measured from the start of speech:
   - after **0.25 s**, if at least **-8 dB** of the microphone's energy survived echo cancellation
     (users kept -1 to -6 dB; echo residue -10 to -23 dB), so a short "stop" works; or
   - after **0.6 s** of speech whatever the canceller did (the longest stray was under 0.5 s).
 - **A confirmed barge-in hands over the floor at once**: playback is flushed, pending tool calls
-  are abandoned (ADR-0018), the held speech and the pre-roll are sent.
+  are abandoned (ADR-0018), the held speech and the pre-roll are sent, and the rest of the answer
+  still streaming in is dropped until the server's `interrupted` or `turn_complete`, as after the
+  talk key. (The first out-loud run of this design played it at full volume for 0.5-1.1 s, over
+  the user: the server transcribed 1 interruption of 10 in full.)
 - **An onset that ends unconfirmed is dismissed**: the volume comes back and nothing is sent. The
   1.5 s duck hold stays only as a backstop.
 - The server's `interrupted` still flushes (for example after the talk key), but no longer
