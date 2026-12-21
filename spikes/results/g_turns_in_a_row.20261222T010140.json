@@ -1,0 +1,107 @@
+{
+  "gap_s": 1.0,
+  "tail_s": 0.0,
+  "unanswered": 13,
+  "turns": [
+    {
+      "n": 1,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 2,
+      "heard": true,
+      "answer_ms": 103
+    },
+    {
+      "n": 3,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 4,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 5,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 6,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 7,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 8,
+      "heard": true,
+      "answer_ms": 227
+    },
+    {
+      "n": 9,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 10,
+      "heard": true,
+      "answer_ms": 98
+    },
+    {
+      "n": 11,
+      "heard": true,
+      "answer_ms": 101
+    },
+    {
+      "n": 12,
+      "heard": true,
+      "answer_ms": 93
+    },
+    {
+      "n": 13,
+      "heard": true,
+      "answer_ms": 95
+    },
+    {
+      "n": 14,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 15,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 16,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 17,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 18,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 19,
+      "heard": true,
+      "answer_ms": null
+    },
+    {
+      "n": 20,
+      "heard": true,
+      "answer_ms": 99
+    }
+  ]
+}
