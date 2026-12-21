@@ -7,6 +7,8 @@ user stops talking. Then AURA is interrupted by voice a few times, to time how f
 
 Rebuild the recordings first: uv run python bench/make_utterances.py
 Run: uv run python bench/latency.py [--speakers] [--count 50] [--barge-ins 10]
+With --real, the laptop's own speaker and microphone array replace the simulated room: the
+questions are played out loud (`mouth.py`). Keep the room quiet.
 
 Writes bench/results/latency.<room>.<time>.json and the trace next to it (timings only).
 """
@@ -26,6 +28,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
+from aura.audio.devices import AudioStreams, choose, list_devices
 from aura.audio.ears import Ears
 from aura.audio.echo import EchoMode, make_cleaner
 from aura.audio.playback import Playback
@@ -40,6 +43,7 @@ from aura.session.ports import QuietObserver, State
 from aura.talk import read_only_tools
 from aura.trace import Record, SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from aura.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
+from mouth import Mouth
 from room import Room, trimmed
 
 HERE = Path(__file__).parent
@@ -47,6 +51,7 @@ ROOT = HERE.parent
 RESULTS = HERE / "results"
 FRESH_EVERY = 10  # a new conversation every N questions keeps the prompt, and the quota, small
 ANSWER_TIMEOUT_S = 45.0
+REAL_MICROPHONE, REAL_SPEAKER = "Array", "Speaker"  # the laptop's own
 
 
 def load_utterances(count: int) -> list[npt.NDArray[np.int16]]:
@@ -70,7 +75,7 @@ async def until(predicate: Callable[[], bool], seconds: float) -> bool:
 
 
 class Bench:
-    def __init__(self, speakers: bool, trace: Trace) -> None:
+    def __init__(self, speakers: bool, trace: Trace, real: bool) -> None:
         self.trace = trace
         loop = asyncio.get_running_loop()
         policy = Policy(ROOT)
@@ -90,14 +95,39 @@ class Bench:
         echo = EchoMode.CANCEL if speakers else EchoMode.OFF
         ears = Ears(TracedTurns(self.session, trace), make_cleaner(echo, self.playback), Silero())
         watch = SoundWatch(self.playback.render, trace)
-        rooms: list[Room] = []
+        rooms: list[Room | Mouth] = []
 
-        def streams(on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> Room:
-            rooms.append(Room(watch, on_frame, speakers=speakers, on_said=self._said))
+        def streams(on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> Room | Mouth:
+            if not rooms:
+                rooms.append(
+                    self._mouth(watch, on_frame, on_lost)
+                    if real
+                    else Room(watch, on_frame, speakers=speakers, on_said=self._said)
+                )
             return rooms[0]
 
         self.talk = Conversation(self.session, self.playback, ears, observer, streams)
         self.room = rooms[0]
+
+    def _mouth(
+        self,
+        render: Callable[[int], bytes],
+        on_frame: Callable[[bytes], None],
+        on_lost: Callable[[], None],
+    ) -> Mouth:
+        devices = list_devices()
+        microphone = choose(devices, is_input=True, wanted=REAL_MICROPHONE)
+        speaker = choose(devices, is_input=False, wanted=REAL_SPEAKER)
+        print(f"real devices: {microphone.name} / {speaker.name}", flush=True)
+        streams = AudioStreams(  # raw: the mic's own echo canceller would delete the questions
+            microphone,
+            speaker,
+            render=render,
+            on_frame=on_frame,
+            on_lost=on_lost,
+            raw_microphone=True,
+        )
+        return Mouth(streams, speaker, on_said=self._said)
 
     def _said(self) -> None:  # the room's thread
         self.trace.mark("speech_end")
@@ -173,7 +203,7 @@ def turn_numbers(records: list[Record]) -> dict[str, Any]:
 
 async def run(args: argparse.Namespace, trace: Trace, result: dict[str, Any]) -> None:
     speech = load_utterances(max(args.count, args.barge_ins + 1))
-    bench = Bench(args.speakers, trace)
+    bench = Bench(args.speakers or args.real, trace, args.real)
     task = asyncio.create_task(bench.talk.run())
     await bench.session.start()
     try:
@@ -207,18 +237,19 @@ async def run(args: argparse.Namespace, trace: Trace, result: dict[str, Any]) ->
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--speakers", action="store_true", help="AURA's voice reaches the mic")
+    parser.add_argument("--real", action="store_true", help="the laptop's speaker and mic array")
     parser.add_argument("--count", type=int, default=50)
     parser.add_argument("--barge-ins", type=int, default=10)
     args = parser.parse_args()
-    room = "speakers" if args.speakers else "headphones"
+    room = "real-speakers" if args.real else "speakers" if args.speakers else "headphones"
     stamp = time.strftime("%Y%m%dT%H%M%S")
     RESULTS.mkdir(exist_ok=True)
     trace_path = RESULTS / f"latency.{room}.{stamp}.trace.jsonl"
     trace = Trace(trace_path)
     result: dict[str, Any] = {
         "model": MODEL,
-        "room": f"simulated, {room}",
-        "echo": "cancel" if args.speakers else "off",
+        "room": "laptop speaker and mic array, out loud" if args.real else f"simulated, {room}",
+        "echo": "cancel" if args.speakers or args.real else "off",
         "speech": "Windows voices (bench/make_utterances.py)",
         "first_sound_excludes": "the device's output latency",
         "trace": trace_path.name,

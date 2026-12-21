@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from aura.audio.devices import AudioDeviceError, Device, choose, echo_mode
+from aura.audio.devices import AudioDeviceError, Device, choose, echo_mode, wasapi_settings
 from aura.audio.echo import EchoMode
 
 HEADPHONE = Device(13, "Headphone (Realtek(R) Audio)", is_input=False, is_default=True)
@@ -51,3 +51,10 @@ def test_an_unclear_choice_lists_the_options(
 )
 def test_echo_handling_follows_the_output(name: str, mode: EchoMode) -> None:
     assert echo_mode(Device(1, name, is_input=False, is_default=True)) is mode
+
+
+def test_a_raw_stream_asks_portaudio_to_skip_the_devices_effects() -> None:
+    assert wasapi_settings(raw=True)._streaminfo.streamOption == 1
+    assert wasapi_settings()._streaminfo.streamOption == 0
+    for settings in (wasapi_settings(), wasapi_settings(raw=True)):
+        assert settings._streaminfo.version == 1  # PortAudio refuses any other version
