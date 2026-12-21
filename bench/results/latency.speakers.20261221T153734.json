@@ -1,0 +1,404 @@
+{
+  "model": "gemini-4-live",
+  "room": "simulated, speakers",
+  "echo": "cancel",
+  "speech": "Windows voices (bench/make_utterances.py)",
+  "first_sound_excludes": "the device's output latency",
+  "trace": "latency.speakers.20261221T153734.trace.jsonl",
+  "per_turn": [
+    {
+      "to_first_audio_ms": 1450.8,
+      "to_first_sound_ms": 1549.7,
+      "tools": [
+        "git_status"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1131.8,
+      "to_first_sound_ms": 1180.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1395.3,
+      "to_first_sound_ms": 1430.1,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 880.8,
+      "to_first_sound_ms": 899.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1312.5,
+      "to_first_sound_ms": 1319.7,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1162.1,
+      "to_first_sound_ms": 1229.3,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1047.5,
+      "to_first_sound_ms": 1079.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1358.8,
+      "to_first_sound_ms": 1409.6,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir",
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 887.9,
+      "to_first_sound_ms": 929.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [],
+      "timeout": true
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir",
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1323.8,
+      "to_first_sound_ms": 1399.7,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1245.3,
+      "to_first_sound_ms": 1309.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1507.1,
+      "to_first_sound_ms": 1569.7,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1076.9,
+      "to_first_sound_ms": 1129.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1617.4,
+      "to_first_sound_ms": 1649.9,
+      "tools": [
+        "list_dir",
+        "read_file",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1593.5,
+      "to_first_sound_ms": 1660.1,
+      "tools": [
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": null,
+      "to_first_sound_ms": null,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1242.0,
+      "to_first_sound_ms": 1279.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1055.4,
+      "to_first_sound_ms": 1089.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 992.4,
+      "to_first_sound_ms": 1029.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1188.6,
+      "to_first_sound_ms": 1200.1,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 914.6,
+      "to_first_sound_ms": 979.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 866.1,
+      "to_first_sound_ms": 879.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1028.0,
+      "to_first_sound_ms": 1059.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 949.0,
+      "to_first_sound_ms": 989.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1132.2,
+      "to_first_sound_ms": 1169.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 916.2,
+      "to_first_sound_ms": 989.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1174.8,
+      "to_first_sound_ms": 1209.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 879.9,
+      "to_first_sound_ms": 939.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1087.3,
+      "to_first_sound_ms": 1129.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1142.7,
+      "to_first_sound_ms": 1179.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1125.0,
+      "to_first_sound_ms": 1149.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1108.8,
+      "to_first_sound_ms": 1159.2,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 961.4,
+      "to_first_sound_ms": 979.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 948.7,
+      "to_first_sound_ms": 989.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1050.8,
+      "to_first_sound_ms": 1089.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 987.8,
+      "to_first_sound_ms": 1029.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1341.9,
+      "to_first_sound_ms": 1369.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1019.5,
+      "to_first_sound_ms": 1079.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1133.9,
+      "to_first_sound_ms": 1170.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 932.2,
+      "to_first_sound_ms": 979.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 998.7,
+      "to_first_sound_ms": 1039.7,
+      "tools": [],
+      "timeout": false
+    }
+  ],
+  "latency": {
+    "turns": 49,
+    "unanswered": 3,
+    "speech_end_measured": true,
+    "to_first_audio_ms": {
+      "n": 46,
+      "p50": 1131.8,
+      "p95": 1630.4,
+      "min": 866.1,
+      "max": 2896.4
+    },
+    "to_first_sound_ms": {
+      "n": 46,
+      "p50": 1169.6,
+      "p95": 1689.9,
+      "min": 879.4,
+      "max": 2930.0
+    },
+    "to_first_sound_no_tool_ms": {
+      "n": 31,
+      "p50": 1079.7,
+      "p95": 1309.6,
+      "min": 879.4,
+      "max": 1369.4
+    },
+    "to_first_sound_with_tool_ms": {
+      "n": 15,
+      "p50": 1469.7,
+      "p95": 2930.0,
+      "min": 1229.3,
+      "max": 2930.0
+    },
+    "barge_in_to_silent_ms": {
+      "n": 5,
+      "p50": 223.8,
+      "p95": 253.7,
+      "min": 209.4,
+      "max": 253.7
+    }
+  },
+  "barge_in": {
+    "n": 10,
+    "p50": 459.8,
+    "p95": 555.4,
+    "min": 451.4,
+    "max": 555.4
+  },
+  "barge_ins_skipped": 0
+}

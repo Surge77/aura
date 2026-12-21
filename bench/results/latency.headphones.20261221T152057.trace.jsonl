@@ -1,0 +1,1121 @@
+{"ms": 64.9, "event": "phase", "name": "latency"}
+{"ms": 962.6, "event": "connected", "took_ms": 897.2, "resumed": false}
+{"ms": 965.3, "event": "state", "state": "listening"}
+{"ms": 1662.2, "event": "voice_onset"}
+{"ms": 1662.4, "event": "user_audio"}
+{"ms": 2671.5, "event": "speech_end"}
+{"ms": 3063.6, "event": "state", "state": "thinking"}
+{"ms": 3063.8, "event": "end_turn"}
+{"ms": 3207.8, "event": "heard"}
+{"ms": 3347.4, "event": "tool_call", "name": "git_status"}
+{"ms": 3354.0, "event": "turn_complete"}
+{"ms": 3354.3, "event": "usage", "prompt": 2797, "response": 83}
+{"ms": 3577.5, "event": "tool_result", "name": "git_status", "silent": false}
+{"ms": 4013.0, "event": "first_audio"}
+{"ms": 4013.2, "event": "state", "state": "speaking"}
+{"ms": 4091.1, "event": "first_sound"}
+{"ms": 7601.4, "event": "turn_complete"}
+{"ms": 7601.4, "event": "usage", "prompt": 3113, "response": 319}
+{"ms": 7650.9, "event": "state", "state": "idle"}
+{"ms": 8341.3, "event": "voice_onset"}
+{"ms": 8341.4, "event": "state", "state": "listening"}
+{"ms": 8341.4, "event": "user_audio"}
+{"ms": 9960.8, "event": "speech_end"}
+{"ms": 10392.7, "event": "state", "state": "thinking"}
+{"ms": 10392.8, "event": "end_turn"}
+{"ms": 10644.6, "event": "heard"}
+{"ms": 11264.7, "event": "first_audio"}
+{"ms": 11264.8, "event": "state", "state": "speaking"}
+{"ms": 11300.7, "event": "first_sound"}
+{"ms": 15869.5, "event": "turn_complete"}
+{"ms": 15869.6, "event": "usage", "prompt": 3495, "response": 355}
+{"ms": 15901.1, "event": "state", "state": "idle"}
+{"ms": 16601.9, "event": "voice_onset"}
+{"ms": 16602.0, "event": "state", "state": "listening"}
+{"ms": 16602.1, "event": "user_audio"}
+{"ms": 18304.7, "event": "speech_end"}
+{"ms": 18712.5, "event": "state", "state": "thinking"}
+{"ms": 18712.6, "event": "end_turn"}
+{"ms": 18826.6, "event": "heard"}
+{"ms": 19024.9, "event": "tool_call", "name": "list_dir"}
+{"ms": 19050.5, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 19054.5, "event": "turn_complete"}
+{"ms": 19054.6, "event": "usage", "prompt": 3945, "response": 100}
+{"ms": 19054.8, "event": "state", "state": "idle"}
+{"ms": 19545.5, "event": "first_audio"}
+{"ms": 19545.8, "event": "state", "state": "speaking"}
+{"ms": 19570.9, "event": "first_sound"}
+{"ms": 19743.2, "event": "voice_onset"}
+{"ms": 19743.4, "event": "user_audio"}
+{"ms": 19952.9, "event": "interrupted"}
+{"ms": 19953.3, "event": "turn_complete"}
+{"ms": 19953.4, "event": "usage", "prompt": 4247, "response": 489}
+{"ms": 19953.6, "event": "state", "state": "listening"}
+{"ms": 21921.2, "event": "speech_end"}
+{"ms": 22363.0, "event": "state", "state": "thinking"}
+{"ms": 22363.1, "event": "end_turn"}
+{"ms": 22563.5, "event": "heard"}
+{"ms": 22739.3, "event": "tool_call", "name": "read_file"}
+{"ms": 22742.3, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 22745.1, "event": "turn_complete"}
+{"ms": 22745.2, "event": "usage", "prompt": 4571, "response": 100}
+{"ms": 22745.4, "event": "state", "state": "idle"}
+{"ms": 23452.1, "event": "voice_onset"}
+{"ms": 23452.2, "event": "state", "state": "listening"}
+{"ms": 23452.3, "event": "user_audio"}
+{"ms": 23604.9, "event": "first_audio"}
+{"ms": 23651.1, "event": "first_sound"}
+{"ms": 23684.3, "event": "interrupted"}
+{"ms": 23685.1, "event": "turn_complete"}
+{"ms": 23685.2, "event": "usage", "prompt": 5701, "response": 454}
+{"ms": 25391.3, "event": "speech_end"}
+{"ms": 25823.4, "event": "state", "state": "thinking"}
+{"ms": 25823.5, "event": "end_turn"}
+{"ms": 25973.1, "event": "heard"}
+{"ms": 26257.5, "event": "first_audio"}
+{"ms": 26258.0, "event": "state", "state": "speaking"}
+{"ms": 26270.8, "event": "first_sound"}
+{"ms": 29380.9, "event": "turn_complete"}
+{"ms": 29381.2, "event": "usage", "prompt": 5921, "response": 256}
+{"ms": 29401.0, "event": "state", "state": "idle"}
+{"ms": 30141.6, "event": "voice_onset"}
+{"ms": 30141.7, "event": "state", "state": "listening"}
+{"ms": 30141.7, "event": "user_audio"}
+{"ms": 32261.0, "event": "speech_end"}
+{"ms": 32702.5, "event": "state", "state": "thinking"}
+{"ms": 32702.6, "event": "end_turn"}
+{"ms": 32852.8, "event": "heard"}
+{"ms": 33004.1, "event": "tool_call", "name": "list_dir"}
+{"ms": 33034.5, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 33036.9, "event": "turn_complete"}
+{"ms": 33037.1, "event": "usage", "prompt": 6297, "response": 103}
+{"ms": 33037.4, "event": "state", "state": "idle"}
+{"ms": 33485.3, "event": "first_audio"}
+{"ms": 33485.5, "event": "state", "state": "speaking"}
+{"ms": 33550.7, "event": "first_sound"}
+{"ms": 33721.7, "event": "voice_onset"}
+{"ms": 33721.9, "event": "user_audio"}
+{"ms": 33985.9, "event": "interrupted"}
+{"ms": 33986.1, "event": "state", "state": "listening"}
+{"ms": 33991.0, "event": "turn_complete"}
+{"ms": 33991.3, "event": "usage", "prompt": 6587, "response": 434}
+{"ms": 34911.2, "event": "speech_end"}
+{"ms": 35323.1, "event": "state", "state": "thinking"}
+{"ms": 35323.2, "event": "end_turn"}
+{"ms": 35471.8, "event": "heard"}
+{"ms": 35631.4, "event": "tool_call", "name": "list_dir"}
+{"ms": 35632.3, "event": "turn_complete"}
+{"ms": 35632.5, "event": "usage", "prompt": 6943, "response": 96}
+{"ms": 35648.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 36261.2, "event": "first_audio"}
+{"ms": 36261.4, "event": "state", "state": "speaking"}
+{"ms": 36294.2, "event": "first_sound"}
+{"ms": 46705.5, "event": "turn_complete"}
+{"ms": 46705.7, "event": "usage", "prompt": 7177, "response": 702}
+{"ms": 46705.9, "event": "state", "state": "idle"}
+{"ms": 47776.7, "event": "connected", "took_ms": 946.6, "resumed": true}
+{"ms": 66711.1, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 76385.0, "event": "state", "state": "listening"}
+{"ms": 77086.7, "event": "voice_onset"}
+{"ms": 77087.0, "event": "user_audio"}
+{"ms": 78325.4, "event": "speech_end"}
+{"ms": 78716.9, "event": "state", "state": "thinking"}
+{"ms": 78717.0, "event": "end_turn"}
+{"ms": 78926.9, "event": "heard"}
+{"ms": 79283.3, "event": "first_audio"}
+{"ms": 79283.4, "event": "state", "state": "speaking"}
+{"ms": 79325.6, "event": "first_sound"}
+{"ms": 83710.2, "event": "turn_complete"}
+{"ms": 83710.4, "event": "usage", "prompt": 7939, "response": 445}
+{"ms": 83735.5, "event": "state", "state": "idle"}
+{"ms": 84446.3, "event": "voice_onset"}
+{"ms": 84446.4, "event": "state", "state": "listening"}
+{"ms": 84446.5, "event": "user_audio"}
+{"ms": 86616.4, "event": "speech_end"}
+{"ms": 87037.0, "event": "state", "state": "thinking"}
+{"ms": 87037.1, "event": "end_turn"}
+{"ms": 87282.3, "event": "heard"}
+{"ms": 87527.7, "event": "tool_call", "name": "read_file"}
+{"ms": 87531.5, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 87581.9, "event": "turn_complete"}
+{"ms": 87582.0, "event": "usage", "prompt": 8409, "response": 101}
+{"ms": 87582.1, "event": "state", "state": "idle"}
+{"ms": 87971.4, "event": "first_audio"}
+{"ms": 87971.6, "event": "state", "state": "speaking"}
+{"ms": 88045.3, "event": "first_sound"}
+{"ms": 88286.8, "event": "voice_onset"}
+{"ms": 88286.9, "event": "user_audio"}
+{"ms": 88490.0, "event": "interrupted"}
+{"ms": 88490.5, "event": "turn_complete"}
+{"ms": 88490.6, "event": "usage", "prompt": 10125, "response": 323}
+{"ms": 88490.8, "event": "state", "state": "listening"}
+{"ms": 89905.8, "event": "speech_end"}
+{"ms": 90336.9, "event": "state", "state": "thinking"}
+{"ms": 90337.0, "event": "end_turn"}
+{"ms": 90484.7, "event": "heard"}
+{"ms": 90662.3, "event": "tool_call", "name": "list_dir"}
+{"ms": 90681.5, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 90683.1, "event": "turn_complete"}
+{"ms": 90683.1, "event": "usage", "prompt": 10509, "response": 103}
+{"ms": 90683.2, "event": "state", "state": "idle"}
+{"ms": 91531.6, "event": "connected", "took_ms": 716.2, "resumed": false}
+{"ms": 95196.1, "event": "voice_onset"}
+{"ms": 95196.2, "event": "state", "state": "listening"}
+{"ms": 95196.3, "event": "user_audio"}
+{"ms": 97045.6, "event": "speech_end"}
+{"ms": 97436.9, "event": "state", "state": "thinking"}
+{"ms": 97437.0, "event": "end_turn"}
+{"ms": 97583.6, "event": "heard"}
+{"ms": 97731.0, "event": "tool_call", "name": "list_dir"}
+{"ms": 97731.5, "event": "turn_complete"}
+{"ms": 97731.6, "event": "usage", "prompt": 2845, "response": 96}
+{"ms": 97761.7, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 98172.4, "event": "tool_call", "name": "list_dir"}
+{"ms": 98175.6, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 98178.9, "event": "turn_complete"}
+{"ms": 98178.9, "event": "usage", "prompt": 3199, "response": 210}
+{"ms": 98179.1, "event": "state", "state": "idle"}
+{"ms": 98566.1, "event": "tool_call", "name": "list_dir"}
+{"ms": 98566.2, "event": "state", "state": "thinking"}
+{"ms": 98585.7, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 98596.8, "event": "turn_complete"}
+{"ms": 98596.9, "event": "usage", "prompt": 3379, "response": 161}
+{"ms": 98596.9, "event": "state", "state": "idle"}
+{"ms": 98876.1, "event": "voice_onset"}
+{"ms": 98876.3, "event": "state", "state": "listening"}
+{"ms": 98876.3, "event": "user_audio"}
+{"ms": 98896.1, "event": "tool_call", "name": "read_file"}
+{"ms": 98896.4, "event": "turn_complete"}
+{"ms": 98896.4, "event": "usage", "prompt": 3681, "response": 108}
+{"ms": 98896.5, "event": "state", "state": "thinking"}
+{"ms": 98897.6, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 100975.8, "event": "speech_end"}
+{"ms": 101407.5, "event": "end_turn"}
+{"ms": 101652.7, "event": "heard"}
+{"ms": 101854.5, "event": "tool_call", "name": "read_file"}
+{"ms": 101854.9, "event": "turn_complete"}
+{"ms": 101855.0, "event": "usage", "prompt": 4389, "response": 102}
+{"ms": 101858.2, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 102353.2, "event": "first_audio"}
+{"ms": 102353.4, "event": "state", "state": "speaking"}
+{"ms": 102385.6, "event": "first_sound"}
+{"ms": 114181.2, "event": "turn_complete"}
+{"ms": 114181.3, "event": "usage", "prompt": 6105, "response": 813}
+{"ms": 114205.3, "event": "state", "state": "idle"}
+{"ms": 134195.5, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 144225.3, "event": "state", "state": "listening"}
+{"ms": 144926.5, "event": "voice_onset"}
+{"ms": 144926.6, "event": "user_audio"}
+{"ms": 147235.6, "event": "speech_end"}
+{"ms": 147677.4, "event": "state", "state": "thinking"}
+{"ms": 147677.5, "event": "end_turn"}
+{"ms": 147881.8, "event": "heard"}
+{"ms": 148354.3, "event": "first_audio"}
+{"ms": 148354.5, "event": "state", "state": "speaking"}
+{"ms": 148375.4, "event": "first_sound"}
+{"ms": 156225.7, "event": "turn_complete"}
+{"ms": 156226.0, "event": "usage", "prompt": 7019, "response": 590}
+{"ms": 156245.6, "event": "state", "state": "idle"}
+{"ms": 156926.0, "event": "voice_onset"}
+{"ms": 156926.1, "event": "state", "state": "listening"}
+{"ms": 156926.1, "event": "user_audio"}
+{"ms": 158515.8, "event": "speech_end"}
+{"ms": 158937.4, "event": "state", "state": "thinking"}
+{"ms": 158937.5, "event": "end_turn"}
+{"ms": 159232.8, "event": "heard"}
+{"ms": 159432.0, "event": "tool_call", "name": "git_status"}
+{"ms": 159443.3, "event": "turn_complete"}
+{"ms": 159443.4, "event": "usage", "prompt": 7655, "response": 84}
+{"ms": 159521.8, "event": "tool_result", "name": "git_status", "silent": false}
+{"ms": 160009.0, "event": "first_audio"}
+{"ms": 160009.2, "event": "state", "state": "speaking"}
+{"ms": 160035.8, "event": "first_sound"}
+{"ms": 165000.2, "event": "turn_complete"}
+{"ms": 165000.3, "event": "usage", "prompt": 7851, "response": 395}
+{"ms": 165025.6, "event": "state", "state": "idle"}
+{"ms": 165726.5, "event": "voice_onset"}
+{"ms": 165726.6, "event": "state", "state": "listening"}
+{"ms": 165726.6, "event": "user_audio"}
+{"ms": 167035.8, "event": "speech_end"}
+{"ms": 167457.0, "event": "state", "state": "thinking"}
+{"ms": 167457.1, "event": "end_turn"}
+{"ms": 167596.3, "event": "heard"}
+{"ms": 167799.5, "event": "tool_call", "name": "list_dir"}
+{"ms": 167800.0, "event": "turn_complete"}
+{"ms": 167800.1, "event": "usage", "prompt": 8297, "response": 98}
+{"ms": 167811.9, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 168387.7, "event": "first_audio"}
+{"ms": 168387.8, "event": "state", "state": "speaking"}
+{"ms": 168455.4, "event": "first_sound"}
+{"ms": 178139.9, "event": "turn_complete"}
+{"ms": 178140.0, "event": "usage", "prompt": 8583, "response": 749}
+{"ms": 178175.6, "event": "state", "state": "idle"}
+{"ms": 178846.6, "event": "voice_onset"}
+{"ms": 178846.7, "event": "state", "state": "listening"}
+{"ms": 178846.8, "event": "user_audio"}
+{"ms": 181025.6, "event": "speech_end"}
+{"ms": 181466.7, "event": "state", "state": "thinking"}
+{"ms": 181466.8, "event": "end_turn"}
+{"ms": 181661.4, "event": "heard"}
+{"ms": 181949.6, "event": "tool_call", "name": "list_dir"}
+{"ms": 181953.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 181957.4, "event": "turn_complete"}
+{"ms": 181957.4, "event": "usage", "prompt": 9349, "response": 96}
+{"ms": 181957.5, "event": "state", "state": "idle"}
+{"ms": 182272.3, "event": "tool_call", "name": "list_dir"}
+{"ms": 182272.6, "event": "state", "state": "thinking"}
+{"ms": 182306.9, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 182308.3, "event": "turn_complete"}
+{"ms": 182308.4, "event": "usage", "prompt": 9583, "response": 110}
+{"ms": 182308.5, "event": "state", "state": "idle"}
+{"ms": 182655.8, "event": "voice_onset"}
+{"ms": 182655.8, "event": "notice", "text": "Free-tier limit reached; ready again in 34 s."}
+{"ms": 182789.9, "event": "first_audio"}
+{"ms": 182790.0, "event": "state", "state": "speaking"}
+{"ms": 182855.4, "event": "first_sound"}
+{"ms": 185025.6, "event": "speech_end"}
+{"ms": 193912.7, "event": "turn_complete"}
+{"ms": 193912.7, "event": "usage", "prompt": 10403, "response": 746}
+{"ms": 193935.8, "event": "state", "state": "idle"}
+{"ms": 197466.2, "event": "timeout"}
+{"ms": 213925.3, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 225509.3, "event": "state", "state": "listening"}
+{"ms": 226180.2, "event": "voice_onset"}
+{"ms": 226180.3, "event": "user_audio"}
+{"ms": 227499.9, "event": "speech_end"}
+{"ms": 227940.6, "event": "state", "state": "thinking"}
+{"ms": 227940.7, "event": "end_turn"}
+{"ms": 228225.0, "event": "heard"}
+{"ms": 228715.4, "event": "first_audio"}
+{"ms": 228715.5, "event": "state", "state": "speaking"}
+{"ms": 228769.9, "event": "first_sound"}
+{"ms": 235302.9, "event": "turn_complete"}
+{"ms": 235303.0, "event": "usage", "prompt": 11209, "response": 555}
+{"ms": 235340.0, "event": "state", "state": "idle"}
+{"ms": 236030.3, "event": "voice_onset"}
+{"ms": 236030.4, "event": "state", "state": "listening"}
+{"ms": 236030.5, "event": "user_audio"}
+{"ms": 237590.1, "event": "speech_end"}
+{"ms": 238020.5, "event": "state", "state": "thinking"}
+{"ms": 238020.6, "event": "end_turn"}
+{"ms": 238243.5, "event": "heard"}
+{"ms": 238437.1, "event": "tool_call", "name": "read_file"}
+{"ms": 238438.6, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 238443.7, "event": "turn_complete"}
+{"ms": 238443.7, "event": "usage", "prompt": 11771, "response": 98}
+{"ms": 238443.8, "event": "state", "state": "idle"}
+{"ms": 238869.0, "event": "first_audio"}
+{"ms": 238869.2, "event": "state", "state": "speaking"}
+{"ms": 238939.7, "event": "first_sound"}
+{"ms": 243140.5, "event": "voice_onset"}
+{"ms": 243140.6, "event": "user_audio"}
+{"ms": 243353.1, "event": "interrupted"}
+{"ms": 243353.3, "event": "state", "state": "listening"}
+{"ms": 243361.7, "event": "turn_complete"}
+{"ms": 243361.8, "event": "usage", "prompt": 12239, "response": 871}
+{"ms": 244940.0, "event": "speech_end"}
+{"ms": 245380.4, "event": "state", "state": "thinking"}
+{"ms": 245380.4, "event": "end_turn"}
+{"ms": 245524.1, "event": "heard"}
+{"ms": 245763.7, "event": "first_audio"}
+{"ms": 245763.9, "event": "state", "state": "speaking"}
+{"ms": 245809.7, "event": "first_sound"}
+{"ms": 252392.3, "event": "turn_complete"}
+{"ms": 252392.4, "event": "usage", "prompt": 12695, "response": 478}
+{"ms": 252419.5, "event": "state", "state": "idle"}
+{"ms": 253288.8, "event": "connected", "took_ms": 772.3, "resumed": false}
+{"ms": 255100.5, "event": "voice_onset"}
+{"ms": 255100.5, "event": "state", "state": "listening"}
+{"ms": 255100.6, "event": "user_audio"}
+{"ms": 257539.7, "event": "speech_end"}
+{"ms": 257950.5, "event": "state", "state": "thinking"}
+{"ms": 257950.5, "event": "end_turn"}
+{"ms": 258082.8, "event": "heard"}
+{"ms": 258371.6, "event": "tool_call", "name": "list_dir"}
+{"ms": 258388.6, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 258389.9, "event": "turn_complete"}
+{"ms": 258390.0, "event": "usage", "prompt": 2875, "response": 96}
+{"ms": 258390.1, "event": "state", "state": "idle"}
+{"ms": 258744.3, "event": "tool_call", "name": "list_dir"}
+{"ms": 258744.4, "event": "state", "state": "thinking"}
+{"ms": 258745.7, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 258752.0, "event": "turn_complete"}
+{"ms": 258752.1, "event": "usage", "prompt": 3229, "response": 98}
+{"ms": 258752.1, "event": "state", "state": "idle"}
+{"ms": 259085.6, "event": "tool_call", "name": "list_dir"}
+{"ms": 259085.8, "event": "turn_complete"}
+{"ms": 259085.9, "event": "usage", "prompt": 3409, "response": 112}
+{"ms": 259085.9, "event": "state", "state": "thinking"}
+{"ms": 259095.6, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 259100.4, "event": "voice_onset"}
+{"ms": 259100.5, "event": "state", "state": "listening"}
+{"ms": 259100.5, "event": "user_audio"}
+{"ms": 260589.8, "event": "speech_end"}
+{"ms": 261020.9, "event": "state", "state": "thinking"}
+{"ms": 261020.9, "event": "end_turn"}
+{"ms": 261157.9, "event": "heard"}
+{"ms": 261370.9, "event": "tool_call", "name": "read_file"}
+{"ms": 261371.1, "event": "turn_complete"}
+{"ms": 261371.1, "event": "usage", "prompt": 3847, "response": 100}
+{"ms": 261378.2, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 261677.4, "event": "tool_call", "name": "read_file"}
+{"ms": 261677.8, "event": "turn_complete"}
+{"ms": 261677.8, "event": "usage", "prompt": 4399, "response": 110}
+{"ms": 261682.1, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 262376.7, "event": "first_audio"}
+{"ms": 262376.9, "event": "state", "state": "speaking"}
+{"ms": 262409.5, "event": "first_sound"}
+{"ms": 286170.3, "event": "turn_complete"}
+{"ms": 286170.4, "event": "usage", "prompt": 7591, "response": 1619}
+{"ms": 286170.5, "event": "state", "state": "idle"}
+{"ms": 299680.3, "event": "voice_onset"}
+{"ms": 299680.4, "event": "state", "state": "listening"}
+{"ms": 299680.5, "event": "user_audio"}
+{"ms": 301419.6, "event": "speech_end"}
+{"ms": 301821.0, "event": "state", "state": "thinking"}
+{"ms": 301821.1, "event": "end_turn"}
+{"ms": 301983.6, "event": "heard"}
+{"ms": 302574.2, "event": "tool_call", "name": "list_dir"}
+{"ms": 302574.7, "event": "turn_complete"}
+{"ms": 302574.7, "event": "usage", "prompt": 11575, "response": 102}
+{"ms": 302600.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 303497.5, "event": "tool_call", "name": "list_dir"}
+{"ms": 303497.7, "event": "tool_call", "name": "list_dir"}
+{"ms": 303497.9, "event": "turn_complete"}
+{"ms": 303497.9, "event": "usage", "prompt": 11877, "response": 531}
+{"ms": 303515.5, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 303522.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 303844.6, "event": "tool_call", "name": "read_file"}
+{"ms": 303844.8, "event": "turn_complete"}
+{"ms": 303844.8, "event": "usage", "prompt": 12235, "response": 118}
+{"ms": 303845.7, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 304218.5, "event": "first_audio"}
+{"ms": 304218.6, "event": "state", "state": "speaking"}
+{"ms": 304249.4, "event": "first_sound"}
+{"ms": 304689.7, "event": "first_sound"}
+{"ms": 312597.2, "event": "turn_complete"}
+{"ms": 312597.3, "event": "usage", "prompt": 12495, "response": 1290}
+{"ms": 312619.8, "event": "state", "state": "idle"}
+{"ms": 312901.4, "event": "first_audio"}
+{"ms": 312901.5, "event": "state", "state": "speaking"}
+{"ms": 312999.8, "event": "first_sound"}
+{"ms": 321043.7, "event": "turn_complete"}
+{"ms": 321043.8, "event": "usage", "prompt": 13106, "response": 823}
+{"ms": 321089.9, "event": "state", "state": "idle"}
+{"ms": 341090.0, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 346681.7, "event": "notice", "text": "Free-tier limit reached; ready again in 17 s."}
+{"ms": 367205.0, "event": "timeout"}
+{"ms": 367206.3, "event": "state", "state": "listening"}
+{"ms": 367397.0, "event": "voice_onset"}
+{"ms": 367397.1, "event": "user_audio"}
+{"ms": 369406.8, "event": "speech_end"}
+{"ms": 369827.5, "event": "state", "state": "thinking"}
+{"ms": 369827.6, "event": "end_turn"}
+{"ms": 370010.0, "event": "heard"}
+{"ms": 370508.5, "event": "tool_call", "name": "list_dir"}
+{"ms": 370509.1, "event": "turn_complete"}
+{"ms": 370509.1, "event": "usage", "prompt": 13804, "response": 97}
+{"ms": 370537.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 370538.3, "event": "state", "state": "idle"}
+{"ms": 370933.0, "event": "tool_call", "name": "list_dir"}
+{"ms": 370933.2, "event": "state", "state": "thinking"}
+{"ms": 370935.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 370940.0, "event": "turn_complete"}
+{"ms": 370940.0, "event": "usage", "prompt": 14152, "response": 154}
+{"ms": 370940.1, "event": "state", "state": "idle"}
+{"ms": 371418.2, "event": "first_audio"}
+{"ms": 371418.4, "event": "state", "state": "speaking"}
+{"ms": 371456.4, "event": "first_sound"}
+{"ms": 373798.0, "event": "voice_onset"}
+{"ms": 373798.5, "event": "user_audio"}
+{"ms": 374008.8, "event": "interrupted"}
+{"ms": 374009.0, "event": "turn_complete"}
+{"ms": 374009.0, "event": "usage", "prompt": 14362, "response": 543}
+{"ms": 374009.1, "event": "state", "state": "listening"}
+{"ms": 376286.5, "event": "speech_end"}
+{"ms": 376707.2, "event": "state", "state": "thinking"}
+{"ms": 376707.3, "event": "end_turn"}
+{"ms": 376933.3, "event": "heard"}
+{"ms": 377382.9, "event": "first_audio"}
+{"ms": 377383.0, "event": "state", "state": "speaking"}
+{"ms": 377416.7, "event": "first_sound"}
+{"ms": 384606.5, "event": "turn_complete"}
+{"ms": 384606.6, "event": "usage", "prompt": 14764, "response": 482}
+{"ms": 384626.8, "event": "state", "state": "idle"}
+{"ms": 404616.8, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 431057.3, "event": "state", "state": "listening"}
+{"ms": 431758.9, "event": "voice_onset"}
+{"ms": 431759.1, "event": "user_audio"}
+{"ms": 433527.9, "event": "speech_end"}
+{"ms": 433968.6, "event": "state", "state": "thinking"}
+{"ms": 433968.7, "event": "end_turn"}
+{"ms": 434127.6, "event": "heard"}
+{"ms": 434512.4, "event": "first_audio"}
+{"ms": 434512.8, "event": "state", "state": "speaking"}
+{"ms": 434537.9, "event": "first_sound"}
+{"ms": 446684.3, "event": "turn_complete"}
+{"ms": 446684.5, "event": "usage", "prompt": 15402, "response": 753}
+{"ms": 446717.9, "event": "state", "state": "idle"}
+{"ms": 447408.2, "event": "voice_onset"}
+{"ms": 447408.3, "event": "state", "state": "listening"}
+{"ms": 447408.3, "event": "user_audio"}
+{"ms": 450128.1, "event": "speech_end"}
+{"ms": 450540.7, "event": "state", "state": "thinking"}
+{"ms": 450540.9, "event": "end_turn"}
+{"ms": 450688.9, "event": "heard"}
+{"ms": 451156.6, "event": "first_audio"}
+{"ms": 451156.7, "event": "state", "state": "speaking"}
+{"ms": 451197.4, "event": "first_sound"}
+{"ms": 461737.6, "event": "turn_complete"}
+{"ms": 461737.7, "event": "usage", "prompt": 16411, "response": 706}
+{"ms": 461808.4, "event": "state", "state": "idle"}
+{"ms": 462539.3, "event": "voice_onset"}
+{"ms": 462539.5, "event": "state", "state": "listening"}
+{"ms": 462539.5, "event": "user_audio"}
+{"ms": 465508.2, "event": "speech_end"}
+{"ms": 465929.3, "event": "state", "state": "thinking"}
+{"ms": 465929.4, "event": "end_turn"}
+{"ms": 466039.0, "event": "heard"}
+{"ms": 466414.2, "event": "first_audio"}
+{"ms": 466414.6, "event": "state", "state": "speaking"}
+{"ms": 466467.9, "event": "first_sound"}
+{"ms": 474389.3, "event": "turn_complete"}
+{"ms": 474389.5, "event": "usage", "prompt": 17351, "response": 595}
+{"ms": 474417.8, "event": "state", "state": "idle"}
+{"ms": 494417.9, "event": "notice", "text": "Stopped listening: nobody has spoken for a while."}
+{"ms": 507193.5, "event": "state", "state": "listening"}
+{"ms": 507894.6, "event": "voice_onset"}
+{"ms": 507894.9, "event": "user_audio"}
+{"ms": 509204.7, "event": "speech_end"}
+{"ms": 509626.7, "event": "state", "state": "thinking"}
+{"ms": 509626.8, "event": "end_turn"}
+{"ms": 509768.2, "event": "heard"}
+{"ms": 510114.6, "event": "first_audio"}
+{"ms": 510114.8, "event": "state", "state": "speaking"}
+{"ms": 510163.9, "event": "first_sound"}
+{"ms": 520141.8, "event": "turn_complete"}
+{"ms": 520142.0, "event": "usage", "prompt": 18009, "response": 682}
+{"ms": 520143.8, "event": "state", "state": "idle"}
+{"ms": 520896.6, "event": "connected", "took_ms": 658.2, "resumed": false}
+{"ms": 522965.5, "event": "voice_onset"}
+{"ms": 522965.6, "event": "state", "state": "listening"}
+{"ms": 522965.7, "event": "user_audio"}
+{"ms": 525294.1, "event": "speech_end"}
+{"ms": 525744.9, "event": "state", "state": "thinking"}
+{"ms": 525745.0, "event": "end_turn"}
+{"ms": 525895.9, "event": "heard"}
+{"ms": 526076.1, "event": "first_audio"}
+{"ms": 526076.2, "event": "state", "state": "speaking"}
+{"ms": 526123.8, "event": "first_sound"}
+{"ms": 536370.1, "event": "turn_complete"}
+{"ms": 536370.1, "event": "usage", "prompt": 2869, "response": 702}
+{"ms": 536403.9, "event": "state", "state": "idle"}
+{"ms": 537105.0, "event": "voice_onset"}
+{"ms": 537105.2, "event": "state", "state": "listening"}
+{"ms": 537105.2, "event": "user_audio"}
+{"ms": 539473.9, "event": "speech_end"}
+{"ms": 539925.6, "event": "state", "state": "thinking"}
+{"ms": 539925.8, "event": "end_turn"}
+{"ms": 540104.7, "event": "heard"}
+{"ms": 540509.7, "event": "first_audio"}
+{"ms": 540509.8, "event": "state", "state": "speaking"}
+{"ms": 540583.9, "event": "first_sound"}
+{"ms": 548618.0, "event": "turn_complete"}
+{"ms": 548618.1, "event": "usage", "prompt": 3703, "response": 552}
+{"ms": 548654.2, "event": "state", "state": "idle"}
+{"ms": 549365.5, "event": "voice_onset"}
+{"ms": 549365.6, "event": "state", "state": "listening"}
+{"ms": 549365.7, "event": "user_audio"}
+{"ms": 550794.4, "event": "speech_end"}
+{"ms": 551224.6, "event": "state", "state": "thinking"}
+{"ms": 551224.7, "event": "end_turn"}
+{"ms": 551383.3, "event": "heard"}
+{"ms": 551887.7, "event": "first_audio"}
+{"ms": 551887.8, "event": "state", "state": "speaking"}
+{"ms": 551964.0, "event": "first_sound"}
+{"ms": 563492.0, "event": "turn_complete"}
+{"ms": 563492.1, "event": "usage", "prompt": 4341, "response": 744}
+{"ms": 563513.9, "event": "state", "state": "idle"}
+{"ms": 564214.8, "event": "voice_onset"}
+{"ms": 564214.9, "event": "state", "state": "listening"}
+{"ms": 564214.9, "event": "user_audio"}
+{"ms": 566734.0, "event": "speech_end"}
+{"ms": 567156.2, "event": "state", "state": "thinking"}
+{"ms": 567156.3, "event": "end_turn"}
+{"ms": 567355.5, "event": "heard"}
+{"ms": 567870.8, "event": "first_audio"}
+{"ms": 567871.1, "event": "state", "state": "speaking"}
+{"ms": 567893.9, "event": "first_sound"}
+{"ms": 581228.7, "event": "turn_complete"}
+{"ms": 581228.9, "event": "usage", "prompt": 5267, "response": 853}
+{"ms": 581264.1, "event": "state", "state": "idle"}
+{"ms": 581975.3, "event": "voice_onset"}
+{"ms": 581975.4, "event": "state", "state": "listening"}
+{"ms": 581975.5, "event": "user_audio"}
+{"ms": 583334.9, "event": "speech_end"}
+{"ms": 583735.8, "event": "state", "state": "thinking"}
+{"ms": 583735.9, "event": "end_turn"}
+{"ms": 583887.6, "event": "heard"}
+{"ms": 584260.0, "event": "first_audio"}
+{"ms": 584261.0, "event": "state", "state": "speaking"}
+{"ms": 584264.1, "event": "first_sound"}
+{"ms": 596425.1, "event": "turn_complete"}
+{"ms": 596425.2, "event": "usage", "prompt": 6209, "response": 774}
+{"ms": 596454.3, "event": "state", "state": "idle"}
+{"ms": 597205.2, "event": "voice_onset"}
+{"ms": 597205.4, "event": "state", "state": "listening"}
+{"ms": 597205.4, "event": "user_audio"}
+{"ms": 599615.3, "event": "speech_end"}
+{"ms": 600025.6, "event": "state", "state": "thinking"}
+{"ms": 600025.7, "event": "end_turn"}
+{"ms": 600225.5, "event": "heard"}
+{"ms": 600754.9, "event": "first_audio"}
+{"ms": 600755.7, "event": "state", "state": "speaking"}
+{"ms": 600813.9, "event": "first_sound"}
+{"ms": 610623.0, "event": "turn_complete"}
+{"ms": 610623.2, "event": "usage", "prompt": 7155, "response": 636}
+{"ms": 610654.1, "event": "state", "state": "idle"}
+{"ms": 611344.7, "event": "voice_onset"}
+{"ms": 611344.8, "event": "state", "state": "listening"}
+{"ms": 611344.9, "event": "user_audio"}
+{"ms": 613733.9, "event": "speech_end"}
+{"ms": 614165.2, "event": "state", "state": "thinking"}
+{"ms": 614165.3, "event": "end_turn"}
+{"ms": 614315.1, "event": "heard"}
+{"ms": 614680.0, "event": "first_audio"}
+{"ms": 614680.1, "event": "state", "state": "speaking"}
+{"ms": 614734.0, "event": "first_sound"}
+{"ms": 623641.9, "event": "turn_complete"}
+{"ms": 623642.0, "event": "usage", "prompt": 7945, "response": 591}
+{"ms": 623674.3, "event": "state", "state": "idle"}
+{"ms": 624345.5, "event": "voice_onset"}
+{"ms": 624345.6, "event": "state", "state": "listening"}
+{"ms": 624345.6, "event": "user_audio"}
+{"ms": 626664.4, "event": "speech_end"}
+{"ms": 627096.2, "event": "state", "state": "thinking"}
+{"ms": 627096.3, "event": "end_turn"}
+{"ms": 627387.6, "event": "heard"}
+{"ms": 627735.1, "event": "first_audio"}
+{"ms": 627735.2, "event": "state", "state": "speaking"}
+{"ms": 627753.8, "event": "first_sound"}
+{"ms": 637171.9, "event": "turn_complete"}
+{"ms": 637172.0, "event": "usage", "prompt": 8689, "response": 621}
+{"ms": 637204.3, "event": "state", "state": "idle"}
+{"ms": 637904.4, "event": "voice_onset"}
+{"ms": 637904.5, "event": "state", "state": "listening"}
+{"ms": 637904.6, "event": "user_audio"}
+{"ms": 640423.8, "event": "speech_end"}
+{"ms": 640854.5, "event": "state", "state": "thinking"}
+{"ms": 640854.6, "event": "end_turn"}
+{"ms": 640988.6, "event": "heard"}
+{"ms": 641434.7, "event": "first_audio"}
+{"ms": 641435.1, "event": "state", "state": "speaking"}
+{"ms": 641474.0, "event": "first_sound"}
+{"ms": 648756.1, "event": "turn_complete"}
+{"ms": 648756.3, "event": "usage", "prompt": 12099, "response": 519}
+{"ms": 648794.2, "event": "state", "state": "idle"}
+{"ms": 649494.7, "event": "voice_onset"}
+{"ms": 649494.8, "event": "state", "state": "listening"}
+{"ms": 649494.8, "event": "user_audio"}
+{"ms": 651524.0, "event": "speech_end"}
+{"ms": 651954.9, "event": "state", "state": "thinking"}
+{"ms": 651955.0, "event": "end_turn"}
+{"ms": 652150.5, "event": "heard"}
+{"ms": 652655.6, "event": "first_audio"}
+{"ms": 652655.7, "event": "state", "state": "speaking"}
+{"ms": 652683.6, "event": "first_sound"}
+{"ms": 660403.9, "event": "turn_complete"}
+{"ms": 660404.1, "event": "usage", "prompt": 12760, "response": 515}
+{"ms": 660434.3, "event": "state", "state": "idle"}
+{"ms": 661225.2, "event": "connected", "took_ms": 692.5, "resumed": false}
+{"ms": 661944.5, "event": "voice_onset"}
+{"ms": 661944.6, "event": "state", "state": "listening"}
+{"ms": 661944.6, "event": "user_audio"}
+{"ms": 664414.2, "event": "speech_end"}
+{"ms": 664854.8, "event": "state", "state": "thinking"}
+{"ms": 664854.9, "event": "end_turn"}
+{"ms": 664974.8, "event": "heard"}
+{"ms": 665411.1, "event": "first_audio"}
+{"ms": 665411.3, "event": "state", "state": "speaking"}
+{"ms": 665463.8, "event": "first_sound"}
+{"ms": 681038.4, "event": "turn_complete"}
+{"ms": 681038.5, "event": "usage", "prompt": 2881, "response": 981}
+{"ms": 681074.1, "event": "state", "state": "idle"}
+{"ms": 681784.4, "event": "voice_onset"}
+{"ms": 681784.6, "event": "state", "state": "listening"}
+{"ms": 681784.6, "event": "user_audio"}
+{"ms": 684694.0, "event": "speech_end"}
+{"ms": 685074.8, "event": "state", "state": "thinking"}
+{"ms": 685074.9, "event": "end_turn"}
+{"ms": 685362.1, "event": "heard"}
+{"ms": 685567.6, "event": "first_audio"}
+{"ms": 685567.8, "event": "state", "state": "speaking"}
+{"ms": 685643.7, "event": "first_sound"}
+{"ms": 695298.8, "event": "turn_complete"}
+{"ms": 695298.9, "event": "usage", "prompt": 4049, "response": 649}
+{"ms": 695403.9, "event": "state", "state": "idle"}
+{"ms": 696114.6, "event": "voice_onset"}
+{"ms": 696114.8, "event": "state", "state": "listening"}
+{"ms": 696114.8, "event": "user_audio"}
+{"ms": 697643.8, "event": "speech_end"}
+{"ms": 698065.1, "event": "state", "state": "thinking"}
+{"ms": 698065.2, "event": "end_turn"}
+{"ms": 698183.5, "event": "heard"}
+{"ms": 698664.3, "event": "first_audio"}
+{"ms": 698664.3, "event": "state", "state": "speaking"}
+{"ms": 698683.8, "event": "first_sound"}
+{"ms": 710891.6, "event": "turn_complete"}
+{"ms": 710891.7, "event": "usage", "prompt": 4797, "response": 785}
+{"ms": 710933.9, "event": "state", "state": "idle"}
+{"ms": 711634.6, "event": "voice_onset"}
+{"ms": 711634.7, "event": "state", "state": "listening"}
+{"ms": 711634.8, "event": "user_audio"}
+{"ms": 712634.4, "event": "speech_end"}
+{"ms": 713075.3, "event": "state", "state": "thinking"}
+{"ms": 713075.3, "event": "end_turn"}
+{"ms": 713286.5, "event": "heard"}
+{"ms": 713656.0, "event": "first_audio"}
+{"ms": 713656.1, "event": "state", "state": "speaking"}
+{"ms": 713693.8, "event": "first_sound"}
+{"ms": 725963.6, "event": "turn_complete"}
+{"ms": 725963.7, "event": "usage", "prompt": 5641, "response": 806}
+{"ms": 725993.9, "event": "state", "state": "idle"}
+{"ms": 726704.7, "event": "voice_onset"}
+{"ms": 726704.9, "event": "state", "state": "listening"}
+{"ms": 726704.9, "event": "user_audio"}
+{"ms": 729364.0, "event": "speech_end"}
+{"ms": 729814.9, "event": "state", "state": "thinking"}
+{"ms": 729814.9, "event": "end_turn"}
+{"ms": 729955.4, "event": "heard"}
+{"ms": 730310.7, "event": "first_audio"}
+{"ms": 730311.0, "event": "state", "state": "speaking"}
+{"ms": 730343.9, "event": "first_sound"}
+{"ms": 742612.5, "event": "turn_complete"}
+{"ms": 742612.6, "event": "usage", "prompt": 6599, "response": 784}
+{"ms": 742653.8, "event": "state", "state": "idle"}
+{"ms": 743344.2, "event": "voice_onset"}
+{"ms": 743344.3, "event": "state", "state": "listening"}
+{"ms": 743344.3, "event": "user_audio"}
+{"ms": 744474.3, "event": "speech_end"}
+{"ms": 744884.3, "event": "state", "state": "thinking"}
+{"ms": 744884.4, "event": "end_turn"}
+{"ms": 745050.4, "event": "heard"}
+{"ms": 745557.0, "event": "first_audio"}
+{"ms": 745557.1, "event": "state", "state": "speaking"}
+{"ms": 745613.8, "event": "first_sound"}
+{"ms": 756808.6, "event": "turn_complete"}
+{"ms": 756808.7, "event": "usage", "prompt": 7465, "response": 727}
+{"ms": 756824.0, "event": "state", "state": "idle"}
+{"ms": 757554.2, "event": "voice_onset"}
+{"ms": 757554.3, "event": "state", "state": "listening"}
+{"ms": 757554.3, "event": "user_audio"}
+{"ms": 759804.2, "event": "speech_end"}
+{"ms": 760245.1, "event": "state", "state": "thinking"}
+{"ms": 760245.2, "event": "end_turn"}
+{"ms": 760388.6, "event": "heard"}
+{"ms": 760855.4, "event": "first_audio"}
+{"ms": 760855.7, "event": "state", "state": "speaking"}
+{"ms": 760873.5, "event": "first_sound"}
+{"ms": 772055.5, "event": "turn_complete"}
+{"ms": 772055.6, "event": "usage", "prompt": 8335, "response": 725}
+{"ms": 772094.1, "event": "state", "state": "idle"}
+{"ms": 772784.9, "event": "voice_onset"}
+{"ms": 772785.0, "event": "state", "state": "listening"}
+{"ms": 772785.0, "event": "user_audio"}
+{"ms": 774484.1, "event": "speech_end"}
+{"ms": 774904.8, "event": "state", "state": "thinking"}
+{"ms": 774904.9, "event": "end_turn"}
+{"ms": 775144.9, "event": "heard"}
+{"ms": 775711.4, "event": "first_audio"}
+{"ms": 775711.5, "event": "state", "state": "speaking"}
+{"ms": 775753.9, "event": "first_sound"}
+{"ms": 787115.4, "event": "turn_complete"}
+{"ms": 787115.5, "event": "usage", "prompt": 9187, "response": 750}
+{"ms": 787144.0, "event": "state", "state": "idle"}
+{"ms": 787864.2, "event": "voice_onset"}
+{"ms": 787864.3, "event": "state", "state": "listening"}
+{"ms": 787864.3, "event": "user_audio"}
+{"ms": 789934.2, "event": "speech_end"}
+{"ms": 790354.6, "event": "state", "state": "thinking"}
+{"ms": 790354.6, "event": "end_turn"}
+{"ms": 790479.4, "event": "heard"}
+{"ms": 790984.9, "event": "first_audio"}
+{"ms": 790985.1, "event": "state", "state": "speaking"}
+{"ms": 791043.8, "event": "first_sound"}
+{"ms": 796285.2, "event": "turn_complete"}
+{"ms": 796285.2, "event": "usage", "prompt": 10053, "response": 391}
+{"ms": 796323.9, "event": "state", "state": "idle"}
+{"ms": 797104.2, "event": "voice_onset"}
+{"ms": 797104.3, "event": "state", "state": "listening"}
+{"ms": 797104.3, "event": "user_audio"}
+{"ms": 798784.1, "event": "speech_end"}
+{"ms": 799224.6, "event": "state", "state": "thinking"}
+{"ms": 799224.7, "event": "end_turn"}
+{"ms": 799412.8, "event": "heard"}
+{"ms": 799891.3, "event": "first_audio"}
+{"ms": 799891.5, "event": "state", "state": "speaking"}
+{"ms": 799963.7, "event": "first_sound"}
+{"ms": 803576.4, "event": "turn_complete"}
+{"ms": 803576.5, "event": "usage", "prompt": 10553, "response": 321}
+{"ms": 803603.7, "event": "state", "state": "idle"}
+{"ms": 803604.6, "event": "phase", "name": "barge_in"}
+{"ms": 805010.0, "event": "connected", "took_ms": 1315.8, "resumed": false}
+{"ms": 805714.5, "event": "voice_onset"}
+{"ms": 805714.6, "event": "state", "state": "listening"}
+{"ms": 805714.6, "event": "user_audio"}
+{"ms": 806733.8, "event": "speech_end"}
+{"ms": 807155.0, "event": "state", "state": "thinking"}
+{"ms": 807155.1, "event": "end_turn"}
+{"ms": 807294.7, "event": "heard"}
+{"ms": 807426.8, "event": "tool_call", "name": "git_status"}
+{"ms": 807427.0, "event": "turn_complete"}
+{"ms": 807427.1, "event": "usage", "prompt": 2799, "response": 84}
+{"ms": 807498.0, "event": "tool_result", "name": "git_status", "silent": false}
+{"ms": 807955.1, "event": "first_audio"}
+{"ms": 807955.2, "event": "state", "state": "speaking"}
+{"ms": 807994.1, "event": "first_sound"}
+{"ms": 808984.5, "event": "barge_in"}
+{"ms": 809264.3, "event": "voice_onset"}
+{"ms": 809264.4, "event": "user_audio"}
+{"ms": 809507.8, "event": "interrupted"}
+{"ms": 809508.1, "event": "turn_complete"}
+{"ms": 809508.1, "event": "usage", "prompt": 2995, "response": 294}
+{"ms": 809508.2, "event": "state", "state": "listening"}
+{"ms": 810944.3, "event": "speech_end"}
+{"ms": 811385.0, "event": "state", "state": "thinking"}
+{"ms": 811385.1, "event": "end_turn"}
+{"ms": 811571.1, "event": "heard"}
+{"ms": 812328.9, "event": "first_audio"}
+{"ms": 812329.1, "event": "state", "state": "speaking"}
+{"ms": 812353.7, "event": "first_sound"}
+{"ms": 815367.1, "event": "turn_complete"}
+{"ms": 815367.1, "event": "usage", "prompt": 3273, "response": 274}
+{"ms": 815403.8, "event": "state", "state": "idle"}
+{"ms": 816118.4, "event": "connected", "took_ms": 618.1, "resumed": false}
+{"ms": 816784.5, "event": "voice_onset"}
+{"ms": 816784.5, "event": "state", "state": "listening"}
+{"ms": 816784.6, "event": "user_audio"}
+{"ms": 818413.9, "event": "speech_end"}
+{"ms": 818805.1, "event": "state", "state": "thinking"}
+{"ms": 818805.2, "event": "end_turn"}
+{"ms": 819056.2, "event": "heard"}
+{"ms": 819266.2, "event": "tool_call", "name": "git_status"}
+{"ms": 819272.3, "event": "turn_complete"}
+{"ms": 819272.4, "event": "usage", "prompt": 2839, "response": 84}
+{"ms": 819342.0, "event": "tool_result", "name": "git_status", "silent": false}
+{"ms": 819768.5, "event": "first_audio"}
+{"ms": 819768.7, "event": "state", "state": "speaking"}
+{"ms": 819793.9, "event": "first_sound"}
+{"ms": 820784.5, "event": "barge_in"}
+{"ms": 821014.3, "event": "voice_onset"}
+{"ms": 821014.3, "event": "user_audio"}
+{"ms": 821217.1, "event": "interrupted"}
+{"ms": 821217.3, "event": "turn_complete"}
+{"ms": 821217.3, "event": "usage", "prompt": 3035, "response": 349}
+{"ms": 821217.4, "event": "state", "state": "listening"}
+{"ms": 823073.9, "event": "speech_end"}
+{"ms": 823505.2, "event": "state", "state": "thinking"}
+{"ms": 823505.3, "event": "end_turn"}
+{"ms": 823659.1, "event": "heard"}
+{"ms": 824081.7, "event": "first_audio"}
+{"ms": 824081.8, "event": "state", "state": "speaking"}
+{"ms": 824144.0, "event": "first_sound"}
+{"ms": 828323.9, "event": "turn_complete"}
+{"ms": 828324.2, "event": "usage", "prompt": 3327, "response": 324}
+{"ms": 828354.1, "event": "state", "state": "idle"}
+{"ms": 829098.8, "event": "connected", "took_ms": 644.4, "resumed": false}
+{"ms": 829784.8, "event": "voice_onset"}
+{"ms": 829784.9, "event": "state", "state": "listening"}
+{"ms": 829785.0, "event": "user_audio"}
+{"ms": 831474.1, "event": "speech_end"}
+{"ms": 831895.0, "event": "state", "state": "thinking"}
+{"ms": 831895.1, "event": "end_turn"}
+{"ms": 832008.7, "event": "heard"}
+{"ms": 832259.1, "event": "tool_call", "name": "list_dir"}
+{"ms": 832261.6, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 832264.4, "event": "turn_complete"}
+{"ms": 832264.5, "event": "usage", "prompt": 2839, "response": 96}
+{"ms": 832264.6, "event": "state", "state": "idle"}
+{"ms": 832638.8, "event": "tool_call", "name": "list_dir"}
+{"ms": 832639.1, "event": "turn_complete"}
+{"ms": 832639.1, "event": "usage", "prompt": 2907, "response": 186}
+{"ms": 832639.2, "event": "state", "state": "thinking"}
+{"ms": 832659.1, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 833101.1, "event": "first_audio"}
+{"ms": 833101.3, "event": "state", "state": "speaking"}
+{"ms": 833153.9, "event": "first_sound"}
+{"ms": 834154.1, "event": "barge_in"}
+{"ms": 834354.5, "event": "voice_onset"}
+{"ms": 834354.6, "event": "user_audio"}
+{"ms": 834569.3, "event": "interrupted"}
+{"ms": 834569.7, "event": "turn_complete"}
+{"ms": 834569.7, "event": "usage", "prompt": 3261, "response": 489}
+{"ms": 834569.9, "event": "state", "state": "listening"}
+{"ms": 836063.9, "event": "speech_end"}
+{"ms": 836504.8, "event": "state", "state": "thinking"}
+{"ms": 836504.9, "event": "end_turn"}
+{"ms": 836765.0, "event": "heard"}
+{"ms": 837147.4, "event": "first_audio"}
+{"ms": 837147.5, "event": "state", "state": "speaking"}
+{"ms": 837183.9, "event": "first_sound"}
+{"ms": 851060.7, "event": "turn_complete"}
+{"ms": 851060.8, "event": "usage", "prompt": 3543, "response": 882}
+{"ms": 851073.8, "event": "state", "state": "idle"}
+{"ms": 851822.3, "event": "connected", "took_ms": 662.5, "resumed": false}
+{"ms": 852504.6, "event": "voice_onset"}
+{"ms": 852504.7, "event": "state", "state": "listening"}
+{"ms": 852504.8, "event": "user_audio"}
+{"ms": 854704.0, "event": "speech_end"}
+{"ms": 855124.6, "event": "state", "state": "thinking"}
+{"ms": 855124.6, "event": "end_turn"}
+{"ms": 855255.0, "event": "heard"}
+{"ms": 855465.5, "event": "tool_call", "name": "list_dir"}
+{"ms": 855465.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 855479.4, "event": "turn_complete"}
+{"ms": 855479.5, "event": "usage", "prompt": 2867, "response": 93}
+{"ms": 855479.6, "event": "state", "state": "idle"}
+{"ms": 855981.1, "event": "tool_call", "name": "list_dir"}
+{"ms": 855981.5, "event": "turn_complete"}
+{"ms": 855981.5, "event": "usage", "prompt": 2939, "response": 236}
+{"ms": 855981.6, "event": "state", "state": "thinking"}
+{"ms": 856000.1, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 856417.8, "event": "tool_call", "name": "read_file"}
+{"ms": 856418.1, "event": "turn_complete"}
+{"ms": 856418.1, "event": "usage", "prompt": 3293, "response": 138}
+{"ms": 856427.2, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 856899.3, "event": "first_audio"}
+{"ms": 856899.4, "event": "state", "state": "speaking"}
+{"ms": 856944.1, "event": "first_sound"}
+{"ms": 857934.2, "event": "barge_in"}
+{"ms": 858164.8, "event": "voice_onset"}
+{"ms": 858164.9, "event": "user_audio"}
+{"ms": 858381.9, "event": "interrupted"}
+{"ms": 858382.1, "event": "state", "state": "listening"}
+{"ms": 858388.2, "event": "turn_complete"}
+{"ms": 858388.2, "event": "usage", "prompt": 4423, "response": 682}
+{"ms": 860413.9, "event": "speech_end"}
+{"ms": 860855.4, "event": "state", "state": "thinking"}
+{"ms": 860855.5, "event": "end_turn"}
+{"ms": 861037.0, "event": "heard"}
+{"ms": 861369.9, "event": "first_audio"}
+{"ms": 861370.1, "event": "state", "state": "speaking"}
+{"ms": 861403.8, "event": "first_sound"}
+{"ms": 872845.8, "event": "turn_complete"}
+{"ms": 872845.9, "event": "usage", "prompt": 4735, "response": 787}
+{"ms": 872874.1, "event": "state", "state": "idle"}
+{"ms": 873608.0, "event": "connected", "took_ms": 633.0, "resumed": false}
+{"ms": 874324.3, "event": "voice_onset"}
+{"ms": 874324.3, "event": "state", "state": "listening"}
+{"ms": 874324.4, "event": "user_audio"}
+{"ms": 876263.8, "event": "speech_end"}
+{"ms": 876694.9, "event": "state", "state": "thinking"}
+{"ms": 876694.9, "event": "end_turn"}
+{"ms": 876816.9, "event": "heard"}
+{"ms": 876980.4, "event": "tool_call", "name": "list_dir"}
+{"ms": 876980.6, "event": "turn_complete"}
+{"ms": 876980.7, "event": "usage", "prompt": 2847, "response": 94}
+{"ms": 876980.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 877581.8, "event": "first_audio"}
+{"ms": 877581.9, "event": "state", "state": "speaking"}
+{"ms": 877623.6, "event": "first_sound"}
+{"ms": 877672.3, "event": "tool_call", "name": "list_dir"}
+{"ms": 877690.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 878604.1, "event": "barge_in"}
+{"ms": 878804.4, "event": "voice_onset"}
+{"ms": 878804.5, "event": "user_audio"}
+{"ms": 879021.7, "event": "interrupted"}
+{"ms": 879021.9, "event": "turn_complete"}
+{"ms": 879021.9, "event": "usage", "prompt": 2919, "response": 334}
+{"ms": 879022.0, "event": "state", "state": "listening"}
+{"ms": 879924.1, "event": "speech_end"}
+{"ms": 880344.9, "event": "state", "state": "thinking"}
+{"ms": 880345.0, "event": "end_turn"}
+{"ms": 880544.2, "event": "heard"}
+{"ms": 880911.4, "event": "first_audio"}
+{"ms": 880911.5, "event": "state", "state": "speaking"}
+{"ms": 880954.0, "event": "first_sound"}
+{"ms": 892123.7, "event": "turn_complete"}
+{"ms": 892123.9, "event": "usage", "prompt": 3609, "response": 727}
+{"ms": 892154.3, "event": "state", "state": "idle"}
+{"ms": 892872.3, "event": "connected", "took_ms": 628.2, "resumed": false}
+{"ms": 893584.2, "event": "voice_onset"}
+{"ms": 893584.3, "event": "state", "state": "listening"}
+{"ms": 893584.3, "event": "user_audio"}
+{"ms": 895713.8, "event": "speech_end"}
+{"ms": 896144.7, "event": "state", "state": "thinking"}
+{"ms": 896144.8, "event": "end_turn"}
+{"ms": 896297.4, "event": "heard"}
+{"ms": 896489.9, "event": "tool_call", "name": "list_dir"}
+{"ms": 896490.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 896510.1, "event": "turn_complete"}
+{"ms": 896510.2, "event": "usage", "prompt": 2867, "response": 96}
+{"ms": 896510.3, "event": "state", "state": "idle"}
+{"ms": 896976.4, "event": "first_audio"}
+{"ms": 896976.5, "event": "state", "state": "speaking"}
+{"ms": 897044.0, "event": "first_sound"}
+{"ms": 898034.4, "event": "barge_in"}
+{"ms": 898264.3, "event": "voice_onset"}
+{"ms": 898264.3, "event": "user_audio"}
+{"ms": 898476.2, "event": "interrupted"}
+{"ms": 898476.5, "event": "turn_complete"}
+{"ms": 898476.5, "event": "usage", "prompt": 2935, "response": 290}
+{"ms": 898476.5, "event": "state", "state": "listening"}
+{"ms": 900913.9, "event": "speech_end"}
+{"ms": 901364.6, "event": "state", "state": "thinking"}
+{"ms": 901364.6, "event": "end_turn"}
+{"ms": 901540.6, "event": "heard"}
+{"ms": 901839.1, "event": "first_audio"}
+{"ms": 901839.2, "event": "state", "state": "speaking"}
+{"ms": 901893.8, "event": "first_sound"}
+{"ms": 912086.7, "event": "turn_complete"}
+{"ms": 912086.8, "event": "usage", "prompt": 3275, "response": 686}
+{"ms": 912103.8, "event": "state", "state": "idle"}
+{"ms": 912822.3, "event": "connected", "took_ms": 624.2, "resumed": false}
+{"ms": 913524.7, "event": "voice_onset"}
+{"ms": 913524.8, "event": "state", "state": "listening"}
+{"ms": 913524.8, "event": "user_audio"}
+{"ms": 914713.9, "event": "speech_end"}
+{"ms": 915125.1, "event": "state", "state": "thinking"}
+{"ms": 915125.2, "event": "end_turn"}
+{"ms": 915252.9, "event": "heard"}
+{"ms": 915428.6, "event": "tool_call", "name": "list_dir"}
+{"ms": 915428.9, "event": "turn_complete"}
+{"ms": 915428.9, "event": "usage", "prompt": 2811, "response": 96}
+{"ms": 915433.2, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 915925.9, "event": "first_audio"}
+{"ms": 915926.0, "event": "state", "state": "speaking"}
+{"ms": 916023.9, "event": "first_sound"}
+{"ms": 917015.3, "event": "barge_in"}
+{"ms": 917204.7, "event": "voice_onset"}
+{"ms": 917204.8, "event": "user_audio"}
+{"ms": 917432.0, "event": "interrupted"}
+{"ms": 917432.2, "event": "turn_complete"}
+{"ms": 917432.3, "event": "usage", "prompt": 3045, "response": 474}
+{"ms": 917432.3, "event": "state", "state": "listening"}
+{"ms": 918214.7, "event": "speech_end"}
+{"ms": 918644.8, "event": "state", "state": "thinking"}
+{"ms": 918644.8, "event": "end_turn"}
+{"ms": 918825.8, "event": "heard"}
+{"ms": 919169.4, "event": "first_audio"}
+{"ms": 919169.5, "event": "state", "state": "speaking"}
+{"ms": 919213.9, "event": "first_sound"}
+{"ms": 929173.1, "event": "turn_complete"}
+{"ms": 929173.2, "event": "usage", "prompt": 3285, "response": 649}
+{"ms": 929204.0, "event": "state", "state": "idle"}
+{"ms": 929918.1, "event": "connected", "took_ms": 608.1, "resumed": false}
+{"ms": 930584.3, "event": "voice_onset"}
+{"ms": 930584.4, "event": "state", "state": "listening"}
+{"ms": 930584.4, "event": "user_audio"}
+{"ms": 931844.1, "event": "speech_end"}
+{"ms": 932245.3, "event": "state", "state": "thinking"}
+{"ms": 932245.4, "event": "end_turn"}
+{"ms": 932402.8, "event": "heard"}
+{"ms": 932589.3, "event": "tool_call", "name": "git_status"}
+{"ms": 932589.7, "event": "turn_complete"}
+{"ms": 932589.7, "event": "usage", "prompt": 2813, "response": 84}
+{"ms": 932648.5, "event": "tool_result", "name": "git_status", "silent": false}
+{"ms": 933216.8, "event": "first_audio"}
+{"ms": 933217.0, "event": "state", "state": "speaking"}
+{"ms": 933263.7, "event": "first_sound"}
+{"ms": 933304.0, "event": "first_sound"}
+{"ms": 934264.4, "event": "barge_in"}
+{"ms": 934484.5, "event": "voice_onset"}
+{"ms": 934484.6, "event": "user_audio"}
+{"ms": 934688.7, "event": "interrupted"}
+{"ms": 934688.9, "event": "turn_complete"}
+{"ms": 934688.9, "event": "usage", "prompt": 3009, "response": 377}
+{"ms": 934689.0, "event": "state", "state": "listening"}
+{"ms": 936004.3, "event": "speech_end"}
+{"ms": 936404.9, "event": "state", "state": "thinking"}
+{"ms": 936405.0, "event": "end_turn"}
+{"ms": 936520.0, "event": "heard"}
+{"ms": 936938.5, "event": "first_audio"}
+{"ms": 936938.6, "event": "state", "state": "speaking"}
+{"ms": 936983.9, "event": "first_sound"}
+{"ms": 947563.0, "event": "turn_complete"}
+{"ms": 947563.0, "event": "usage", "prompt": 3279, "response": 661}
+{"ms": 947604.1, "event": "state", "state": "idle"}
+{"ms": 948296.2, "event": "connected", "took_ms": 606.9, "resumed": false}
+{"ms": 948984.1, "event": "voice_onset"}
+{"ms": 948984.2, "event": "state", "state": "listening"}
+{"ms": 948984.2, "event": "user_audio"}
+{"ms": 951163.7, "event": "speech_end"}
+{"ms": 951604.7, "event": "state", "state": "thinking"}
+{"ms": 951604.8, "event": "end_turn"}
+{"ms": 951839.5, "event": "heard"}
+{"ms": 952085.1, "event": "tool_call", "name": "list_dir"}
+{"ms": 952085.4, "event": "turn_complete"}
+{"ms": 952085.4, "event": "usage", "prompt": 2871, "response": 96}
+{"ms": 952118.5, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 952491.2, "event": "tool_call", "name": "read_file"}
+{"ms": 952498.4, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 952510.6, "event": "tool_call", "name": "read_file"}
+{"ms": 952515.2, "event": "tool_result", "name": "read_file", "silent": false}
+{"ms": 952516.4, "event": "turn_complete"}
+{"ms": 952516.5, "event": "usage", "prompt": 3225, "response": 204}
+{"ms": 952516.6, "event": "state", "state": "idle"}
+{"ms": 952912.4, "event": "first_audio"}
+{"ms": 952912.5, "event": "state", "state": "speaking"}
+{"ms": 952973.6, "event": "first_sound"}
+{"ms": 953954.3, "event": "barge_in"}
+{"ms": 954164.7, "event": "voice_onset"}
+{"ms": 954164.9, "event": "user_audio"}
+{"ms": 954394.9, "event": "interrupted"}
+{"ms": 954395.2, "event": "turn_complete"}
+{"ms": 954395.3, "event": "usage", "prompt": 3481, "response": 321}
+{"ms": 954395.4, "event": "state", "state": "listening"}
+{"ms": 957073.9, "event": "speech_end"}
+{"ms": 957465.3, "event": "state", "state": "thinking"}
+{"ms": 957465.4, "event": "end_turn"}
+{"ms": 957605.0, "event": "heard"}
+{"ms": 958086.3, "event": "first_audio"}
+{"ms": 958086.5, "event": "state", "state": "speaking"}
+{"ms": 958153.7, "event": "first_sound"}
+{"ms": 966617.4, "event": "turn_complete"}
+{"ms": 966617.5, "event": "usage", "prompt": 5505, "response": 606}
+{"ms": 966653.8, "event": "state", "state": "idle"}
+{"ms": 967343.7, "event": "connected", "took_ms": 594.8, "resumed": false}
+{"ms": 968024.2, "event": "voice_onset"}
+{"ms": 968024.3, "event": "state", "state": "listening"}
+{"ms": 968024.3, "event": "user_audio"}
+{"ms": 969654.0, "event": "speech_end"}
+{"ms": 970065.7, "event": "state", "state": "thinking"}
+{"ms": 970065.7, "event": "end_turn"}
+{"ms": 970217.4, "event": "heard"}
+{"ms": 970408.9, "event": "tool_call", "name": "list_dir"}
+{"ms": 970409.1, "event": "turn_complete"}
+{"ms": 970409.1, "event": "usage", "prompt": 2835, "response": 95}
+{"ms": 970420.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 970734.3, "event": "tool_call", "name": "list_dir"}
+{"ms": 970734.5, "event": "turn_complete"}
+{"ms": 970734.6, "event": "usage", "prompt": 3189, "response": 96}
+{"ms": 970735.9, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 971128.6, "event": "tool_call", "name": "list_dir"}
+{"ms": 971128.9, "event": "turn_complete"}
+{"ms": 971129.0, "event": "usage", "prompt": 3369, "response": 138}
+{"ms": 971139.0, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 971461.9, "event": "tool_call", "name": "list_dir"}
+{"ms": 971462.2, "event": "turn_complete"}
+{"ms": 971462.3, "event": "usage", "prompt": 3671, "response": 105}
+{"ms": 971468.8, "event": "tool_result", "name": "list_dir", "silent": false}
+{"ms": 972122.2, "event": "first_audio"}
+{"ms": 972122.3, "event": "state", "state": "speaking"}
+{"ms": 972143.7, "event": "first_sound"}
+{"ms": 973144.5, "event": "barge_in"}
+{"ms": 973395.0, "event": "voice_onset"}
+{"ms": 973395.2, "event": "user_audio"}
+{"ms": 973589.5, "event": "interrupted"}
+{"ms": 973589.8, "event": "turn_complete"}
+{"ms": 973589.9, "event": "usage", "prompt": 3919, "response": 590}
+{"ms": 973590.0, "event": "state", "state": "listening"}
+{"ms": 975854.4, "event": "speech_end"}
+{"ms": 976275.0, "event": "state", "state": "thinking"}
+{"ms": 976275.1, "event": "end_turn"}
+{"ms": 976429.4, "event": "heard"}
+{"ms": 976937.7, "event": "first_audio"}
+{"ms": 976937.8, "event": "state", "state": "speaking"}
+{"ms": 976973.8, "event": "first_sound"}
+{"ms": 977033.8, "event": "first_sound"}
+{"ms": 991592.4, "event": "turn_complete"}
+{"ms": 991592.5, "event": "usage", "prompt": 4233, "response": 945}
+{"ms": 991654.0, "event": "state", "state": "idle"}
