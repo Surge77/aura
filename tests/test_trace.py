@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from aura.session.ports import State
+from aura.session.ports import Onset, State
 from aura.trace import (
     SoundWatch,
     Trace,
@@ -176,9 +176,15 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
         def __init__(self) -> None:
             self.calls: list[str] = []
 
-        def voice_onset(self) -> bool:
+        def voice_onset(self) -> Onset:
             self.calls.append("onset")
-            return False
+            return Onset.REFUSED
+
+        def confirm_barge_in(self) -> None:
+            self.calls.append("confirm")
+
+        def dismiss_barge_in(self) -> None:
+            self.calls.append("dismiss")
 
         async def send_audio(self, pcm: bytes) -> None:
             self.calls.append("audio")
@@ -189,11 +195,13 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
     inner, trace = Inner(), Trace()
     turns = TracedTurns(inner, trace)
 
-    assert turns.voice_onset() is False
+    assert turns.voice_onset() is Onset.REFUSED
+    turns.confirm_barge_in()
+    turns.dismiss_barge_in()
     await turns.send_audio(b"")
     await turns.end_turn()
-    assert inner.calls == ["onset", "audio", "end"]
-    assert events(trace) == ["voice_onset"]
+    assert inner.calls == ["onset", "confirm", "dismiss", "audio", "end"]
+    assert events(trace) == ["voice_onset", "barge_in_confirmed", "barge_in_dismissed"]
 
 
 def test_sound_watch_marks_where_sound_starts_after_silence() -> None:

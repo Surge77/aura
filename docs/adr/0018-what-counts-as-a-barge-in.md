@@ -1,6 +1,6 @@
 # ADR-0018: What counts as a barge-in, and when a new turn starts
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-0022](0022-aura-marks-the-users-turns.md): the server missed most spoken interruptions out loud
 - **Date:** 2026-12-17
 - **Refines:** [ADR-0015](0015-duck-locally-flush-on-server.md), [ADR-0016](0016-aura-owns-tool-call-lifecycle.md)
 

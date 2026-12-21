@@ -1,6 +1,6 @@
 # ADR-0015: Duck playback on local voice onset, flush on the server's word
 
-- **Status:** accepted
+- **Status:** accepted; stage two is now the local detector's confirmation ([ADR-0022](0022-aura-marks-the-users-turns.md))
 - **Date:** 2026-12-14
 
 ## Context

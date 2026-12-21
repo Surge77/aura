@@ -32,14 +32,16 @@ fakes.
 ```
 hotkey (Win32 thread) ──▶ session: idle → listening
 mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms windows)
-                                     onset ─▶ new turn, or duck playback (ADR-0015);
-                                              send the last 0.3 s, then the speech (ADR-0019)
-                                     end of speech ─▶ voice.end_turn()
-                                              = send audio_stream_end (ADR-0013)
+                                     onset ─▶ new turn: activity_start, the last 0.3 s, then
+                                              the speech (ADR-0019, ADR-0022);
+                                           or over AURA: duck, hold the speech until it is
+                                              confirmed as the user's (flush, send) or dismissed
+                                     end of speech ─▶ voice.end_turn() = activity_end (ADR-0022)
 server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
 server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
-server: interrupted ─▶ playback.flush(); pending tool calls cancelled
+server: interrupted ─▶ playback.flush(); pending tool calls cancelled (after a confirmed barge-in
+        or the talk key: the server's own voice detection is off)
 server: turn_complete, and the last word played ─▶ session: speaking → idle
 ```
 
@@ -54,7 +56,7 @@ render callback. `aura latency FILE` (`aura.latency`) turns them into these span
 |---|---|---|
 | `to_first_audio` | last voiced sample | first audio chunk received |
 | **`to_first_sound`** | **last voiced sample** | **first block handed to the speaker** |
-| `barge_in_to_silent` | user voice onset during playback | AURA leaves the speaking state (flush) |
+| `barge_in_to_silent` | user voice onset during playback | AURA leaves the speaking state (confirmed barge-in) |
 
 `to_first_sound` is the headline number, because it is what the user waits through (the device's
 own output latency, about 25 ms, comes on top). The last voiced sample is known in the bench; in a

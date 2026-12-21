@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from aura.session.events import LinkState
-from aura.session.ports import State
+from aura.session.ports import Onset, State
 from aura.session.quota import QuotaMeter
 from aura.voice.base import AudioOut, ResumptionHandle, Usage
 from helpers import wait_until
@@ -36,7 +36,7 @@ async def exhaust_quota(rig: Rig) -> None:
 async def test_speech_is_refused_at_the_quota_limit_too(rig: Rig) -> None:
     await exhaust_quota(rig)
 
-    assert not rig.session.voice_onset()
+    assert rig.session.voice_onset() is Onset.REFUSED
     await rig.session.send_audio(b"\x00\x00")
     await rig.session.end_turn()
 

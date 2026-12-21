@@ -18,12 +18,13 @@ by editing history.
 | [0010](0010-hud-pyside6-qasync.md) | PySide6 HUD over a headless core via qasync | accepted |
 | [0011](0011-custom-wake-word.md) | Custom-trained "hey aura" openWakeWord model | accepted |
 | [0012](0012-api-key-handling.md) | Key from environment or Credential Manager | accepted |
-| [0013](0013-client-ends-the-turn.md) | The client decides end of speech (`audio_stream_end`) | accepted |
+| [0013](0013-client-ends-the-turn.md) | The client decides end of speech (`audio_stream_end`) | accepted, signal superseded by 0022 |
 | [0014](0014-connect-ahead-of-the-user.md) | Connect before the user speaks | accepted |
-| [0015](0015-duck-locally-flush-on-server.md) | Duck on local voice onset, flush on server `interrupted` | accepted |
+| [0015](0015-duck-locally-flush-on-server.md) | Duck on local voice onset, flush on server `interrupted` | accepted, flush superseded by 0022 |
 | [0016](0016-aura-owns-tool-call-lifecycle.md) | AURA cancels stale tool runs itself | accepted |
 | [0017](0017-compression-sized-for-free-tier.md) | Compression triggered early, sized to the free tier | accepted |
-| [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | accepted |
+| [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | superseded by 0022 |
 | [0019](0019-only-speech-leaves-the-machine.md) | Send only speech; end turns after 0.4 s of silence | accepted |
 | [0020](0020-what-the-talk-key-does.md) | One key opens, finishes, interrupts and closes | accepted |
 | [0021](0021-how-latency-is-measured.md) | Latency from the true end of speech; traces hold no words | accepted |
+| [0022](0022-aura-marks-the-users-turns.md) | AURA marks the user's turns and confirms barge-ins itself | accepted |

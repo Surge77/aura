@@ -7,9 +7,9 @@
 The hotkey and the audio layer call `begin_turn`, `send_audio`, `voice_onset` and `end_turn`; the
 task suite calls `ask`. Server events arrive through the `Link`.
 
-Barge-in is two-stage (ADR-0015): a local voice onset over playback only ducks it, and playback is
-flushed once the server confirms the user is talking (`interrupted`, or a transcript of their
-words). Without a confirmation the volume comes back after `duck_hold_s`.
+Barge-in is two-stage (ADR-0015, ADR-0022): a local voice onset over playback only ducks it, and
+playback is flushed once the voice detector confirms the speech is the user's, not AURA's echo.
+A dismissed onset, or none confirmed within `duck_hold_s`, brings the volume back.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from aura.session.dispatch import TOOL_TIMEOUT_S, ToolDispatcher
 from aura.session.ducking import Ducker
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings
 from aura.session.link import Link
-from aura.session.ports import Observer, QuietObserver, Speaker, State
+from aura.session.ports import Observer, Onset, QuietObserver, Speaker, State
 from aura.session.quota import FREE_TIER_TOKENS_PER_MINUTE, QuotaMeter
 from aura.tools.base import ToolRegistry
 from aura.voice.base import (
@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class SessionSettings:
-    duck_hold_s: float = 1.5  # spike C: `interrupted` came 554-1181 ms after the user's onset
+    duck_hold_s: float = 1.5  # a backstop: the detector confirms or dismisses within ~0.6 s
     quota_per_minute: int = FREE_TIER_TOKENS_PER_MINUTE
     pressure_fraction: float = 0.8  # ADR-0017: above this, compress harder
     pressure_trigger_tokens: int = 12_000
@@ -83,7 +83,6 @@ class Session:
         self._pressure_applied = False
         self._muted = False  # drop the rest of a model turn the user cut off with the hotkey
         self._refused = False  # the quota turned this user turn down: send none of it
-        self._finished_early = False  # the user stopped before their barge-in was confirmed
         self._user_talking = False  # between the local detector's onset and end of speech
         self._consumer: asyncio.Task[None] | None = None
 
@@ -123,8 +122,6 @@ class Session:
             return
         if self.state is State.LISTENING:
             self._set(State.THINKING)
-        else:
-            self._finished_early = True
         await self.link.end_turn()
 
     async def ask(self, text: str) -> bool:
@@ -150,21 +147,30 @@ class Session:
         if self.state is State.SPEAKING and not self.link.generating:
             self._set(self._at_rest())
 
-    def voice_onset(self) -> bool:
-        """The local detector heard the user start talking. False if this turn was refused.
+    def voice_onset(self) -> Onset:
+        """The local detector heard the user start talking.
 
         Over playback the quota is not checked: letting the user stop AURA comes first.
         """
         self._user_talking = True
         if self._speaker.playing or self.state is State.SPEAKING:
-            self._refused = self._finished_early = False
-            self._ducker.duck()  # maybe a cough: wait for the server to agree before flushing
-            return True
+            self._ducker.duck()  # maybe echo or a cough: wait for the detector to confirm
+            return Onset.OVER_AURA
         if not self._admit():
-            return False
+            return Onset.REFUSED
         self._new_turn()
         self._listen()
-        return True
+        return Onset.TURN
+
+    def confirm_barge_in(self) -> None:
+        """The speech over AURA is the user's: they have the floor."""
+        self._refused = False
+        self._yield_floor()
+
+    def dismiss_barge_in(self) -> None:
+        """It was not the user: AURA carries on at full volume."""
+        self._user_talking = False
+        self._ducker.restore()
 
     # --- the server's side -----------------------------------------------------------------
 
@@ -189,8 +195,6 @@ class Session:
                 self._observer.on_caption("aura", text)
             case HeardText(text=text):
                 self._observer.on_caption("user", text)
-                if self._ducker.active:  # words, not a cough: the user has the floor
-                    self._yield_floor()
             case ToolCall():
                 self.dispatcher.submit(event, self.link.generation)
                 if self.state in (State.IDLE, State.LISTENING):
@@ -218,8 +222,9 @@ class Session:
     def _yield_floor(self) -> None:
         self._speaker.flush()
         self._ducker.restore()
-        # A late confirmation, or a second one, must not reopen a turn the user has finished.
-        finished = self._finished_early or self.state is State.THINKING
+        # The server's `interrupted` follows a confirmed barge-in: it must not reopen a turn the
+        # user has finished since.
+        finished = self.state is State.THINKING
         self._new_turn()
         self._set(State.THINKING if finished else State.LISTENING)
 
@@ -272,7 +277,6 @@ class Session:
         return not self._refused
 
     def _new_turn(self) -> None:
-        self._finished_early = False
         abandoned = self.dispatcher.abandon_all()
         if abandoned:
             log.info("new turn: abandoned %d pending tool call(s)", abandoned)

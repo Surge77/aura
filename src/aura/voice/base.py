@@ -117,11 +117,12 @@ class VoiceBackend(Protocol):
         ...
 
     async def send_audio(self, pcm: bytes) -> None:
-        """Send microphone audio (16 kHz mono PCM), at real-time pace."""
+        """Send microphone audio (16 kHz mono PCM), at real-time pace. The first chunk after a
+        connect or an `end_turn` starts the user's turn, and cuts off any answer (ADR-0022)."""
         ...
 
     async def end_turn(self) -> None:
-        """The client decided the user stopped speaking (ADR-0013)."""
+        """The client decided the user stopped speaking (ADR-0013, ADR-0022)."""
         ...
 
     async def send_text(self, text: str) -> None:

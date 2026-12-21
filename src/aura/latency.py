@@ -133,12 +133,17 @@ def summary(records: Sequence[Record]) -> dict[str, object]:
         "to_first_sound_no_tool_ms": stats([t.to_first_sound_ms for t in plain]),
         "to_first_sound_with_tool_ms": stats([t.to_first_sound_ms for t in with_tools]),
         "barge_in_to_silent_ms": stats([b.to_silent_ms for b in barge_ins(records)]),
+        # Onsets over AURA the detector dropped as its own echo or a cough (ADR-0022).
+        "barge_ins_dismissed": sum(r["event"] == "barge_in_dismissed" for r in records),
     }
 
 
 def describe(result: dict[str, object]) -> str:
     """A few lines a person can read."""
-    lines = [f"turns {result['turns']} (unanswered {result['unanswered']})"]
+    lines = [
+        f"turns {result['turns']} (unanswered {result['unanswered']}), "
+        f"onsets over AURA dismissed {result['barge_ins_dismissed']}"
+    ]
     if not result["speech_end_measured"]:
         lines.append(f"end of speech estimated as end_turn - {END_SILENCE_MS:.0f} ms")
     for key, value in result.items():

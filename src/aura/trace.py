@@ -18,7 +18,7 @@ from typing import Any, TextIO
 import numpy as np
 
 from aura.audio.ears import Turns
-from aura.session.ports import Observer, State
+from aura.session.ports import Observer, Onset, State
 from aura.voice.base import (
     AudioOut,
     GoAway,
@@ -170,15 +170,23 @@ class TracedObserver:
 
 
 class TracedTurns:
-    """The session as the voice detector sees it, marking each onset."""
+    """The session as the voice detector sees it, marking each onset and how a barge-in ended."""
 
     def __init__(self, inner: Turns, trace: Trace) -> None:
         self._inner = inner
         self._trace = trace
 
-    def voice_onset(self) -> bool:
+    def voice_onset(self) -> Onset:
         self._trace.mark("voice_onset")
         return self._inner.voice_onset()
+
+    def confirm_barge_in(self) -> None:
+        self._trace.mark("barge_in_confirmed")
+        self._inner.confirm_barge_in()
+
+    def dismiss_barge_in(self) -> None:
+        self._trace.mark("barge_in_dismissed")
+        self._inner.dismiss_barge_in()
 
     async def send_audio(self, pcm: bytes) -> None:
         await self._inner.send_audio(pcm)
