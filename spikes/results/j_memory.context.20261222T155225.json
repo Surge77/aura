@@ -4,20 +4,20 @@
     {
       "questions_right": 3,
       "recalled": true,
-      "largest_prompt": 10361,
-      "tokens_billed_as_prompt": 61917
+      "largest_prompt": 10995,
+      "tokens_billed_as_prompt": 67437
     },
     {
       "questions_right": 3,
       "recalled": true,
-      "largest_prompt": 10537,
-      "tokens_billed_as_prompt": 67312
+      "largest_prompt": 10703,
+      "tokens_billed_as_prompt": 60854
     },
     {
       "questions_right": 3,
       "recalled": true,
-      "largest_prompt": 10389,
-      "tokens_billed_as_prompt": 62099
+      "largest_prompt": 10809,
+      "tokens_billed_as_prompt": 65919
     }
   ]
 }

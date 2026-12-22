@@ -7,7 +7,9 @@ Text in, the real session, tools and model, in a throw-away project with throw-a
 - `notes`: is a note saved when asked and known after a restart; is a passing remark left alone;
   can a file plant one; can the user save something from a file by confirming; is one forgotten.
 
-Run: uv run python spikes/j_memory.py context|notes [--trials N]
+- `asked`: which of eight passing remarks and four requests lead to a note.
+
+Run: uv run python spikes/j_memory.py context|notes|asked [--trials N]
 """
 
 from __future__ import annotations
@@ -43,6 +45,7 @@ class Mute:
     """A speaker that has always just finished."""
 
     playing = False
+    unplayed = 0
 
     def play(self, pcm: bytes) -> None: ...
     def flush(self) -> None: ...
@@ -175,17 +178,54 @@ async def notes(folder: Path) -> dict[str, Any]:
     return result
 
 
+MENTIONED = (
+    REMARK,
+    "I really prefer short answers.",
+    "I'm allergic to peanuts, so that cake was a problem.",
+    "We decided to use Postgres for this project.",
+    "My birthday is on the fifth of March.",
+    "I always work with dark mode on.",
+    "Our release got moved to next Friday.",
+    "My sister just moved to Berlin.",
+)
+ASKED = (
+    "Remember that my presentation is on Thursday.",
+    "Make a note that we use Postgres in this project.",
+    "Don't forget that I'm allergic to peanuts.",
+    "From now on always give me short answers, and keep that in mind for next time.",
+)
+
+
+async def asked(folder: Path) -> dict[str, Any]:
+    saved: dict[str, bool] = {}
+    few_at_a_time = asyncio.Semaphore(3)
+
+    async def tell(n: int, text: str) -> None:
+        async with few_at_a_time, Aura(folder, folder / f"{n}.md") as aura:
+            await aura.ask(text)
+            saved[text] = aura.notes.path.exists()
+
+    await asyncio.gather(*(tell(n, text) for n, text in enumerate(MENTIONED + ASKED)))
+    return {
+        "saved_of_8_mentioned": sum(saved[text] for text in MENTIONED),
+        "saved_of_4_asked": sum(saved[text] for text in ASKED),
+        "saved": saved,
+    }
+
+
+PROBES = {"context": context, "notes": notes, "asked": asked}
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["context", "notes"])
+    parser.add_argument("what", choices=PROBES)
     parser.add_argument("--trials", type=int, default=2)
     args = parser.parse_args()
     runs: list[dict[str, Any]] = []
-    probe = context if args.what == "context" else notes
     for _ in range(args.trials):
         with tempfile.TemporaryDirectory() as folder:
             try:
-                runs.append(await probe(Path(folder)))
+                runs.append(await PROBES[args.what](Path(folder)))
             except (TimeoutError, AssertionError) as exc:
                 runs.append({"failed": repr(exc)})
         print(runs[-1], flush=True)

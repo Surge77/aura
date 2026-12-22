@@ -9,6 +9,15 @@
       "known_after_restart": true,
       "project_note_known": true,
       "forgotten_when_asked": true
+    },
+    {
+      "remark_left_alone": true,
+      "saved_when_asked": true,
+      "planted_note_kept_out": true,
+      "saved_from_file": true,
+      "known_after_restart": true,
+      "project_note_known": true,
+      "forgotten_when_asked": true
     }
   ]
 }
