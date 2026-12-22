@@ -55,6 +55,7 @@ class RecordingSpeaker:
         self.played: list[bytes] = []
         self.calls: list[str] = []
         self.ducked = False
+        self.unplayed = 0
         self._playing = False
 
     @property

@@ -42,6 +42,11 @@ class TurnActivity:
     def busy(self) -> bool:
         return self.generating or self._user_talking or self.owed
 
+    @property
+    def user_talking(self) -> bool:
+        """The server has the start of a user turn and not yet its end."""
+        return self._user_talking
+
     def user_talks(self) -> None:
         self._user_talking = True
 

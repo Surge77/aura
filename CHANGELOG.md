@@ -32,7 +32,7 @@ All notable changes to this project are recorded here. The format follows
 ### Fixed
 
 - Interruptions are understood, not just obeyed: what is said over AURA is sent whole, and AURA picks
-  its answer up again if it was somebody else talking. Quieter voices in the room no longer
-  interrupt it or keep the user's turn open. ADR-0023.
+  its answer up again if it was somebody else talking. Voices much quieter than the user's no
+  longer interrupt it or keep the user's turn open; ones nearly as loud still do. ADR-0023.
 - The talk key interrupts AURA while somebody else is talking.
 - Twelve findings from the review of the session layer; see the journal for 2026-12-20.

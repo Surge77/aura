@@ -69,13 +69,14 @@ class ToolDispatcher:
     def pending(self) -> frozenset[str]:
         return frozenset(self._runs)
 
-    def submit(self, call: ToolCall, generation: int) -> None:
+    def submit(self, call: ToolCall, generation: int, *, abandoned: bool = False) -> None:
+        """Run a call, or if it belongs to an answer the user cut off, only close it."""
         if self._closing:
             return
         if call.call_id in self._runs:
             log.warning("ignoring a repeated tool call id %s", call.call_id)
             return
-        run = _Run(call, generation)
+        run = _Run(call, generation, abandoned=abandoned)
         self._runs[call.call_id] = run
         run.task = asyncio.create_task(self._lifecycle(run), name=f"tool:{call.name}")
 

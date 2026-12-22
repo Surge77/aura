@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from aura.session.events import LinkState
+from aura.session.interruption import heard_part
 from aura.session.ports import State
 from aura.voice.base import (
     AudioOut,
@@ -44,6 +45,44 @@ async def test_the_server_learns_how_much_of_its_answer_was_heard(rig: Rig) -> N
     assert pcm == SAID
     assert 'go on with the old answer from: "A race condition happens when"' in note
     assert rig.fake.sent_kinds() == ["text", "turn"]  # none of it was streamed
+
+
+async def test_words_still_in_the_queue_were_not_heard(rig: Rig) -> None:
+    """The server runs a second or so ahead of the speaker (measured 2026-12-22)."""
+    await rig.session.ask("talk")
+    rig.fake.emit(
+        SaidText("One two three four five six seven eight nine ten"), AudioOut(bytes(100))
+    )
+    await wait_until(lambda: rig.speaker.playing)
+    rig.speaker.unplayed = 60
+    interrupt(rig)
+    await wait_until(lambda: turns(rig) != [])
+
+    assert 'from: "One two three four"' in turns(rig)[0][1]
+
+
+def test_the_heard_part_ends_at_a_whole_word() -> None:
+    assert heard_part("alpha beta gamma", 100, 0) == "alpha beta gamma"
+    assert heard_part("alpha beta gamma", 100, 40) == "alpha"
+    assert heard_part("alpha beta gamma", 100, 100) == ""
+    assert heard_part("alpha beta gamma", 0, 0) == "alpha beta gamma"
+
+
+async def test_a_tool_the_old_answer_still_asks_for_is_not_run(rig: Rig) -> None:
+    await speaking(rig, "Let me see.")
+    rig.session.voice_onset()
+    rig.session.confirm_barge_in()  # the server does not know yet, and goes on
+    rig.fake.emit(ToolCall("old", "probe", {}))
+    await wait_until(lambda: rig.results() != [])
+
+    assert rig.tool.runs == []
+    assert rig.results()[0]["silent"] is True
+
+    rig.session.finish_barge_in(SAID)
+    await wait_until(lambda: turns(rig) != [])
+    rig.fake.emit(Interrupted(), ToolCall("new", "probe", {}))
+    await wait_until(lambda: len(rig.results()) == 2)
+    assert len(rig.tool.runs) == 1
 
 
 async def test_an_interruption_waits_for_an_answer_that_is_about_to_start(rig: Rig) -> None:
