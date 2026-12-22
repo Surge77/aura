@@ -64,3 +64,14 @@ def test_stopping_twice_is_fine() -> None:
     hotkey.start()
     hotkey.stop()
     hotkey.stop()
+
+
+def test_one_that_is_only_wanted_if_free_does_not_stop_the_others() -> None:
+    other = parse_hotkey("Ctrl+Alt+Shift+F12")
+    look = Hotkey(SPEC, lambda: None, "--look-key")
+    with held(Hotkey(SPEC, lambda: None, "--key"), if_free=look) as missing:
+        assert "--look-key" in str(missing)
+    with held(Hotkey(SPEC, lambda: None, "--key"), if_free=Hotkey(other, print, "-")) as missing:
+        assert missing is None
+        with pytest.raises(HotkeyError):
+            Hotkey(other, lambda: None, "--key").start()

@@ -70,9 +70,11 @@ class Conversation:
         """The talk key."""
         self._loop.call_soon_threadsafe(self._signal, self._on_press)
 
-    def look(self, picture: Picture) -> None:
-        """The look key, with what it saw: like the talk key, but it never ends or closes."""
-        self._loop.call_soon_threadsafe(self._signal, partial(self._on_look, picture))
+    def look(self, take: Callable[[], Picture | None]) -> None:
+        """The look key: like the talk key, but it never ends or closes. `take` may block."""
+        moment = self._session.sight.moment
+        if picture := take():
+            self._loop.call_soon_threadsafe(self._signal, partial(self._on_look, picture, moment))
 
     def _device_lost(self) -> None:
         self._loop.call_soon_threadsafe(self._signal, self._on_lost)
@@ -121,7 +123,10 @@ class Conversation:
         else:
             self._close()
 
-    async def _on_look(self, picture: Picture) -> None:
+    async def _on_look(self, picture: Picture, moment: int) -> None:
+        if moment != self._session.sight.moment:  # it must not go out with other words
+            self._observer.on_notice("That picture came too late. Press the look key again.")
+            return
         if not self.open:
             self._start()
         elif not self._ears.has_turn and (self._playback.playing or self._session.busy):

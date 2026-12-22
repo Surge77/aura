@@ -125,16 +125,15 @@ async def talk(options: TalkOptions) -> None:
     eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
 
     def look() -> None:  # on the hotkey thread: what the user sees now, not a moment later
-        if picture := eye.look():
-            conversation.look(picture)
+        conversation.look(eye.look)
 
     try:
         with held(
             Hotkey(options.key, conversation.press, "--key"),
-            Hotkey(options.look, look, "--look-key"),
             Hotkey(options.approve, lambda: decided(True), "--approve-key"),
             Hotkey(options.deny, lambda: decided(False), "--deny-key"),
-        ):
+            if_free=Hotkey(options.look, look, "--look-key"),
+        ) as missing:
             try:
                 audit.append("start", project=str(options.root))
             except AuditError as exc:
@@ -151,7 +150,10 @@ async def talk(options: TalkOptions) -> None:
                 "On the free tier, Google may use them."
             )
             print(f"\n{options.key} to talk, and again to interrupt or stop. Ctrl+C quits.")
-            print(f"{options.look} to talk about what is on the screen: it sends one picture.")
+            if missing:
+                announce(f"No look key: {missing}")
+            else:
+                print(f"{options.look} to talk about what is on the screen: it sends one picture.")
             print(f"When AURA asks for your key: {options.approve} allows, {options.deny} refuses.")
             await conversation.run()
     except HotkeyError as exc:

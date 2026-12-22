@@ -81,3 +81,30 @@ def test_two_results_answered_together_do_not_keep_it_busy_for_long() -> None:
     turn.observe(SOUND)
     turn.observe(TurnComplete())
     assert not turn.busy
+
+
+def test_a_late_answer_is_awaited_however_long_it_takes() -> None:
+    now = [0.0]
+    turn = TurnActivity(lambda: now[0], answer_wait_s=10)
+    turn.expect_answer()
+    now[0] = 60.0
+    turn.expect_answer()
+    turn.observe(SOUND)
+    assert turn.awaited  # one of the two
+    turn.observe(TurnComplete())
+    now[0] = 63.0
+    assert not turn.awaited  # they were answered together
+    turn.expect_answer()
+    turn.observe(SOUND)
+    assert not turn.awaited
+
+
+def test_an_interruption_does_not_hide_an_answer_that_may_still_come() -> None:
+    turn = activity()
+    turn.expect_answer()
+    turn.observe(SOUND)
+    turn.expect_answer()
+    turn.expect_answer()
+    turn.observe(Interrupted())
+    turn.observe(SOUND)
+    assert turn.awaited

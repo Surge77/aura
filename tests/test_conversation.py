@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -267,7 +268,7 @@ PICTURE = Picture(b"jpeg", "[the screen]")
 
 
 async def look(rig: Rig) -> None:
-    rig.conversation.look(PICTURE)
+    rig.conversation.look(lambda: PICTURE)
     await settle()
 
 
@@ -315,6 +316,26 @@ async def test_a_picture_nobody_talks_about_is_dropped(rig: Rig) -> None:
     await look(rig)
     await rig.press()  # closes the microphone
     assert not rig.streams.live
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    assert "picture" not in rig.fake.sent_kinds()
+
+
+async def test_a_picture_that_is_ready_too_late_changes_nothing(rig: Rig) -> None:
+    ready = threading.Event()
+
+    def slowly() -> Picture:
+        ready.wait(2)
+        return PICTURE
+
+    await rig.press()
+    looking = asyncio.create_task(asyncio.to_thread(rig.conversation.look, slowly))
+    await asyncio.sleep(0.05)  # the key is down, the picture is not there yet
+    await rig.press()  # closes the microphone
+    ready.set()
+    await looking
+    await settle()
+    assert not rig.streams.live  # not opened again
     await rig.press()
     await rig.hear(SPEECH, 0.5)
     assert "picture" not in rig.fake.sent_kinds()

@@ -25,7 +25,8 @@ class TurnActivity:
         self._prepare_wait_s = prepare_wait_s
         self._prepares_until: float | None = None
         self.generating = False
-        self.awaited = False  # an answer that has not started yet, however long it takes
+        self._unstarted = 0  # answers still to start, however long they take
+        self._none_after: float | None = None  # if none has started by then, none will
         self._user_talking = False
         self._answer_due: float | None = None  # an answer is owed, until then at the latest
         self._called_tool = False  # this model turn asked for a tool: its answer comes later
@@ -35,6 +36,12 @@ class TurnActivity:
     def owed(self) -> bool:
         """The server has something to answer and has not started, or not finished, yet."""
         return self._answer_due is not None and self._clock() < self._answer_due
+
+    @property
+    def awaited(self) -> bool:
+        """An answer may still start. Unlike `owed` this does not end because it takes long."""
+        given_up = self._none_after is not None and self._clock() >= self._none_after
+        return self._unstarted > 0 and not given_up
 
     @property
     def preparing(self) -> bool:
@@ -60,7 +67,8 @@ class TurnActivity:
     def expect_answer(self) -> None:
         """The server now has something to answer: a finished turn or a tool result."""
         self._to_start = self._to_start + 1 if self.owed else 1
-        self.awaited = True
+        self._unstarted = self._unstarted + 1 if self.awaited else 1
+        self._none_after = None
         now = self._clock()
         self._answer_due = now + self._answer_wait_s
         self._prepares_until = now + self._prepare_wait_s
@@ -76,7 +84,8 @@ class TurnActivity:
         if isinstance(event, AudioOut | ToolCall):
             if not self.generating:  # else it is the rest of an older one
                 self._to_start = max(0, self._to_start - 1)
-                self.awaited = self._to_start > 0
+                self._unstarted = max(0, self._unstarted - 1)
+                self._none_after = None
             self.generating = True
             self._prepares_until = None
             self._called_tool = self._called_tool or isinstance(event, ToolCall)
@@ -87,7 +96,8 @@ class TurnActivity:
             # are answered one by one, and a reconnect in between would lose the rest.
             if self.generating and not self._called_tool:
                 more = self._to_start > 0
-                self._answer_due = self._clock() + _NEXT_STARTS_S if more else None
+                self._none_after = self._clock() + _NEXT_STARTS_S
+                self._answer_due = self._none_after if more else None
             self.generating = self._called_tool = False
             # The model answered, so the user's turn is over even if no end_turn was sent.
             self._user_talking = False
@@ -97,6 +107,6 @@ class TurnActivity:
 
     def connection_lost(self) -> None:
         """The model's side is gone with the connection; the user may well still be talking."""
-        self.generating = self._called_tool = self.awaited = False
-        self._to_start = 0
+        self.generating = self._called_tool = False
+        self._to_start = self._unstarted = 0
         self._answer_due = self._prepares_until = None

@@ -18,6 +18,7 @@ class Sight:
         self._link = link
         self._understood = understood  # counts the user's words the server made out
         self._waiting: Picture | None = None
+        self.moment = 0  # changes when what the user was saying, or listening, is over
         self._sent_at: int | None = None  # that count when the last picture went out
 
     def in_play(self) -> bool:
@@ -34,7 +35,7 @@ class Sight:
 
     def drop(self) -> None:
         """The key: whatever was waiting, here or for a connection, belongs to the past."""
-        self._waiting = None
+        self.discard()
         self._link.buffer.forget_pictures()
         self.next_turn()
 
@@ -53,6 +54,7 @@ class Sight:
     def discard(self) -> None:
         """The words it was meant for are over, and it came too late to go with them."""
         self._waiting = None
+        self.moment += 1
 
     def goes_out(self, picture: Picture | None, *, typed: bool = False) -> Picture | None:
         """Call right before the user's words are sent, with the picture that goes with them."""
