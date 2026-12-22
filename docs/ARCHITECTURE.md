@@ -86,6 +86,7 @@ Every tool declares a capability class:
 | SCREEN | `look_at_screen` | allow only if the user armed it for this turn (look hotkey or HUD eye), else deny |
 | EXECUTE | run tests, `regin fix` | ask |
 | WRITE | apply a patch, create a file | ask |
+| NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
 | NETWORK | anything that sends data off the machine besides the voice session itself | deny |
 
 "Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
@@ -97,6 +98,10 @@ Each pending approval carries a request ID, and at most one is open at a time. A
 approves only the request that is open at that instant; when a request is abandoned (new turn,
 cancellation, timeout) its ID is invalidated, so a late press approves nothing
 ([ADR-0016](adr/0016-aura-owns-tool-call-lifecycle.md)).
+
+`read_file` returns a file in pieces of about 2,000 tokens, or 40 lines around a text it looked for:
+what a tool returns stays in the conversation, and the oldest part of that is dropped past 24k tokens
+(ADR-0017).
 
 READ results pass a secret scanner (key-shaped strings, private-key blocks) that redacts before
 the result is sent, because reading a file means sending it to Google.
@@ -160,6 +165,9 @@ src/aura/
     fs.py, git.py       READ tools
     tests.py, patch.py  EXECUTE / WRITE tools (M4)
     mcp.py              Traverse over MCP (M4)
+    notes.py            NOTES tools: remember, forget
+  tokens.py             roughly how many tokens a text costs
+  notes.py              what AURA remembers between runs, in a Markdown file the user can edit
   policy.py             allow / ask / deny decisions
   confirm.py            physical-channel confirmation
   context/

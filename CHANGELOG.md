@@ -29,6 +29,16 @@ All notable changes to this project are recorded here. The format follows
 - `bench/interruptions.py`: are interruptions understood, and how often do other people in the room
   stop AURA? With a simulated laptop room and people talking in it.
 
+- AURA remembers between runs: "remember that ..." and "forget ..." change a Markdown file you can
+  edit, and `aura notes` shows it. ADR-0025.
+- `read_file` can start at a line or look for a text.
+
+### Changed
+
+- AURA is meant for everyday help as well as code; the plan has a new milestone for it. ADR-0024.
+- `read_file` returns about 2,000 tokens at a time (it was up to 64,000 characters), so a long file
+  no longer pushes what you said out of the conversation. ADR-0025.
+
 ### Fixed
 
 - Interruptions are understood, not just obeyed: what is said over AURA is sent whole, and AURA picks
