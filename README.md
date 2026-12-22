@@ -5,8 +5,8 @@ A voice assistant for your own Windows PC, for code and for everyday things. The
 explains the bug out loud, and runs the tests only after you approve.
 
 > **Status:** early. Voice conversations work (`aura talk`): AURA answers questions, looks through
-> your project, remembers what you ask it to, opens web pages after you press a key, and you can
-> interrupt it. It cannot open apps, see the screen, run code or change files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
+> your project, remembers what you ask it to, opens and closes apps, sets timers and the volume, and
+> you can interrupt it. It cannot see the screen, run code or change files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
 
 The interesting part is not the voice. It is three things that can each be measured:
 
@@ -54,13 +54,18 @@ lists microphones and speakers, and `aura talk --help` shows how to choose them.
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.
 
-Ask it to open a web page and the exact address appears in the terminal: **Ctrl+Alt+Y** allows it,
-**Ctrl+Alt+N** refuses. Saying "yes" does nothing, because a video could say it too. `uv run aura
+Things to say: *"Open VS Code."* *"Volume to thirty."* *"Pause the music."* *"Remind me at half past
+five to call Priya."* *"What's my battery?"* *"Switch to the shop project"*, once you have allowed it
+with `uv run aura projects add C:\path\to\shop`. Timers end when AURA does.
+
+What you cannot simply undo needs your key: opening a web page, closing an app, creating a file.
+AURA shows exactly what it would do in the terminal: **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses. Saying "yes" does nothing, because a video could say it too. `uv run aura
 audit` shows a log of everything AURA did.
 
 **What leaves your machine:** your speech while the microphone is open, AURA's notes about you and
 the project, and what it reads in your project to answer you (files, folder listings, `git status`),
-with secrets it recognises removed. All of it goes to Google's Gemini API. On the free tier, Google
+with secrets it recognises removed. For PC control also the names of apps you ask for and similar
+ones, your battery and volume, your timers, and the names of your allowed projects. All of it goes to Google's Gemini API. On the free tier, Google
 may use it to improve its products.
 
 ## License

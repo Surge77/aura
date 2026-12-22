@@ -37,6 +37,8 @@ All notable changes to this project are recorded here. The format follows
 - The approval key: Ctrl+Alt+Y allows and Ctrl+Alt+N refuses the exact action on the screen; speech
   never does. ADR-0027.
 - `open_link` opens a web page, the first action that needs the key.
+- PC control: open and close apps, volume and media keys, timers and reminders, date, battery, new
+  files, and switching between projects allowed with `aura projects add`. ADR-0028.
 - A tamper-evident log of every tool call; `aura audit` shows it, `aura audit verify` checks it.
 
 ### Changed

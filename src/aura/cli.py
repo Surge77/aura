@@ -10,6 +10,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from aura import projects
 from aura.audio.devices import list_devices
 from aura.audio.echo import EchoMode
 from aura.audit import AuditError, entries, verify
@@ -80,6 +81,13 @@ def build_parser() -> argparse.ArgumentParser:
     notes_parser.add_argument(
         "root", nargs="?", type=_folder, default=".", help="project folder (default: this one)"
     )
+    projects_parser = commands.add_parser(
+        "projects", help="show or change which project folders AURA may switch between"
+    )
+    projects_parser.add_argument("change", nargs="?", choices=["add", "remove"])
+    projects_parser.add_argument(
+        "folder", nargs="?", type=lambda text: Path(text).resolve(), default="."
+    )
     audit_parser = commands.add_parser("audit", help="show the log of what AURA did, or check it")
     audit_parser.add_argument(
         "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
@@ -114,6 +122,24 @@ def _print_notes(notes: Notes) -> int:
         print('Nothing yet. Say "remember that ..." in a conversation.')
     if notes.left_out:
         print(f"\nToo long: AURA is not told the oldest {notes.left_out}.")
+    return 0
+
+
+def _projects(path: Path, change: str | None, folder: Path) -> int:
+    try:
+        if change == "add":
+            projects.add(path, _folder(str(folder)))
+        elif change == "remove":
+            projects.remove(path, folder)
+        folders = projects.listed(path)
+    except (projects.ProjectsError, argparse.ArgumentTypeError) as exc:
+        print(f"aura: {exc}", file=sys.stderr)
+        return 1
+    print(path)
+    for listed in folders:
+        print(f"  {listed}{'' if listed.is_dir() else '  (not there)'}")
+    if not folders:
+        print("Empty. Allow a folder with: aura projects add FOLDER")
     return 0
 
 
@@ -158,6 +184,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "notes":
         return _print_notes(Notes(default_path(), args.root))
+    if args.command == "projects":
+        return _projects(projects.default_path(), args.change, args.folder)
     if args.command == "audit":
         return _print_audit(default_log(), check=args.check == "verify")
     if args.command == "latency":

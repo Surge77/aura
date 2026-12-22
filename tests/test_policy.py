@@ -33,6 +33,11 @@ def test_class_decisions(project: Path, capability: Capability, expected: Decisi
     assert Policy(project).decide(capability) is expected
 
 
+def test_control_is_free_until_untrusted_data_was_read(project: Path) -> None:
+    assert Policy(project).decide(Capability.CONTROL) is Decision.ALLOW
+    assert Policy(project).decide(Capability.CONTROL, tainted=True) is Decision.ASK
+
+
 def test_screen_needs_the_user_to_arm_it(project: Path) -> None:
     assert Policy(project).decide(Capability.SCREEN, screen_armed=True) is Decision.ALLOW
 
@@ -156,3 +161,10 @@ def test_nested_repository_config_is_sensitive(path: str) -> None:
 
 def test_nested_git_metadata_other_than_config_is_readable() -> None:
     assert not is_sensitive(PurePosixPath("vendor/repo/.git/HEAD"))
+
+
+def test_nothing_is_created_under_a_root_inside_git(tmp_path: Path) -> None:
+    root = tmp_path / ".git" / "hooks"
+    root.mkdir(parents=True)
+    with pytest.raises(PathDeniedError, match=r"inside \.git"):
+        Policy(root).resolve_new("pre-commit")

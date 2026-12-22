@@ -50,7 +50,11 @@ class Notes:
     def __init__(self, path: Path, project: Path) -> None:
         self.path = path
         self.left_out = 0  # notes the last `told` had no room for
-        self._headings = {About.USER: "You", About.PROJECT: f"Project: {project.resolve()}"}
+        self._headings = {About.USER: "You"}
+        self.open(project)
+
+    def open(self, project: Path) -> None:
+        self._headings[About.PROJECT] = f"Project: {project.resolve()}"
 
     def told(self) -> dict[About, list[str]]:
         """The lines AURA is told, secrets removed. Past the limit the oldest are left out."""

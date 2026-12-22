@@ -36,7 +36,7 @@ from aura.prompt import system_instruction
 from aura.session.events import LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
-from aura.talk import read_only_tools
+from aura.toolbox import read_only_tools
 from aura.tools.web import OpenLink
 from aura.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
 

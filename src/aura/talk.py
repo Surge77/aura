@@ -23,16 +23,12 @@ from aura.gate import Gate
 from aura.notes import Notes, NotesError, default_path
 from aura.platform.hotkey import Hotkey, HotkeyError, held
 from aura.platform.keys import HotkeySpec
-from aura.platform.shell import open_url
-from aura.policy import Policy
+from aura.platform.windows_pc import WindowsPc
+from aura.projects import default_path as default_projects
 from aura.prompt import system_instruction
 from aura.session.orchestrator import Session
 from aura.session.ports import Observer
-from aura.tools.base import ToolRegistry
-from aura.tools.fs import ListDir, ReadFile
-from aura.tools.git import GitStatus
-from aura.tools.notes import Forget, Remember
-from aura.tools.web import OpenLink
+from aura.toolbox import Desk
 from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from aura.voice.base import VoiceBackend
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
@@ -52,21 +48,6 @@ class TalkOptions:
     speaker: str | None = None
     echo: EchoMode | None = None  # None: decide from the speaker
     trace: Path | None = None  # write a latency trace here (aura.trace)
-
-
-def read_only_tools(policy: Policy) -> ToolRegistry:
-    registry = ToolRegistry()
-    for tool in (ListDir(policy), ReadFile(policy), GitStatus(policy)):
-        registry.register(tool)
-    return registry
-
-
-def all_tools(policy: Policy, notes: Notes, announce: Callable[[str], None]) -> ToolRegistry:
-    registry = read_only_tools(policy)
-    registry.register(Remember(notes, announce))
-    registry.register(Forget(notes, announce))
-    registry.register(OpenLink(open_url))
-    return registry
 
 
 def instruction(notes: Notes, announce: Callable[[str], None]) -> str:
@@ -97,15 +78,16 @@ async def talk(options: TalkOptions) -> None:
     trace = Trace(options.trace) if options.trace else None
     console = Console(options.approve, options.deny)
     observer: Observer = console
-    policy = Policy(options.root)
-    notes = Notes(default_path(), options.root)
     announce = console.on_notice  # not the traced one: a trace never holds what was said
-    registry = all_tools(policy, notes, announce)
+    desk = Desk(
+        options.root, WindowsPc(), announce, notes=default_path(), projects=default_projects()
+    )
+    registry = desk.tools()
     audit = AuditLog(default_log())
-    gate = Gate(policy, confirmer=Confirmer(console), audit=audit, warn=announce)
+    gate = Gate(desk.policy, confirmer=Confirmer(console), audit=audit, warn=announce)
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
-        LiveSettings(system_instruction=lambda: instruction(notes, announce)),
+        LiveSettings(system_instruction=lambda: instruction(desk.notes, announce)),
     )
     if trace is not None:
         backend, observer = TracedBackend(backend, trace), TracedObserver(observer, trace)
@@ -149,10 +131,11 @@ async def talk(options: TalkOptions) -> None:
                 audit.append("start", project=str(options.root))
             except AuditError as exc:
                 announce(f"{exc} Until that works, nothing that needs your key will be done.")
+            desk.menu.preload()
             await session.start()
             print(f"Project     {options.root}\nMicrophone  {microphone.name}")
             print(f"Speaker     {speaker.name} (echo: {echo})")
-            print(f"Notes       {notes.path}\nLog         {audit.path}")
+            print(f"Notes       {desk.notes.path}\nLog         {audit.path}")
             if options.trace:
                 print(f"Trace       {options.trace}")
             print(
@@ -164,6 +147,8 @@ async def talk(options: TalkOptions) -> None:
     except HotkeyError as exc:
         raise SetupError(str(exc)) from exc
     finally:
+        for timer in desk.timers.stop():
+            announce(f"This timer will not ring any more: {timer.label}, {timer.due:%H:%M}")
         await session.close()
         if trace is not None:
             trace.close()

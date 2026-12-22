@@ -38,13 +38,13 @@ from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
-from aura.talk import read_only_tools
+from aura.toolbox import read_only_tools
 from aura.voice.base import AudioOut, HeardText, Interrupted, ToolCall, VoiceEvent
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
-from speech import at_microphone_rate, load  # noqa: E402
+from speech import at_microphone_rate, load
 
 MIC, OUT = 160, 240  # samples per 10 ms
 DELAY_S, GAIN = 0.06, 0.5
