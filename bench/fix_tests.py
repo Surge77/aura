@@ -157,6 +157,7 @@ async def converse(project: Project, home: Path, meter: Meter) -> dict[str, Any]
         quiet = time.monotonic()  # the last moment at which something was going on
         async with asyncio.timeout(100):
             await until(lambda: speaker.playing)
+            quiet = time.monotonic()
             while time.monotonic() - quiet < 5:  # after a result it speaks again
                 speaker.drain()
                 session.playback_drained()

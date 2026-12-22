@@ -42,6 +42,7 @@ All notable changes to this project are recorded here. The format follows
 - `run_tests` and `edit_file`: AURA runs the project's pytest or npm tests and changes its files,
   each with your approval key and after showing the command or the difference. ADR-0030.
 - `bench/fix_tests.py`: small projects with a bug to explain and fix.
+- Fixed: an answer could be lost when the approval key was pressed while AURA was still speaking.
 - The look key, Ctrl+Alt+L: AURA gets one picture of the screen with your next words, so "what does
   this error mean?" works. ADR-0029.
 - `bench/deictic.py`: twenty questions about what is on a screen.

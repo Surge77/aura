@@ -40,11 +40,14 @@ wait; the user is not asked twice.
 
 ## Consequences
 
-- NUMBERS
+- In 8 conversations about small projects with one bug, AURA named the cause and fixed it 8 times, ran
+  the tests again itself 7 times, and did nothing more than asked
+  (`bench/results/fix_tests.text.20261222T222606.json`).
 - Allowing a test run is trusting the project. There is no sandbox; the key is the control.
 - A fix takes three key presses: run, change, run again.
-- Every tool call sends the conversation again: one question and its fix cost 60,000 to 120,000
-  tokens, about the free tier's allowance for a minute. The session slows down before it is reached.
+- Every tool call sends the conversation again: one question and its fix cost 75,000 to 115,000
+  tokens, more than the free tier allows in one minute. AURA then shortens what it
+  remembers, and may ask the user to wait.
 - A project whose tests need a key from the environment fails them under AURA.
 - A process started in the first milliseconds, before the job holds the test run, could outlive it.
 
