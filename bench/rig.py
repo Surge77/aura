@@ -184,7 +184,8 @@ class Bench:
 
     async def ready(self) -> None:
         """Connected, quiet, within the quota, and the microphone open."""
-        await until(lambda: self.session.link.state is LinkState.READY, 30)
+        if not await until(lambda: self.session.link.state is LinkState.READY, 30):
+            raise TimeoutError("no connection: a question now would time the connecting")
         prompt = next(
             (r["prompt"] for r in reversed(self.trace.records) if r["event"] == "usage"), 0
         )

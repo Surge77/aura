@@ -51,9 +51,12 @@ async def barge_in(bench: Bench, question: Samples, cut: Samples) -> bool:
         return False  # the answer was over too soon to interrupt
     bench.trace.mark("barge_in")
     bench.room.say(cut)
-    await until(lambda: bench.session.state is not State.SPEAKING, 8)
-    await until(bench.at_rest, ANSWER_TIMEOUT_S)  # the interruption gets its own answer
-    return True
+    stopped = await until(lambda: bench.session.state is not State.SPEAKING, 8)
+    # The interruption gets its own answer.
+    if not await until(bench.at_rest, ANSWER_TIMEOUT_S):
+        bench.trace.mark("timeout")
+        bench.session.hush()
+    return stopped
 
 
 def turn_numbers(records: list[Record]) -> dict[str, Any]:
