@@ -14,6 +14,7 @@ from aura.audio.ears import Ears
 from aura.audio.echo import MIC_FRAME_BYTES, Trusting
 from aura.audio.playback import Playback
 from aura.conversation import Conversation
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.session.events import LinkSettings, LinkState
 from aura.session.orchestrator import Session
@@ -97,7 +98,7 @@ async def rig(tmp_path: Path) -> AsyncIterator[Rig]:
     session = Session(
         fake,
         ToolRegistry(),
-        Policy(tmp_path),
+        Gate(Policy(tmp_path)),
         playback,
         observer=observer,
         link_settings=LinkSettings(backoff_s=(0.01,), poll_s=0.005, answer_wait_s=0.05),

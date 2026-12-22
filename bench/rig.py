@@ -23,6 +23,7 @@ from aura.audio.echo import EchoMode, make_cleaner
 from aura.audio.playback import Playback
 from aura.audio.vad import Silero
 from aura.conversation import Conversation
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
@@ -107,7 +108,7 @@ class Bench:
 
         self.playback = Playback(on_drained=drained)
         self.session = Session(
-            TracedBackend(live, trace), registry, policy, self.playback, observer=observer
+            TracedBackend(live, trace), registry, Gate(policy), self.playback, observer=observer
         )
         echo = EchoMode.CANCEL if acoustics is None or acoustics.echo else EchoMode.OFF
         ears = Ears(TracedTurns(self.session, trace), make_cleaner(echo, self.playback), Silero())

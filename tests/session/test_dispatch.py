@@ -9,10 +9,11 @@ from typing import Any
 
 import pytest
 
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.session.dispatch import CANCELLED, ToolDispatcher
 from aura.tools.base import Capability, ToolError, ToolRegistry
-from aura.voice.base import ToolCall
+from aura.voice.base import Reply, ToolCall
 from helpers import ScriptedTool, wait_until
 
 
@@ -22,9 +23,14 @@ class Sender:
         self.results: list[tuple[int, str, str, dict[str, Any], bool]] = []
 
     async def __call__(
-        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], silent: bool
+        self,
+        generation: int,
+        call_id: str,
+        name: str,
+        result: Mapping[str, Any],
+        how: Reply,
     ) -> bool:
-        self.results.append((generation, call_id, name, dict(result), silent))
+        self.results.append((generation, call_id, name, dict(result), how is Reply.SILENT))
         return self.deliver
 
 
@@ -35,7 +41,7 @@ def make(
     for tool in tools:
         registry.register(tool)
     sender = Sender(deliver)
-    return ToolDispatcher(registry, Policy(tmp_path), sender, timeout_s=timeout_s), sender
+    return ToolDispatcher(registry, Gate(Policy(tmp_path)), sender, timeout_s=timeout_s), sender
 
 
 async def finish(dispatcher: ToolDispatcher) -> None:
@@ -88,9 +94,9 @@ async def test_an_unknown_tool_is_an_error_result(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("capability", "reason"),
     [
-        (Capability.EXECUTE, "physical confirmation"),
-        (Capability.WRITE, "physical confirmation"),
-        (Capability.NETWORK, "does not allow network"),
+        (Capability.EXECUTE, "approval key, which is not available"),
+        (Capability.WRITE, "approval key, which is not available"),
+        (Capability.NETWORK, "approval key, which is not available"),
         (Capability.SCREEN, "not armed the screen"),
     ],
 )
@@ -196,15 +202,19 @@ async def test_abandoning_does_not_cut_a_result_already_being_sent(tmp_path: Pat
     sent: list[bool] = []
 
     async def slow_send(
-        generation: int, call_id: str, name: str, result: Mapping[str, Any], silent: bool
+        generation: int,
+        call_id: str,
+        name: str,
+        result: Mapping[str, Any],
+        how: Reply,
     ) -> bool:
         await release.wait()
-        sent.append(silent)
+        sent.append(how is Reply.SILENT)
         return True
 
     registry = ToolRegistry()
     registry.register(ScriptedTool())
-    dispatcher = ToolDispatcher(registry, Policy(tmp_path), slow_send)
+    dispatcher = ToolDispatcher(registry, Gate(Policy(tmp_path)), slow_send)
     dispatcher.submit(ToolCall("c1", "probe"), generation=1)
     await asyncio.sleep(0.01)  # the run finished and is waiting inside the send
 

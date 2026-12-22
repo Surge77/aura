@@ -12,7 +12,7 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from aura.voice.base import NotConnectedError, VoiceEvent
+from aura.voice.base import NotConnectedError, Reply, VoiceEvent
 
 __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 
@@ -88,10 +88,17 @@ class FakeBackend:
         self.sent.append(Sent("text", text))
 
     async def send_tool_result(
-        self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
+        self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL
     ) -> None:
         self._require_open()
-        payload = {"call_id": call_id, "name": name, "result": dict(result), "silent": silent}
+        payload = {
+            "call_id": call_id,
+            "name": name,
+            "result": dict(result),
+            "silent": how is Reply.SILENT,
+        }
+        if how is Reply.INTERIM:
+            payload["interim"] = True
         self.sent.append(Sent("tool_result", payload))
 
     def set_compression_trigger(self, trigger_tokens: int) -> None:

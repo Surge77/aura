@@ -4,6 +4,9 @@ Every call becomes a task tracked by call ID. The server never cancels a NON_BLO
 its turn has ended (spike C), so AURA does: a new user turn abandons pending runs, and an
 abandoned run answers with a SILENT result, so the model learns the call ended without starting to
 talk about work the user already moved on from. Calls the server itself withdraws get no answer.
+
+A call that needs the user's key outlives what they say (ADR-0027): "yes" to a request on the
+screen must not withdraw it. The talk key, a lost connection or a newer request does.
 """
 
 from __future__ import annotations
@@ -14,31 +17,48 @@ from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from aura.policy import Decision, Policy
+from aura.gate import Gate
+from aura.policy import Decision
 from aura.redact import redact
 from aura.session.untrusted import label
-from aura.tools.base import Capability, ToolError, ToolRegistry
-from aura.voice.base import ToolCall
+from aura.tools.base import Tool, ToolError, ToolRegistry
+from aura.voice.base import Reply, ToolCall
 
 log = logging.getLogger(__name__)
 
 TOOL_TIMEOUT_S = 30.0
 
-# (connection generation, call id, tool name, result, silent) -> whether it was delivered
-ResultSender = Callable[[int, str, str, Mapping[str, Any], bool], Awaitable[bool]]
+# (connection generation, call id, tool name, result, how) -> was it delivered?
+ResultSender = Callable[[int, str, str, Mapping[str, Any], Reply], Awaitable[bool]]
 
 CANCELLED = {"error": "Cancelled: the user started a new turn. Do not mention this call."}
+ASKING = {  # an interim result: without it the model waits in silence, and so does the user
+    "status": "Nothing is done yet: the request is on the user's screen and waits for their "
+    "approval key. Tell them so in one short sentence. Speech does not approve it."
+}
+WAITING = {
+    "error": "This is already on the user's screen, waiting for their approval key. Speech does "
+    "not approve it: tell them to press the key."
+}
 
 
 @dataclass
 class _Run:
     call: ToolCall
     generation: int
+    turn: int = 0  # the user's turn it belongs to
     task: asyncio.Task[None] | None = None
     started: bool = False  # cancelling a task before its first step skips its cleanup
     abandoned: bool = False  # by AURA: answer SILENT
     withdrawn: bool = False  # by the server: do not answer
+    asked: bool = False  # it needs the user's key
+    waiting: bool = False  # for that key
+    told: asyncio.Task[bool] | None = None  # telling the model that it waits
     sending: bool = False  # the result is on its way; cancelling now could cut a frame
+
+    def drop(self) -> None:
+        self.abandoned = True
+        self.stop()
 
     def stop(self) -> None:
         """Cancel the work in progress. A run that has not started sees its flags instead."""
@@ -50,19 +70,20 @@ class ToolDispatcher:
     def __init__(
         self,
         registry: ToolRegistry,
-        policy: Policy,
+        gate: Gate,
         send: ResultSender,
         *,
         timeout_s: float = TOOL_TIMEOUT_S,
         screen_armed: Callable[[], bool] = lambda: False,
     ) -> None:
         self._registry = registry
-        self._policy = policy
+        self._gate = gate
         self._send = send
         self._timeout_s = timeout_s
         self._screen_armed = screen_armed
         self._runs: dict[str, _Run] = {}
         self._closing = False
+        self._turn = 0
         self._tainted = False  # untrusted output came back since the user last spoke
         self.sent: list[tuple[str, bool]] = []  # (call id, silent), in delivery order, for traces
 
@@ -77,17 +98,23 @@ class ToolDispatcher:
         if call.call_id in self._runs:
             log.warning("ignoring a repeated tool call id %s", call.call_id)
             return
-        run = _Run(call, generation, abandoned=abandoned)
+        run = _Run(call, generation, self._turn, abandoned=abandoned)
         self._runs[call.call_id] = run
         run.task = asyncio.create_task(self._lifecycle(run), name=f"tool:{call.name}")
 
     def abandon_all(self) -> int:
-        """The user moved on: stop every pending run. Returns how many were pending."""
+        """Stop every pending run. Returns how many were pending."""
+        return self._abandon(list(self._runs.values()))
+
+    def abandon_unasked(self) -> int:
+        """The user said something new: stop what does not need their key."""
+        return self._abandon([run for run in self._runs.values() if not run.asked])
+
+    def _abandon(self, runs: list[_Run]) -> int:
         self._tainted = False
-        runs = list(self._runs.values())
+        self._turn += 1
         for run in runs:
-            run.abandoned = True
-            run.stop()
+            run.drop()
         return len(runs)
 
     def withdraw(self, call_ids: Iterable[str]) -> None:
@@ -113,7 +140,7 @@ class ToolDispatcher:
             if self._closing or run.withdrawn:
                 return
             try:
-                result = CANCELLED if run.abandoned else await self._execute(call)
+                result = CANCELLED if run.abandoned else await self._execute(run)
             except asyncio.CancelledError:
                 if self._closing or run.withdrawn or not run.abandoned:
                     raise
@@ -125,33 +152,70 @@ class ToolDispatcher:
                 return
             silent = run.abandoned
             run.sending = True
-            delivered = await self._send(run.generation, call.call_id, call.name, result, silent)
+            if run.told is not None:
+                await asyncio.wait([run.told])  # in this order
+            how = Reply.SILENT if silent else Reply.FINAL
+            delivered = await self._send(run.generation, call.call_id, call.name, result, how)
             if delivered:
                 self.sent.append((call.call_id, silent))
             else:
                 log.info("result for %s dropped: its connection is gone", call.call_id)
         finally:
             self._runs.pop(call.call_id, None)
+            if run.told is not None:
+                run.told.cancel()  # does nothing once it is done
 
-    async def _execute(self, call: ToolCall) -> Mapping[str, Any]:
+    async def _execute(self, run: _Run) -> Mapping[str, Any]:
+        call = run.call
         tool = self._registry.get(call.name)
         if tool is None:
             return {"error": f"There is no tool called {call.name!r}."}
-        decision = self._policy.decide(
-            tool.capability, screen_armed=self._screen_armed(), tainted=self._tainted
-        )
-        if decision is not Decision.ALLOW:
-            return {"error": _refusal(tool.capability, decision)}
+        decision = self._gate.decide(tool, screen_armed=self._screen_armed(), tainted=self._tainted)
+        if decision is Decision.ASK:
+            others = [r for r in self._runs.values() if r.waiting and not r.abandoned]
+            if any(r.call.name == call.name and r.call.args == call.args for r in others):
+                return WAITING
+            run.asked = run.waiting = True
+            for other in others:
+                if other.turn < run.turn:  # what they said since replaces it
+                    other.drop()
+        try:
+            refusal = await self._gate.admit(
+                call,
+                tool,
+                decision,
+                after_reading=self._tainted,
+                on_shown=lambda: self._tell_it_waits(run),
+            )
+        except Exception:
+            log.exception("could not ask about %s", call.name)
+            refusal = f"{call.name} was not done: AURA failed to ask the user."
+        finally:
+            run.waiting = False
+        return {"error": refusal} if refusal is not None else await self._run(call, tool)
+
+    def _tell_it_waits(self, run: _Run) -> None:
+        call = run.call
+        sending = self._send(run.generation, call.call_id, call.name, ASKING, Reply.INTERIM)
+        run.told = asyncio.ensure_future(sending)
+
+    async def _run(self, call: ToolCall, tool: Tool) -> Mapping[str, Any]:
+        outcome = "stopped"
         try:
             async with asyncio.timeout(self._timeout_s):
                 result = await tool.run(call.args)
+            outcome = "failed" if result.error else "done"
         except TimeoutError:
             return {"error": f"{call.name} took longer than {self._timeout_s:g} s and was stopped."}
         except ToolError as exc:
+            outcome = "failed"
             return {"error": str(exc)}
         except Exception:
+            outcome = "failed"
             log.exception("tool %s crashed", call.name)
             return {"error": f"{call.name} failed unexpectedly."}
+        finally:
+            self._gate.finished(call, outcome)
         # Tools redact their own output; this is the last line before it leaves the machine.
         text = redact(result.output).text
         self._tainted = self._tainted or result.untrusted
@@ -159,20 +223,3 @@ class ToolDispatcher:
         if result.error:  # an error message can quote a file or a program just as output can
             answer["error"] = answer.pop("output")
         return answer
-
-
-def _refusal(capability: Capability, decision: Decision) -> str:
-    if decision is Decision.ASK:
-        # Physical confirmation arrives in M2 (PLAN 2.3); until then "ask" can only mean "no".
-        return (
-            f"Refused: {capability} actions need the user's physical confirmation, which this "
-            "version of AURA cannot ask for yet. Tell the user; do not retry."
-        )
-    if capability is Capability.SCREEN:
-        return "Refused: the user has not armed the screen for this turn. Do not retry."
-    if capability is Capability.NOTES:
-        return (
-            "Refused: notes cannot be changed right after reading files. Tell the user what you "
-            "would change and ask if you should; when they say yes, call this again."
-        )
-    return f"Refused: AURA's policy does not allow {capability} actions. Do not retry."

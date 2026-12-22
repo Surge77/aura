@@ -22,6 +22,7 @@ from aura.voice.base import (
     GoAway,
     HeardText,
     Interrupted,
+    Reply,
     SaidText,
     ToolCall,
     TurnComplete,
@@ -131,7 +132,7 @@ async def test_backend_passes_calls_through_and_marks_them() -> None:
     backend = TracedBackend(fake, trace)
     await backend.connect("handle")
     await backend.send_text("hello")
-    await backend.send_tool_result("1", "git_status", {"ok": True}, silent=True)
+    await backend.send_tool_result("1", "git_status", {"ok": True}, Reply.SILENT)
     await backend.send_turn(b"\0\0", 'heard "private words"')
     backend.set_compression_trigger(9)
     await backend.close()

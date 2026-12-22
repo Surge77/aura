@@ -26,6 +26,7 @@ from aura.voice.base import (
     GoAway,
     HeardText,
     Interrupted,
+    Reply,
     ToolCall,
     TurnComplete,
     Usage,
@@ -132,10 +133,10 @@ class TracedBackend:
         await self._inner.send_text(text)
 
     async def send_tool_result(
-        self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
+        self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL
     ) -> None:
-        self._trace.mark("tool_result", name=name, silent=silent)
-        await self._inner.send_tool_result(call_id, name, result, silent=silent)
+        self._trace.mark("tool_result", name=name, silent=how is Reply.SILENT)
+        await self._inner.send_tool_result(call_id, name, result, how)
 
     def set_compression_trigger(self, trigger_tokens: int) -> None:
         self._inner.set_compression_trigger(trigger_tokens)

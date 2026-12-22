@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from aura.confirm import Request, Verdict
 from aura.session.ports import State
 from aura.tools.base import Capability, ToolResult
 
@@ -97,3 +98,15 @@ class RecordingObserver:
 
     def on_notice(self, text: str) -> None:
         self.notices.append(text)
+
+
+class RecordingCard:
+    def __init__(self) -> None:
+        self.requests: list[Request] = []
+        self.verdicts: list[Verdict] = []
+
+    def on_request(self, request: Request, timeout_s: float) -> None:
+        self.requests.append(request)
+
+    def on_verdict(self, verdict: Verdict) -> None:
+        self.verdicts.append(verdict)

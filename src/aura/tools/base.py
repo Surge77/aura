@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 
 class Capability(StrEnum):
@@ -18,7 +18,7 @@ class Capability(StrEnum):
     EXECUTE = "execute"  # runs code: always needs a physical confirmation
     WRITE = "write"  # changes files: always needs a physical confirmation
     NOTES = "notes"  # changes AURA's own notes: not in a turn that read untrusted data (ADR-0025)
-    NETWORK = "network"  # sends data anywhere but the voice session: denied
+    NETWORK = "network"  # sends data anywhere but the voice session: a physical confirmation
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,14 @@ class Tool(Protocol):
         ...
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult: ...
+
+
+@runtime_checkable
+class Previewed(Protocol):
+    """A tool that says itself what a call would do. The user decides by this text, so it has to
+    be complete, and `run` must do exactly that. ToolError if the arguments make no sense."""
+
+    def preview(self, args: Mapping[str, Any]) -> str: ...
 
 
 class ToolRegistry:

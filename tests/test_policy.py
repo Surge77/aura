@@ -25,7 +25,7 @@ def project(tmp_path: Path) -> Path:
         (Capability.READ, Decision.ALLOW),
         (Capability.EXECUTE, Decision.ASK),
         (Capability.WRITE, Decision.ASK),
-        (Capability.NETWORK, Decision.DENY),
+        (Capability.NETWORK, Decision.ASK),
         (Capability.SCREEN, Decision.DENY),
     ],
 )
