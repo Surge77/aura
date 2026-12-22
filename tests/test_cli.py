@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from aura.audio.echo import EchoMode
+from aura.audit import AuditLog
 from aura.cli import build_parser, main
 
 
@@ -104,3 +105,27 @@ def test_notes_shows_where_they_are_and_what_they_say(
     file.write_bytes(b"\xff\xfe\xe9")
     assert main(["notes"]) == 1
     assert "UTF-8" in capsys.readouterr().err
+
+
+def test_the_three_keys_must_differ(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(["talk", "--approve-key", "ctrl+alt+a"])
+    assert "three different" in capsys.readouterr().err
+
+
+def test_audit_shows_the_log_and_checks_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    log = AuditLog(tmp_path / "aura" / "audit.jsonl")
+    log.append("approved", tool="open_link", shown="Open in your browser:\nhttps://example.com/")
+    log.append("done", tool="open_link")
+
+    assert main(["audit"]) == 0
+    assert "open_link  Open in your browser:\\nhttps://example.com/" in capsys.readouterr().out
+    assert main(["audit", "verify"]) == 0
+    assert "2 lines, unbroken" in capsys.readouterr().out
+
+    log.path.write_text(log.path.read_text().replace("example.com", "example.org"))
+    assert main(["audit", "verify"]) == 1
+    assert "PROBLEM: line 1 was changed" in capsys.readouterr().out

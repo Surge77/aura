@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import ctypes
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from ctypes import wintypes
 
 from aura.platform.keys import HotkeySpec
@@ -39,9 +40,10 @@ class HotkeyError(RuntimeError):
 class Hotkey:
     """Calls `on_press` on its own thread each time the combination is pressed."""
 
-    def __init__(self, spec: HotkeySpec, on_press: Callable[[], None]) -> None:
+    def __init__(self, spec: HotkeySpec, on_press: Callable[[], None], option: str) -> None:
         self._spec = spec
         self._on_press = on_press
+        self._option = option  # the command line option that chooses another
         self._thread = threading.Thread(target=self._run, name="hotkey", daemon=True)
         self._ready = threading.Event()
         self._error: int | None = None
@@ -61,7 +63,8 @@ class Hotkey:
 
     def _explain(self, code: int) -> str:
         if code == ERROR_HOTKEY_ALREADY_REGISTERED:
-            return f"{self._spec} is already taken by another program. Choose another with --key."
+            taken = f"{self._spec} is already taken by another program."
+            return f"{taken} Choose another with {self._option}."
         return f"Windows refused to register {self._spec} (error {code})."
 
     def _run(self) -> None:
@@ -79,3 +82,17 @@ class Hotkey:
                     self._on_press()
         finally:
             _user32.UnregisterHotKey(None, _HOTKEY_ID)
+
+
+@contextmanager
+def held(*hotkeys: Hotkey) -> Generator[None]:
+    """All of them, or HotkeyError and none."""
+    started: list[Hotkey] = []
+    try:
+        for hotkey in hotkeys:
+            hotkey.start()
+            started.append(hotkey)
+        yield
+    finally:
+        for hotkey in started:
+            hotkey.stop()

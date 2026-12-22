@@ -1,6 +1,7 @@
 # ADR-0016: AURA owns the lifecycle of tool calls
 
-- **Status:** accepted
+- **Status:** accepted; a new turn no longer withdraws an open approval
+  ([ADR-0027](0027-the-approval-key-and-the-log.md))
 - **Date:** 2026-12-14
 
 ## Context

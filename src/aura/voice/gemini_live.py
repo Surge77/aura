@@ -26,6 +26,7 @@ from aura.voice.base import (
     HeardText,
     Interrupted,
     NotConnectedError,
+    Reply,
     ResumptionHandle,
     SaidText,
     ToolCall,
@@ -260,14 +261,13 @@ class GeminiLiveBackend:
             await session.send_client_content(turns=turn, turn_complete=True)
 
     async def send_tool_result(
-        self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
+        self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL
     ) -> None:
         session = self._require()
         when = types.FunctionResponseScheduling
-        scheduling = when.SILENT if silent else when.WHEN_IDLE
-        response = types.FunctionResponse(
-            id=call_id, name=name, response=dict(result), scheduling=scheduling
-        )
+        response = types.FunctionResponse(id=call_id, name=name, response=dict(result))
+        response.scheduling = when.SILENT if how is Reply.SILENT else when.WHEN_IDLE
+        response.will_continue = how is Reply.INTERIM or None
         with _closed_as_not_connected():
             await session.send_tool_response(function_responses=[response])
 

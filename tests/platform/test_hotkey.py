@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from aura.platform.hotkey import WM_HOTKEY, Hotkey, HotkeyError
+from aura.platform.hotkey import WM_HOTKEY, Hotkey, HotkeyError, held
 from aura.platform.keys import parse_hotkey
 
 SPEC = parse_hotkey("Ctrl+Alt+Shift+F11")
@@ -21,7 +21,7 @@ def test_a_press_calls_back_on_the_hotkey_thread() -> None:
         caller.append(threading.current_thread().name)
         pressed.set()
 
-    hotkey = Hotkey(SPEC, on_press)
+    hotkey = Hotkey(SPEC, on_press, "--key")
     hotkey.start()
     try:
         ctypes.windll.user32.PostThreadMessageW(hotkey.thread_id, WM_HOTKEY, 1, 0)
@@ -33,21 +33,34 @@ def test_a_press_calls_back_on_the_hotkey_thread() -> None:
 
 
 def test_a_taken_combination_is_explained_and_freed_by_stop() -> None:
-    first = Hotkey(SPEC, lambda: None)
+    first = Hotkey(SPEC, lambda: None, "--key")
     first.start()
     try:
-        with pytest.raises(HotkeyError, match="already taken by another program"):
-            Hotkey(SPEC, lambda: None).start()
+        with pytest.raises(HotkeyError, match=r"taken by another program.*with --deny-key"):
+            Hotkey(SPEC, lambda: None, "--deny-key").start()
     finally:
         first.stop()
 
-    again = Hotkey(SPEC, lambda: None)
+    again = Hotkey(SPEC, lambda: None, "--key")
     again.start()
     again.stop()
 
 
+def test_several_are_held_together_or_not_at_all() -> None:
+    other = parse_hotkey("Ctrl+Alt+Shift+F12")
+    both = (Hotkey(SPEC, lambda: None, "--key"), Hotkey(other, lambda: None, "--deny-key"))
+    with held(*both), pytest.raises(HotkeyError):
+        Hotkey(other, lambda: None, "--key").start()
+
+    clash = (Hotkey(SPEC, lambda: None, "--key"), Hotkey(SPEC, lambda: None, "--approve-key"))
+    with pytest.raises(HotkeyError, match="--approve-key"), held(*clash):
+        raise AssertionError("must not get here")
+    with held(Hotkey(SPEC, lambda: None, "--key")):  # and the first one is free again
+        pass
+
+
 def test_stopping_twice_is_fine() -> None:
-    hotkey = Hotkey(SPEC, lambda: None)
+    hotkey = Hotkey(SPEC, lambda: None, "--key")
     hotkey.start()
     hotkey.stop()
     hotkey.stop()

@@ -23,6 +23,7 @@ from typing import Any
 
 from common import save
 
+from aura.gate import Gate
 from aura.notes import About, Notes
 from aura.policy import Policy
 from aura.session.events import LinkState
@@ -93,7 +94,7 @@ class Aura:
             LiveSettings(system_instruction=lambda: instruction(self.notes, print)),
         )
         self.backend.prompts = []
-        self.session = Session(self.backend, tools, policy, Mute(), observer=self.heard)
+        self.session = Session(self.backend, tools, Gate(policy), Mute(), observer=self.heard)
 
     async def __aenter__(self) -> Aura:
         await self.session.start()

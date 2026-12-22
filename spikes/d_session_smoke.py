@@ -22,6 +22,7 @@ from typing import Any
 
 from common import MODEL, chunks, save, to_16k
 
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
@@ -30,7 +31,7 @@ from aura.session.ports import State
 from aura.tools.base import ToolRegistry
 from aura.tools.fs import ListDir, ReadFile
 from aura.tools.git import GitStatus
-from aura.voice.base import TurnComplete, Usage
+from aura.voice.base import Reply, TurnComplete, Usage
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,19 +104,19 @@ class Recording(GeminiLiveBackend):
         self.log: list[dict[str, Any]] = []
         self.completed = 0  # turns the model finished, as opposed to turns that just stopped
 
-    async def send_tool_result(self, call_id, name, result, *, silent=False):  # type: ignore[no-untyped-def]
+    async def send_tool_result(self, call_id, name, result, how=Reply.FINAL):  # type: ignore[no-untyped-def]
         self.log.append(
             {
                 "ms": ms(),
                 "kind": "tool_result",
                 "name": name,
-                "silent": silent,
+                "silent": how is Reply.SILENT,
                 "keys": sorted(result),
                 "labelled": str(result.get("output", "")).startswith("<untrusted-data"),
                 "error": result.get("error"),
             }
         )
-        await super().send_tool_result(call_id, name, result, silent=silent)
+        await super().send_tool_result(call_id, name, result, how)
 
     async def events(self):  # type: ignore[no-untyped-def]
         async for event in super().events():
@@ -172,7 +173,7 @@ async def run(result: dict[str, Any]) -> None:
         LiveSettings(model=MODEL, system_instruction=lambda: SYSTEM_INSTRUCTION),
     )
     speaker, observer = Speaker(), Observer()
-    session = Session(backend, registry, policy, speaker, observer=observer)
+    session = Session(backend, registry, Gate(policy), speaker, observer=observer)
     await session.start()
     try:
         await wait_for(lambda: session.link.state is LinkState.READY, 30, "connect")

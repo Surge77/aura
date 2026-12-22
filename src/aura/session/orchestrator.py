@@ -21,7 +21,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from aura.policy import Policy
+from aura.gate import Gate
 from aura.session.budget import Budget
 from aura.session.dispatch import ToolDispatcher
 from aura.session.ducking import Ducker
@@ -36,6 +36,7 @@ from aura.voice.base import (
     AudioOut,
     HeardText,
     Interrupted,
+    Reply,
     SaidText,
     ToolCall,
     ToolCallCancelled,
@@ -52,7 +53,7 @@ class Session:
         self,
         backend: VoiceBackend,
         registry: ToolRegistry,
-        policy: Policy,
+        gate: Gate,
         speaker: Speaker,
         *,
         observer: Observer | None = None,
@@ -65,7 +66,7 @@ class Session:
         self._ducker = Ducker(speaker, self.settings.duck_hold_s)
         self._observer = observer or QuietObserver()
         self.dispatcher = ToolDispatcher(
-            registry, policy, self._deliver_result, timeout_s=self.settings.tool_timeout_s
+            registry, gate, self._deliver, timeout_s=self.settings.tool_timeout_s
         )
         self.link = Link(backend, link_settings, busy=self._occupied, clock=clock)
         self.budget = Budget(self.link, self._observer, self.settings, clock)
@@ -167,7 +168,7 @@ class Session:
             return Onset.OVER_AURA
         if not self.budget.admit():
             return Onset.REFUSED
-        self._new_turn()
+        self.dispatcher.abandon_unasked()
         self._listen()
         return Onset.TURN
 
@@ -242,16 +243,16 @@ class Session:
         # The server's `interrupted` follows a confirmed barge-in: it must not reopen a turn the
         # user has finished since. A barge-in confirmed while AURA was thinking is still talking.
         finished = self.state is State.THINKING and not self._user_talking
-        self._new_turn()
+        self.dispatcher.abandon_unasked()
         self._set(State.THINKING if finished else State.LISTENING)
 
     def _on_disconnect(self, reason: str) -> None:
         self._muted = False  # the answer being dropped ended with its connection
         if reason == "offline":
             self._observer.on_notice("Cannot reach the voice service. Press the talk key to retry.")
+        self.dispatcher.abandon_all()  # results bound to the old connection cannot be delivered
         if self.state in (State.THINKING, State.SPEAKING):
             self._second_try.drop()
-            self._new_turn()  # results bound to the old connection can no longer be delivered
             self._set(State.IDLE)
 
     # --- helpers ---------------------------------------------------------------------------
@@ -270,13 +271,10 @@ class Session:
         self._interruption.drop()
         self._second_try.drop()
         self._mute_old_answer()  # even with nothing queued yet: more may be coming
-        self._new_turn()
+        self.dispatcher.abandon_all()
 
     def _mute_old_answer(self) -> None:
         self._muted = self.link.generating  # until interrupted or complete
-
-    def _new_turn(self) -> None:
-        self.dispatcher.abandon_all()
 
     def _at_rest(self) -> State:
         """The state once the model's turn is over: what the user still hears or waits for."""
@@ -294,7 +292,7 @@ class Session:
             self.state = state
             self._observer.on_state(state)
 
-    async def _deliver_result(
-        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], silent: bool
+    async def _deliver(
+        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply
     ) -> bool:
-        return await self.link.send_tool_result(generation, call_id, name, result, silent)
+        return await self.link.send_tool_result(generation, call_id, name, result, how)

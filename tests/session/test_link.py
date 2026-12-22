@@ -9,7 +9,7 @@ import pytest
 
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings, LinkState
 from aura.session.link import Link
-from aura.voice.base import AudioOut, GoAway, ResumptionHandle, SaidText, TurnComplete
+from aura.voice.base import AudioOut, GoAway, Reply, ResumptionHandle, SaidText, TurnComplete
 from aura.voice.fake import FakeBackend
 from helpers import wait_until
 
@@ -186,12 +186,12 @@ async def test_the_last_try_of_a_round_drops_a_rejected_handle(run: Run) -> None
 
 
 async def test_tool_results_only_go_to_the_connection_that_asked(run: Run) -> None:
-    assert await run.link.send_tool_result(1, "c1", "probe", {"output": "x"}, False)
+    assert await run.link.send_tool_result(1, "c1", "probe", {"output": "x"}, Reply.FINAL)
 
     run.fake.drop_connection()
     await wait_until(lambda: run.link.generation == 2 and run.link.state is LinkState.READY)
 
-    assert not await run.link.send_tool_result(1, "c2", "probe", {"output": "y"}, True)
+    assert not await run.link.send_tool_result(1, "c2", "probe", {"output": "y"}, Reply.SILENT)
     assert run.fake.sent_kinds() == ["tool_result"]
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from aura.voice.base import AudioOut, ToolCall, TurnComplete, Usage
+from aura.voice.base import AudioOut, Reply, ToolCall, TurnComplete, Usage
 from aura.voice.fake import FakeBackend, NotConnectedError
 
 
@@ -27,7 +27,7 @@ async def test_records_what_the_client_sent() -> None:
 
     await fake.send_audio(b"\x00\x00")
     await fake.end_turn()
-    await fake.send_tool_result("c1", "read_file", {"output": "x"}, silent=True)
+    await fake.send_tool_result("c1", "read_file", {"output": "x"}, Reply.SILENT)
 
     assert fake.sent_kinds() == ["audio", "end_turn", "tool_result"]
     assert fake.sent[2].payload == {

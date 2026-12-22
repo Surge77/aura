@@ -32,6 +32,7 @@ from aura.audio.echo import EchoMode, make_cleaner
 from aura.audio.playback import Playback
 from aura.audio.vad import Silero
 from aura.conversation import Conversation
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
@@ -192,7 +193,7 @@ async def run(mode: EchoMode, result: dict[str, Any]) -> None:
         loop.call_soon_threadsafe(session.playback_drained)
 
     playback, observer = Ducks(on_drained=drained), Observer()
-    session = Session(backend, registry, policy, playback, observer=observer)
+    session = Session(backend, registry, Gate(policy), playback, observer=observer)
     ears = Ears(session, make_cleaner(mode, playback), Silero())
     rooms: list[Room] = []
 

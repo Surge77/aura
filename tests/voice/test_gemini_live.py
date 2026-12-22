@@ -10,7 +10,7 @@ import pytest
 from google.genai import errors, types
 from websockets.exceptions import ConnectionClosed
 
-from aura.voice.base import AudioOut, NotConnectedError, TurnComplete
+from aura.voice.base import AudioOut, NotConnectedError, Reply, TurnComplete
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 from gemini_messages import audio_part, server
 
@@ -145,7 +145,8 @@ async def test_sends_map_to_the_sdk() -> None:
     await live.send_text("hello")
     await live.send_turn(b"\x01\x00", "a note")
     await live.send_tool_result("c1", "read_file", {"output": "x"})
-    await live.send_tool_result("c2", "read_file", {"error": "gone"}, silent=True)
+    await live.send_tool_result("c2", "read_file", {"error": "gone"}, Reply.SILENT)
+    await live.send_tool_result("c3", "open_link", {"status": "waits"}, Reply.INTERIM)
 
     calls = connector.session.calls
     assert calls[0] == ("realtime", "start")  # the user's turn, marked by AURA (ADR-0022)
@@ -163,7 +164,9 @@ async def test_sends_map_to_the_sdk() -> None:
     [answered] = calls[5][1]
     assert (answered.id, answered.response) == ("c1", {"output": "x"})
     assert answered.scheduling == types.FunctionResponseScheduling.WHEN_IDLE
+    assert answered.will_continue is None
     assert calls[6][1][0].scheduling == types.FunctionResponseScheduling.SILENT
+    assert calls[7][1][0].will_continue is True
 
 
 async def test_the_server_leaves_turn_taking_to_aura() -> None:

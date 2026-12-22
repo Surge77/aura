@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
+from enum import Enum, auto
 from typing import Any, Protocol
 
 IN_RATE = 16_000
@@ -105,6 +106,14 @@ VoiceEvent = (
 )
 
 
+class Reply(Enum):
+    """How the model is to take a tool result."""
+
+    FINAL = auto()  # speak about it
+    SILENT = auto()  # know it, and say nothing
+    INTERIM = auto()  # speak about it; the final one is still to come
+
+
 class NotConnectedError(RuntimeError):
     """A send outside connect()..close(), or on a connection the server already closed."""
 
@@ -136,7 +145,7 @@ class VoiceBackend(Protocol):
         ...
 
     async def send_tool_result(
-        self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
+        self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL
     ) -> None:
         """Answer a tool call. `silent` tells the model the call ended without it speaking."""
         ...

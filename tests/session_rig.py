@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from aura.gate import Gate
 from aura.policy import Policy
 from aura.session.events import LinkSettings, LinkState
 from aura.session.orchestrator import Session
@@ -34,7 +35,7 @@ class Rig:
         self.session.playback_drained()
 
 
-async def make_rig(tmp_path: Path, **settings: float) -> Rig:
+async def make_rig(tmp_path: Path, gate: Gate | None = None, **settings: float) -> Rig:
     fake, speaker, observer = FakeBackend(), RecordingSpeaker(), RecordingObserver()
     tool = ScriptedTool()
     registry = ToolRegistry()
@@ -42,7 +43,7 @@ async def make_rig(tmp_path: Path, **settings: float) -> Rig:
     session = Session(
         fake,
         registry,
-        Policy(tmp_path),
+        gate or Gate(Policy(tmp_path)),
         speaker,
         observer=observer,
         settings=SessionSettings(**settings),  # type: ignore[arg-type]

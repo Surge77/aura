@@ -30,7 +30,7 @@ from aura.session.events import (
     LinkState,
     Stop,
 )
-from aura.voice.base import GoAway, ResumptionHandle, VoiceBackend, VoiceEvent
+from aura.voice.base import GoAway, Reply, ResumptionHandle, VoiceBackend, VoiceEvent
 
 log = logging.getLogger(__name__)
 
@@ -125,19 +125,19 @@ class Link:
         await self._send(Pending("text", text=text))
 
     async def send_tool_result(
-        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], silent: bool
+        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply
     ) -> bool:
         """Deliver a result on the connection that asked for it; False if that one is gone."""
         if generation != self.generation or self.state is not LinkState.READY:
             return False
         try:
-            await self._backend.send_tool_result(call_id, name, result, silent=silent)
+            await self._backend.send_tool_result(call_id, name, result, how)
         except Exception:
             log.info("tool result send failed; reconnecting", exc_info=True)
             self._broken()
             return False
         self._last_input = self._clock()
-        if not silent:
+        if how is not Reply.SILENT:
             self.activity.expect_answer()
         return True
 

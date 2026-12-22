@@ -12,6 +12,9 @@ from pathlib import Path
 
 from aura.audio.devices import list_devices
 from aura.audio.echo import EchoMode
+from aura.audit import AuditError, entries, verify
+from aura.audit import default_path as default_log
+from aura.console import visible
 from aura.latency import describe, summary
 from aura.notes import Notes, NotesError, default_path
 from aura.platform.keys import HotkeySpec, parse_hotkey
@@ -20,6 +23,8 @@ from aura.talk import SetupError, TalkOptions, talk
 from aura.trace import read_trace
 
 DEFAULT_KEY = "Ctrl+Alt+A"
+DEFAULT_APPROVE, DEFAULT_DENY = "Ctrl+Alt+Y", "Ctrl+Alt+N"
+_LAST = 30  # lines of the log shown
 
 
 def _folder(text: str) -> Path:
@@ -48,6 +53,18 @@ def build_parser() -> argparse.ArgumentParser:
     talk_parser.add_argument(
         "--key", type=_hotkey, default=DEFAULT_KEY, help=f"talk key (default: {DEFAULT_KEY})"
     )
+    talk_parser.add_argument(
+        "--approve-key",
+        type=_hotkey,
+        default=DEFAULT_APPROVE,
+        help=f"allows what AURA asks for (default: {DEFAULT_APPROVE})",
+    )
+    talk_parser.add_argument(
+        "--deny-key",
+        type=_hotkey,
+        default=DEFAULT_DENY,
+        help=f"refuses it (default: {DEFAULT_DENY})",
+    )
     talk_parser.add_argument("--microphone", help="part of the device name (default: Windows')")
     talk_parser.add_argument("--speaker", help="part of the device name (default: Windows')")
     talk_parser.add_argument(
@@ -62,6 +79,10 @@ def build_parser() -> argparse.ArgumentParser:
     notes_parser = commands.add_parser("notes", help="show what AURA remembers, and where")
     notes_parser.add_argument(
         "root", nargs="?", type=_folder, default=".", help="project folder (default: this one)"
+    )
+    audit_parser = commands.add_parser("audit", help="show the log of what AURA did, or check it")
+    audit_parser.add_argument(
+        "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
     )
     commands.add_parser("devices", help="list microphones and speakers")
     latency_parser = commands.add_parser("latency", help="latency numbers from a trace")
@@ -96,6 +117,25 @@ def _print_notes(notes: Notes) -> int:
     return 0
 
 
+def _print_audit(path: Path, *, check: bool) -> int:
+    try:
+        report, logged = verify(path), list(entries(path))
+    except AuditError as exc:
+        print(f"aura: {exc}", file=sys.stderr)
+        return 1
+    print(path)
+    if not check:
+        for entry in logged[-_LAST:]:
+            what = entry.get("shown") or entry.get("args") or entry.get("project") or ""
+            line = f"{entry.get('time')}  {entry.get('event'):<11} {entry.get('tool', '')}  {what}"
+            print(visible(line.rstrip()))
+    for problem in report.problems:
+        print(f"PROBLEM: {problem}")
+    if check and not report.problems:
+        print(f"{report.lines} lines, unbroken. Lines cut off the end would not show.")
+    return 1 if report.problems else 0
+
+
 def _print_latency(path: Path) -> int:
     try:
         records = read_trace(path)
@@ -110,16 +150,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     out: object = sys.stdout
     if isinstance(out, io.TextIOWrapper):
         out.reconfigure(errors="replace")  # captions can be in any language; some consoles cannot
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.ERROR)
     if args.command == "devices":
         _print_devices()
         return 0
     if args.command == "notes":
         return _print_notes(Notes(default_path(), args.root))
+    if args.command == "audit":
+        return _print_audit(default_log(), check=args.check == "verify")
     if args.command == "latency":
         return _print_latency(args.trace)
-    options = TalkOptions(args.root, args.key, args.microphone, args.speaker, args.echo, args.trace)
+    if len({args.key, args.approve_key, args.deny_key}) < 3:
+        parser.error("the talk key, the approve key and the deny key must be three different ones")
+    options = TalkOptions(
+        root=args.root,
+        key=args.key,
+        approve=args.approve_key,
+        deny=args.deny_key,
+        microphone=args.microphone,
+        speaker=args.speaker,
+        echo=args.echo,
+        trace=args.trace,
+    )
     try:
         asyncio.run(talk(options))
     except KeyboardInterrupt:
