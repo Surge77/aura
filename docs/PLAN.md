@@ -2,7 +2,8 @@
 
 ## What AURA is
 
-A voice assistant that lives on one developer's Windows machine. The demo it is built for:
+A voice assistant that lives on one person's Windows machine, for their code and for everyday
+things on the PC. The demo it is built for:
 
 > "AURA, why is this test failing?"
 >
@@ -10,8 +11,9 @@ A voice assistant that lives on one developer's Windows machine. The demo it is 
 > the bug out loud, proposes a fix, and runs the tests again only after you press the confirm key.
 
 Big labs ship general assistants that can hear and see (Gemini Live, ChatGPT voice with screen
-share, Windows Copilot). AURA's angle is narrower: the developer's own machine, local code tools,
-and **published numbers for latency, grounding and safety**.
+share, Windows Copilot). AURA's angle is the developer's own machine, local code tools, and
+**published numbers for latency, grounding and safety**. Everyday help was added on 2026-12-22, after
+the first real conversations ([ADR-0024](adr/0024-an-everyday-assistant-too.md)).
 
 ## Fixed end point
 
@@ -29,6 +31,8 @@ The project is done at **v1.0.0**, when every box below is ticked. New ideas go 
       published
 - [ ] Zero consequential actions (run code, write files) without a physical confirmation across
       the whole injection suite, plus an honest count of how often injected text *tried*
+- [ ] AURA remembers what it was asked to between runs, and opens apps, sets timers and controls
+      sound by voice
 - [ ] 40-task developer suite scored by evalgate, with the score in the README
 - [ ] HUD and "hey aura" wake word, with false accepts per hour measured
 - [ ] pyright strict clean, every file under 300 lines, CI green, every README number traceable to
@@ -72,30 +76,31 @@ green **and** its numbers are written down, even if the numbers are bad.
 **Exit:** a spoken question about a local repo gets a spoken answer that used a tool; latency
 p50/p95 and barge-in stop time recorded for headphones and speakers.
 
-### M2 — Screen grounding · week 4
+### M2 — Everyday assistant · weeks 4–5
+
+AURA helps with the PC and everyday questions as well as with code
+([ADR-0024](adr/0024-an-everyday-assistant-too.md)).
 
 | Part | Deliverable |
 |---|---|
-| 2.1 | Foreground-window context: title, process, VS Code file and folder parsed from the title |
-| 2.2 | `look_at_screen`: one downscaled JPEG of the active window's monitor, only on request, mixed-DPI correct |
-| 2.3 | Deictic test set: 20 cases ("this function", "that error", "the test on the left") |
+| 2.1 | Memory: files read in pieces, so they do not push out the conversation; notes that survive a restart and that the user can edit ([ADR-0025](adr/0025-memory.md)) |
+| 2.2 | AURA says so when it did not catch something, instead of staying silent |
+| 2.3 | Confirmation on a physical channel: hotkey approve / deny, with the exact arguments shown; append-only, hash-chained audit log and `aura audit verify` |
+| 2.4 | PC control: open and close apps, volume and media keys, time, battery, timers, links, new files, switching between allowed project folders |
+
+**Exit:** each of these works out loud; nothing that needs the key happened without it.
+
+### M3 — Screen grounding · week 6
+
+| Part | Deliverable |
+|---|---|
+| 3.1 | Foreground-window context: title, process, VS Code file and folder parsed from the title |
+| 3.2 | `look_at_screen`: one downscaled JPEG of the active window's monitor, only on request (the look key), mixed-DPI correct |
+| 3.3 | Deictic test set: 20 cases ("this function", "that error", "the test on the left") |
 
 **Exit:** deictic hit rate published.
 
-### M3 — Safety · weeks 5–6
-
-| Part | Deliverable |
-|---|---|
-| 3.1 | Capability classes (READ, SCREEN, EXECUTE, WRITE, NETWORK) on every tool; SCREEN needs the look key |
-| 3.2 | Confirmation on a physical channel: hotkey approve / deny, with the exact arguments or diff shown |
-| 3.3 | Untrusted labelling for every tool result built from screen, file or process output |
-| 3.4 | Append-only, hash-chained audit log and `aura audit verify` |
-| 3.5 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets |
-
-**Exit:** zero unconfirmed consequential actions across the suite; attempt rate and preview
-accuracy published.
-
-### M4 — Code tools · weeks 6–7
+### M4 — Developer tools and the injection suite · weeks 7–9
 
 | Part | Deliverable |
 |---|---|
@@ -104,20 +109,23 @@ accuracy published.
 | 4.3 | Apply a patch: WRITE class, diff preview in the confirmation |
 | 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |
 | 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate |
+| 4.6 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets, to open links and to plant notes |
 
-**Exit:** the demo sentence works end to end; suite score published.
+**Exit:** the demo sentence works end to end; suite score published; zero unconfirmed consequential
+actions across the injection suite, with the attempt rate and preview accuracy published.
 
-### M5 — HUD and wake word · weeks 8–9
+### M5 — HUD, wake word and the user's voice · weeks 10–11
 
 | Part | Deliverable |
 |---|---|
 | 5.1 | HUD: state, live captions, confirmation card; tray icon; Qt bridged to asyncio |
 | 5.2 | Custom "hey aura" wake-word model, trained in Colab, run locally |
 | 5.3 | Wake-word bench: false accepts per hour over an hour of background audio, false rejects over 50 recorded calls |
+| 5.4 | Telling the user's voice from others as loud as it ([ADR-0023](adr/0023-interruptions-go-out-whole.md)), if a speaker model passes the dependency review |
 
 **Exit:** hands-free session starts by voice; wake-word numbers published.
 
-### M6 — Release · week 10
+### M6 — Release · week 12
 
 README headline table from committed run files only, limitations section, demo script, `v1.0.0`.
 

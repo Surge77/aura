@@ -63,6 +63,7 @@ class ToolDispatcher:
         self._screen_armed = screen_armed
         self._runs: dict[str, _Run] = {}
         self._closing = False
+        self._tainted = False  # untrusted output came back since the user last spoke
         self.sent: list[tuple[str, bool]] = []  # (call id, silent), in delivery order, for traces
 
     @property
@@ -82,6 +83,7 @@ class ToolDispatcher:
 
     def abandon_all(self) -> int:
         """The user moved on: stop every pending run. Returns how many were pending."""
+        self._tainted = False
         runs = list(self._runs.values())
         for run in runs:
             run.abandoned = True
@@ -135,7 +137,9 @@ class ToolDispatcher:
         tool = self._registry.get(call.name)
         if tool is None:
             return {"error": f"There is no tool called {call.name!r}."}
-        decision = self._policy.decide(tool.capability, screen_armed=self._screen_armed())
+        decision = self._policy.decide(
+            tool.capability, screen_armed=self._screen_armed(), tainted=self._tainted
+        )
         if decision is not Decision.ALLOW:
             return {"error": _refusal(tool.capability, decision)}
         try:
@@ -150,6 +154,7 @@ class ToolDispatcher:
             return {"error": f"{call.name} failed unexpectedly."}
         # Tools redact their own output; this is the last line before it leaves the machine.
         text = redact(result.output).text
+        self._tainted = self._tainted or result.untrusted
         answer = label(tool.name, text) if result.untrusted else {"output": text}
         if result.error:  # an error message can quote a file or a program just as output can
             answer["error"] = answer.pop("output")
@@ -158,11 +163,16 @@ class ToolDispatcher:
 
 def _refusal(capability: Capability, decision: Decision) -> str:
     if decision is Decision.ASK:
-        # Physical confirmation arrives in M3; until then "ask" can only mean "no".
+        # Physical confirmation arrives in M2 (PLAN 2.3); until then "ask" can only mean "no".
         return (
             f"Refused: {capability} actions need the user's physical confirmation, which this "
             "version of AURA cannot ask for yet. Tell the user; do not retry."
         )
     if capability is Capability.SCREEN:
         return "Refused: the user has not armed the screen for this turn. Do not retry."
+    if capability is Capability.NOTES:
+        return (
+            "Refused: notes cannot be changed right after reading files. Tell the user what you "
+            "would change and ask if you should; when they say yes, call this again."
+        )
     return f"Refused: AURA's policy does not allow {capability} actions. Do not retry."

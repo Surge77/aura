@@ -82,3 +82,25 @@ def test_latency_explains_an_unreadable_trace(
 
     assert main(["latency", str(path)]) == 1
     assert "cannot read" in capsys.readouterr().err
+
+
+def test_notes_shows_where_they_are_and_what_they_say(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    file = tmp_path / "aura" / "notes.md"
+
+    assert main(["notes", str(tmp_path)]) == 0
+    assert "Nothing yet" in capsys.readouterr().out
+
+    file.parent.mkdir()
+    file.write_text(f"## You\n- Likes tea.\n\n## Project: {tmp_path}\n- Uses uv.\n")
+    assert main(["notes", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert str(file) in out
+    assert "About the user\n  - Likes tea." in out
+    assert "About this project\n  - Uses uv." in out
+
+    file.write_bytes(b"\xff\xfe\xe9")
+    assert main(["notes"]) == 1
+    assert "UTF-8" in capsys.readouterr().err

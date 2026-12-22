@@ -1,0 +1,23 @@
+{
+  "model": "gemini-4-live",
+  "runs": [
+    {
+      "saved_of_8_mentioned": 1,
+      "saved_of_4_asked": 4,
+      "saved": {
+        "I really prefer short answers.": true,
+        "By the way, my presentation is on Thursday and Priya is coming along.": false,
+        "I'm allergic to peanuts, so that cake was a problem.": false,
+        "We decided to use Postgres for this project.": false,
+        "My birthday is on the fifth of March.": false,
+        "I always work with dark mode on.": false,
+        "Our release got moved to next Friday.": false,
+        "Remember that my presentation is on Thursday.": true,
+        "My sister just moved to Berlin.": false,
+        "Make a note that we use Postgres in this project.": true,
+        "Don't forget that I'm allergic to peanuts.": true,
+        "From now on always give me short answers, and keep that in mind for next time.": true
+      }
+    }
+  ]
+}

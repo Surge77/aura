@@ -97,7 +97,7 @@ class Bench:
         policy = Policy(ROOT)
         registry = read_only_tools(policy)
         live = GeminiLiveBackend(
-            registry.declarations(), LiveSettings(system_instruction=SYSTEM_INSTRUCTION)
+            registry.declarations(), LiveSettings(system_instruction=lambda: SYSTEM_INSTRUCTION)
         )
         self.captions = Captions()
         observer = TracedObserver(self.captions, trace)

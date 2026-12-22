@@ -13,7 +13,9 @@ from pathlib import Path
 from aura.audio.devices import list_devices
 from aura.audio.echo import EchoMode
 from aura.latency import describe, summary
+from aura.notes import Notes, NotesError, default_path
 from aura.platform.keys import HotkeySpec, parse_hotkey
+from aura.prompt import TITLES
 from aura.talk import SetupError, TalkOptions, talk
 from aura.trace import read_trace
 
@@ -57,6 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     talk_parser.add_argument(
         "--trace", type=Path, help="write a latency trace (timings only, no words) to this file"
     )
+    notes_parser = commands.add_parser("notes", help="show what AURA remembers, and where")
+    notes_parser.add_argument(
+        "root", nargs="?", type=_folder, default=".", help="project folder (default: this one)"
+    )
     commands.add_parser("devices", help="list microphones and speakers")
     latency_parser = commands.add_parser("latency", help="latency numbers from a trace")
     latency_parser.add_argument("trace", type=Path, help="a file written by aura talk --trace")
@@ -70,6 +76,24 @@ def _print_devices() -> None:
             if device.is_input is is_input:
                 print(f"  {'*' if device.is_default else ' '} {device.name}")
     print("* Windows default")
+
+
+def _print_notes(notes: Notes) -> int:
+    try:
+        told = notes.told()
+    except NotesError as exc:
+        print(f"aura: {exc}", file=sys.stderr)
+        return 1
+    print(notes.path)
+    for about, lines in told.items():
+        if lines:
+            print(f"\n{TITLES[about]}")
+            print("\n".join(f"  - {line}" for line in lines))
+    if not any(told.values()):
+        print('Nothing yet. Say "remember that ..." in a conversation.')
+    if notes.left_out:
+        print(f"\nToo long: AURA is not told the oldest {notes.left_out}.")
+    return 0
 
 
 def _print_latency(path: Path) -> int:
@@ -91,6 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "devices":
         _print_devices()
         return 0
+    if args.command == "notes":
+        return _print_notes(Notes(default_path(), args.root))
     if args.command == "latency":
         return _print_latency(args.trace)
     options = TalkOptions(args.root, args.key, args.microphone, args.speaker, args.echo, args.trace)

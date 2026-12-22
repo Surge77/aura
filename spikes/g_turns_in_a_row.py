@@ -40,7 +40,7 @@ def pcm(n: int) -> bytes:
 async def main(first: int, count: int, gap: float, tail: float) -> None:
     registry = read_only_tools(Policy(Path(__file__).parent.parent))
     live = GeminiLiveBackend(
-        registry.declarations(), LiveSettings(system_instruction=SYSTEM_INSTRUCTION)
+        registry.declarations(), LiveSettings(system_instruction=lambda: SYSTEM_INSTRUCTION)
     )
     await live.connect()
     events: list[tuple[float, str]] = []

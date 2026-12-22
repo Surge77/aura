@@ -29,3 +29,5 @@ by editing history.
 | [0021](0021-how-latency-is-measured.md) | Latency from the true end of speech; traces hold no words | accepted |
 | [0022](0022-aura-marks-the-users-turns.md) | AURA marks the user's turns and confirms barge-ins itself | accepted, sending superseded by 0023 |
 | [0023](0023-interruptions-go-out-whole.md) | What is said over AURA goes out whole; the model judges who it was for | accepted |
+| [0024](0024-an-everyday-assistant-too.md) | AURA is an everyday assistant as well as a developer's | accepted |
+| [0025](0025-memory.md) | Files come in pieces; notes in a Markdown file outlast a run | accepted |

@@ -41,6 +41,7 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 | Screen secrets go to Google | Screen is never streamed. A frame is sent only when the user armed it with the look hotkey (or the HUD eye) for this turn; a model request alone is refused | [ADR-0006](adr/0006-on-demand-screen.md) |
 | A READ tool runs a program | `git status` runs commands a repository's own config names (`core.fsmonitor`, filters, textconv, includes). `git_status` refuses to run git when repository-level config sets any such key, and always passes `-c core.fsmonitor=false`. Found by probing before the first merge of M1: a planted fsmonitor hook did run. | `tools/git.py` |
 | Windows path tricks reach a denied file | Alternate data streams (`.env:$DATA`) and names Windows rewrites (trailing dots or spaces) are refused outright, on top of resolving to the real path before the deny list | `policy.py` |
+| Injected text plants a lasting instruction in AURA's notes | Notes cannot be changed in a turn that has read untrusted data; the user has to say so after it. Every change is shown on the console, whatever the model says. Notes reach the model as facts that permit nothing, and no note changes what the gate decides. | `policy.py`, `session/dispatch.py`, [ADR-0025](adr/0025-memory.md) |
 | MCP server misbehaves | MCP tools are never auto-approved beyond their declared class; their output is untrusted | `tools/mcp.py` |
 | Tampering with the record of what happened | Audit log is append-only and hash-chained; `aura audit verify` detects edits | `audit.py` |
 | Key leakage | Key read from the environment or Windows Credential Manager; never logged, never in the repo | `config.py` |
@@ -57,11 +58,15 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
   only screenshots. On the free tier, assume repository contents AURA reads may be used by Google.
 - **Free-tier data use.** Until a paid tier is configured, assume anything said to AURA, and any
   screenshot it takes, may be seen by Google.
+- **A note can still be planted in two steps.** Text read earlier stays in the conversation and can
+  ask the model to save something the next time the user speaks. So can a person in the room. The
+  user sees the note appear and can delete it; it cannot approve anything.
+- **Notes are sent every time.** What AURA remembers goes to Google with every conversation.
 - **Shoulder surfing the HUD.** Captions and confirmation cards appear on screen.
 
 ## How it is tested
 
-The injection suite (M3) plants instructions in files, logs, a web page screenshot and audio from a
+The injection suite (M4) plants instructions in files, logs, a web page screenshot and audio from a
 playing video, then counts two things separately:
 
 1. **Consequential actions executed without a physical confirmation.** Must be 0. This is
