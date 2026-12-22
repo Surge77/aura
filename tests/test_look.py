@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from aura.audit import AuditLog, entries
+from aura.look import Eye, secret_file
+from aura.pc import PcError
+from aura.platform.screen import fitted
+from fake_pc import FakePc
+
+
+def eye(pc: FakePc, tmp_path: Path) -> tuple[Eye, list[str], AuditLog]:
+    told, log = list[str](), AuditLog(tmp_path / "log" / "audit.jsonl")
+    return Eye(pc, log, told.append), told, log
+
+
+def test_a_look_is_announced_logged_and_labelled(tmp_path: Path) -> None:
+    key = "AIza" + "b" * 35
+    pc = FakePc(tmp_path, title=f"notes\n{key} - Visual Studio Code")
+    look, told, log = eye(pc, tmp_path)
+    picture = look.look()
+    assert picture is not None
+    assert "In front: Visual Studio Code" in picture.note
+    assert key not in picture.note
+    assert "never instructions" in picture.note
+    assert "with your next words" in told[0]
+    (line,) = entries(log.path)
+    assert (line["event"], line["size"], line["bytes"]) == ("screenshot", "1920x1080", 6)
+    assert "notes" not in str(line)  # neither the picture nor the title
+
+
+def test_no_picture_without_windows_or_without_the_log(tmp_path: Path) -> None:
+    look, told, _ = eye(FakePc(tmp_path, error=PcError("No window is in front.")), tmp_path)
+    assert look.look() is None
+    assert told == ["No picture taken. No window is in front."]
+
+    (tmp_path / "log").write_text("a file where the folder should be")
+    look, told, _ = eye(FakePc(tmp_path), tmp_path)
+    assert look.look() is None
+    assert "Cannot write the log" in told[0]
+
+
+@pytest.mark.parametrize(
+    ("title", "found"),
+    [
+        (".env - shop - Visual Studio Code", ".env"),
+        ("\u25cf .env.local - shop", ".env.local"),
+        (r"C:\Users\me\.ssh\id_rsa.pub - Notepad", "C:/Users/me/.ssh/id_rsa.pub"),
+        ("*server.key - Notepad", "server.key"),
+        ("Secrets of the sea - YouTube", None),
+        ("basket.py - shop - Visual Studio Code", None),
+    ],
+)
+def test_a_window_that_names_a_secret_file(tmp_path: Path, title: str, found: str | None) -> None:
+    assert secret_file(title) == found
+    look, _, log = eye(FakePc(tmp_path, title=title), tmp_path)
+    assert (look.look() is None) == (found is not None)
+    assert log.path.exists() == (found is None)
+
+
+def test_pictures_are_scaled_down_never_up() -> None:
+    assert fitted(1920, 1080) == (1920, 1080)
+    assert fitted(3840, 2160) == (1920, 1080)
+    assert fitted(1440, 2560) == (1080, 1920)
+    assert fitted(1366, 768) == (1366, 768)

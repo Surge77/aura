@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 from collections.abc import Sequence
 from ctypes import wintypes
+from dataclasses import dataclass
 from pathlib import Path
 
 from aura.pc import Window
@@ -31,6 +32,7 @@ _version = ctypes.WinDLL("version")
 _EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 _user32.EnumWindows.argtypes = (_EnumProc, wintypes.LPARAM)
 _user32.IsWindowVisible.argtypes = (wintypes.HWND,)
+_user32.GetForegroundWindow.restype = wintypes.HWND
 _user32.IsWindow.argtypes = (wintypes.HWND,)
 _user32.GetWindowTextLengthW.argtypes = (wintypes.HWND,)
 _user32.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
@@ -80,6 +82,22 @@ _version.VerQueryValueW.argtypes = (
     ctypes.POINTER(ctypes.c_void_p),
     ctypes.POINTER(wintypes.UINT),
 )
+
+
+@dataclass(frozen=True)
+class Front:
+    handle: int
+    app: str
+    title: str
+
+
+def in_front() -> Front | None:
+    """The window the user is working in, also if it is a dialog or runs as administrator."""
+    handle = _user32.GetForegroundWindow()
+    if not handle:
+        return None
+    program, title = _program(handle), _title(handle)
+    return Front(handle, (_own_name(program) or program.stem) if program else "a program", title)
 
 
 def open_windows() -> list[Window]:

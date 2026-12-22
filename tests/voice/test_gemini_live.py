@@ -10,7 +10,7 @@ import pytest
 from google.genai import errors, types
 from websockets.exceptions import ConnectionClosed
 
-from aura.voice.base import AudioOut, NotConnectedError, Reply, TurnComplete
+from aura.voice.base import AudioOut, NotConnectedError, Picture, Reply, TurnComplete
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 from gemini_messages import audio_part, server
 
@@ -235,3 +235,13 @@ async def test_reconnecting_closes_the_previous_connection() -> None:
 
     assert connector.exits == 1
     assert len(connector.configs) == 2
+
+
+async def test_a_picture_joins_the_turn_without_ending_it() -> None:
+    live, connector = backend()
+    await live.connect()
+    await live.send_picture(Picture(b"jpeg", "[the screen]"))
+    turns, complete = connector.session.calls[0][1]
+    assert turns.parts[0].inline_data == types.Blob(data=b"jpeg", mime_type="image/jpeg")
+    assert turns.parts[1].text == "[the screen]"
+    assert complete is False

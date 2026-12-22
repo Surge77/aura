@@ -11,16 +11,37 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Literal
 
-from aura.voice.base import IN_RATE
+from aura.voice.base import IN_RATE, Picture, VoiceBackend
 
 BYTES_PER_SECOND = IN_RATE * 2  # 16-bit mono
 
 
 @dataclass(frozen=True)
 class Pending:
-    kind: Literal["audio", "end_turn", "turn", "text"]  # "turn": spoken, whole, with a note
+    kind: Literal[
+        "audio", "end_turn", "turn", "picture", "text"
+    ]  # "turn": spoken, whole, with a note
     audio: bytes = b""
     text: str = ""
+    picture: Picture | None = None
+
+    @property
+    def wants_answer(self) -> bool:
+        return self.kind in ("end_turn", "turn", "text")
+
+    async def send_to(self, backend: VoiceBackend) -> None:
+        match self.kind:
+            case "audio":
+                await backend.send_audio(self.audio)
+            case "end_turn":
+                await backend.end_turn()
+            case "turn":
+                await backend.send_turn(self.audio, self.text)
+            case "text":
+                await backend.send_text(self.text)
+            case "picture":
+                if self.picture is not None:
+                    await backend.send_picture(self.picture)
 
 
 class InputBuffer:

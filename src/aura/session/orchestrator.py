@@ -18,8 +18,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Mapping
-from typing import Any
+from collections.abc import Callable
 
 from aura.gate import Gate
 from aura.session.budget import Budget
@@ -31,12 +30,13 @@ from aura.session.link import Link
 from aura.session.ports import Observer, Onset, QuietObserver, Speaker, State
 from aura.session.second_try import SecondTry
 from aura.session.settings import SessionSettings
+from aura.session.sight import Sight
 from aura.tools.base import ToolRegistry
 from aura.voice.base import (
     AudioOut,
     HeardText,
     Interrupted,
-    Reply,
+    Picture,
     SaidText,
     ToolCall,
     ToolCallCancelled,
@@ -65,15 +65,17 @@ class Session:
         self._speaker = speaker
         self._ducker = Ducker(speaker, self.settings.duck_hold_s)
         self._observer = observer or QuietObserver()
-        self.dispatcher = ToolDispatcher(
-            registry, gate, self._deliver, timeout_s=self.settings.tool_timeout_s
-        )
+        self.understood = 0  # turns of the user's the server made out words in
         self.link = Link(backend, link_settings, busy=self._occupied, clock=clock)
+        self.sight = Sight(self.link, lambda: self.understood)
+        send, saw = self.link.send_tool_result, self.sight.in_play
+        self.dispatcher = ToolDispatcher(
+            registry, gate, send, saw_screen=saw, timeout_s=self.settings.tool_timeout_s
+        )
         self.budget = Budget(self.link, self._observer, self.settings, clock)
-        self._interruption = Interruption(self.link, self._mute_old_answer)
+        self._interruption = Interruption(self.link, self._mute_old_answer, self.sight.send)
         self._second_try = SecondTry(self.link, self.budget.admit, lambda: self._user_talking)
         self.state = State.IDLE
-        self.understood = 0  # turns of the user's the server made out words in
         self._muted = False  # drop the rest of an answer the user cut off
         self._user_talking = False  # between the local detector's onset and end of speech
         self._consumer: asyncio.Task[None] | None = None
@@ -107,6 +109,7 @@ class Session:
 
     async def send_audio(self, pcm: bytes) -> None:
         if not self.budget.refused:
+            await self.sight.send()
             self._second_try.record(pcm)
             await self.link.send_audio(pcm)
 
@@ -130,10 +133,11 @@ class Session:
         if self.state is State.LISTENING:
             self._set(State.THINKING)
 
-    async def ask(self, text: str) -> bool:
+    async def ask(self, text: str, picture: Picture | None = None) -> bool:
         """A whole user turn as text (the task suite, ADR-0009)."""
         if not self.begin_turn():
             return False
+        await self.sight.send(picture)
         await self.link.send_text(text)
         self._set(State.THINKING)
         return True
@@ -168,12 +172,14 @@ class Session:
             return Onset.OVER_AURA
         if not self.budget.admit():
             return Onset.REFUSED
+        self.sight.next_turn()
         self.dispatcher.abandon_unasked()
         self._listen()
         return Onset.TURN
 
     def confirm_barge_in(self) -> None:
         """The user's: they take the floor, and the answer still streaming in is dropped."""
+        self.sight.next_turn()
         self._second_try.drop()
         self._interruption.begin(self._speaker.unplayed)
         self._yield_floor()
@@ -268,6 +274,7 @@ class Session:
             self._speaker.flush()
         self._ducker.restore()
         self._user_talking = False
+        self.sight.drop()
         self._interruption.drop()
         self._second_try.drop()
         self._mute_old_answer()  # even with nothing queued yet: more may be coming
@@ -280,8 +287,7 @@ class Session:
         """The state once the model's turn is over: what the user still hears or waits for."""
         if self._speaker.playing:
             return State.SPEAKING
-        owed = self._occupied() or self.link.activity.owed
-        return State.THINKING if owed else State.IDLE
+        return State.THINKING if self._occupied() or self.link.activity.owed else State.IDLE
 
     def _occupied(self) -> bool:
         """Something is under way that the link cannot see."""
@@ -291,8 +297,3 @@ class Session:
         if state is not self.state:
             self.state = state
             self._observer.on_state(state)
-
-    async def _deliver(
-        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply
-    ) -> bool:
-        return await self.link.send_tool_result(generation, call_id, name, result, how)

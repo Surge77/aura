@@ -106,6 +106,14 @@ VoiceEvent = (
 )
 
 
+@dataclass(frozen=True)
+class Picture:
+    """What the user shows the model."""
+
+    jpeg: bytes
+    note: str  # what it is, for the model
+
+
 class Reply(Enum):
     """How the model is to take a tool result."""
 
@@ -138,6 +146,12 @@ class VoiceBackend(Protocol):
         """A whole spoken turn at once, instead of `send_audio` and `end_turn`. It always cuts off
         the answer under way, where live audio does so only if words are made out (ADR-0023).
         `note` tells the model what it is to make of it."""
+        ...
+
+    async def send_picture(self, picture: Picture) -> None:
+        """Belongs to the user's turn: call it just before one, or in the middle of a spoken one.
+        By itself it gets no answer. Not as a tool result: the model sees those too blurred to
+        read (ADR-0029)."""
         ...
 
     async def send_text(self, text: str) -> None:

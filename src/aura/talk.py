@@ -20,6 +20,7 @@ from aura.confirm import Confirmer
 from aura.console import Console
 from aura.conversation import Conversation
 from aura.gate import Gate
+from aura.look import Eye
 from aura.notes import Notes, NotesError, default_path
 from aura.platform.hotkey import Hotkey, HotkeyError, held
 from aura.platform.keys import HotkeySpec
@@ -44,6 +45,7 @@ class TalkOptions:
     key: HotkeySpec
     approve: HotkeySpec
     deny: HotkeySpec
+    look: HotkeySpec
     microphone: str | None = None
     speaker: str | None = None
     echo: EchoMode | None = None  # None: decide from the speaker
@@ -79,9 +81,8 @@ async def talk(options: TalkOptions) -> None:
     console = Console(options.approve, options.deny)
     observer: Observer = console
     announce = console.on_notice  # not the traced one: a trace never holds what was said
-    desk = Desk(
-        options.root, WindowsPc(), announce, notes=default_path(), projects=default_projects()
-    )
+    pc = WindowsPc()
+    desk = Desk(options.root, pc, announce, notes=default_path(), projects=default_projects())
     registry = desk.tools()
     audit = AuditLog(default_log())
     gate = Gate(desk.policy, confirmer=Confirmer(console), audit=audit, warn=announce)
@@ -121,9 +122,16 @@ async def talk(options: TalkOptions) -> None:
         at = time.monotonic()
         loop.call_soon_threadsafe(lambda: gate.press(approve=approve, at=at))
 
+    eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
+
+    def look() -> None:  # on the hotkey thread: what the user sees now, not a moment later
+        if picture := eye.look():
+            conversation.look(picture)
+
     try:
         with held(
             Hotkey(options.key, conversation.press, "--key"),
+            Hotkey(options.look, look, "--look-key"),
             Hotkey(options.approve, lambda: decided(True), "--approve-key"),
             Hotkey(options.deny, lambda: decided(False), "--deny-key"),
         ):
@@ -139,9 +147,11 @@ async def talk(options: TalkOptions) -> None:
             if options.trace:
                 print(f"Trace       {options.trace}")
             print(
-                "Speech, notes and any file AURA reads go to Google, which may use free-tier data."
+                "What you say, notes, pictures and files AURA reads go to Google. "
+                "On the free tier, Google may use them."
             )
             print(f"\n{options.key} to talk, and again to interrupt or stop. Ctrl+C quits.")
+            print(f"{options.look} to talk about what is on the screen: it sends one picture.")
             print(f"When AURA asks for your key: {options.approve} allows, {options.deny} refuses.")
             await conversation.run()
     except HotkeyError as exc:

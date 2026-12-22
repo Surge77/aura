@@ -23,9 +23,10 @@ from aura.prompt import TITLES
 from aura.talk import SetupError, TalkOptions, talk
 from aura.trace import read_trace
 
-DEFAULT_KEY = "Ctrl+Alt+A"
+DEFAULT_KEY, DEFAULT_LOOK = "Ctrl+Alt+A", "Ctrl+Alt+L"
 DEFAULT_APPROVE, DEFAULT_DENY = "Ctrl+Alt+Y", "Ctrl+Alt+N"
 _LAST = 30  # lines of the log shown
+_TELLING = ("shown", "args", "project", "size")  # what a line of the log is about, best first
 
 
 def _folder(text: str) -> Path:
@@ -65,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=_hotkey,
         default=DEFAULT_DENY,
         help=f"refuses it (default: {DEFAULT_DENY})",
+    )
+    talk_parser.add_argument(
+        "--look-key",
+        type=_hotkey,
+        default=DEFAULT_LOOK,
+        help=f"like the talk key, with a picture of the screen (default: {DEFAULT_LOOK})",
     )
     talk_parser.add_argument("--microphone", help="part of the device name (default: Windows')")
     talk_parser.add_argument("--speaker", help="part of the device name (default: Windows')")
@@ -152,7 +159,7 @@ def _print_audit(path: Path, *, check: bool) -> int:
     print(path)
     if not check:
         for entry in logged[-_LAST:]:
-            what = entry.get("shown") or entry.get("args") or entry.get("project") or ""
+            what = next((entry[key] for key in _TELLING if entry.get(key)), "")
             line = f"{entry.get('time')}  {entry.get('event'):<11} {entry.get('tool', '')}  {what}"
             print(visible(line.rstrip()))
     for problem in report.problems:
@@ -190,13 +197,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _print_audit(default_log(), check=args.check == "verify")
     if args.command == "latency":
         return _print_latency(args.trace)
-    if len({args.key, args.approve_key, args.deny_key}) < 3:
-        parser.error("the talk key, the approve key and the deny key must be three different ones")
+    if len({args.key, args.look_key, args.approve_key, args.deny_key}) < 4:
+        parser.error("the talk, look, approve and deny keys must be four different ones")
     options = TalkOptions(
         root=args.root,
         key=args.key,
         approve=args.approve_key,
         deny=args.deny_key,
+        look=args.look_key,
         microphone=args.microphone,
         speaker=args.speaker,
         echo=args.echo,

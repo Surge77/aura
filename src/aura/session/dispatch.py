@@ -80,13 +80,13 @@ class ToolDispatcher:
         send: ResultSender,
         *,
         timeout_s: float = TOOL_TIMEOUT_S,
-        screen_armed: Callable[[], bool] = lambda: False,
+        saw_screen: Callable[[], bool] = lambda: False,
     ) -> None:
         self._registry = registry
         self._gate = gate
         self._send = send
         self._timeout_s = timeout_s
-        self._screen_armed = screen_armed
+        self._saw_screen = saw_screen  # in the turn the model is answering
         self._runs: dict[str, _Run] = {}
         self._closing = False
         self._turn = 0
@@ -177,9 +177,8 @@ class ToolDispatcher:
         if tool is None:
             return {"error": f"There is no tool called {call.name!r}."}
         try:
-            decision = self._gate.decide(
-                tool, call.args, screen_armed=self._screen_armed(), tainted=self._tainted
-            )
+            tainted = self._tainted or self._saw_screen()
+            decision = self._gate.decide(tool, call.args, tainted=tainted)
         except ToolError as exc:
             return {"error": str(exc)}
         if decision is Decision.ASK:
@@ -195,7 +194,7 @@ class ToolDispatcher:
                 call,
                 tool,
                 decision,
-                after_reading=self._tainted,
+                after_reading=tainted,
                 on_shown=lambda: self._tell_it_waits(run),
             )
         except Exception:

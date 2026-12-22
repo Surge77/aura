@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 
 from aura.session.link import Link
 
@@ -22,8 +22,11 @@ _QUOTED_CHARS = 200  # the end of what was heard is enough to find the place
 
 
 class Interruption:
-    def __init__(self, link: Link, on_send: Callable[[], None]) -> None:
+    def __init__(
+        self, link: Link, on_send: Callable[[], None], before: Callable[[], Awaitable[None]]
+    ) -> None:
         self._link = link
+        self._before = before  # what belongs in front of the turn: a picture
         self._on_send = on_send  # called just before the turn goes out
         self._waiting: list[bytes] = []
         self._task: asyncio.Task[None] | None = None
@@ -76,6 +79,7 @@ class Interruption:
             note = note_for(self._heard)
             self.forget_answer()
             self._on_send()
+            await self._before()
             await self._link.send_turn(pcm, note)
 
 

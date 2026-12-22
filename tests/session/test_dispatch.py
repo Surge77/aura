@@ -97,7 +97,6 @@ async def test_an_unknown_tool_is_an_error_result(tmp_path: Path) -> None:
         (Capability.EXECUTE, "approval key, which is not available"),
         (Capability.WRITE, "approval key, which is not available"),
         (Capability.NETWORK, "approval key, which is not available"),
-        (Capability.SCREEN, "not armed the screen"),
     ],
 )
 async def test_anything_but_allow_is_refused_without_running(

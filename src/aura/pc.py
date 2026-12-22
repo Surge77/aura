@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
@@ -29,6 +29,17 @@ class Window:
     handle: int
     app: str  # the program's own name for itself, "Google Chrome"
     program: str  # its file name without .exe, "chrome"
+
+
+@dataclass(frozen=True)
+class Screenshot:
+    """The monitor the user is working on, and the window in front."""
+
+    jpeg: bytes = field(repr=False)
+    width: int
+    height: int
+    app: str
+    title: str
 
 
 @dataclass(frozen=True)
@@ -67,6 +78,7 @@ class Pc(Protocol):
         Returns those that cannot be asked, because they run as administrator."""
         ...
 
+    def screenshot(self) -> Screenshot: ...
     def volume(self) -> Volume: ...
     def set_volume(self, percent: int | None = None, muted: bool | None = None) -> None: ...
     def press_media(self, key: MediaKey) -> None: ...

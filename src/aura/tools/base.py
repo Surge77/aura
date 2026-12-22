@@ -14,7 +14,6 @@ from typing import Any, Protocol, runtime_checkable
 
 class Capability(StrEnum):
     READ = "read"  # inspect the project: allowed inside the root, minus sensitive paths
-    SCREEN = "screen"  # one screenshot: only when the user armed it this turn (ADR-0006)
     EXECUTE = "execute"  # runs code: always needs a physical confirmation
     WRITE = "write"  # changes files: always needs a physical confirmation
     NOTES = "notes"  # changes AURA's own notes: not in a turn that read untrusted data (ADR-0025)

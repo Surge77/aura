@@ -45,3 +45,15 @@ def test_the_chime_is_a_sound_file() -> None:
     with wave.open(io.BytesIO(chime())) as file:
         seconds = file.getnframes() / file.getframerate()
     assert 2 < seconds < 5
+
+
+def test_takes_a_picture_of_the_screen(pc: WindowsPc) -> None:
+    """In memory only: it is never written anywhere."""
+    try:
+        shot = pc.screenshot()
+    except PcError as exc:
+        pytest.skip(str(exc))
+    assert shot.jpeg.startswith(b"\xff\xd8")
+    assert shot.jpeg.endswith(b"\xff\xd9")
+    assert 0 < max(shot.width, shot.height) <= 1920
+    assert "jpeg" not in repr(shot)

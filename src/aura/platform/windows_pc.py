@@ -8,8 +8,8 @@ from collections.abc import Sequence
 from ctypes import wintypes
 from pathlib import Path
 
-from aura.pc import App, Battery, Folder, MediaKey, PcError, Volume, Window
-from aura.platform import alarm, power, shell, sound, start_menu, top_windows
+from aura.pc import App, Battery, Folder, MediaKey, PcError, Screenshot, Volume, Window
+from aura.platform import alarm, power, screen, shell, sound, start_menu, top_windows
 
 _KNOWN_FOLDERS = {  # they move: OneDrive keeps both somewhere else
     Folder.DESKTOP: "B4BFCC3A-DB2C-424C-B029-7FE99A87C641",
@@ -42,6 +42,9 @@ class WindowsPc:
 
     def ask_to_close(self, windows: Sequence[Window]) -> list[Window]:
         return top_windows.ask_to_close(windows)
+
+    def screenshot(self) -> Screenshot:
+        return screen.screenshot()
 
     def volume(self) -> Volume:
         return sound.volume()

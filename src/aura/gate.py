@@ -40,12 +40,10 @@ class Gate:
         self._warn = warn
         self._warned = False
 
-    def decide(
-        self, tool: Tool, args: Mapping[str, Any], *, screen_armed: bool, tainted: bool
-    ) -> Decision:
+    def decide(self, tool: Tool, args: Mapping[str, Any], *, tainted: bool) -> Decision:
         """The class decides; a tool can only ask for more care, never for less.
         ToolError if the arguments make no sense."""
-        decision = self._policy.decide(tool.capability, screen_armed=screen_armed, tainted=tainted)
+        decision = self._policy.decide(tool.capability, tainted=tainted)
         if decision is Decision.ALLOW and isinstance(tool, Graded) and tool.needs_key(args):
             return Decision.ASK
         return decision
@@ -161,11 +159,9 @@ def _clip(text: str) -> str:
 
 
 def _refusal(capability: Capability) -> str:
-    if capability is Capability.SCREEN:
-        return "Refused: the user has not armed the screen for this turn. Do not retry."
     if capability is Capability.NOTES:
         return (
-            "Refused: notes cannot be changed right after reading files. Tell the user what you "
-            "would change and ask if you should; when they say yes, call this again."
+            "Refused: notes cannot be changed right after reading files or the screen. Tell the "
+            "user what you would change and ask if you should; when they say yes, call this again."
         )
     return f"Refused: AURA's policy does not allow {capability} actions. Do not retry."
