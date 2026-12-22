@@ -1,7 +1,7 @@
 """What the user sends while no connection is ready, kept in order (ADR-0014).
 
 Audio is capped (15 s by default): past the cap the oldest audio is dropped and counted, so a
-long outage costs the start of an utterance rather than unbounded memory. Turn ends and text
+long outage costs the start of an utterance rather than unbounded memory. Turn ends and whole
 turns are never dropped, because losing one would leave the model waiting forever.
 """
 
@@ -18,7 +18,7 @@ BYTES_PER_SECOND = IN_RATE * 2  # 16-bit mono
 
 @dataclass(frozen=True)
 class Pending:
-    kind: Literal["audio", "end_turn", "text"]
+    kind: Literal["audio", "end_turn", "turn", "text"]  # "turn": spoken, whole, with a note
     audio: bytes = b""
     text: str = ""
 
@@ -39,16 +39,17 @@ class InputBuffer:
         self._trim()
 
     def _trim(self) -> None:
-        while self._audio_bytes > self._max_audio_bytes:
-            self._drop_oldest_audio()
+        while self._audio_bytes > self._max_audio_bytes and self._drop_oldest_audio():
+            pass
 
-    def _drop_oldest_audio(self) -> None:
+    def _drop_oldest_audio(self) -> bool:
         for i, item in enumerate(self._items):
             if item.kind == "audio":
                 del self._items[i]
                 self._audio_bytes -= len(item.audio)
                 self.dropped_audio_bytes += len(item.audio)
-                return
+                return True
+        return False
 
     def pop(self) -> Pending:
         item = self._items.popleft()

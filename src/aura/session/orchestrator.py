@@ -9,26 +9,27 @@ task suite calls `ask`. Server events arrive through the `Link`.
 
 Barge-in is two-stage (ADR-0015, ADR-0022): a local voice onset over playback only ducks it, and
 playback is flushed once the voice detector confirms the speech is the user's, not AURA's echo.
-A dismissed onset, or none confirmed within `duck_hold_s`, brings the volume back.
+A dismissed onset, or none confirmed within `duck_hold_s`, brings the volume back. What the user
+said goes to the server whole, once they have finished (ADR-0023).
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import math
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from typing import Any
 
 from aura.policy import Policy
-from aura.session.dispatch import TOOL_TIMEOUT_S, ToolDispatcher
+from aura.session.budget import Budget
+from aura.session.dispatch import ToolDispatcher
 from aura.session.ducking import Ducker
 from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings
+from aura.session.interruption import Interruption
 from aura.session.link import Link
 from aura.session.ports import Observer, Onset, QuietObserver, Speaker, State
-from aura.session.quota import FREE_TIER_TOKENS_PER_MINUTE, QuotaMeter
+from aura.session.settings import SessionSettings
 from aura.tools.base import ToolRegistry
 from aura.voice.base import (
     AudioOut,
@@ -43,15 +44,6 @@ from aura.voice.base import (
 )
 
 log = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class SessionSettings:
-    duck_hold_s: float = 1.5  # a backstop: the detector confirms or dismisses within ~0.6 s
-    quota_per_minute: int = FREE_TIER_TOKENS_PER_MINUTE
-    pressure_fraction: float = 0.8  # ADR-0017: above this, compress harder
-    pressure_trigger_tokens: int = 12_000
-    tool_timeout_s: float = TOOL_TIMEOUT_S
 
 
 class Session:
@@ -74,15 +66,12 @@ class Session:
         self.dispatcher = ToolDispatcher(
             registry, policy, self._deliver_result, timeout_s=self.settings.tool_timeout_s
         )
-        self.link = Link(
-            backend, link_settings, busy=lambda: bool(self.dispatcher.pending), clock=clock
-        )
-        self.quota = QuotaMeter(self.settings.quota_per_minute, clock=clock)
+        self.link = Link(backend, link_settings, busy=self._occupied, clock=clock)
+        self.budget = Budget(self.link, self._observer, self.settings, clock)
+        self._interruption = Interruption(self.link, self._mute_old_answer)
         self.state = State.IDLE
-        self._last_prompt_tokens = 0
-        self._pressure_applied = False
-        self._muted = False  # drop the rest of a model turn the user cut off with the hotkey
-        self._refused = False  # the quota turned this user turn down: send none of it
+        self.understood = 0  # turns of the user's the server made out words in
+        self._muted = False  # drop the rest of an answer the user cut off
         self._user_talking = False  # between the local detector's onset and end of speech
         self._consumer: asyncio.Task[None] | None = None
 
@@ -94,6 +83,7 @@ class Session:
 
     async def close(self) -> None:
         self._ducker.cancel()
+        await self._interruption.aclose()
         await self.dispatcher.aclose()
         await self.link.close()  # ends the event stream, so the consumer returns
         if self._consumer is not None:
@@ -105,24 +95,34 @@ class Session:
     def begin_turn(self) -> bool:
         """The talk key was pressed. False if the per-minute quota cannot cover another turn."""
         self._silence()  # the key is an interruption even when the quota says no
-        if not self._admit():
+        if not self.budget.admit():
             self._set(State.IDLE)
             return False
         self._listen()
         return True
 
     async def send_audio(self, pcm: bytes) -> None:
-        if not self._refused:
+        if not self.budget.refused:
             await self.link.send_audio(pcm)
 
     async def end_turn(self) -> None:
         """Local voice detection decided the user finished (ADR-0013)."""
         self._user_talking = False
-        if self._refused:
+        if self.budget.refused:
             return
         if self.state is State.LISTENING:
             self._set(State.THINKING)
         await self.link.end_turn()
+
+    def finish_barge_in(self, pcm: bytes) -> None:
+        """The user finished what they said over AURA: all of it, as one turn."""
+        if not self.budget.admit():  # they stopped AURA, but it cannot answer them
+            self.hush()
+            return
+        self._user_talking = False
+        self._interruption.finish(pcm)
+        if self.state is State.LISTENING:
+            self._set(State.THINKING)
 
     async def ask(self, text: str) -> bool:
         """A whole user turn as text (the task suite, ADR-0009)."""
@@ -156,7 +156,7 @@ class Session:
         if self._speaker.playing or self.state in (State.SPEAKING, State.THINKING):
             self._ducker.duck()  # maybe echo, a cough, the room: wait for the detector to confirm
             return Onset.OVER_AURA
-        if not self._admit():
+        if not self.budget.admit():
             return Onset.REFUSED
         self._new_turn()
         self._listen()
@@ -165,7 +165,8 @@ class Session:
     def confirm_barge_in(self) -> None:
         """The user's: they take the floor, and the answer still streaming in is dropped."""
         self._yield_floor()
-        self._refused, self._muted = False, self.link.generating  # until interrupted or complete
+        self.budget.refused = False
+        self._interruption.begin()
 
     def dismiss_barge_in(self) -> None:
         """It was not the user: AURA carries on at full volume."""
@@ -183,17 +184,19 @@ class Session:
 
     def _handle(self, event: LinkEvent) -> None:
         match event:
+            case AudioOut() | SaidText() if self._muted or self._interruption.open:
+                pass  # the rest of an answer the user cut off
             case AudioOut(pcm=pcm):
-                if self._muted:
-                    return
                 if self._user_talking and not self._ducker.active:
                     self._ducker.duck()  # it answers half a sentence: the user went on talking
                 self._speaker.play(pcm)
                 if self.state is not State.LISTENING:
                     self._set(State.SPEAKING)
             case SaidText(text=text):
+                self._interruption.heard += text
                 self._observer.on_caption("aura", text)
             case HeardText(text=text):
+                self.understood += 1
                 self._observer.on_caption("user", text)
             case ToolCall():
                 self.dispatcher.submit(event, self.link.generation)
@@ -209,13 +212,13 @@ class Session:
                 if self.state is not State.LISTENING:
                     self._set(self._at_rest())
             case Usage():
-                self._on_usage(event)
+                self.budget.record(event)
             case Disconnected(reason=reason):
                 self._on_disconnect(reason)
             case Connected(generation=generation, resumed=resumed, reason=reason):
                 log.info("connected #%d (%s, resumed=%s)", generation, reason, resumed)
                 if not resumed:
-                    self._last_prompt_tokens = 0  # a new conversation has no history to bill
+                    self.budget.new_conversation()
             case _:
                 pass
 
@@ -227,15 +230,6 @@ class Session:
         finished = self.state is State.THINKING and not self._user_talking
         self._new_turn()
         self._set(State.THINKING if finished else State.LISTENING)
-
-    def _on_usage(self, usage: Usage) -> None:
-        self.quota.record(usage.total)
-        self._last_prompt_tokens = usage.prompt_tokens
-        if not self._pressure_applied and self.quota.fraction() >= self.settings.pressure_fraction:
-            self._pressure_applied = True
-            log.warning("quota at %.0f%%; compressing harder", self.quota.fraction() * 100)
-            self.link.set_compression_trigger(self.settings.pressure_trigger_tokens)
-            self.link.recycle("compression")  # applies from the next connection
 
     def _on_disconnect(self, reason: str) -> None:
         self._muted = False  # the answer being dropped ended with its connection
@@ -249,6 +243,7 @@ class Session:
 
     def _listen(self) -> None:
         self.link.cold = False
+        self._interruption.heard = ""
         self.link.ensure_ready()
         self._set(State.LISTENING)
 
@@ -257,24 +252,12 @@ class Session:
             self._speaker.flush()
         self._ducker.restore()
         self._user_talking = False
-        self._muted = self.link.generating  # even with nothing queued yet: more may be coming
+        self._interruption.drop()
+        self._mute_old_answer()  # even with nothing queued yet: more may be coming
         self._new_turn()
 
-    def _admit(self) -> bool:
-        """Can the per-minute quota cover another turn (ADR-0017)? If not, tell the user."""
-        wait = self.quota.seconds_until_affordable(self._last_prompt_tokens)
-        self._refused = wait > 0
-        if math.isinf(wait):  # waiting cannot help: the history alone is over the limit
-            self._observer.on_notice(
-                "This conversation outgrew the free-tier limit. Starting a new one; ask again."
-            )
-            self.link.recycle("outgrown", fresh=True)
-            self.link.ensure_ready()
-        elif self._refused:
-            self._observer.on_notice(
-                f"Free-tier limit reached; ready again in {math.ceil(wait)} s."
-            )
-        return not self._refused
+    def _mute_old_answer(self) -> None:
+        self._muted = self.link.generating  # until interrupted or complete
 
     def _new_turn(self) -> None:
         abandoned = self.dispatcher.abandon_all()
@@ -285,8 +268,12 @@ class Session:
         """The state once the model's turn is over: what the user still hears or waits for."""
         if self._speaker.playing:
             return State.SPEAKING
-        owed = self.dispatcher.pending or self.link.activity.owed
+        owed = self._occupied() or self.link.activity.owed
         return State.THINKING if owed else State.IDLE
+
+    def _occupied(self) -> bool:
+        """Something is under way that the link cannot see."""
+        return bool(self.dispatcher.pending) or self._interruption.open
 
     def _set(self, state: State) -> None:
         if state is not self.state:

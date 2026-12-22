@@ -125,6 +125,12 @@ class VoiceBackend(Protocol):
         """The client decided the user stopped speaking (ADR-0013, ADR-0022)."""
         ...
 
+    async def send_turn(self, pcm: bytes, note: str) -> None:
+        """A whole spoken turn at once, instead of `send_audio` and `end_turn`. It always cuts off
+        the answer under way, where live audio does so only if words are made out (ADR-0023).
+        `note` tells the model what it is to make of it."""
+        ...
+
     async def send_text(self, text: str) -> None:
         """A complete user turn as text (used by the task suite, ADR-0009)."""
         ...

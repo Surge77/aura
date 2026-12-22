@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from aura.audio.ears import Ears
+from aura.audio.ears import MAX_HELD_S, Ears
 from aura.audio.echo import MIC_FRAME_BYTES, Cleaner, Trusting
-from aura.audio.vad import WINDOW_BYTES
+from aura.audio.vad import WINDOW_BYTES, WINDOW_S
 from aura.session.ports import Onset
 
 
@@ -13,6 +13,8 @@ class Turns:
         self.onset = onset
         self.log: list[str] = []
         self.audio = bytearray()
+        self.whole: list[bytes] = []
+        self.understood = 0
 
     def voice_onset(self) -> Onset:
         self.log.append("onset")
@@ -23,6 +25,10 @@ class Turns:
 
     def dismiss_barge_in(self) -> None:
         self.log.append("dismiss")
+
+    def finish_barge_in(self, pcm: bytes) -> None:
+        self.log.append("finish")
+        self.whole.append(pcm)
 
     async def send_audio(self, pcm: bytes) -> None:
         self.audio += pcm
@@ -144,22 +150,27 @@ async def test_half_duplex_ends_the_turn_and_hears_nothing_until_aura_stops() ->
     assert turns.log == ["onset", "end", "onset"]
 
 
-# --- over AURA's voice (ADR-0022) ------------------------------------------------------------
+# --- over AURA's voice (ADR-0022, ADR-0023) --------------------------------------------------
 
 
 async def test_a_word_the_canceller_left_alone_takes_the_floor_at_once() -> None:
     ears, turns = make(onset=Onset.OVER_AURA)
-    await hear(ears, 1, 20)
+    await hear(ears, 1, 40)
     await hear(ears, 90, 7)  # 3 windows of onset, then 4 more: 0.22 s
     assert turns.log == ["onset"]
-    assert turns.audio == b""  # held
+    assert not ears.has_turn
 
     await hear(ears, 90, 1)  # 0.25 s
     assert turns.log == ["onset", "confirm"]
-    assert turns.audio.count(90) == WINDOW_BYTES * 8  # all of it, after the pre-roll
+    assert ears.has_turn
+    assert turns.whole == []  # not over yet
 
     await hear(ears, 1, 12)
-    assert turns.log == ["onset", "confirm", "end"]
+    assert turns.log == ["onset", "confirm", "finish"]
+    assert turns.audio == b""  # nothing was streamed
+    [said] = turns.whole
+    assert said.count(90) == WINDOW_BYTES * 8  # every spoken sample, once
+    assert len(said) == WINDOW_BYTES * (31 + 5 + 12)  # with a second of what came before
 
 
 async def test_echo_residue_over_aura_is_dropped() -> None:
@@ -169,19 +180,20 @@ async def test_echo_residue_over_aura_is_dropped() -> None:
     await hear(ears, 1, 12)
 
     assert turns.log == ["onset", "dismiss"]
-    assert turns.audio == b""
+    assert turns.whole == []
 
 
-async def test_long_speech_over_aura_is_the_users_whatever_the_canceller_did() -> None:
+async def test_long_speech_over_aura_is_no_echo_whatever_the_canceller_did() -> None:
     ears, turns = make(EchoResidue(), onset=Onset.OVER_AURA)
     await hear(ears, 1, 20)
     await hear(ears, 90, 18)
     assert turns.log == ["onset"]
 
     await hear(ears, 90, 1)  # 0.6 s
-    assert turns.log == ["onset", "confirm"]
+    await hear(ears, 1, 12)
+    assert turns.log == ["onset", "confirm", "finish"]
     # The canceller's output goes out, every spoken window once: here only the low bytes are 90.
-    assert turns.audio.count(90) == WINDOW_BYTES // 2 * 19
+    assert turns.whole[0].count(90) == WINDOW_BYTES // 2 * 19
 
 
 async def test_finishing_while_unconfirmed_dismisses_and_sends_nothing() -> None:
@@ -190,4 +202,98 @@ async def test_finishing_while_unconfirmed_dismisses_and_sends_nothing() -> None
     await ears.finish()
 
     assert turns.log == ["onset", "dismiss"]
-    assert turns.audio == b""
+    assert turns.whole == []
+
+
+async def test_finishing_a_confirmed_interruption_sends_it() -> None:
+    ears, turns = make(onset=Onset.OVER_AURA)
+    await hear(ears, 90, 10)
+    await ears.finish()
+    await hear(ears, 1, 20)
+
+    assert turns.log == ["onset", "confirm", "finish"]
+    assert turns.whole[0].count(90) == WINDOW_BYTES * 10
+
+
+async def test_a_room_that_never_goes_quiet_keeps_the_latest_speech() -> None:
+    ears, turns = make(onset=Onset.OVER_AURA)
+    longest = round(MAX_HELD_S / WINDOW_S)
+    await hear(ears, 80, longest)
+    await hear(ears, 90, 10)
+    await hear(ears, 1, 12)
+
+    [said] = turns.whole
+    assert len(said) == WINDOW_BYTES * longest
+    assert said.count(90) == WINDOW_BYTES * 10
+
+
+# --- other people in the room (ADR-0023) -----------------------------------------------------
+
+USER, NEARBY, ACROSS = (60, 60), (60, 20), (60, 6)  # -9.5 and -20 dB from the user
+
+
+async def speak(ears: Ears, voice: tuple[int, int], windows: int) -> None:
+    """Speech at a level: the low byte says how sure the detector is, the high one how loud."""
+    pcm = bytes(voice) * (WINDOW_BYTES // 2 * windows)
+    for i in range(0, len(pcm), MIC_FRAME_BYTES):
+        await ears.hear(pcm[i : i + MIC_FRAME_BYTES])
+
+
+async def take_a_turn(ears: Ears, turns: Turns, voice: tuple[int, int] = USER) -> None:
+    turns.onset = Onset.TURN
+    await speak(ears, voice, 20)
+    await hear(ears, 1, 13)
+    turns.understood += 1  # the server made out words
+    turns.log.clear()
+
+
+async def test_a_quieter_voice_does_not_keep_the_users_turn_open() -> None:
+    ears, turns = make()
+    await speak(ears, USER, 10)
+    await speak(ears, ACROSS, 40)
+
+    assert turns.log[:2] == ["onset", "end"]
+
+
+async def test_a_quieter_voice_does_not_interrupt_aura() -> None:
+    ears, turns = make()
+    await take_a_turn(ears, turns)
+
+    turns.onset = Onset.OVER_AURA
+    await speak(ears, ACROSS, 40)
+    await hear(ears, 1, 13)
+    assert turns.log == ["onset", "dismiss"]
+
+    await speak(ears, USER, 10)
+    assert turns.log == ["onset", "dismiss", "onset", "confirm"]
+
+
+async def test_a_voice_about_as_loud_as_the_users_still_interrupts() -> None:
+    ears, turns = make()  # the limit of judging by loudness: only the server can tell now
+    await take_a_turn(ears, turns)
+    turns.onset = Onset.OVER_AURA
+    await speak(ears, NEARBY, 10)
+
+    assert turns.log == ["onset", "confirm"]
+
+
+async def test_the_user_can_speak_up_over_somebody_else() -> None:
+    ears, turns = make()
+    await take_a_turn(ears, turns)
+
+    turns.onset = Onset.OVER_AURA
+    await speak(ears, ACROSS, 60)
+    await speak(ears, USER, 19)
+
+    assert turns.log == ["onset", "confirm"]
+
+
+async def test_only_turns_the_server_understood_teach_how_loud_the_user_is() -> None:
+    ears, turns = make()
+    await take_a_turn(ears, turns)
+    turns.understood -= 1  # it made out no words: a door, or a laugh
+
+    turns.onset = Onset.OVER_AURA
+    await speak(ears, ACROSS, 10)
+
+    assert turns.log == ["onset", "confirm"]

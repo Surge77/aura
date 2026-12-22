@@ -6,7 +6,7 @@ from pathlib import Path
 
 from aura.session.dispatch import CANCELLED
 from aura.session.ports import Onset, State
-from aura.voice.base import AudioOut, Interrupted, ToolCall, TurnComplete
+from aura.voice.base import AudioOut, Interrupted, SaidText, ToolCall, TurnComplete
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -56,10 +56,9 @@ async def test_a_confirmed_barge_in_hands_over_the_floor(rig: Rig) -> None:
     assert rig.session.state is State.LISTENING
     await wait_until(lambda: rig.results() != [])
     assert rig.results()[0]["result"] == CANCELLED
-    await rig.session.send_audio(b"\x00\x00")
-    await rig.session.end_turn()
+    rig.session.finish_barge_in(b"\x00\x00")
     assert rig.session.state is State.THINKING
-    assert rig.fake.sent_kinds()[-2:] == ["audio", "end_turn"]
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
 
 
 async def test_a_dismissed_onset_restores_the_volume_and_sends_nothing(rig: Rig) -> None:
@@ -115,8 +114,8 @@ async def test_the_servers_interrupted_does_not_reopen_a_finished_turn(rig: Rig)
 
     rig.session.voice_onset()
     rig.session.confirm_barge_in()
-    await rig.session.send_audio(b"\x00\x00")
-    await rig.session.end_turn()  # "stop" is over before the server has said anything
+    rig.session.finish_barge_in(b"\x00\x00")
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
     rig.fake.emit(Interrupted())  # the server stops its answer when it sees the user's turn
     await wait_until(lambda: rig.speaker.calls.count("flush") == 2)
     assert rig.session.state is State.THINKING
@@ -232,7 +231,11 @@ async def test_the_rest_of_an_answer_cut_off_by_voice_never_plays(rig: Rig) -> N
 
     rig.session.voice_onset()
     rig.session.confirm_barge_in()  # the server has not seen the user's turn yet: it streams on
+    rig.fake.emit(AudioOut(b"\x02\x00"), SaidText("the rest"))
+    rig.session.finish_barge_in(b"\x00\x00")
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
     rig.fake.emit(AudioOut(b"\x02\x00"), Interrupted(), AudioOut(b"\x03\x00"))
     await wait_until(lambda: len(rig.speaker.played) == 2)
 
     assert rig.speaker.played == [b"\x01\x00", b"\x03\x00"]
+    assert rig.observer.captions == []  # nor is it shown as said

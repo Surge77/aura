@@ -63,3 +63,12 @@ def test_push_back_trims_audio_that_arrived_during_the_failed_send() -> None:
     assert [item.kind for item in kept] == ["audio", "end_turn"]
     assert kept[0].audio[:1] == b"\x02"
     assert buffer.dropped_audio_bytes == BYTES_PER_SECOND
+
+
+def test_whole_turns_outlive_the_cap() -> None:
+    buffer = InputBuffer(max_audio_s=1.0)
+    turn = Pending("turn", audio=b"\x01" * BYTES_PER_SECOND * 2, text="note")
+    buffer.add(turn)
+    buffer.add(Pending("audio", audio=b"\x02" * BYTES_PER_SECOND))
+
+    assert drain(buffer) == [turn]

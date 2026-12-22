@@ -246,9 +246,16 @@ class GeminiLiveBackend:
             await session.send_realtime_input(activity_end=types.ActivityEnd())
         self._user_active = False
 
+    async def send_turn(self, pcm: bytes, note: str) -> None:
+        speech = types.Part(inline_data=types.Blob(data=pcm, mime_type=_AUDIO_MIME))
+        await self._send_whole(speech, types.Part(text=note))
+
     async def send_text(self, text: str) -> None:
+        await self._send_whole(types.Part(text=text))
+
+    async def _send_whole(self, *parts: types.Part) -> None:
         session = self._require()
-        turn = types.Content(role="user", parts=[types.Part(text=text)])
+        turn = types.Content(role="user", parts=[*parts])
         with _closed_as_not_connected():
             await session.send_client_content(turns=turn, turn_complete=True)
 
@@ -256,11 +263,8 @@ class GeminiLiveBackend:
         self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
     ) -> None:
         session = self._require()
-        scheduling = (
-            types.FunctionResponseScheduling.SILENT
-            if silent
-            else types.FunctionResponseScheduling.WHEN_IDLE
-        )
+        when = types.FunctionResponseScheduling
+        scheduling = when.SILENT if silent else when.WHEN_IDLE
         response = types.FunctionResponse(
             id=call_id, name=name, response=dict(result), scheduling=scheduling
         )

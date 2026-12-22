@@ -133,10 +133,11 @@ async def test_backend_passes_calls_through_and_marks_them() -> None:
     await backend.connect("handle")
     await backend.send_text("hello")
     await backend.send_tool_result("1", "git_status", {"ok": True}, silent=True)
+    await backend.send_turn(b"\0\0", 'heard "private words"')
     backend.set_compression_trigger(9)
     await backend.close()
 
-    assert fake.sent_kinds() == ["text", "tool_result"]
+    assert fake.sent_kinds() == ["text", "tool_result", "turn"]
     assert fake.compression_triggers == [9]
     assert trace.records[0]["resumed"] is True
     assert trace.records[1] == trace.records[1] | {"event": "end_turn", "text": True}
@@ -146,6 +147,7 @@ async def test_backend_passes_calls_through_and_marks_them() -> None:
         "name": "git_status",
         "silent": True,
     }
+    assert trace.records[3] | {"ms": 0} == {"ms": 0, "event": "end_turn", "whole": True}
 
 
 async def test_backend_marks_a_failed_connect() -> None:
@@ -175,6 +177,7 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
     class Inner:
         def __init__(self) -> None:
             self.calls: list[str] = []
+            self.understood = 3
 
         def voice_onset(self) -> Onset:
             self.calls.append("onset")
@@ -185,6 +188,9 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
 
         def dismiss_barge_in(self) -> None:
             self.calls.append("dismiss")
+
+        def finish_barge_in(self, pcm: bytes) -> None:
+            self.calls.append("finish")
 
         async def send_audio(self, pcm: bytes) -> None:
             self.calls.append("audio")
@@ -198,9 +204,11 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
     assert turns.voice_onset() is Onset.REFUSED
     turns.confirm_barge_in()
     turns.dismiss_barge_in()
+    turns.finish_barge_in(b"")
+    assert turns.understood == 3
     await turns.send_audio(b"")
     await turns.end_turn()
-    assert inner.calls == ["onset", "confirm", "dismiss", "audio", "end"]
+    assert inner.calls == ["onset", "confirm", "dismiss", "finish", "audio", "end"]
     assert events(trace) == ["voice_onset", "barge_in_confirmed", "barge_in_dismissed"]
 
 

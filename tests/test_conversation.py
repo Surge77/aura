@@ -161,6 +161,20 @@ async def test_the_key_interrupts_aura_and_listens(rig: Rig) -> None:
     assert rig.streams.live
 
 
+async def test_the_key_interrupts_aura_while_somebody_else_talks(rig: Rig) -> None:
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    await rig.press()
+    await rig.answer(finished=False)
+    await rig.hear(SPEECH, 0.2)  # over AURA, and not taken for the user yet
+    assert rig.playback.playing
+
+    await rig.press()
+
+    assert not rig.playback.playing
+    assert rig.session.state is State.LISTENING
+
+
 async def test_the_key_with_nothing_going_on_closes_the_microphone(rig: Rig) -> None:
     await rig.press()
     await rig.press()
@@ -232,7 +246,7 @@ async def test_a_lost_device_closes_the_conversation_and_drops_the_answer(rig: R
 
 async def test_no_microphone_when_the_quota_refuses(rig: Rig) -> None:
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=24_000))
-    await wait_until(lambda: rig.session.quota.used() > 0)
+    await wait_until(lambda: rig.session.budget.meter.used() > 0)
     await rig.press()
 
     assert not rig.streams.live

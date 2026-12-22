@@ -140,6 +140,7 @@ async def test_sends_map_to_the_sdk() -> None:
     await live.send_audio(b"\x00\x00")
     await live.end_turn()
     await live.send_text("hello")
+    await live.send_turn(b"\x01\x00", "a note")
     await live.send_tool_result("c1", "read_file", {"output": "x"})
     await live.send_tool_result("c2", "read_file", {"error": "gone"}, silent=True)
 
@@ -150,10 +151,16 @@ async def test_sends_map_to_the_sdk() -> None:
     turns, complete = calls[3][1]
     assert turns.parts[0].text == "hello"
     assert complete is True
-    [answered] = calls[4][1]
+    turns, complete = calls[4][1]
+    assert turns.parts[0].inline_data == types.Blob(
+        data=b"\x01\x00", mime_type="audio/pcm;rate=16000"
+    )
+    assert turns.parts[1].text == "a note"  # after the speech it is about
+    assert complete is True
+    [answered] = calls[5][1]
     assert (answered.id, answered.response) == ("c1", {"output": "x"})
     assert answered.scheduling == types.FunctionResponseScheduling.WHEN_IDLE
-    assert calls[5][1][0].scheduling == types.FunctionResponseScheduling.SILENT
+    assert calls[6][1][0].scheduling == types.FunctionResponseScheduling.SILENT
 
 
 async def test_the_server_leaves_turn_taking_to_aura() -> None:

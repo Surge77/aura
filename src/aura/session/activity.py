@@ -15,9 +15,13 @@ class TurnActivity:
     noise the local detector took for speech is never answered.
     """
 
-    def __init__(self, clock: Callable[[], float], answer_wait_s: float) -> None:
+    def __init__(
+        self, clock: Callable[[], float], answer_wait_s: float, prepare_wait_s: float = 1.5
+    ) -> None:
         self._clock = clock
         self._answer_wait_s = answer_wait_s
+        self._prepare_wait_s = prepare_wait_s
+        self._prepares_until: float | None = None
         self.generating = False
         self._user_talking = False
         self._answer_due: float | None = None  # an answer is owed, until then at the latest
@@ -27,6 +31,12 @@ class TurnActivity:
     def owed(self) -> bool:
         """The server has something to answer and has not started, or not finished, yet."""
         return self._answer_due is not None and self._clock() < self._answer_due
+
+    @property
+    def preparing(self) -> bool:
+        """The answer is about to start. The server ignores what it is sent until then (spike H);
+        past `prepare_wait_s` it is not preparing anything."""
+        return self._prepares_until is not None and self._clock() < self._prepares_until
 
     @property
     def busy(self) -> bool:
@@ -40,13 +50,16 @@ class TurnActivity:
 
     def expect_answer(self) -> None:
         """The server now has something to answer: a finished turn or a tool result."""
-        self._answer_due = self._clock() + self._answer_wait_s
+        now = self._clock()
+        self._answer_due = now + self._answer_wait_s
+        self._prepares_until = now + self._prepare_wait_s
 
     def observe(self, event: VoiceEvent) -> None:
         # Not SaidText: captions are not ordered with the turn, and one arriving after
         # turn_complete would leave the connection looking busy for good.
         if isinstance(event, AudioOut | ToolCall):
             self.generating = True
+            self._prepares_until = None
             self._called_tool = self._called_tool or isinstance(event, ToolCall)
         elif isinstance(event, TurnComplete):
             # Not after a tool call: the spoken answer follows the result, in a turn of its own.
@@ -62,4 +75,4 @@ class TurnActivity:
     def connection_lost(self) -> None:
         """The model's side is gone with the connection; the user may well still be talking."""
         self.generating = self._called_tool = False
-        self._answer_due = None
+        self._answer_due = self._prepares_until = None

@@ -106,7 +106,7 @@ class Conversation:
     async def _on_press(self) -> None:
         if not self.open:
             self._start()
-        elif self._ears.talking:
+        elif self._ears.has_turn:
             await self._ears.finish()  # "that's all": answer without waiting for the silence
         elif self._playback.playing or self._session.busy:
             self._ears.forget()

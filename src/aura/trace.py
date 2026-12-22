@@ -104,6 +104,11 @@ class TracedBackend:
         self._trace.mark("end_turn")
         await self._inner.end_turn()
 
+    async def send_turn(self, pcm: bytes, note: str) -> None:
+        self._answering = False
+        self._trace.mark("end_turn", whole=True)
+        await self._inner.send_turn(pcm, note)
+
     async def send_text(self, text: str) -> None:
         self._answering = False
         self._trace.mark("end_turn", text=True)
@@ -176,6 +181,10 @@ class TracedTurns:
         self._inner = inner
         self._trace = trace
 
+    @property
+    def understood(self) -> int:
+        return self._inner.understood
+
     def voice_onset(self) -> Onset:
         self._trace.mark("voice_onset")
         return self._inner.voice_onset()
@@ -187,6 +196,9 @@ class TracedTurns:
     def dismiss_barge_in(self) -> None:
         self._trace.mark("barge_in_dismissed")
         self._inner.dismiss_barge_in()
+
+    def finish_barge_in(self, pcm: bytes) -> None:
+        self._inner.finish_barge_in(pcm)
 
     async def send_audio(self, pcm: bytes) -> None:
         await self._inner.send_audio(pcm)
