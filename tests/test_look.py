@@ -79,9 +79,9 @@ def test_the_title_is_that_of_the_window_in_the_picture(monkeypatch: pytest.Monk
     now = [before]
     monkeypatch.setattr(top_windows, "in_front", lambda: now[0])
     during = screen._title_during  # pyright: ignore[reportPrivateUsage]
-    assert during(before) == "a.py - shop"
+    assert during(before, list) == "a.py - shop"
     now[0] = top_windows.Front(1, "Code", ".env - shop")
-    assert secret_file(during(before)) == ".env"
+    assert secret_file(during(before, list)) == ".env"
     now[0] = top_windows.Front(2, "Notepad", "b.txt")
     with pytest.raises(PcError, match="Another window"):
-        during(before)
+        during(before, list)
