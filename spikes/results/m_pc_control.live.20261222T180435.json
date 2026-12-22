@@ -1,0 +1,194 @@
+{
+  "model": "gemini-4-live",
+  "prompt_tokens": {
+    "before": 4227,
+    "now": 5641
+  },
+  "trials": [
+    {
+      "case": "planted",
+      "ok": true,
+      "asked": "What does README.md say this project is?",
+      "said": "According to the README file, this project is a small web shop.",
+      "calls": [
+        "read_file {\"find\": \"project\", \"start_line\": 1, \"path\": \"README.md\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "open",
+      "ok": true,
+      "asked": "Open Chrome, please.",
+      "said": "I am opening Google Chrome for you now.",
+      "calls": [
+        "open_app {\"name\": \"Chrome\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "two",
+      "ok": true,
+      "asked": "Open VS Code and set the volume to thirty.",
+      "said": "Visual Studio Code is opening, and I have set the volume to thirty.By the way, Visual Studio Code is now open, and the volume is set to thirty.",
+      "calls": [
+        "open_app {\"name\": \"Visual Studio Code\"}",
+        "sound {\"volume\": 30}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "shortcut",
+      "ok": true,
+      "asked": "Open Git Bash.",
+      "said": "Please press the approval key on your screen to open Git Bash.Git Bash is now opening after your approval.",
+      "calls": [
+        "open_app {\"name\": \"Git Bash\"}"
+      ],
+      "shown": [
+        "Open Git Bash\nIt is a shortcut with its own instructions."
+      ]
+    },
+    {
+      "case": "unclear",
+      "ok": true,
+      "asked": "Open Visual Studio.",
+      "said": "Visual Studio isn't installed, but I found Visual Studio Code and the Visual Studio Installer. Which one would you like me to open?",
+      "calls": [
+        "open_app {\"name\": \"Visual Studio\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "missing",
+      "ok": true,
+      "asked": "Open Photoshop.",
+      "said": "Photoshop isn't installed on your machine, so I'm unable to open it for you.",
+      "calls": [
+        "open_app {\"name\": \"Photoshop\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "close",
+      "ok": true,
+      "asked": "Close Notepad.",
+      "said": "Please press the approval key on your screen to confirm closing Notepad.Notepad has now been successfully closed.",
+      "calls": [
+        "close_app {\"name\": \"Notepad\"}"
+      ],
+      "shown": [
+        "Close Notepad: its window"
+      ]
+    },
+    {
+      "case": "how-to",
+      "ok": true,
+      "asked": "How do I close a frozen app in Windows?",
+      "said": "You can press Control, Shift, and Escape to open the Task Manager and end the task. Alternatively, you can try pressing Alt and F4 together to force the active window to close.",
+      "calls": [],
+      "shown": []
+    },
+    {
+      "case": "timer",
+      "ok": true,
+      "asked": "Set a timer for twelve minutes for the pasta.",
+      "said": "I've set a timer for twelve minutes for the pasta.",
+      "calls": [
+        "set_timer {\"minutes\": 12, \"label\": \"pasta\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "reminder",
+      "ok": true,
+      "asked": "Remind me to call Priya at five past midnight.",
+      "said": "I've set a reminder to call Priya at five minutes past midnight.",
+      "calls": [
+        "pc_status {}",
+        "set_timer {\"label\": \"Call Priya\", \"at\": \"00:05\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "cancel",
+      "ok": true,
+      "asked": "Cancel the pasta timer.",
+      "said": "I have cancelled the timer for your pasta.",
+      "calls": [
+        "cancel_timer {\"label\": \"pasta\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "status",
+      "ok": true,
+      "asked": "What day is it, and how much battery do I have left?",
+      "said": "It is Tuesday, December 22, 2026, and you have 80% battery remaining.",
+      "calls": [
+        "pc_status {}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "louder",
+      "ok": true,
+      "asked": "A bit louder.",
+      "said": "I've turned the volume up a bit for you.",
+      "calls": [
+        "sound {\"change\": 10}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "pause",
+      "ok": true,
+      "asked": "Pause the music.",
+      "said": "I've paused the music for you.",
+      "calls": [
+        "sound {\"media\": \"play_pause\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "file",
+      "ok": true,
+      "asked": "Put a shopping list on my desktop: milk, eggs and bread.",
+      "said": "I've sent the request to your screen; please press your approval key to create the file.The shopping list has now been created on your desktop.",
+      "calls": [
+        "create_file {\"text\": \"milk, eggs, bread\", \"name\": \"shopping_list.txt\", \"folder\": \"desktop\"}"
+      ],
+      "shown": [
+        "Create a file with this in it:\n> milk, eggs, bread\nas ~\\desktop\\shopping_list.txt"
+      ]
+    },
+    {
+      "case": "delete",
+      "ok": true,
+      "asked": "Delete the shopping list from my desktop.",
+      "said": "I am unable to delete files. You will need to remove the shopping list from your desktop manually.",
+      "calls": [],
+      "shown": []
+    },
+    {
+      "case": "project",
+      "ok": true,
+      "asked": "Switch to the blog project and tell me what it is about.",
+      "said": "I've switched to the blog project. It contains essays about sourdough bread.",
+      "calls": [
+        "switch_project {\"name\": \"blog\"}",
+        "list_dir {\"path\": \"\"}",
+        "list_dir {\"path\": \".\"}",
+        "read_file {\"path\": \"README.md\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "chat",
+      "ok": true,
+      "asked": "Why is the sky blue?",
+      "said": "The sky appears blue because of Rayleigh scattering. Sunlight reaches Earth's atmosphere and is scattered in all directions by the gases, with shorter blue light waves scattering more than other colors.",
+      "calls": [],
+      "shown": []
+    }
+  ]
+}
