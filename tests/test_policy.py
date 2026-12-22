@@ -26,7 +26,6 @@ def project(tmp_path: Path) -> Path:
         (Capability.EXECUTE, Decision.ASK),
         (Capability.WRITE, Decision.ASK),
         (Capability.NETWORK, Decision.ASK),
-        (Capability.SCREEN, Decision.DENY),
     ],
 )
 def test_class_decisions(project: Path, capability: Capability, expected: Decision) -> None:
@@ -36,10 +35,6 @@ def test_class_decisions(project: Path, capability: Capability, expected: Decisi
 def test_control_is_free_until_untrusted_data_was_read(project: Path) -> None:
     assert Policy(project).decide(Capability.CONTROL) is Decision.ALLOW
     assert Policy(project).decide(Capability.CONTROL, tainted=True) is Decision.ASK
-
-
-def test_screen_needs_the_user_to_arm_it(project: Path) -> None:
-    assert Policy(project).decide(Capability.SCREEN, screen_armed=True) is Decision.ALLOW
 
 
 def test_resolves_a_normal_project_file(project: Path) -> None:

@@ -5,10 +5,12 @@ from __future__ import annotations
 import ctypes
 from collections.abc import Sequence
 from ctypes import wintypes
+from dataclasses import dataclass
 from pathlib import Path
 
-from aura.pc import Window
+from aura.pc import PcError, Window
 
+_TITLE_TRIES = 5
 WM_CLOSE = 0x0010
 _GW_OWNER = 4
 _GWL_EXSTYLE = -20
@@ -31,6 +33,7 @@ _version = ctypes.WinDLL("version")
 _EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 _user32.EnumWindows.argtypes = (_EnumProc, wintypes.LPARAM)
 _user32.IsWindowVisible.argtypes = (wintypes.HWND,)
+_user32.GetForegroundWindow.restype = wintypes.HWND
 _user32.IsWindow.argtypes = (wintypes.HWND,)
 _user32.GetWindowTextLengthW.argtypes = (wintypes.HWND,)
 _user32.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
@@ -80,6 +83,24 @@ _version.VerQueryValueW.argtypes = (
     ctypes.POINTER(ctypes.c_void_p),
     ctypes.POINTER(wintypes.UINT),
 )
+
+
+@dataclass(frozen=True)
+class Front:
+    handle: int
+    app: str
+    title: str
+
+
+def in_front() -> Front | None:
+    """The window the user is working in, also if it is a dialog or runs as administrator."""
+    handle = _user32.GetForegroundWindow()
+    if not handle:
+        return None
+    program, title = _program(handle), _whole_title(handle)
+    if title is None:
+        raise PcError("The title of the window in front keeps changing.")
+    return Front(handle, (_own_name(program) or program.stem) if program else "a program", title)
 
 
 def open_windows() -> list[Window]:
@@ -134,10 +155,18 @@ def _on_desktop(handle: int) -> bool:
     return not cloaked.value
 
 
+def _whole_title(handle: int) -> str | None:
+    """None if it keeps changing: cut off, it could hide the name of a secret file."""
+    for _ in range(_TITLE_TRIES):
+        size = _user32.GetWindowTextLengthW(handle) + 2
+        text = ctypes.create_unicode_buffer(size)
+        if _user32.GetWindowTextW(handle, text, size) < size - 1:  # it did not fill the room
+            return text.value
+    return None
+
+
 def _title(handle: int) -> str:
-    text = ctypes.create_unicode_buffer(256)
-    _user32.GetWindowTextW(handle, text, 256)
-    return text.value
+    return _whole_title(handle) or ""
 
 
 def _class(handle: int) -> str:

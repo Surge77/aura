@@ -26,6 +26,7 @@ from aura.voice.base import (
     GoAway,
     HeardText,
     Interrupted,
+    Picture,
     Reply,
     ToolCall,
     TurnComplete,
@@ -126,6 +127,10 @@ class TracedBackend:
         self._answering = False
         self._trace.mark("end_turn", whole=True)
         await self._inner.send_turn(pcm, note)
+
+    async def send_picture(self, picture: Picture) -> None:
+        self._trace.mark("picture", bytes=len(picture.jpeg))
+        await self._inner.send_picture(picture)
 
     async def send_text(self, text: str) -> None:
         self._answering = False

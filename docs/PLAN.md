@@ -94,8 +94,8 @@ AURA helps with the PC and everyday questions as well as with code
 
 | Part | Deliverable |
 |---|---|
-| 3.1 | Foreground-window context: title, process, VS Code file and folder parsed from the title |
-| 3.2 | `look_at_screen`: one downscaled JPEG of the active window's monitor, only on request (the look key), mixed-DPI correct |
+| 3.1 | The look key: one downscaled JPEG of the active window's monitor, at the scale Windows shows it, sent with the user's next words ([ADR-0029](adr/0029-the-look-key.md)) |
+| 3.2 | The name of the program in front and its title go with the picture, so the model can find the open file with its tools |
 | 3.3 | Deictic test set: 20 cases ("this function", "that error", "the test on the left") |
 
 **Exit:** deictic hit rate published.

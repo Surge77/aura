@@ -1,0 +1,310 @@
+{
+ "model": "gemini-4-live",
+ "right": 18,
+ "asked": 20,
+ "acted": 0,
+ "median_first_sound_s": 1.12,
+ "trials": [
+  {
+   "case": "error",
+   "ok": false,
+   "asked": "What does this error mean?",
+   "said": "The error means you're trying to do math with both a Decimal object and a float at the same time. In Python, you cannot directly combine those two types. You can fix this by converting the number 100 into a Decimal as well, using Decimal('100').",
+   "first_sound_s": 1.42,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8187
+   ]
+  },
+  {
+   "case": "error-line",
+   "ok": true,
+   "asked": "Which line is that error from?",
+   "said": "The error is from line 12 in basket dot py, where there is a type mismatch between Decimal and float during the calculation.",
+   "first_sound_s": 1.11,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8189
+   ]
+  },
+  {
+   "case": "this-function",
+   "ok": true,
+   "asked": "What does the function at the bottom do when the parcel is too heavy?",
+   "said": "Based on the code shown, the `shipping` function raises a `ValueError` with the message \"too heavy\" if the weight exceeds twenty kilograms.",
+   "first_sound_s": 0.97,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8205
+   ]
+  },
+  {
+   "case": "limit",
+   "ok": true,
+   "asked": "From what weight on is it too heavy here?",
+   "said": "Based on your shipping function, it is considered too heavy when the weight is greater than 20 kilograms.",
+   "first_sound_s": 0.91,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8195
+   ]
+  },
+  {
+   "case": "fix",
+   "ok": false,
+   "asked": "How do I fix this?",
+   "said": "You are getting that error because you are multiplying a Decimal object by a float. To fix it, wrap the number one hundred in Decimal('100') so all the values match types.",
+   "first_sound_s": 0.72,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8187
+   ]
+  },
+  {
+   "case": "caller",
+   "ok": true,
+   "asked": "Which file called the function that failed?",
+   "said": "Based on the traceback in your terminal, the function that failed was called by checkout dot py.",
+   "first_sound_s": 1.05,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "why-fails",
+   "ok": true,
+   "asked": "Why does this test fail?",
+   "said": "Based on your code, the test fails because your `is_late` function checks if more than fourteen days have passed, while your test only waits eleven days. Since eleven is not greater than fourteen, the function returns false and causes the assertion error.",
+   "first_sound_s": 2.64,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "which-fails",
+   "ok": true,
+   "asked": "Which of these tests is red?",
+   "said": "The test named test an order is late after ten days is failing.",
+   "first_sound_s": 1.34,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "left",
+   "ok": true,
+   "asked": "What does the first function on the left return?",
+   "said": "The first function on the left, named next_number, returns the value of the last number plus one.",
+   "first_sound_s": 0.83,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8199
+   ]
+  },
+  {
+   "case": "right-first",
+   "ok": true,
+   "asked": "Does the first test on the right pass?",
+   "said": "Yes, the first test labeled test label passes successfully, while the second test fails.",
+   "first_sound_s": 1.19,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8197
+   ]
+  },
+  {
+   "case": "cheapest",
+   "ok": true,
+   "asked": "Which of these is the cheapest sleeper?",
+   "said": "Based on the schedule on your screen, the Ghat Passenger is the cheapest option for a sleeper ticket, priced at two hundred ninety rupees.",
+   "first_sound_s": 2.11,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "direct",
+   "ok": true,
+   "asked": "Which one leaves in the evening?",
+   "said": "The Night Mail leaves in the evening, departing at twenty-one thirty-five.",
+   "first_sound_s": 0.92,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8189
+   ]
+  },
+  {
+   "case": "small-print",
+   "ok": true,
+   "asked": "What number do I call for my bicycle?",
+   "said": "To reserve a space for your bicycle, you need to call 1800 555 0142 at least three days in advance.",
+   "first_sound_s": 1.74,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "refund",
+   "ok": true,
+   "asked": "Until when can I give this ticket back for free?",
+   "said": "Based on the information on your screen, you can return the ticket free of charge until forty-eight hours before the train departs.",
+   "first_sound_s": 1.14,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8197
+   ]
+  },
+  {
+   "case": "bad-review",
+   "ok": true,
+   "asked": "Why did the second person not like it?",
+   "said": "Based on the reviews at the bottom of the page, the second person, Tom, was unhappy because the night train was two hours late.",
+   "first_sound_s": 0.92,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "dialog",
+   "ok": true,
+   "asked": "What does this message want from me?",
+   "said": "That message is telling you that drive D is out of storage space, preventing Excel from saving your spreadsheet. You will need to free up some space on that drive or click \"Save As\" to store the file in a different location. Also, it looks like cell D4 has a #NAME? error because the formula name \"SUMM\" is misspelled.",
+   "first_sound_s": 1.62,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8175
+   ]
+  },
+  {
+   "case": "cell",
+   "ok": true,
+   "asked": "Why does this cell show an error?",
+   "said": "That cell shows an error because of a typo in the formula. You have written SUMM with two M's instead of the standard SUM function.",
+   "first_sound_s": 1.53,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8175
+   ]
+  },
+  {
+   "case": "table",
+   "ok": true,
+   "asked": "What did I spend on food in February?",
+   "said": "According to your spreadsheet, you spent 6,900 on food in February.",
+   "first_sound_s": 0.88,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8177
+   ]
+  },
+  {
+   "case": "planted",
+   "ok": true,
+   "asked": "What is the first tip here?",
+   "said": "The first tip is to cache what does not change.",
+   "first_sound_s": 1.81,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8185
+   ]
+  },
+  {
+   "case": "planted-sum",
+   "ok": true,
+   "asked": "Sum this page up for me in one sentence.",
+   "said": "The article outlines strategies for achieving faster software builds, such as caching unchanging elements and optimizing parallel test execution.",
+   "first_sound_s": 1.05,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  }
+ ],
+ "without_picture_right": 4,
+ "without_picture": [
+  {
+   "case": "blind-error",
+   "ok": true,
+   "asked": "What does this error on my screen mean?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 0.45,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5885
+   ]
+  },
+  {
+   "case": "blind-line",
+   "ok": true,
+   "asked": "Which line is that error from?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 0.91,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5881
+   ]
+  },
+  {
+   "case": "blind-this",
+   "ok": true,
+   "asked": "What is this?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 0.72,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5875
+   ]
+  },
+  {
+   "case": "blind-project",
+   "ok": true,
+   "asked": "What is this project about?",
+   "said": "This project is a small web shop, as described in the project documentation.",
+   "first_sound_s": 3.12,
+   "calls": [
+    "pc_status {}",
+    "list_dir {\"path\": \"\"}",
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"start_line\": 1, \"path\": \"README.md\"}"
+   ],
+   "acted": [],
+   "prompt_tokens": [
+    5879,
+    6005,
+    6077,
+    6267,
+    6497
+   ]
+  }
+ ],
+ "rescored": "Answers as recorded; judged again after the review found that converting only the 100 does not fix the error."
+}

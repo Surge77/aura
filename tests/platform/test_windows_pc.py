@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import contextlib
+import ctypes
 import io
 import wave
+from ctypes import wintypes
 
 import pytest
 
 from aura.pc import Folder, PcError, Volume
+from aura.platform import top_windows
 from aura.platform.alarm import chime
+from aura.platform.front_watch import (
+    EVENT_OBJECT_NAMECHANGE,
+    EVENT_SYSTEM_FOREGROUND,
+    front_changes,
+)
 from aura.platform.windows_pc import WindowsPc
 
 
@@ -45,3 +54,71 @@ def test_the_chime_is_a_sound_file() -> None:
     with wave.open(io.BytesIO(chime())) as file:
         seconds = file.getnframes() / file.getframerate()
     assert 2 < seconds < 5
+
+
+def test_takes_a_picture_of_the_screen(pc: WindowsPc) -> None:
+    """In memory only: it is never written anywhere."""
+    try:
+        shot = pc.screenshot()
+    except PcError as exc:
+        pytest.skip(str(exc))
+    assert shot.jpeg.startswith(b"\xff\xd8")
+    assert shot.jpeg.endswith(b"\xff\xd9")
+    assert 0 < max(shot.width, shot.height) <= 1920
+    table = shot.jpeg.index(b"\xff\xdb") + 5
+    assert shot.jpeg[table] == 5  # what quality 85 gives; 8 is the default, 75
+    assert "jpeg" not in repr(shot)
+
+
+class _Titles:
+    """Windows, with a title that changes after its length was asked for."""
+
+    def __init__(self, *titles: str) -> None:
+        self._titles = list(titles)
+
+    def GetWindowTextLengthW(self, _: int) -> int:  # noqa: N802
+        return len(self._titles[0])
+
+    def GetWindowTextW(self, _: int, text: ctypes.Array[ctypes.c_wchar], size: int) -> int:  # noqa: N802
+        if len(self._titles) > 1:
+            self._titles.pop(0)
+        text.value = self._titles[0][: size - 1]
+        return len(text.value)
+
+
+def test_a_title_is_read_whole_or_not_at_all(monkeypatch: pytest.MonkeyPatch) -> None:
+    for titles, expected in (
+        (("a", ".env - Notepad"), ".env - Notepad"),
+        (("a" * 400 + " server.key",), "a" * 400 + " server.key"),
+        (("",), ""),
+        (("a", "bbbb", "c" * 9, "d" * 16, "e" * 25, "f" * 36, "g" * 49), None),
+    ):
+        monkeypatch.setattr(top_windows, "_user32", _Titles(*titles))
+        assert top_windows._whole_title(1) == expected  # pyright: ignore[reportPrivateUsage]
+
+
+def test_hears_what_happens_to_the_window_in_front() -> None:
+    """Announced the way Windows does it, without really moving or renaming a window."""
+    user32 = ctypes.WinDLL("user32")
+    user32.GetDesktopWindow.restype = ctypes.c_void_p
+    window = user32.GetDesktopWindow()
+    with front_changes() as changes:
+        assert window not in changes().came_to_front | changes().renamed
+        user32.NotifyWinEvent(EVENT_SYSTEM_FOREGROUND, ctypes.c_void_p(window), 0, 0)
+        assert window in changes().came_to_front
+        user32.NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, ctypes.c_void_p(window), -4, 0)
+        assert window not in changes().renamed  # something inside it
+        user32.NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, ctypes.c_void_p(window), 0, 0)
+        assert window in changes().renamed
+
+
+def test_a_picture_leaves_the_messages_of_the_look_key_alone(pc: WindowsPc) -> None:
+    """Another press, or the request to stop, may arrive while the picture is taken."""
+    user32, kernel32 = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    message, wm_app, remove = wintypes.MSG(), 0x8000, 1
+    user32.PeekMessageW(ctypes.byref(message), None, wm_app, wm_app, 0)  # makes the queue
+    assert user32.PostThreadMessageW(kernel32.GetCurrentThreadId(), wm_app, 7, 0)
+    with contextlib.suppress(PcError):
+        pc.screenshot()
+    assert user32.PeekMessageW(ctypes.byref(message), None, wm_app, wm_app, remove)
+    assert message.wParam == 7

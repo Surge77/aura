@@ -85,14 +85,21 @@ class Hotkey:
 
 
 @contextmanager
-def held(*hotkeys: Hotkey) -> Generator[None]:
-    """All of them, or HotkeyError and none."""
+def held(*hotkeys: Hotkey, if_free: Hotkey | None = None) -> Generator[HotkeyError | None]:
+    """All of them, or HotkeyError and none. Gives the reason if the one `if_free` is missing."""
+    missing: HotkeyError | None = None
     started: list[Hotkey] = []
     try:
         for hotkey in hotkeys:
             hotkey.start()
             started.append(hotkey)
-        yield
+        if if_free is not None:
+            try:
+                if_free.start()
+                started.append(if_free)
+            except HotkeyError as exc:
+                missing = exc
+        yield missing
     finally:
         for hotkey in started:
             hotkey.stop()

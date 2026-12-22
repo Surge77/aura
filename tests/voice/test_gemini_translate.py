@@ -17,7 +17,8 @@ from aura.voice.base import (
     TurnComplete,
     Usage,
 )
-from aura.voice.gemini_live import parse_duration, translate
+from aura.voice.duration import parse_duration
+from aura.voice.gemini_live import translate
 from gemini_messages import audio_part, server
 
 

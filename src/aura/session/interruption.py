@@ -16,16 +16,19 @@ import contextlib
 from collections.abc import Callable
 
 from aura.session.link import Link
+from aura.session.sight import Sight
+from aura.voice.base import Picture
 
 _POLL_S = 0.02
 _QUOTED_CHARS = 200  # the end of what was heard is enough to find the place
 
 
 class Interruption:
-    def __init__(self, link: Link, on_send: Callable[[], None]) -> None:
+    def __init__(self, link: Link, on_send: Callable[[], None], sight: Sight) -> None:
         self._link = link
+        self._sight = sight
         self._on_send = on_send  # called just before the turn goes out
-        self._waiting: list[bytes] = []
+        self._waiting: list[tuple[bytes, Picture | None]] = []
         self._task: asyncio.Task[None] | None = None
         self._speaking = False
         self._heard = ""
@@ -49,7 +52,7 @@ class Interruption:
     def finish(self, pcm: bytes) -> None:
         """The user stopped talking: send it, as soon as the server can take it."""
         self._speaking = False
-        self._waiting.append(pcm)
+        self._waiting.append((pcm, self._sight.take()))  # not a later one
         if self._task is None or self._task.done():
             self._task = asyncio.create_task(self._send(), name="interruption")
 
@@ -72,11 +75,11 @@ class Interruption:
             if self._link.activity.preparing:
                 await asyncio.sleep(_POLL_S)
                 continue
-            pcm = self._waiting.pop(0)
+            pcm, picture = self._waiting.pop(0)
             note = note_for(self._heard)
             self.forget_answer()
             self._on_send()
-            await self._link.send_turn(pcm, note)
+            await self._link.send_turn(pcm, note, self._sight.goes_out(picture))
 
 
 def heard_part(said: str, voiced: int, unplayed: int) -> str:

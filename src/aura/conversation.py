@@ -11,6 +11,7 @@ import asyncio
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable
+from functools import partial
 from typing import Protocol
 
 from aura.audio.devices import AudioDeviceError
@@ -18,6 +19,7 @@ from aura.audio.ears import Ears
 from aura.audio.playback import Playback
 from aura.session.orchestrator import Session
 from aura.session.ports import Observer, State
+from aura.voice.base import Picture
 
 IDLE_CLOSE_S = 20.0
 _MAX_FRAMES = 500  # 5 s: past this the event loop is badly stuck, and old audio is useless
@@ -68,6 +70,12 @@ class Conversation:
         """The talk key."""
         self._loop.call_soon_threadsafe(self._signal, self._on_press)
 
+    def look(self, take: Callable[[], Picture | None]) -> None:
+        """The look key: like the talk key, but it never ends or closes. `take` may block."""
+        moment = self._session.sight.moment
+        if picture := take():
+            self._loop.call_soon_threadsafe(self._signal, partial(self._on_look, picture, moment))
+
     def _device_lost(self) -> None:
         self._loop.call_soon_threadsafe(self._signal, self._on_lost)
 
@@ -114,6 +122,18 @@ class Conversation:
                 self._close()
         else:
             self._close()
+
+    async def _on_look(self, picture: Picture, moment: int) -> None:
+        if moment != self._session.sight.moment:  # it must not go out with other words
+            self._observer.on_notice("That picture came too late. Press the look key again.")
+            return
+        if not self.open:
+            self._start()
+        elif not self._ears.has_turn and (self._playback.playing or self._session.busy):
+            await self._on_press()  # interrupts AURA
+        if self.open:
+            self._active_at = self._clock()
+            self._session.sight.show(picture)
 
     async def _on_lost(self) -> None:
         if self.open:

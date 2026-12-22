@@ -38,7 +38,7 @@ class Console:
         for line in request.shown.split("\n"):  # each one marked, so none can pose as the frame
             self._line(f"|   {visible(line)}")
         if request.after_reading:
-            self._line("|   Careful: it read files just before this. Is it what YOU asked for?")
+            self._line("|   Careful: it read a file or your screen first. Did YOU ask for this?")
         self._line(f"+-- {approve} allows it, {deny} refuses. {timeout_s:g} s.")
 
     def on_verdict(self, verdict: Verdict) -> None:

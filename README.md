@@ -5,8 +5,9 @@ A voice assistant for your own Windows PC, for code and for everyday things. The
 explains the bug out loud, and runs the tests only after you approve.
 
 > **Status:** early. Voice conversations work (`aura talk`): AURA answers questions, looks through
-> your project, remembers what you ask it to, opens and closes apps, sets timers and the volume, and
-> you can interrupt it. It cannot see the screen, run code or change files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
+> your project, remembers what you ask it to, opens and closes apps, sets timers and the volume,
+> looks at the screen when you press a key, and you can interrupt it. It cannot run code or change
+> files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
 
 The interesting part is not the voice. It is three things that can each be measured:
 
@@ -34,7 +35,12 @@ These latencies were measured before the changes to interruptions in
 another question, in a simulated laptop room (`bench/interruptions.py`), got that question answered
 9 of 9 times, and 10 of 10 with quieter people talking in the background.
 
-The questions are spoken by Windows' built-in voices; a real voice in a real room is next.
+Knowing what "this" is: 18 of 20 questions about five made-up screens answered correctly, first sound
+after 1.12 s in the middle (`bench/deictic.py`, typed questions; 19 of 20 in an earlier run). It read
+the screen each time; what went wrong was the fix it suggested for an error. The screens are clean
+and large; a crowded real desktop will be harder.
+
+The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
 `aura talk --trace FILE` then `aura latency FILE` measures your own.
 
 ## Try it
@@ -51,6 +57,10 @@ Press **Ctrl+Alt+A** and talk. Press it again to interrupt AURA, or to close the
 nothing is going on; it also closes by itself after 20 seconds of silence. `uv run aura devices`
 lists microphones and speakers, and `aura talk --help` shows how to choose them.
 
+Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
+*"Which of these is the cheapest?"* AURA takes one picture of the monitor you are working on, at that
+moment, and sends it with your next words. It never looks by itself.
+
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.
 
@@ -65,8 +75,10 @@ audit` shows a log of everything AURA did.
 **What leaves your machine:** your speech while the microphone is open, AURA's notes about you and
 the project, and what it reads in your project to answer you (files, folder listings, `git status`),
 with secrets it recognises removed. For PC control also the names of apps you ask for and similar
-ones, your battery and volume, your timers, and the names of your allowed projects. All of it goes to Google's Gemini API. On the free tier, Google
-may use it to improve its products.
+ones, your battery and volume, your timers, and the names of your allowed projects. With the look
+key, a picture of the whole monitor and the title of the window in front: AURA cannot remove secrets
+from a picture, so look before you press. All of it goes to Google's Gemini API. On the free tier,
+Google may use it to improve its products.
 
 ## License
 

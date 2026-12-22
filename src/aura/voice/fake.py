@@ -12,7 +12,7 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from aura.voice.base import NotConnectedError, Reply, VoiceEvent
+from aura.voice.base import NotConnectedError, Picture, Reply, VoiceEvent
 
 __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 
@@ -21,7 +21,7 @@ __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 class Sent:
     """One thing the client sent, in order."""
 
-    kind: str  # "audio" | "end_turn" | "turn" | "text" | "tool_result"
+    kind: str  # "audio" | "end_turn" | "turn" | "picture" | "text" | "tool_result"
     payload: Any = None
 
 
@@ -82,6 +82,10 @@ class FakeBackend:
     async def send_turn(self, pcm: bytes, note: str) -> None:
         self._require_open()
         self.sent.append(Sent("turn", (pcm, note)))
+
+    async def send_picture(self, picture: Picture) -> None:
+        self._require_open()
+        self.sent.append(Sent("picture", picture))
 
     async def send_text(self, text: str) -> None:
         self._require_open()

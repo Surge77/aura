@@ -1,6 +1,6 @@
 # ADR-0006: Send the screen only when asked, one frame at a time
 
-- **Status:** accepted
+- **Status:** accepted; the tool and its class replaced by [ADR-0029](0029-the-look-key.md)
 - **Date:** 2026-12-14
 
 ## Context

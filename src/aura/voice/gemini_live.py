@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import re
 from collections.abc import AsyncIterator, Callable, Generator, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
@@ -26,6 +25,7 @@ from aura.voice.base import (
     HeardText,
     Interrupted,
     NotConnectedError,
+    Picture,
     Reply,
     ResumptionHandle,
     SaidText,
@@ -35,12 +35,12 @@ from aura.voice.base import (
     Usage,
     VoiceEvent,
 )
+from aura.voice.duration import parse_duration
 
 log = logging.getLogger(__name__)
 
 MODEL = "gemini-4-live"
 _AUDIO_MIME = f"audio/pcm;rate={IN_RATE}"
-_DURATION = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")  # protobuf Duration JSON, e.g. "9.5s"
 
 
 @dataclass(frozen=True)
@@ -125,12 +125,6 @@ def build_config(
             ),
         ),
     )
-
-
-def parse_duration(text: str | None) -> float:
-    """Seconds in a protobuf Duration string; 0.0 when missing or malformed (act at once)."""
-    match = _DURATION.match(text or "")
-    return float(match.group(1)) if match else 0.0
 
 
 def _turn_is_over(content: types.LiveServerContent) -> bool:
@@ -254,11 +248,15 @@ class GeminiLiveBackend:
     async def send_text(self, text: str) -> None:
         await self._send_whole(types.Part(text=text))
 
-    async def _send_whole(self, *parts: types.Part) -> None:
+    async def send_picture(self, picture: Picture) -> None:
+        image = types.Part(inline_data=types.Blob(data=picture.jpeg, mime_type="image/jpeg"))
+        await self._send_whole(image, types.Part(text=picture.note), turn_complete=False)
+
+    async def _send_whole(self, *parts: types.Part, turn_complete: bool = True) -> None:
         session = self._require()
         turn = types.Content(role="user", parts=[*parts])
         with _closed_as_not_connected():
-            await session.send_client_content(turns=turn, turn_complete=True)
+            await session.send_client_content(turns=turn, turn_complete=turn_complete)
 
     async def send_tool_result(
         self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL

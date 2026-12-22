@@ -39,6 +39,9 @@ All notable changes to this project are recorded here. The format follows
 - `open_link` opens a web page, the first action that needs the key.
 - PC control: open and close apps, volume and media keys, timers and reminders, date, battery, new
   files, and switching between projects allowed with `aura projects add`. ADR-0028.
+- The look key, Ctrl+Alt+L: AURA gets one picture of the screen with your next words, so "what does
+  this error mean?" works. ADR-0029.
+- `bench/deictic.py`: twenty questions about what is on a screen.
 - A tamper-evident log of every tool call; `aura audit` shows it, `aura audit verify` checks it.
 
 ### Changed

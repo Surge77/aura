@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,7 +21,7 @@ from aura.session.events import LinkSettings, LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
 from aura.tools.base import ToolRegistry
-from aura.voice.base import AudioOut, TurnComplete, Usage
+from aura.voice.base import AudioOut, Picture, TurnComplete, Usage
 from aura.voice.fake import FakeBackend
 from helpers import RecordingObserver, wait_until
 
@@ -261,3 +262,80 @@ async def test_a_stuck_loop_drops_the_oldest_frames_and_counts_them(rig: Rig) ->
     await settle()
 
     assert rig.conversation.dropped_frames == 100
+
+
+PICTURE = Picture(b"jpeg", "[the screen]")
+
+
+async def look(rig: Rig) -> None:
+    rig.conversation.look(lambda: PICTURE)
+    await settle()
+
+
+async def test_the_look_key_sends_its_picture_with_the_next_words_only(rig: Rig) -> None:
+    await look(rig)
+    assert rig.session.state is State.LISTENING
+    assert rig.fake.sent == []  # nothing leaves before the user speaks
+
+    await rig.hear(SPEECH, 0.5)
+    await rig.press()
+    await rig.answer()
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+
+    kinds = rig.fake.sent_kinds()
+    assert kinds[:2] == ["picture", "audio"]
+    assert kinds.count("picture") == 1
+
+
+async def test_the_look_key_in_mid_sentence_does_not_end_it(rig: Rig) -> None:
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    await look(rig)
+    await rig.hear(SPEECH, 0.5)
+
+    kinds = rig.fake.sent_kinds()
+    assert "end_turn" not in kinds
+    assert 0 < kinds.index("picture") < len(kinds) - 1
+
+
+async def test_the_look_key_interrupts_aura(rig: Rig) -> None:
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    await rig.press()
+    await rig.answer(finished=False)
+
+    await look(rig)
+
+    assert not rig.playback.playing
+    await rig.hear(SPEECH, 0.5)
+    assert "picture" in rig.fake.sent_kinds()
+
+
+async def test_a_picture_nobody_talks_about_is_dropped(rig: Rig) -> None:
+    await look(rig)
+    await rig.press()  # closes the microphone
+    assert not rig.streams.live
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    assert "picture" not in rig.fake.sent_kinds()
+
+
+async def test_a_picture_that_is_ready_too_late_changes_nothing(rig: Rig) -> None:
+    ready = threading.Event()
+
+    def slowly() -> Picture:
+        ready.wait(2)
+        return PICTURE
+
+    await rig.press()
+    looking = asyncio.create_task(asyncio.to_thread(rig.conversation.look, slowly))
+    await asyncio.sleep(0.05)  # the key is down, the picture is not there yet
+    await rig.press()  # closes the microphone
+    ready.set()
+    await looking
+    await settle()
+    assert not rig.streams.live  # not opened again
+    await rig.press()
+    await rig.hear(SPEECH, 0.5)
+    assert "picture" not in rig.fake.sent_kinds()

@@ -14,6 +14,7 @@ def test_talk_defaults_to_this_folder_and_key() -> None:
 
     assert args.root == Path.cwd()
     assert str(args.key) == "Ctrl+Alt+A"
+    assert str(args.look_key) == "Ctrl+Alt+L"
     assert args.echo is None
 
 
@@ -107,10 +108,10 @@ def test_notes_shows_where_they_are_and_what_they_say(
     assert "UTF-8" in capsys.readouterr().err
 
 
-def test_the_three_keys_must_differ(capsys: pytest.CaptureFixture[str]) -> None:
+def test_the_keys_must_differ(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         main(["talk", "--approve-key", "ctrl+alt+a"])
-    assert "three different" in capsys.readouterr().err
+    assert "four different" in capsys.readouterr().err
 
 
 def test_audit_shows_the_log_and_checks_it(
@@ -120,11 +121,14 @@ def test_audit_shows_the_log_and_checks_it(
     log = AuditLog(tmp_path / "aura" / "audit.jsonl")
     log.append("approved", tool="open_link", shown="Open in your browser:\nhttps://example.com/")
     log.append("done", tool="open_link")
+    log.append("screenshot", size="1920x1080")
 
     assert main(["audit"]) == 0
-    assert "open_link  Open in your browser:\\nhttps://example.com/" in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert "open_link  Open in your browser:\\nhttps://example.com/" in shown
+    assert "1920x1080" in shown
     assert main(["audit", "verify"]) == 0
-    assert "2 lines, unbroken" in capsys.readouterr().out
+    assert "3 lines, unbroken" in capsys.readouterr().out
 
     log.path.write_text(log.path.read_text().replace("example.com", "example.org"))
     assert main(["audit", "verify"]) == 1

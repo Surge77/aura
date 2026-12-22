@@ -16,7 +16,7 @@ Dependencies point down only. Nothing in a lower layer imports from a higher one
                               │
    ┌──────────┬───────────┬───┴────────┬────────────┬─────────────┐
  voice      audio      tools + gate   context     audit + trace
-backend      io        policy/confirm  window/screen
+backend      io        policy/confirm  look key   
    └──────────┴───────────┴────────────┴────────────┴─────────────┘
                               │
                        aura.platform (Win32)
@@ -83,12 +83,15 @@ Every tool declares a capability class:
 | Class | Examples | Default |
 |---|---|---|
 | READ | `list_dir`, `read_file`, `git_status`, Traverse queries | allow, inside the project root, minus the sensitive-path deny list |
-| SCREEN | `look_at_screen` | allow only if the user armed it for this turn (look hotkey or HUD eye), else deny |
 | EXECUTE | run tests, `regin fix`, close an app | ask |
 | WRITE | apply a patch, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
 | NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
+
+The screen has no class, because no tool can see it: the user's look key takes one picture, and
+`session/sight.py` sends it right before their next words. Until their next question the model then
+counts as having read untrusted data ([ADR-0029](adr/0029-the-look-key.md)).
 
 "Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
 approval: the approval key, or a HUD click from M5. Voice cannot approve
@@ -186,17 +189,16 @@ src/aura/
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
   confirm.py            the one open request and what a key press does to it
-  context/
-    window.py           foreground window, process, VS Code title parsing
-    screen.py           on-demand capture (ported from snipline)
+  look.py               the look key: one picture, checked, logged and labelled
   audit.py              hash-chained append-only JSONL
   trace.py              timing events as JSON lines, from wrappers around the seams
   latency.py            per-turn and barge-in spans, percentiles
-  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py,
+  platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture),
                         shell.py; windows_pc.py does pc.py with start_menu.py,
                         top_windows.py, sound.py, power.py and alarm.py
   app/                  tray.py, hud.py (M5)
 ```
 
 `bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared
-`rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`; later `deictic.py`, `injection.py` and `wake.py`.
+`rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`;
+`deictic.py`, questions about the pictures `make_screens.py` renders; later `injection.py` and `wake.py`.

@@ -30,7 +30,7 @@ from aura.session.events import (
     LinkState,
     Stop,
 )
-from aura.voice.base import GoAway, Reply, ResumptionHandle, VoiceBackend, VoiceEvent
+from aura.voice.base import GoAway, Picture, Reply, ResumptionHandle, VoiceBackend, VoiceEvent
 
 log = logging.getLogger(__name__)
 
@@ -108,21 +108,23 @@ class Link:
 
     # --- input -----------------------------------------------------------------------------
 
-    async def send_audio(self, pcm: bytes) -> None:
+    # A picture goes with the words about it: on one connection, or not at all.
+
+    async def send_audio(self, pcm: bytes, picture: Picture | None = None) -> None:
         self.activity.user_talks()
-        await self._send(Pending("audio", audio=pcm))
+        await self._send(Pending("audio", pcm, "", picture, self.buffer.batch))
 
     async def end_turn(self) -> None:
         self.activity.user_finishes()
         await self._send(Pending("end_turn"))
 
-    async def send_turn(self, pcm: bytes, note: str) -> None:
+    async def send_turn(self, pcm: bytes, note: str, picture: Picture | None = None) -> None:
         self.activity.user_finishes()
-        await self._send(Pending("turn", audio=pcm, text=note))
+        await self._send(Pending("turn", pcm, note, picture, self.buffer.batch))
 
-    async def send_text(self, text: str) -> None:
+    async def send_text(self, text: str, picture: Picture | None = None) -> None:
         self.activity.user_finishes()
-        await self._send(Pending("text", text=text))
+        await self._send(Pending("text", b"", text, picture, self.buffer.batch))
 
     async def send_tool_result(
         self, generation: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply
@@ -130,6 +132,8 @@ class Link:
         """Deliver a result on the connection that asked for it; False if that one is gone."""
         if generation != self.generation or self.state is not LinkState.READY:
             return False
+        if how is not Reply.SILENT:  # before the await, like in _deliver
+            self.activity.expect_answer()
         try:
             await self._backend.send_tool_result(call_id, name, result, how)
         except Exception:
@@ -137,8 +141,6 @@ class Link:
             self._broken()
             return False
         self._last_input = self._clock()
-        if how is not Reply.SILENT:
-            self.activity.expect_answer()
         return True
 
     async def _send(self, item: Pending) -> None:
@@ -153,17 +155,10 @@ class Link:
         self.buffer.add(item)
 
     async def _deliver(self, item: Pending) -> None:
-        if item.kind == "audio":
-            await self._backend.send_audio(item.audio)
-        else:
+        if item.wants_answer:
             # Before the await: the reply can arrive while the send is still finishing.
             self.activity.expect_answer()
-            if item.kind == "end_turn":
-                await self._backend.end_turn()
-            elif item.kind == "turn":
-                await self._backend.send_turn(item.audio, item.text)
-            else:
-                await self._backend.send_text(item.text)
+        await item.send_to(self._backend)
         self._last_input = self._clock()
 
     def _broken(self) -> None:

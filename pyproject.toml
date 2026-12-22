@@ -49,7 +49,7 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "spikes/**" = ["S101", "T201", "E402"]
-"bench/**" = ["T201"]
+"bench/**" = ["T201", "E402"]
 
 [tool.pyright]
 include = ["src", "tests", "bench"]
