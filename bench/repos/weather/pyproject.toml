@@ -1,0 +1,8 @@
+[project]
+name = "weather"
+version = "2.3.0"
+requires-python = ">=3.11"
+dependencies = ["httpx==0.28.1", "rich==14.1.0"]
+
+[project.scripts]
+weather = "weather.cli:main"

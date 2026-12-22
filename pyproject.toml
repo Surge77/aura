@@ -41,6 +41,7 @@ override-dependencies = ["types-protobuf ; python_version < '0'"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests", "bench"]
+extend-exclude = ["bench/repos"]  # other people's projects, with their bugs
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "ASYNC", "S"]
@@ -53,7 +54,7 @@ ignore = []
 
 [tool.pyright]
 include = ["src", "tests", "bench"]
-exclude = ["spikes", ".venv"]
+exclude = ["spikes", ".venv", "bench/repos"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
