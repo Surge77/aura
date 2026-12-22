@@ -26,7 +26,7 @@ def test_known_key_shapes_are_redacted(secret: str) -> None:
 def test_private_key_block_is_redacted_whole() -> None:
     block = "-----BEGIN RSA PRIVATE KEY-----\nMIIEow\nabc\n-----END RSA PRIVATE KEY-----"
     result = redact(f"before\n{block}\nafter")
-    assert result.text == f"before\n{REDACTED}\nafter"
+    assert result.text == f"before\n{REDACTED}\n\n\n\nafter"  # the lines after it keep their number
 
 
 @pytest.mark.parametrize(
@@ -99,7 +99,7 @@ def test_url_without_credentials_is_untouched() -> None:
 
 def test_unterminated_private_key_block_is_redacted_to_the_end() -> None:
     result = redact("cert ok\n-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0B")
-    assert result.text == f"cert ok\n{REDACTED}"
+    assert result.text == f"cert ok\n{REDACTED}\n"  # as many lines as before
 
 
 def test_adversarial_input_stays_fast() -> None:

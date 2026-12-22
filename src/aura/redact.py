@@ -56,10 +56,14 @@ class Redaction:
     found: tuple[str, ...]  # pattern names, for the audit log; never the secret itself
 
 
+def _blank(match: re.Match[str]) -> str:
+    return REDACTED + "\n" * match.group().count("\n")  # line numbers after it stay right
+
+
 def redact(text: str) -> Redaction:
     found: list[str] = []
     for name, pattern in _PATTERNS:
-        text, n = pattern.subn(REDACTED, text)
+        text, n = pattern.subn(_blank, text)
         found.extend([name] * n)
 
     text, n = _URL_CREDENTIALS.subn(lambda m: f"{m.group(1)}{REDACTED}@", text)
