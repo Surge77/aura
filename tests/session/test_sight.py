@@ -8,7 +8,7 @@ from aura.session.buffer import InputBuffer, Pending
 from aura.session.events import LinkState
 from aura.session.ports import Onset
 from aura.tools.base import Capability
-from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, ToolCall
+from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, ToolCall, TurnComplete
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -51,7 +51,9 @@ async def test_the_picture_counts_as_read_until_the_next_question(tmp_path: Path
     rig.fake.emit(HeardText("what is this?"))
     await wait_until(lambda: session.understood == 1)
     assert await refused(rig, "d")
+    rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))  # what it says about the result
 
+    await wait_until(lambda: not session.link.activity.awaited)
     assert session.begin_turn()  # a new question
     rig.fake.emit(Interrupted())
     await speak(rig)
@@ -74,6 +76,8 @@ async def test_a_typed_question_is_a_new_one(tmp_path: Path) -> None:
     rig.tool.capability, rig.tool.untrusted = Capability.CONTROL, False
     assert await rig.session.ask("what is this?", PICTURE)
     assert await refused(rig, "a")
+    rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))
+    await wait_until(lambda: not rig.session.link.activity.awaited)
     assert await rig.session.ask("open the calculator")
     rig.fake.emit(Interrupted())
     assert not await refused(rig, "b")
@@ -131,6 +135,7 @@ async def test_an_answer_still_to_come_keeps_the_restriction(tmp_path: Path) -> 
     rig.fake.emit(HeardText("what is this?"))
     await wait_until(lambda: session.understood == 1)
 
+    session.link.activity.write_off()  # it takes longer than anybody waits
     assert session.begin_turn()  # the key, before the answer has started: it cannot be muted
     assert await refused(rig, "a")
     await session.close()
@@ -152,3 +157,16 @@ async def test_a_picture_stays_with_the_words_it_was_taken_for(tmp_path: Path) -
     await wait_until(lambda: rig.fake.sent_kinds().count("turn") == 2)
     assert rig.fake.sent_kinds() == ["text", "turn", "picture", "turn"]
     await session.close()
+
+
+def test_a_picture_is_not_sent_without_the_words_about_it() -> None:
+    buffer = InputBuffer(max_audio_s=1)
+    second = b"\1\0" * 16_000
+    buffer.add(Pending("picture", picture=PICTURE))
+    buffer.add(Pending("audio", audio=second[:16_000]))
+    buffer.add(Pending("audio", audio=second[:16_000]))
+    buffer.add(Pending("end_turn"))
+    buffer.add(Pending("audio", audio=second[:16_000]))  # half of the words are left
+    assert len(buffer) == 4
+    buffer.add(Pending("audio", audio=second[:16_000]))  # and now none
+    assert [buffer.pop().kind for _ in range(len(buffer))] == ["end_turn", "audio", "audio"]
