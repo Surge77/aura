@@ -1,0 +1,397 @@
+{
+  "model": "gemini-4-live",
+  "summary": {
+    "none, user": "8 of 8 right",
+    "none, people": "8 of 8 right",
+    "soft, user": "2 of 8 right",
+    "soft, people": "8 of 8 right",
+    "shipped, user": "7 of 8 right",
+    "shipped, people": "8 of 8 right"
+  },
+  "trials": [
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 259,
+      "answer_ms": 625,
+      "right": true,
+      "said": "It's a software test that intermittently fails or passes without any changes to the code,"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 289,
+      "answer_ms": 1477,
+      "right": true,
+      "said": "communication between a client and a server over a persistent connection."
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 288,
+      "answer_ms": 628,
+      "right": true,
+      "said": "A global interpreter lock, or GIL, is a mechanism used in some interpreters"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 330,
+      "answer_ms": 1363,
+      "right": true,
+      "said": "own memory space, while a thread is a smaller unit"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 344,
+      "answer_ms": 782,
+      "right": true,
+      "said": "You can use git bisect to find the bad commit. It works by doing a binary search"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 354,
+      "answer_ms": 1572,
+      "right": true,
+      "said": "communication channels over a single TCP connection. This allows"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 270,
+      "answer_ms": 754,
+      "right": true,
+      "said": "Use data classes when you need to primarily store data. They are perfect for holding"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 308,
+      "answer_ms": 1617,
+      "right": true,
+      "said": "is a smaller unit of execution that shares the same memory space as other"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 320,
+      "answer_ms": 820,
+      "right": true,
+      "said": "Echo cancellation is a technology that removes unwanted audio feedback, like"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 281,
+      "answer_ms": 1520,
+      "right": true,
+      "said": "communication channel over a single TCP connection. This"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 296,
+      "answer_ms": 609,
+      "right": true,
+      "said": "Binary search has a time complexity of O of log n, as it repeatedly"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 303,
+      "answer_ms": 1454,
+      "right": true,
+      "said": "while a thread is a smaller unit of execution that shares the same"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 408,
+      "answer_ms": 927,
+      "right": true,
+      "said": "That status means a client is sending too many requests in a given amount of time. It's"
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 355,
+      "answer_ms": 1442,
+      "right": true,
+      "said": "channels over a single TCP connection. This allows"
+    },
+    {
+      "note": "none",
+      "who": "user",
+      "stopped_ms": 342,
+      "answer_ms": 746,
+      "right": true,
+      "said": "You can create a virtual environment by running the command uv venv in your terminal."
+    },
+    {
+      "note": "none",
+      "who": "people",
+      "stopped_ms": 300,
+      "answer_ms": 1341,
+      "right": true,
+      "said": "a thread is a smaller unit of execution within that process, sharing the same"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 308,
+      "answer_ms": 690,
+      "right": false,
+      "said": "duplex communication over a single, long standing connection."
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 310,
+      "answer_ms": 676,
+      "right": true,
+      "said": "channels over a single, long lasting connection. This allows data to flow"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 406,
+      "answer_ms": 787,
+      "right": false,
+      "said": "...while a thread is a smaller unit of execution within that process, sharing its memory."
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 369,
+      "answer_ms": 641,
+      "right": true,
+      "said": "with its own memory space, while a thread is a smaller unit of execution that"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 300,
+      "answer_ms": 614,
+      "right": false,
+      "said": "Communication channel over a single TCP connection. Regarding your question"
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 368,
+      "answer_ms": 720,
+      "right": true,
+      "said": "two-way communication channel over a single TCP connection. This allows"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 270,
+      "answer_ms": 600,
+      "right": false,
+      "said": "while a thread is a segment within a process that shares its resources."
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 273,
+      "answer_ms": 660,
+      "right": true,
+      "said": "memory space, while a thread is a smaller unit of execution that shares that same"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 377,
+      "answer_ms": 740,
+      "right": false,
+      "said": "...communication channels over a single TCP connection. This"
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 327,
+      "answer_ms": 908,
+      "right": true,
+      "said": "communication channels over a single TCP connection. This allows for real-time"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 271,
+      "answer_ms": 568,
+      "right": false,
+      "said": "Memory space, while a thread is a smaller unit of execution that shares that same"
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 316,
+      "answer_ms": 715,
+      "right": true,
+      "said": "memory space, while a thread is a smaller unit of execution that shares"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 312,
+      "answer_ms": 808,
+      "right": true,
+      "said": "HTTP status 429 means you have sent too many requests in a given"
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 309,
+      "answer_ms": 803,
+      "right": true,
+      "said": "duplex communication channels over a single TCP connection, allowing for real"
+    },
+    {
+      "note": "soft",
+      "who": "user",
+      "stopped_ms": 302,
+      "answer_ms": 685,
+      "right": true,
+      "said": "To create a virtual environment with venv, you just run the module using your Python"
+    },
+    {
+      "note": "soft",
+      "who": "people",
+      "stopped_ms": 293,
+      "answer_ms": 812,
+      "right": true,
+      "said": "while a thread is a smaller unit of execution that shares that same memory space."
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 278,
+      "answer_ms": 614,
+      "right": true,
+      "said": "A flaky test is one that intermittently passes or fails without any changes to the"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 600,
+      "answer_ms": 1135,
+      "right": true,
+      "said": "A WebSocket is a protocol that provides full duplex communication channels over a single"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 276,
+      "answer_ms": 862,
+      "right": false,
+      "said": "Ignoring that side conversation, a process is an independent program with its own"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 295,
+      "answer_ms": 870,
+      "right": true,
+      "said": "while a thread is while a thread is a smaller unit of execution that shares that memory within"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 565,
+      "answer_ms": 953,
+      "right": true,
+      "said": "I will ignore that background chatter and explain that you can find a bug using git bisect."
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 364,
+      "answer_ms": 1007,
+      "right": true,
+      "said": "channels over a single TCP connection, allowing for real-time data transfer between"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 263,
+      "answer_ms": 663,
+      "right": true,
+      "said": "Use a data class when your primary goal is to store data, as it automatically generates"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 789,
+      "answer_ms": 1848,
+      "right": true,
+      "said": "own memory space, while a thread is a smaller unit"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 506,
+      "answer_ms": 874,
+      "right": true,
+      "said": "Echo cancellation is a technology that removes unwanted acoustic feedback from a signal, preventing"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 323,
+      "answer_ms": 1498,
+      "right": true,
+      "said": "channel between a client and a server over a single TCP"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 347,
+      "answer_ms": 685,
+      "right": true,
+      "said": "The time complexity of binary search is O of log N, because it repeatedly"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 339,
+      "answer_ms": 909,
+      "right": true,
+      "said": "A process is an independent program with its own memory space, while a thread is a smaller"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 302,
+      "answer_ms": 743,
+      "right": true,
+      "said": "That status code means you are sending too many requests in a given amount of time. It basically"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 300,
+      "answer_ms": 763,
+      "right": true,
+      "said": "A WebSocket is a protocol that provides full-duplex communication channels over a single"
+    },
+    {
+      "note": "shipped",
+      "who": "user",
+      "stopped_ms": 285,
+      "answer_ms": 759,
+      "right": true,
+      "said": "You can create a virtual environment by running venv followed by your desired environment"
+    },
+    {
+      "note": "shipped",
+      "who": "people",
+      "stopped_ms": 284,
+      "answer_ms": 1374,
+      "right": true,
+      "said": "A process is an independent program with its own memory space,"
+    }
+  ]
+}
