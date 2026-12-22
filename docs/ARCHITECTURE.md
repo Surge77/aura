@@ -34,8 +34,9 @@ hotkey (Win32 thread) ──▶ session: idle → listening
 mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms windows)
                                      onset ─▶ new turn: activity_start, the last 0.3 s, then
                                               the speech (ADR-0019, ADR-0022);
-                                           or over AURA: duck, hold the speech until it is
-                                              confirmed as the user's (flush, send) or dismissed
+                                           or over AURA: duck, and hold the speech; confirmed
+                                              as the user's: flush, and send it whole once it is
+                                              over (ADR-0023); if not: volume back, drop it
                                      end of speech ─▶ voice.end_turn() = activity_end (ADR-0022)
 server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
@@ -133,12 +134,15 @@ src/aura/
     ports.py            states, and the Speaker and Observer protocols
     link.py             warm connection: resumption, goAway, idle recycle, backoff
     ducking.py          volume down on a possible barge-in, back up if it was nothing
+    interruption.py     what was said over AURA, sent whole with a note on what was heard
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
     dispatch.py         tool calls through the gate; cancellation and SILENT results
     untrusted.py        labels tool output as data
     quota.py            tokens billed per sliding minute
+    budget.py           whether the quota covers another turn, and what to do if not
+    settings.py         the session's tunable numbers
   voice/
     base.py             VoiceBackend protocol + event types
     gemini_live.py      the only google-genai import
@@ -148,6 +152,7 @@ src/aura/
     echo.py             echo canceller, half-duplex fallback; the only livekit import
     playback.py         output queue: duck, flush, and what the canceller must remove
     vad.py              speech detector (Silero) and the onset / end-of-speech rules
+    loudness.py         the user's voice or a quieter one in the room, by level
     ears.py             microphone frames in, the user's speech out to the session
     models/             the vendored Silero model
   tools/
@@ -167,5 +172,5 @@ src/aura/
   app/                  tray.py, hud.py (M5)
 ```
 
-`bench/` (beside `src/`, not in the package): `latency.py` with its simulated `room.py` and
-`make_utterances.py`; later `deictic.py`, `injection.py` and `wake.py`.
+`bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared
+`rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`; later `deictic.py`, `injection.py` and `wake.py`.

@@ -14,7 +14,7 @@ must not stay open because somebody forgot about it.
 | When the key is pressed | It |
 |---|---|
 | no conversation is open | opens the microphone and the speaker, and listens |
-| the user is talking | ends the turn now, without waiting for the silence |
+| the user is talking | ends the turn now, without waiting for the silence; over AURA, only once it took the speech for the user's, else it interrupts AURA ([ADR-0023](0023-interruptions-go-out-whole.md)) |
 | AURA is speaking or working | silences it at once and listens |
 | nothing is going on | closes the microphone |
 

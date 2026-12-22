@@ -1,6 +1,7 @@
 # ADR-0022: AURA marks the user's turns, and confirms barge-ins itself
 
-- **Status:** accepted
+- **Status:** accepted; how a confirmed barge-in is sent is superseded by
+  [ADR-0023](0023-interruptions-go-out-whole.md)
 - **Date:** 2026-12-22
 - **Supersedes:** the server-side parts of [ADR-0013](0013-client-ends-the-turn.md),
   [ADR-0015](0015-duck-locally-flush-on-server.md) and [ADR-0018](0018-what-counts-as-a-barge-in.md)

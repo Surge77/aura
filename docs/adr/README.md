@@ -27,4 +27,5 @@ by editing history.
 | [0019](0019-only-speech-leaves-the-machine.md) | Send only speech; end turns after 0.4 s of silence | accepted |
 | [0020](0020-what-the-talk-key-does.md) | One key opens, finishes, interrupts and closes | accepted |
 | [0021](0021-how-latency-is-measured.md) | Latency from the true end of speech; traces hold no words | accepted |
-| [0022](0022-aura-marks-the-users-turns.md) | AURA marks the user's turns and confirms barge-ins itself | accepted |
+| [0022](0022-aura-marks-the-users-turns.md) | AURA marks the user's turns and confirms barge-ins itself | accepted, sending superseded by 0023 |
+| [0023](0023-interruptions-go-out-whole.md) | What is said over AURA goes out whole; the model judges who it was for | accepted |

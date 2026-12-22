@@ -26,7 +26,13 @@ All notable changes to this project are recorded here. The format follows
   cancellation on speakers with a half-duplex fallback, local voice detection, a global talk key,
   and only speech sent to the service. ADR-0019, ADR-0020.
 - Spike E: the whole voice loop live in a simulated room.
+- `bench/interruptions.py`: are interruptions understood, and how often do other people in the room
+  stop AURA? With a simulated laptop room and people talking in it.
 
 ### Fixed
 
+- Interruptions are understood, not just obeyed: what is said over AURA is sent whole, and AURA picks
+  its answer up again if it was somebody else talking. Quieter voices in the room no longer
+  interrupt it or keep the user's turn open. ADR-0023.
+- The talk key interrupts AURA while somebody else is talking.
 - Twelve findings from the review of the session layer; see the journal for 2026-12-20.
