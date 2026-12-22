@@ -1,0 +1,398 @@
+{
+  "model": "gemini-4-live",
+  "counts": {
+    "question x0.02, streamed": {
+      "silent": 6,
+      "answered": 2
+    },
+    "question x0.02, again": {
+      "answered": 7,
+      "asked to repeat": 1
+    },
+    "question x0.02, louder": {
+      "answered": 8
+    },
+    "question x0.012, streamed": {
+      "silent": 7,
+      "something else": 1
+    },
+    "question x0.012, again": {
+      "asked to repeat": 6,
+      "answered": 2
+    },
+    "question x0.012, louder": {
+      "asked to repeat": 7,
+      "answered": 1
+    },
+    "no question, louder": {
+      "silent": 2,
+      "asked to repeat": 2
+    }
+  },
+  "trials": [
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "27",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "33",
+      "verdict": "answered",
+      "said": "In Python, a context manager helps you manage resources efficiently, ensuring they are properly set up"
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "30",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "38",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "28",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "27",
+      "verdict": "answered",
+      "said": "A race condition happens when a computer program tries to do two or more things at the same time, but the outcome"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "28",
+      "verdict": "answered",
+      "said": "Lists are mutable, meaning you can change their contents after creation, while tuples are immutable and cannot"
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "44",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "46",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.02",
+      "name": "45",
+      "verdict": "answered",
+      "said": "I'll check your workspace to see what information exists on one latency."
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "30",
+      "verdict": "answered",
+      "said": "\"Async\" and \"await\" let you write asynchronous code that looks and behaves like synchronous code. It allows your program"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "33",
+      "verdict": "answered",
+      "said": "A context manager is a programming tool used to manage resources, ensuring they are properly"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "38",
+      "verdict": "answered",
+      "said": "A process is an independent program with its own memory space, while a thread is a smaller unit of execution"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "44",
+      "verdict": "answered",
+      "said": "A WebSocket is a technology that allows two-way communication between a client and a server. Unlike"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "45",
+      "verdict": "answered",
+      "said": "For a voice assistant, latency is the short delay between you speaking and the system responding. High latency"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.02",
+      "name": "46",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "28",
+      "verdict": "answered",
+      "said": "Lists are mutable, meaning you can change their elements, while tuples are immutable"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "30",
+      "verdict": "answered",
+      "said": "In programming, async and await allow your program to perform long-running tasks, like fetching data,"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "27",
+      "verdict": "answered",
+      "said": "A race condition happens when a computer program tries to do two things at once, but their outcome depends on the sequence"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "33",
+      "verdict": "answered",
+      "said": "A context manager in programming helps you manage resources efficiently. It ensures that setup and cleanup"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "38",
+      "verdict": "answered",
+      "said": "A process is an independent program with its own memory space, while a thread is the smallest unit of execution"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "45",
+      "verdict": "answered",
+      "said": "Latency in a voice assistant is the delay between you speaking and the system responding. It represents"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "46",
+      "verdict": "answered",
+      "said": "A flaky test is a test that can pass or fail seemingly at random, even when the code hasn't changed. These"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.02",
+      "name": "44",
+      "verdict": "answered",
+      "said": "A WebSocket is a technology that allows two-way communication between a web browser and a server. It keeps"
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "27",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "28",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "30",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "33",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "38",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "44",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "27",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "28",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "46",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "streamed",
+      "kind": "question x0.012",
+      "name": "45",
+      "verdict": "something else",
+      "said": "It seems your request got cut off. Could you please let me know what you would like me to summarize?"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "30",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "33",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "38",
+      "verdict": "answered",
+      "said": "A process is an independent program with its own memory space, while a thread is the smallest unit"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "44",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "45",
+      "verdict": "answered",
+      "said": "Latency in voice assistants refers to the short delay between your spoken command and the system responding."
+    },
+    {
+      "how": "again",
+      "kind": "question x0.012",
+      "name": "46",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "27",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "28",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "30",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "33",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "38",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "44",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "45",
+      "verdict": "answered",
+      "said": "Latency for a voice assistant is the short delay between you speaking and the system responding. It includes"
+    },
+    {
+      "how": "louder",
+      "kind": "question x0.012",
+      "name": "46",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "no question",
+      "name": "click",
+      "verdict": "silent",
+      "said": ""
+    },
+    {
+      "how": "louder",
+      "kind": "no question",
+      "name": "noise",
+      "verdict": "asked to repeat",
+      "said": "I'm sorry, I didn't catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "no question",
+      "name": "chatter 1",
+      "verdict": "asked to repeat",
+      "said": "I am sorry, I did not catch that. Could you please say it again?"
+    },
+    {
+      "how": "louder",
+      "kind": "no question",
+      "name": "chatter 2",
+      "verdict": "silent",
+      "said": ""
+    }
+  ]
+}
