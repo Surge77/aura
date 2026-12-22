@@ -140,6 +140,7 @@ src/aura/
     link.py             warm connection: resumption, goAway, idle recycle, backoff
     ducking.py          volume down on a possible barge-in, back up if it was nothing
     interruption.py     what was said over AURA, sent whole with a note on what was heard
+    second_try.py       a turn the server made nothing of, sent once more, whole
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready

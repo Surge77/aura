@@ -84,7 +84,7 @@ AURA helps with the PC and everyday questions as well as with code
 | Part | Deliverable |
 |---|---|
 | 2.1 | Memory: files read in pieces, so they do not push out the conversation; notes that survive a restart and that the user can edit ([ADR-0025](adr/0025-memory.md)) |
-| 2.2 | AURA says so when it did not catch something, instead of staying silent |
+| 2.2 | AURA says so when it did not catch something, instead of staying silent ([ADR-0026](adr/0026-a-second-try-for-quiet-speech.md)) |
 | 2.3 | Confirmation on a physical channel: hotkey approve / deny, with the exact arguments shown; append-only, hash-chained audit log and `aura audit verify` |
 | 2.4 | PC control: open and close apps, volume and media keys, time, battery, timers, links, new files, switching between allowed project folders |
 

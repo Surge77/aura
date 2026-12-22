@@ -32,6 +32,8 @@ All notable changes to this project are recorded here. The format follows
 - AURA remembers between runs: "remember that ..." and "forget ..." change a Markdown file you can
   edit, and `aura notes` shows it. ADR-0025.
 - `read_file` can start at a line or look for a text.
+- Speech the server made nothing of is sent once more, whole: AURA answers it, or says it did not
+  catch that, instead of staying silent. ADR-0026.
 
 ### Changed
 

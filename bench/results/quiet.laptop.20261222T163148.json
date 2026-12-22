@@ -1,0 +1,188 @@
+[
+ {
+  "volume": 0.3,
+  "question": 28,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "Lists are mutable, meaning you can change their elements, while tuples are immutable and cannot be modified after creati",
+  "answer_ms": 2224
+ },
+ {
+  "volume": 0.3,
+  "question": 28,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.3,
+  "question": 30,
+  "second_try": true,
+  "verdict": "asked to repeat",
+  "said": "I'm sorry, I didn't catch that. Could you please say it again?",
+  "answer_ms": 2151
+ },
+ {
+  "volume": 0.3,
+  "question": 30,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.3,
+  "question": 33,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "A context manager in programming helps you properly manage resources, like opening and closing files automatically. It e",
+  "answer_ms": 2048
+ },
+ {
+  "volume": 0.3,
+  "question": 33,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.3,
+  "question": 38,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "A process is an independent program with its own memory space, while a thread is the smallest unit of execution within t",
+  "answer_ms": 2435
+ },
+ {
+  "volume": 0.3,
+  "question": 38,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.3,
+  "question": 44,
+  "second_try": true,
+  "verdict": "asked to repeat",
+  "said": "I'm sorry, I didn't catch that. Could you please say it again?",
+  "answer_ms": 2377
+ },
+ {
+  "volume": 0.3,
+  "question": 44,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.3,
+  "question": 46,
+  "second_try": true,
+  "verdict": "asked to repeat",
+  "said": "I am sorry, I did not catch that. Could you please say it again?",
+  "answer_ms": 2261
+ },
+ {
+  "volume": 0.3,
+  "question": 46,
+  "second_try": false,
+  "verdict": "silent",
+  "said": ""
+ },
+ {
+  "volume": 0.5,
+  "question": 28,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "Lists are mutable, meaning you can change their content, while tuples are immutable and cannot be modified after creatio",
+  "answer_ms": 515
+ },
+ {
+  "volume": 0.5,
+  "question": 28,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "The main difference is that lists are mutable, meaning you can change their contents, while tuples are immutable and can",
+  "answer_ms": 514
+ },
+ {
+  "volume": 0.5,
+  "question": 30,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "Async and await let your program handle tasks like fetching data in the background. This keeps your application responsi",
+  "answer_ms": 464
+ },
+ {
+  "volume": 0.5,
+  "question": 30,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "Async and await are features in programming that allow your code to perform long running tasks, like fetching data, in t",
+  "answer_ms": 320
+ },
+ {
+  "volume": 0.5,
+  "question": 33,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "A context manager in Python helps you manage resources efficiently, ensuring setup and cleanup actions are handled autom",
+  "answer_ms": 381
+ },
+ {
+  "volume": 0.5,
+  "question": 33,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "A context manager in Python helps you manage resources efficiently, like opening and closing files. It ensures cleanup h",
+  "answer_ms": 591
+ },
+ {
+  "volume": 0.5,
+  "question": 38,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "A process is an independent program with its own memory space, while a thread is the smallest unit of execution within t",
+  "answer_ms": 511
+ },
+ {
+  "volume": 0.5,
+  "question": 38,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "A process is an independent program with its own memory space, while a thread is a smaller unit of execution within that",
+  "answer_ms": 649
+ },
+ {
+  "volume": 0.5,
+  "question": 44,
+  "second_try": true,
+  "verdict": "answered",
+  "said": "A WebSocket is a technology that enables continuous, two way communication between a client and a server over a single, ",
+  "answer_ms": 533
+ },
+ {
+  "volume": 0.5,
+  "question": 44,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "A WebSocket is a protocol providing full duplex communication channels",
+  "answer_ms": 379
+ },
+ {
+  "volume": 0.5,
+  "question": 46,
+  "second_try": true,
+  "verdict": "asked to repeat",
+  "said": "I'm sorry, I didn't catch that. Could you please say it again?",
+  "answer_ms": 2136
+ },
+ {
+  "volume": 0.5,
+  "question": 46,
+  "second_try": false,
+  "verdict": "answered",
+  "said": "A flaky test is a test that produces different results, like passing or failing, even when the code hasn't changed. This",
+  "answer_ms": 340
+ }
+]
