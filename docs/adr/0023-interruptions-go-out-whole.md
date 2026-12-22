@@ -62,6 +62,8 @@ question was answered.
 | Nobody else talking | 4 of 10 | 9 of 9 |
 | People talking without a break, 12 dB quieter than the user | 2 of 10 | 10 of 10 |
 
+Out loud on the laptop's speakers, with nobody else talking: 7 of 7, against 4 of 25 before.
+
 The other runs with people 11-12 dB quieter, while this was being tuned, understood 31 of 34. From
 the user's last word to the new answer: p50 1.1-1.2 s.
 

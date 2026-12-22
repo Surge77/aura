@@ -1,0 +1,86 @@
+{
+  "model": "gemini-4-live",
+  "room": "real-speakers",
+  "people_db_below": null,
+  "interruptions": 7,
+  "skipped": 3,
+  "stopped": 7,
+  "understood": 7,
+  "to_answer_ms": {
+    "n": 7,
+    "p50": 1399.2,
+    "p95": 1598.0,
+    "min": 1159.9,
+    "max": 1598.0
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1161.0
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "skipped": "no answer to interrupt"
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "skipped": "no answer to interrupt"
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1400.9
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1179.3
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "skipped": "no answer to interrupt"
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1159.9
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1399.2
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1548.3
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1598.0
+    }
+  ]
+}

@@ -18,6 +18,16 @@ and as loud as the test questions, and the server transcribed one of them.
   canceller had not learned yet) and then went on. The rule that lets it through is ADR-0022's.
 - With people 6 dB quieter AURA hardly finishes an answer. Voice recognition is the way out.
 
+## Out loud (laptop speakers at 50%, synthetic voice)
+
+- **7 of 7 interruptions understood**, against 4 of 25 before. New answer 1.4 s (p50) after the last
+  word. AURA never stopped for anything else.
+- 3 of 10 opening questions got no transcript and no answer, so there was nothing to interrupt. They
+  were ordinary turns, not interruptions, and quiet ones (194-370 RMS at the microphone). Earlier
+  runs lost 13 and 15 of 60 the same way. The new prompt is not the cause: with old and new, equally
+  quiet questions were answered equally often (8, 3 and 0 of 8 at three levels). AURA says nothing
+  when this happens, which is worth fixing.
+
 ## Not verified
 
 - A full latency run with this code. Both were stopped after 21 questions because the machine ran out
