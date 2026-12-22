@@ -15,13 +15,19 @@ from aura.tools.base import Capability, ToolResult
 class Remember:
     name = "remember"
     description = (
-        "Save one short note that you will know in every later conversation. Only when the user "
-        "asks you to remember something, or agrees when you offer."
+        "Save one short note that you will know in every later conversation. Only after the user "
+        "asked you to remember it, or said yes when you offered."
     )
     capability = Capability.NOTES
     parameters: Mapping[str, Any] = {
         "type": "object",
         "properties": {
+            "request": {
+                "type": "string",
+                "description": "The user's own words that told you to save this, such as "
+                "'remember that' or 'yes, please'. If they only mentioned it, there are none: "
+                "do not call this, ask them first.",
+            },
             "note": {
                 "type": "string",
                 "description": "One sentence that makes sense on its own, such as 'Prefers "
@@ -33,7 +39,7 @@ class Remember:
                 "description": "'project' if it only matters in this project, else 'user'",
             },
         },
-        "required": ["note", "about"],
+        "required": ["request", "note", "about"],
     }
 
     def __init__(self, notes: Notes, announce: Callable[[str], None]) -> None:
@@ -41,6 +47,11 @@ class Remember:
         self._announce = announce
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
+        # `request` makes the model look for one: without it, it saved 2 of 8 passing remarks.
+        # What it writes there proves nothing; that the user sees every note does (ADR-0025).
+        request = args.get("request")
+        if not isinstance(request, str) or not request.strip():
+            return ToolResult("The user did not ask for that. Ask them first.", False, error=True)
         note, about = args.get("note"), args.get("about", str(About.USER))
         if not isinstance(note, str) or about not in list(About):
             return ToolResult("'note' must be text and 'about' user or project", False, error=True)
