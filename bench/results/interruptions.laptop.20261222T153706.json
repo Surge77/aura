@@ -1,0 +1,62 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": null,
+  "interruptions": 5,
+  "skipped": 0,
+  "stopped": 5,
+  "understood": 4,
+  "to_answer_ms": {
+    "n": 5,
+    "p50": 1299.3,
+    "p95": 1589.6,
+    "min": 1169.3,
+    "max": 1589.6
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1169.3,
+      "said": "or access shared data at the same time. This unpredictable timing can cause system errors or unexpected behavior because the final outcome depends on which process finishes first."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1589.6,
+      "said": "The global interpreter lock is a mechanism in CPython that prevents multiple native threads from executing Python bytecodes at once. This ensures thread safety but means that multi threaded programs can't fully utilize multi core processors."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1519.1,
+      "said": "You can use git bisect to step through commits and find exactly when the bug was introduced."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1299.3,
+      "said": "Data classes are best when you need to store state primarily, as they automatically generate standard methods like equality checks and string representations."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1198.6,
+      "said": "Echo cancellation is a technology that removes unwanted acoustic reflections from a signal to prevent callers from hearing their own voice echoed back."
+    }
+  ]
+}
