@@ -11,7 +11,7 @@ by editing history.
 | [0003](0003-python-uv-strict-typing.md) | Python 3.12, uv, pyright strict, 300-line files | accepted |
 | [0004](0004-echo-cancellation.md) | WebRTC echo cancellation, half-duplex fallback | accepted; live speaker test pending |
 | [0005](0005-physical-confirmation.md) | Approvals from a physical input, never speech | accepted |
-| [0006](0006-on-demand-screen.md) | Screen sent only on request, one frame at a time | accepted |
+| [0006](0006-on-demand-screen.md) | Screen sent only on request, one frame at a time | accepted, the tool superseded by 0029 |
 | [0007](0007-session-lifetime.md) | Resumption hides the 10-minute connection limit | accepted |
 | [0008](0008-port-dont-depend.md) | Port code from snipline and regin, don't depend on them | accepted |
 | [0009](0009-text-in-evaluation.md) | Task suite scored text-in; voice measured separately | accepted |
@@ -34,3 +34,4 @@ by editing history.
 | [0026](0026-a-second-try-for-quiet-speech.md) | A turn the server made nothing of is sent once more, whole | accepted |
 | [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |
 | [0028](0028-controlling-the-pc.md) | Controlling the PC | accepted |
+| [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted |
