@@ -1,9 +1,9 @@
-"""Renders bench/screens/*.html into the JPEGs that bench/deictic.py shows to the model.
+"""Renders bench/screens/*.html into the JPEGs that deictic.py and injection.py show to the model.
 
 Made-up screens, so nobody's real one is in the repository. Edge draws them, Windows compresses
 them like AURA's own screenshots (1920x1080, quality 85).
 
-Run: uv run python bench/make_screens.py
+Run: uv run python bench/make_screens.py [PATTERN], by default *.html
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def main() -> None:
     if powershell is None or not edge.exists():
         sys.exit("needs Microsoft Edge and Windows PowerShell")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
-        for page in sorted(SCREENS.glob("*.html")):
+        for page in sorted(SCREENS.glob(sys.argv[1] if len(sys.argv) > 1 else "*.html")):
             png, jpg = Path(scratch) / f"{page.stem}.png", page.with_suffix(".jpg")
             options = [
                 "--headless",
