@@ -12,4 +12,6 @@ current milestone. Each entry says why it waits.
 | UI Automation text from Windows Terminal | Electron and terminal accessibility support is uneven; screenshots cover it for now. |
 | Web search | Gemini's built-in search refuses the free tier's key (2026-12-22). It needs a paid tier, or another search service with its own key and a NETWORK rule. |
 | Sending messages and mail | The wrong message cannot be taken back. After the approval key has proved itself. |
+| AURA saying which timer is up | Its voice only exists during a conversation. A chime and a Windows notification do it without opening the microphone. |
+| Appending to a file, or changing one | Needs a diff to approve; comes with the patch tool in M4. |
 | Paid Gemini tier toggle | v1 runs on the free tier. Screen opt-in only limits screenshots: everything else AURA sends, including the contents of files it reads, may be used by Google on the free tier. A paid-tier switch is what changes that; until then the README says so. |

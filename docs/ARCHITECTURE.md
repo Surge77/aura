@@ -86,6 +86,7 @@ Every tool declares a capability class:
 | SCREEN | `look_at_screen` | allow only if the user armed it for this turn (look hotkey or HUD eye), else deny |
 | EXECUTE | run tests, `regin fix`, close an app | ask |
 | WRITE | apply a patch, create a file | ask |
+| CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
 | NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
 
@@ -130,9 +131,10 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/aura/
-  cli.py                the `aura` command: talk, notes, audit, devices, latency
+  cli.py                the `aura` command: talk, notes, projects, audit, devices, latency
   talk.py               builds the real thing: devices, hotkeys, session, Gemini
   console.py            what `aura talk` prints, requests for the key included
+  toolbox.py            all tools, and what they work on: project, notes, timers, PC
   conversation.py       what the talk key means; one queue for keys and frames
   config.py             settings (env + aura.toml), validated at startup
   prompt.py             the system instruction sent on every connection
@@ -170,8 +172,17 @@ src/aura/
     mcp.py              Traverse over MCP (M4)
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
+    apps.py             open_app (CONTROL) and close_app (EXECUTE)
+    pc.py               pc_status (READ) and sound (CONTROL)
+    timer.py            set_timer, cancel_timer (CONTROL)
+    project.py          switch_project (CONTROL)
+    create.py           create_file (WRITE)
   tokens.py             roughly how many tokens a text costs
   notes.py              what AURA remembers between runs, in a Markdown file the user can edit
+  pc.py                 the PC as the tools see it: a protocol, so tests use a stand-in
+  names.py              finds what was said out loud among written names
+  timers.py             timers that follow the clock
+  projects.py           the folders the user allows AURA to switch between
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
   confirm.py            the one open request and what a key press does to it
@@ -182,7 +193,8 @@ src/aura/
   trace.py              timing events as JSON lines, from wrappers around the seams
   latency.py            per-turn and barge-in spans, percentiles
   platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py,
-                        shell.py
+                        shell.py; windows_pc.py does pc.py with start_menu.py,
+                        top_windows.py, sound.py, power.py and alarm.py
   app/                  tray.py, hud.py (M5)
 ```
 

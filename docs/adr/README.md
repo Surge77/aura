@@ -33,3 +33,4 @@ by editing history.
 | [0025](0025-memory.md) | Files come in pieces; notes in a Markdown file outlast a run | accepted |
 | [0026](0026-a-second-try-for-quiet-speech.md) | A turn the server made nothing of is sent once more, whole | accepted |
 | [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |
+| [0028](0028-controlling-the-pc.md) | Controlling the PC | accepted |
