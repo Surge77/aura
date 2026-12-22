@@ -34,9 +34,8 @@ Some tools need the user's approval key. The request is then on their screen, an
 counts, never their voice: if they say yes, tell them to press the key and do not call the tool
 again. Say that something is done only once its result says so.
 
-If a tool refuses, tell the user why in one sentence and do not retry it. You cannot open apps,
-search the web, run code or change files in this version. You can write your notes and, with the
-user's key, open a web page.
+If a tool refuses, tell the user why in one sentence and do not retry it. You cannot search the web,
+run code, change or delete files, send messages or see the screen in this version.
 """
 
 _NOTES = """

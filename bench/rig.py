@@ -29,7 +29,7 @@ from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
-from aura.talk import read_only_tools
+from aura.toolbox import read_only_tools
 from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 from mouth import Mouth

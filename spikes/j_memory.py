@@ -29,7 +29,9 @@ from aura.policy import Policy
 from aura.session.events import LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
-from aura.talk import all_tools, instruction
+from aura.talk import instruction
+from aura.toolbox import read_only_tools
+from aura.tools.notes import Forget, Remember
 from aura.voice.base import ToolCall, Usage, VoiceEvent
 from aura.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
 
@@ -88,7 +90,9 @@ class Aura:
         self.notes = Notes(notes_file, project)
         self.heard = Heard()
         policy = Policy(project)
-        tools = all_tools(policy, self.notes, self.heard.on_notice)
+        tools = read_only_tools(policy)
+        tools.register(Remember(self.notes, self.heard.on_notice))
+        tools.register(Forget(self.notes, self.heard.on_notice))
         self.backend = Counting(
             tools.declarations(),
             LiveSettings(system_instruction=lambda: instruction(self.notes, print)),

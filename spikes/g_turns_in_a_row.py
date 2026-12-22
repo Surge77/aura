@@ -24,7 +24,7 @@ from common import RESULTS
 
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
-from aura.talk import read_only_tools
+from aura.toolbox import read_only_tools
 from aura.voice.base import AudioOut, HeardText, TurnComplete
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
