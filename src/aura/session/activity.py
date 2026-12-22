@@ -26,6 +26,7 @@ class TurnActivity:
         self._user_talking = False
         self._answer_due: float | None = None  # an answer is owed, until then at the latest
         self._called_tool = False  # this model turn asked for a tool: its answer comes later
+        self._asked_meanwhile = False  # it got something new to answer while it was speaking
 
     @property
     def owed(self) -> bool:
@@ -58,6 +59,7 @@ class TurnActivity:
         now = self._clock()
         self._answer_due = now + self._answer_wait_s
         self._prepares_until = now + self._prepare_wait_s
+        self._asked_meanwhile = self.generating
 
     def write_off(self) -> None:
         """Nobody is waiting for the answer any more."""
@@ -73,15 +75,17 @@ class TurnActivity:
         elif isinstance(event, TurnComplete):
             # Not after a tool call: the spoken answer follows the result, in a turn of its own.
             # Not after nothing: that closes an interrupted turn, and the answer is still owed.
-            if self.generating and not self._called_tool:
+            # Not if a result came while it was still saying "press the key": that is answered next,
+            # and a reconnect in between would lose it.
+            if self.generating and not self._called_tool and not self._asked_meanwhile:
                 self._answer_due = None
-            self.generating = self._called_tool = False
+            self.generating = self._called_tool = self._asked_meanwhile = False
             # The model answered, so the user's turn is over even if no end_turn was sent.
             self._user_talking = False
         elif isinstance(event, Interrupted):
-            self.generating = self._called_tool = False
+            self.generating = self._called_tool = self._asked_meanwhile = False
 
     def connection_lost(self) -> None:
         """The model's side is gone with the connection; the user may well still be talking."""
-        self.generating = self._called_tool = False
+        self.generating = self._called_tool = self._asked_meanwhile = False
         self._answer_due = self._prepares_until = None
