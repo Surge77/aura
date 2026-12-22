@@ -1,0 +1,111 @@
+"""A turn the server made nothing of gets a second try, as one whole turn (ADR-0026).
+
+Quiet speech streamed live is often dropped without a transcript or an answer, and AURA used to
+stay silent. The same recording sent as a complete turn is mostly understood, and when it is not,
+the model says so.
+
+People talking in the room look the same from here. So AURA says "I didn't catch that" at most
+twice in a row: a user would have come closer by then, a room would go on for ever.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from collections import deque
+from collections.abc import Callable
+
+from aura.session.events import LinkState
+from aura.session.link import Link
+from aura.voice.base import AudioOut, HeardText, SaidText, ToolCall
+
+MAX_APOLOGIES = 2
+_MAX_BYTES = 30 * 16_000 * 2  # half a minute: the latest is what counts
+_POLL_S = 0.02
+
+NOTE = (
+    "[This was too quiet to make out the first time. If you understand it now, answer it. If "
+    "somebody is speaking to you but you cannot make out what they want, say only that you did "
+    "not catch that and ask them to say it again. If it is just noise, or people talking to each "
+    "other, say nothing at all.]"
+)
+
+
+class SecondTry:
+    def __init__(
+        self, link: Link, allowed: Callable[[], bool], floor_taken: Callable[[], bool]
+    ) -> None:
+        self._link = link
+        self._allowed = allowed  # does the quota cover it?
+        self._floor_taken = floor_taken  # is somebody talking right now?
+        self._speech: deque[bytes] = deque()
+        self._size = 0
+        self._task: asyncio.Task[None] | None = None
+        self._heard = False  # a transcript came before the turn was over
+        self._trying = False  # what the model says now answers a second try
+        self._said = ""
+        self._apologies = 0  # in a row
+
+    def record(self, pcm: bytes) -> None:
+        """Part of the user's turn, as it is streamed."""
+        if not self._speech:
+            self._heard = False
+        self._speech.append(pcm)
+        self._size += len(pcm)
+        while self._size > _MAX_BYTES:
+            self._size -= len(self._speech.popleft())
+
+    def turn_ended(self) -> None:
+        """Call once the end is on its way: the wait counts from its delivery."""
+        pcm = b"".join(self._speech)
+        self.drop()
+        if pcm and not self._heard and self._apologies < MAX_APOLOGIES:
+            self._task = asyncio.create_task(self._watch(pcm), name="second-try")
+
+    def observe(self, event: object) -> None:
+        """Any sign of an answer: the server has understood the turn."""
+        if isinstance(event, HeardText):
+            self._heard, self._apologies = True, 0
+        elif isinstance(event, SaidText) and self._trying:
+            self._said += event.text
+        if isinstance(event, HeardText | AudioOut | ToolCall):
+            self._cancel()
+
+    def drop(self) -> None:
+        """A new turn, or nobody is waiting for this one."""
+        self._cancel()
+        if self._said:  # counted now: captions may come after the end of the answer
+            self._apologies = self._apologies + 1 if _apology(self._said) else 0
+        self._speech.clear()
+        self._size = 0
+        self._trying, self._said = False, ""
+
+    async def aclose(self) -> None:
+        task = self._task
+        self.drop()
+        if task is not None:
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+    def _cancel(self) -> None:
+        task, self._task = self._task, None
+        if task is not None:
+            task.cancel()
+
+    async def _watch(self, pcm: bytes) -> None:
+        # `preparing` lasts 1.5 s from when the turn was delivered. In 670 bench turns, 99% of
+        # those that were understood showed it within 0.5 s.
+        while (  # noqa: ASYNC110 - three things to wait for, none of them an event
+            self._link.state is not LinkState.READY
+            or self._link.activity.preparing
+            or self._floor_taken()
+        ):
+            await asyncio.sleep(_POLL_S)
+        self._task = None  # from here on an answer must not cut the sending short
+        if self._allowed():
+            self._trying = True
+            await self._link.send_turn(pcm, NOTE)
+
+
+def _apology(said: str) -> bool:
+    return "catch that" in said.lower()

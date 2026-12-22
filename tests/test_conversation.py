@@ -210,7 +210,7 @@ async def test_noise_that_is_never_answered_does_not_think_for_ever(rig: Rig) ->
     await rig.hear(QUIET, 0.5)
     assert rig.session.state is State.THINKING
 
-    await asyncio.sleep(0.06)  # answer_wait_s
+    await asyncio.sleep(0.1)  # answer_wait_s, and a few ticks of Windows' 16 ms clock
     await rig.hear(QUIET, 0.01)
     assert rig.session.state is State.IDLE
 
