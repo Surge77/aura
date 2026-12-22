@@ -1,0 +1,103 @@
+{
+  "code": "before ADR-0023: commit 3799b9b, run with this bench",
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": null,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 4,
+  "to_answer_ms": {
+    "n": 7,
+    "p50": 1039.4,
+    "p95": 1530.0,
+    "min": 869.8,
+    "max": 1530.0
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "the same data at the same time. This unpredictable timing can cause errors or unexpected behavior because the final outcome depends on which process finishes first."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1099.9,
+      "said": "Pardon? It sounds like you might have said something else, could you please repeat that?"
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1069.8,
+      "said": "You can use Git bisect to find the problematic commit. It works by repeatedly halving the commit history to test whether each point has the bug or not."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "configurations, or uncommitted local files."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 899.8,
+      "said": "It sounds like you might be asking about setting up or installing something, but context managers are actually built right into Python and don't require any extra installation."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1039.4,
+      "said": "Binary search has a logarithmic time complexity, commonly written as O of log N. This means the time it takes grows proportionally to the number of times the dataset can be divided in half."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 869.8,
+      "said": "That status means Too Many Requests, indicating the user has sent too many requests in a given timeframe and needs to slow down."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "mismatches even in unexecuted branches. Tests only check the specific scenarios you write, so they can easily miss edge cases or rare data types that a type system would flag immediately."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1530.0,
+      "said": "I cannot keep the changes because this directory is not a Git repository."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 899.8,
+      "said": "Latency is the delay between you speaking and the assistant responding, so lower latency ensures a much more natural, conversational experience."
+    }
+  ]
+}

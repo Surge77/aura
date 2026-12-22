@@ -1,0 +1,102 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": 12.0,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 10,
+  "to_answer_ms": {
+    "n": 10,
+    "p50": 1169.7,
+    "p95": 1349.4,
+    "min": 1079.7,
+    "max": 1349.4
+  },
+  "by_others": {
+    "stops": 1,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1179.7,
+      "said": "A flaky test is a test that sometimes passes and sometimes fails without any changes to the code, making it unreliable for catching real bugs."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1079.7,
+      "said": "The global interpreter lock, or GIL, is a mechanism in Python that prevents multiple native threads from executing Python bytecodes at once. This ensures thread safety but limits execution to a single processor core."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1219.4,
+      "said": "You can find the problematic commit by using Git bisect, which performs a binary search through your commit history to identify where the issue began."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1169.7,
+      "said": "Data classes are best when you primarily need to store state and hold data without much additional logic. They automatically generate methods like equality and string representation for you."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1249.2,
+      "said": "Echo cancellation is a technology that removes unwanted acoustic echoes from audio signals, ensuring clearer sound during calls or recordings."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1349.4,
+      "said": "Binary search has a logarithmic time complexity, meaning the search time grows proportionally to the logarithm of the number of elements."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1089.4,
+      "said": "A 429 status code means Too Many Requests, indicating that a user has sent too many requests in a given timeframe. It is essentially a server's way of throttling traffic to prevent overload."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1159.6,
+      "said": "To create a virtual environment with venv, just run python dash m venv followed by your preferred environment name in your terminal."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1169.5,
+      "said": "You can undo the commit with git reset soft HEAD~one, which keeps your changes staged and ready to be recommitted."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1330.2,
+      "said": "Latency is the short delay between your spoken command and the assistant's response, caused by processing time."
+    }
+  ]
+}

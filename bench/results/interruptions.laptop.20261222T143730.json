@@ -1,0 +1,99 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": null,
+  "interruptions": 9,
+  "skipped": 1,
+  "stopped": 9,
+  "understood": 9,
+  "to_answer_ms": {
+    "n": 9,
+    "p50": 1129.5,
+    "p95": 1229.8,
+    "min": 1019.8,
+    "max": 1229.8
+  },
+  "by_others": {
+    "stops": 2,
+    "spoke_again": 1
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "skipped": "the answer was over, or already interrupted"
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1209.8,
+      "said": "The Global Interpreter Lock, or GIL, is a mechanism in Python that prevents multiple native threads from executing Python bytecodes at once. This ensures thread safety by limiting execution to a single thread, though it can impact performance on multi-core processors."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1019.8,
+      "said": "You can use git bisect to find the problematic commit by repeatedly testing halves of your commit history."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1229.8,
+      "said": "Use data classes when your primary purpose is storing data. They automatically generate helpful methods like equals and string representations for cleaner, more concise code."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1139.4,
+      "said": "Echo cancellation is a technology that removes unwanted acoustic feedback from a communication channel, preventing an echo from returning to the speaker."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1089.7,
+      "said": "Binary search has a logarithmic time complexity, meaning the search time increases slowly as the dataset grows, since it halves the search area with each step."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1189.6,
+      "said": "An HTTP 429 status code means the user has sent too many requests in a given amount of time, indicating rate limiting by the server."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1109.4,
+      "said": "To create a virtual environment, run python dash m venv followed by your preferred environment name."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1129.5,
+      "said": "You can run git reset soft HEAD tilde one. This moves the branch pointer back but preserves your work in the staging area."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1059.4,
+      "said": "Latency in a voice assistant refers to the short delay between your spoken command and the system's response, caused by processing and network travel time."
+    }
+  ]
+}

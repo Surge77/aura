@@ -1,0 +1,103 @@
+{
+  "code": "before ADR-0023: commit 3799b9b, run with this bench",
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": 12.0,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 2,
+  "to_answer_ms": {
+    "n": 5,
+    "p50": 1119.8,
+    "p95": 6489.2,
+    "min": 889.5,
+    "max": 6489.2
+  },
+  "by_others": {
+    "stops": 7,
+    "spoke_again": 1
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "at the same time, but the outcome depends on the order they finish. This unpredictable timing can cause bugs, data corruption, or crashes because the operations interfere with each other."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "and cannot be altered after creation. This makes lists better for collections that change, while tuples are safer for fixed data."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "the rest of the interface. It allows code to pause execution while waiting for a response, then continues automatically once it's finished."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 929.4,
+      "said": "Use data classes when your primary purpose is storing data, as they automatically generate useful methods like readable string representations and equality checks."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1119.8,
+      "said": "Cancellation usually refers to stopping an ongoing operation or task before it finishes. This is common in asynchronous programming to halt processes that are no longer needed or have timed out."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 6489.2,
+      "said": "contains source code and benchmark directories but isn't currently tracking a git branch.By the way, my earlier inspection just finished, and the contents of the source directory confirm my initial finding."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 889.5,
+      "said": "That status code means \"Too Many Requests.\" It indicates that the user has sent too many requests in a given timeframe and has been rate limited by the server."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "Tests only verify the specific scenarios and inputs you explicitly write assertions for."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1389.5,
+      "said": "I cannot show the changes because this project is not a Git repository."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": null,
+      "said": "them internally, promoting looser coupling and easier testing."
+    }
+  ]
+}
