@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import ctypes
 import uuid
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from ctypes import wintypes
 
 from aura.pc import PcError, Screenshot
 from aura.platform import top_windows
+from aura.platform.front_watch import front_changes
 
 MAX_SIDE = 1920
 _QUALITY = 85
@@ -103,25 +104,32 @@ _seek = ctypes.WINFUNCTYPE(
 
 def screenshot() -> Screenshot:
     """The whole monitor that holds most of the window in front."""
-    front = top_windows.in_front()
-    if front is None:
-        raise PcError("No window is in front.")
+    with front_changes() as changes:
+        front = top_windows.in_front()
+        if front is None:
+            raise PcError("No window is in front.")
+        jpeg, size = _picture_around(front.handle)
+        return Screenshot(jpeg, *size, app=front.app, title=_title_during(front, changes))
+
+
+def _picture_around(window: int) -> tuple[bytes, tuple[int, int]]:
     with _real_pixels():
         monitor = _MonitorInfo(size=ctypes.sizeof(_MonitorInfo))
-        handle = _user32.MonitorFromWindow(front.handle, _NEAREST)
+        handle = _user32.MonitorFromWindow(window, _NEAREST)
         if not _user32.GetMonitorInfoW(handle, ctypes.byref(monitor)):
             raise PcError("Windows does not say where the screen is.")
         area = monitor.bounds
         size = fitted(area.right - area.left, area.bottom - area.top)
         with _copied(area, size) as bitmap:
-            jpeg = _as_jpeg(bitmap)
-    return Screenshot(jpeg, *size, app=front.app, title=_title_during(front))
+            return _as_jpeg(bitmap), size
 
 
-def _title_during(before: top_windows.Front) -> str:
+def _title_during(before: top_windows.Front, changes: Callable[[], list[int]]) -> str:
     """The title is checked for secret files, so it has to be that of the window in the picture."""
     after = top_windows.in_front()
-    if after is None or after.handle != before.handle:
+    # Also one that came and went: it may be in the picture.
+    others = {window for window in changes() if window != before.handle}
+    if after is None or after.handle != before.handle or others:
         raise PcError("Another window came to the front just then. Press the key again.")
     # It may have opened another file meanwhile: then both names count.
     return after.title if after.title == before.title else f"{before.title} - {after.title}"

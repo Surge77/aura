@@ -58,6 +58,8 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 - The key sends a picture even if the question turns out not to be about the screen.
 - The title check sees only the window in front. A secret in another visible window, or in a file
   with a harmless name, is in the picture.
+- If any other window comes to the front while the picture is taken, even for an instant, there is no
+  picture. AURA asks for another press.
 - If the connection is lost between the picture and the answer, the picture may be lost too. AURA
   then says that it cannot see the screen.
 

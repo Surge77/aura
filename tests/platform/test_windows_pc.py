@@ -9,8 +9,9 @@ import wave
 import pytest
 
 from aura.pc import Folder, PcError, Volume
-from aura.platform import top_windows
+from aura.platform import screen, top_windows
 from aura.platform.alarm import chime
+from aura.platform.front_watch import EVENT_SYSTEM_FOREGROUND, front_changes
 from aura.platform.windows_pc import WindowsPc
 
 
@@ -88,3 +89,35 @@ def test_a_title_is_read_whole_or_not_at_all(monkeypatch: pytest.MonkeyPatch) ->
     ):
         monkeypatch.setattr(top_windows, "_user32", _Titles(*titles))
         assert top_windows._whole_title(1) == expected  # pyright: ignore[reportPrivateUsage]
+
+
+def test_hears_of_a_window_that_only_flashed_to_the_front() -> None:
+    """Announced the way Windows does it, without really moving a window."""
+    user32 = ctypes.WinDLL("user32")
+    user32.GetDesktopWindow.restype = ctypes.c_void_p
+    window = user32.GetDesktopWindow()
+    with front_changes() as changes:
+        assert window not in changes()
+        user32.NotifyWinEvent(EVENT_SYSTEM_FOREGROUND, ctypes.c_void_p(window), 0, 0)
+        assert window in changes()
+
+
+def test_a_picture_belongs_to_the_window_in_front_all_the_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    title_during = screen._title_during  # pyright: ignore[reportPrivateUsage]
+    before = top_windows.Front(1, "Editor", "a.py")
+    for after, came_to_front, expected in (
+        (before, [], "a.py"),
+        (before, [1], "a.py"),
+        (top_windows.Front(1, "Editor", ".env"), [], "a.py - .env"),
+        (before, [2, 1], None),  # came and went during the copy
+        (top_windows.Front(2, "Notes", "b"), [], None),
+        (None, [], None),
+    ):
+        monkeypatch.setattr(top_windows, "in_front", lambda after=after: after)
+        if expected is None:
+            with pytest.raises(PcError, match="Another window"):
+                title_during(before, lambda seen=came_to_front: seen)
+        else:
+            assert title_during(before, lambda seen=came_to_front: seen) == expected
