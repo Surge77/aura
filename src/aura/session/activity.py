@@ -23,6 +23,7 @@ class TurnActivity:
         self._prepare_wait_s = prepare_wait_s
         self._prepares_until: float | None = None
         self.generating = False
+        self.awaited = False  # an answer that has not started yet, however long it takes
         self._user_talking = False
         self._answer_due: float | None = None  # an answer is owed, until then at the latest
         self._called_tool = False  # this model turn asked for a tool: its answer comes later
@@ -56,6 +57,7 @@ class TurnActivity:
 
     def expect_answer(self) -> None:
         """The server now has something to answer: a finished turn or a tool result."""
+        self.awaited = True
         now = self._clock()
         self._answer_due = now + self._answer_wait_s
         self._prepares_until = now + self._prepare_wait_s
@@ -69,6 +71,8 @@ class TurnActivity:
         # Not SaidText: captions are not ordered with the turn, and one arriving after
         # turn_complete would leave the connection looking busy for good.
         if isinstance(event, AudioOut | ToolCall):
+            if not self.generating:  # else it is the rest of an older one
+                self.awaited = False
             self.generating = True
             self._prepares_until = None
             self._called_tool = self._called_tool or isinstance(event, ToolCall)
@@ -88,4 +92,5 @@ class TurnActivity:
     def connection_lost(self) -> None:
         """The model's side is gone with the connection; the user may well still be talking."""
         self.generating = self._called_tool = self._asked_meanwhile = False
+        self.awaited = False
         self._answer_due = self._prepares_until = None

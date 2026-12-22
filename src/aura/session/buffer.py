@@ -81,8 +81,15 @@ class InputBuffer:
                 del self._items[i]
                 self._audio_bytes -= len(item.audio)
                 self.dropped_audio_bytes += len(item.audio)
+                self._drop_picture_without_words(i)
                 return True
         return False
+
+    def _drop_picture_without_words(self, i: int) -> None:
+        """A picture goes out only with what was said about it, which came right after it."""
+        words_left = i < len(self._items) and self._items[i].kind == "audio"
+        if not words_left and i > 0 and self._items[i - 1].kind == "picture":
+            del self._items[i - 1]
 
     def pop(self) -> Pending:
         item = self._items.popleft()
