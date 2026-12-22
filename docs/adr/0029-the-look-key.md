@@ -27,7 +27,8 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   shows the whole monitor of the window in front, at most 1920 pixels on its long side.
 - **It leaves the machine only when the user speaks.** Until then it is in memory. What counts is
   the microphone hearing speech, so now and then a cough or somebody else's voice sends it. If the
-  conversation closes first, or the talk key starts another turn, it is dropped. A newer picture
+  conversation closes first, or the talk key starts another turn, it is dropped, also
+  if it was already waiting for the connection. A newer picture
   replaces it.
 - **The model has no tool to look.** Nothing it reads can make it take a picture, and there is no
   refusal to explain. Asked about the screen without one, it asks for the key.
@@ -35,8 +36,11 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   open file, so the model can read that with its tools.
 - **The picture is thrown away at once if the title names a file AURA would refuse to read**, such as
   `.env` or `server.key`. It is never kept, sent or logged.
+- **The window has to be the same before and after the picture**, or there is none. If its title
+  changed in between, both are checked.
 - **After a picture AURA counts as having read untrusted data** until the user's next question:
-  opening an app needs the approval key, and notes cannot be changed.
+  opening an app needs the approval key, and notes cannot be changed. If the answer about the
+  picture has not started by then, that next question is restricted as well.
 - **Every picture that is kept is logged before it can be sent**, with its size, not its content or
   title. If the log cannot be written, the picture is thrown away.
 - **Windows itself makes the JPEG** (GDI and GDI+ through ctypes). Pillow would be the usual choice,

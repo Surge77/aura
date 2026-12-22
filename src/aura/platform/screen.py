@@ -115,7 +115,16 @@ def screenshot() -> Screenshot:
         size = fitted(area.right - area.left, area.bottom - area.top)
         with _copied(area, size) as bitmap:
             jpeg = _as_jpeg(bitmap)
-    return Screenshot(jpeg, *size, app=front.app, title=front.title)
+    return Screenshot(jpeg, *size, app=front.app, title=_title_during(front))
+
+
+def _title_during(before: top_windows.Front) -> str:
+    """The title is checked for secret files, so it has to be that of the window in the picture."""
+    after = top_windows.in_front()
+    if after is None or after.handle != before.handle:
+        raise PcError("Another window came to the front just then. Press the key again.")
+    # It may have opened another file meanwhile: then both names count.
+    return after.title if after.title == before.title else f"{before.title} - {after.title}"
 
 
 def fitted(width: int, height: int) -> tuple[int, int]:

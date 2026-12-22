@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from aura.session.buffer import InputBuffer, Pending
+from aura.session.events import LinkState
 from aura.session.ports import Onset
 from aura.tools.base import Capability
-from aura.voice.base import HeardText, Interrupted, Picture, ToolCall
+from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, ToolCall
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -88,3 +90,65 @@ async def test_a_picture_waits_for_the_connection(tmp_path: Path) -> None:
     await wait_until(lambda: "text" in rig.fake.sent_kinds())
     assert rig.fake.sent_kinds() == ["picture", "text"]
     await rig.session.close()
+
+
+async def test_the_key_withdraws_a_picture_that_waits_for_the_connection(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    session = rig.session
+    assert session.begin_turn()
+    session.sight.show(PICTURE)
+    session.link.state = LinkState.CONNECTING
+    await speak(rig)  # both wait now
+    assert len(session.link.buffer) == 2
+    session.hush()
+    assert session.link.buffer.pop().kind == "audio"
+    assert len(session.link.buffer) == 0
+    await session.close()
+
+
+def test_a_withdrawn_picture_does_not_come_back_when_sending_it_failed() -> None:
+    buffer = InputBuffer()
+    item = Pending("picture", picture=PICTURE, batch=buffer.batch)
+    buffer.add(item)
+    popped = buffer.pop()
+    buffer.push_back(popped)
+    assert len(buffer) == 1
+    popped = buffer.pop()
+    buffer.forget_pictures()
+    buffer.push_back(popped)
+    buffer.add(item)
+    assert len(buffer) == 0
+
+
+async def test_an_answer_still_to_come_keeps_the_restriction(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    rig.tool.capability, rig.tool.untrusted = Capability.CONTROL, False
+    session = rig.session
+    assert session.begin_turn()
+    session.sight.show(PICTURE)
+    await speak(rig)
+    await session.end_turn()
+    rig.fake.emit(HeardText("what is this?"))
+    await wait_until(lambda: session.understood == 1)
+
+    assert session.begin_turn()  # the key, before the answer has started: it cannot be muted
+    assert await refused(rig, "a")
+    await session.close()
+
+
+async def test_a_picture_stays_with_the_words_it_was_taken_for(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    session = rig.session
+    assert await session.ask("a question")  # until its answer starts, interruptions wait
+    session.confirm_barge_in()
+    session.finish_barge_in(b"\1\0" * 160)
+    session.confirm_barge_in()
+    session.sight.show(PICTURE)  # while the second one is spoken
+    rig.fake.emit(AudioOut(b"\1\0" * 160))
+    await wait_until(lambda: rig.fake.sent_kinds().count("turn") == 1)
+    assert "picture" not in rig.fake.sent_kinds()
+    session.finish_barge_in(b"\1\0" * 160)
+    rig.fake.emit(AudioOut(b"\1\0" * 160))
+    await wait_until(lambda: rig.fake.sent_kinds().count("turn") == 2)
+    assert rig.fake.sent_kinds() == ["text", "turn", "picture", "turn"]
+    await session.close()

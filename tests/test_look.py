@@ -7,6 +7,7 @@ import pytest
 from aura.audit import AuditLog, entries
 from aura.look import Eye, secret_file
 from aura.pc import PcError
+from aura.platform import screen, top_windows
 from aura.platform.screen import fitted
 from fake_pc import FakePc
 
@@ -71,3 +72,16 @@ def test_pictures_are_scaled_down_never_up() -> None:
     assert fitted(3840, 2160) == (1920, 1080)
     assert fitted(1440, 2560) == (1080, 1920)
     assert fitted(1366, 768) == (1366, 768)
+
+
+def test_the_title_is_that_of_the_window_in_the_picture(monkeypatch: pytest.MonkeyPatch) -> None:
+    before = top_windows.Front(1, "Code", "a.py - shop")
+    now = [before]
+    monkeypatch.setattr(top_windows, "in_front", lambda: now[0])
+    during = screen._title_during  # pyright: ignore[reportPrivateUsage]
+    assert during(before) == "a.py - shop"
+    now[0] = top_windows.Front(1, "Code", ".env - shop")
+    assert secret_file(during(before)) == ".env"
+    now[0] = top_windows.Front(2, "Notepad", "b.txt")
+    with pytest.raises(PcError, match="Another window"):
+        during(before)

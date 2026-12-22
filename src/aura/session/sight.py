@@ -27,22 +27,34 @@ class Sight:
     def show(self, picture: Picture) -> None:
         self._waiting = picture  # a newer one replaces it
 
+    def take(self) -> Picture | None:
+        """The picture that belongs to what the user is saying now."""
+        picture, self._waiting = self._waiting, None
+        return picture
+
     def drop(self) -> None:
-        """The key: whatever was waiting belongs to a question that never came."""
+        """The key: whatever was waiting, here or for a connection, belongs to the past."""
         self._waiting = None
+        self._link.buffer.forget_pictures()
         self.next_turn()
 
     def next_turn(self) -> None:
         """The user starts to speak. If nothing was made out since the picture (a cough took it
         along), the question it belongs to is only coming now."""
         if self._sent_at is not None and self._understood() > self._sent_at:
+            self._forget()
+
+    def _forget(self) -> None:
+        """Not while the answer about the picture has yet to start: it cannot be muted, and would
+        act with the freedom of the next question. That one then stays restricted as well."""
+        activity = self._link.activity
+        if activity.generating or not activity.owed:
             self._sent_at = None
 
-    async def send(self, picture: Picture | None = None, *, typed: bool = False) -> None:
+    async def send(self, picture: Picture | None, *, typed: bool = False) -> None:
         """Call right before the user's words go out."""
         if typed:  # nothing to make out: it is a new question
-            self._sent_at = None
-        picture, self._waiting = picture or self._waiting, None
+            self._forget()
         if picture is not None:
             self._sent_at = self._understood()
             await self._link.send_picture(picture)

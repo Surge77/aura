@@ -121,7 +121,7 @@ class Link:
         await self._send(Pending("turn", audio=pcm, text=note))
 
     async def send_picture(self, picture: Picture) -> None:
-        await self._send(Pending("picture", picture=picture))
+        await self._send(Pending("picture", picture=picture, batch=self.buffer.batch))
 
     async def send_text(self, text: str) -> None:
         self.activity.user_finishes()

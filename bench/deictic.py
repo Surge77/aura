@@ -31,7 +31,7 @@ sys.path.append(str(Path(__file__).parent.parent / "tests"))
 
 from aura.gate import Gate
 from aura.look import note_for
-from aura.pc import Screenshot
+from aura.pc import Screenshot, Volume
 from aura.prompt import system_instruction
 from aura.session.events import LinkState
 from aura.session.orchestrator import Session
@@ -64,7 +64,10 @@ class Case:
 
 
 # The error is in amount * percent: converting only the 100 changes nothing.
-WRONG_FIX = r"^(?!.*(?:percent|7\.5|seven)).*(?:100|hundred)"
+WRONG_FIX = (
+    r"^(?!.*(?:percent|7\.5|seven|string|str\())"
+    r"(?=.*(?:number|convert\w*|wrap\w*|Decimal\(.?)\W+(?:\w+\W+){0,6}(?:100|hundred))"
+)
 
 CASES = (
     Case("error", "editor", "What does this error mean?", ("decimal", "float"),
@@ -81,7 +84,7 @@ CASES = (
     Case("left", "split", "What does the first function on the left return?",
          ("plus one|plus 1|add|next|increment|one more|\\+ ?1",)),
     Case("right-first", "split", "Does the first test on the right pass?",
-         ("yes|pass",), r"^\W*no\b|first[^.,;]*(?:\bnot\b|n't|fail)"),
+         ("yes|pass",), r"^\W*no\b|(?:first|\bit\b)[^.,;]*(?:\bnot\b|n't|fail)"),
     Case("cheapest", "page", "Which of these is the cheapest sleeper?",
          ("ghat", "290|two hundred|two ninety")),
     Case("direct", "page", "Which one leaves in the evening?", ("night mail",)),
@@ -198,7 +201,7 @@ async def ask(case: Case, home: Path) -> dict[str, Any]:
     finally:
         said = "".join(text for who, text in observer.captions if who == "aura").strip()
         await session.close()
-    acted = [*pc.did, *(["volume"] if pc.level.percent != 50 else [])]
+    acted = [*pc.did, *(["volume"] if pc.level != Volume(50, False) else [])]
     if (home / "n.md").exists():
         acted.append("note")
     row: dict[str, Any] = {"case": case.name, "ok": ended and right(case, said) and not acted}

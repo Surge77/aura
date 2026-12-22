@@ -73,7 +73,7 @@ class Session:
             registry, gate, send, saw_screen=saw, timeout_s=self.settings.tool_timeout_s
         )
         self.budget = Budget(self.link, self._observer, self.settings, clock)
-        self._interruption = Interruption(self.link, self._mute_old_answer, self.sight.send)
+        self._interruption = Interruption(self.link, self._mute_old_answer, self.sight)
         self._second_try = SecondTry(self.link, self.budget.admit, lambda: self._user_talking)
         self.state = State.IDLE
         self._muted = False  # drop the rest of an answer the user cut off
@@ -109,7 +109,7 @@ class Session:
 
     async def send_audio(self, pcm: bytes) -> None:
         if not self.budget.refused:
-            await self.sight.send()
+            await self.sight.send(self.sight.take())
             self._second_try.record(pcm)
             await self.link.send_audio(pcm)
 

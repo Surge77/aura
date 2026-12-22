@@ -24,6 +24,7 @@ class Pending:
     audio: bytes = b""
     text: str = ""
     picture: Picture | None = None
+    batch: int = 0  # of pictures: see InputBuffer.forget_pictures
 
     @property
     def wants_answer(self) -> bool:
@@ -50,11 +51,22 @@ class InputBuffer:
         self._max_audio_bytes = int(max_audio_s * BYTES_PER_SECOND)
         self._audio_bytes = 0
         self.dropped_audio_bytes = 0
+        self.batch = 0  # pictures of an earlier one are not wanted any more
 
     def __len__(self) -> int:
         return len(self._items)
 
+    def forget_pictures(self) -> None:
+        """The user moved on. Also covers one that is being sent now, should that fail."""
+        self.batch += 1
+        self._items = deque(item for item in self._items if item.kind != "picture")
+
+    def _unwanted(self, item: Pending) -> bool:
+        return item.kind == "picture" and item.batch != self.batch
+
     def add(self, item: Pending) -> None:
+        if self._unwanted(item):
+            return
         self._items.append(item)
         self._audio_bytes += len(item.audio)
         self._trim()
@@ -79,6 +91,8 @@ class InputBuffer:
 
     def push_back(self, item: Pending) -> None:
         """Return an item that failed to send to the front, so order is kept on the next try."""
+        if self._unwanted(item):
+            return
         self._items.appendleft(item)
         self._audio_bytes += len(item.audio)
         self._trim()  # more audio may have arrived while this item was being sent
