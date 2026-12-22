@@ -14,7 +14,7 @@ from aura.audit import AuditLog, entries, verify
 from aura.confirm import Confirmer, Verdict
 from aura.gate import Gate
 from aura.policy import Policy
-from aura.session.dispatch import CANCELLED, WAITING, ToolDispatcher
+from aura.session.dispatch import CANCELLED, RUNNING, WAITING, ToolDispatcher
 from aura.tools.base import Capability, ToolError, ToolRegistry
 from aura.voice.base import Reply, ToolCall
 from helpers import RecordingCard, ScriptedTool, wait_until
@@ -145,6 +145,25 @@ async def test_speech_neither_approves_nor_withdraws(desk: Desk) -> None:
 
     desk.gate.press(approve=True, at=LATER)
     assert (await desk.result("c1"))[0] == {"output": "ok"}
+
+
+async def test_what_is_running_already_is_not_asked_for_twice(desk: Desk) -> None:
+    done, real = asyncio.Event(), desk.act.run
+
+    async def run(args: Mapping[str, Any]) -> Any:
+        await done.wait()
+        return await real(args)
+
+    desk.act.run = run  # type: ignore[method-assign]
+    desk.call("c1")
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: desk.events() == ["approved"])
+    desk.call("c2")
+    assert await desk.result("c2") == (RUNNING, False)
+    done.set()
+    assert (await desk.result("c1"))[0] == {"output": "ok"}
+    assert len(desk.card.requests) == 1
 
 
 async def test_what_the_user_asks_for_next_replaces_it(desk: Desk) -> None:

@@ -24,7 +24,7 @@ from aura.gate import Gate
 from aura.policy import Decision
 from aura.redact import redact
 from aura.session.untrusted import label
-from aura.tools.base import Capability, Tool, ToolError, ToolRegistry
+from aura.tools.base import Capability, Slow, Tool, ToolError, ToolRegistry
 from aura.voice.base import Reply, ToolCall
 
 log = logging.getLogger(__name__)
@@ -43,6 +43,7 @@ WAITING = {
     "error": "This is already on the user's screen, waiting for their approval key. Speech does "
     "not approve it: tell them to press the key."
 }
+RUNNING = {"error": "The user has allowed this already and it is running. Wait for its result."}
 
 
 @dataclass
@@ -182,9 +183,10 @@ class ToolDispatcher:
         except ToolError as exc:
             return {"error": str(exc)}
         if decision is Decision.ASK:
-            others = [r for r in self._runs.values() if r.waiting and not r.abandoned]
-            if any(r.call.name == call.name and r.call.args == call.args for r in others):
-                return WAITING
+            asked = [r for r in self._runs.values() if r.asked and not r.abandoned]
+            for same in (r for r in asked if (r.call.name, r.call.args) == (call.name, call.args)):
+                return WAITING if same.waiting else RUNNING
+            others = [r for r in asked if r.waiting]
             run.asked = run.waiting = True
             for other in others:
                 if other.turn < run.turn:  # what they said since replaces it
@@ -214,18 +216,19 @@ class ToolDispatcher:
 
     async def _run(self, call: ToolCall, tool: Tool) -> Mapping[str, Any]:
         outcome = "stopped"
+        timeout_s = tool.timeout_s if isinstance(tool, Slow) else self._timeout_s
         try:
-            async with asyncio.timeout(self._timeout_s):
+            async with asyncio.timeout(timeout_s):
                 result = await tool.run(call.args)
             outcome = "failed" if result.error else "done"
         except TimeoutError:
             if tool.capability is Capability.CONTROL:  # Windows may still be at it
                 outcome = "unknown"
                 return {
-                    "error": f"{call.name} has not finished after {self._timeout_s:g} s. It may "
+                    "error": f"{call.name} has not finished after {timeout_s:g} s. It may "
                     "still happen: tell the user, and do not repeat it."
                 }
-            return {"error": f"{call.name} took longer than {self._timeout_s:g} s and was stopped."}
+            return {"error": f"{call.name} took longer than {timeout_s:g} s and was stopped."}
         except ToolError as exc:
             outcome = "failed"
             return {"error": str(exc)}

@@ -37,12 +37,16 @@ you cannot see the screen. If they then ask about their screen, or about "this" 
 you do not know which, always answer: "I can't see your screen. Press the look key and ask me
 again."
 
+When a test fails, run it and read the code it is about before you explain. Say what is wrong in
+plain words, then offer to fix it. Change a file only when the user wants it changed, as little as
+needed, and run the test again afterwards if they want to know whether it helped.
+
 Some tools need the user's approval key. The request is then on their screen, and only the key
 counts, never their voice: if they say yes, tell them to press the key and do not call the tool
 again. Say that something is done only once its result says so.
 
 If a tool refuses, tell the user why in one sentence and do not retry it. You cannot search the web,
-run code, change or delete files, or send messages in this version.
+run code other than the project's tests, delete files or send messages in this version.
 """
 
 _NOTES = """

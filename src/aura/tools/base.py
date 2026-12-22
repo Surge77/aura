@@ -71,6 +71,14 @@ class Graded(Protocol):
     def needs_key(self, args: Mapping[str, Any]) -> bool: ...
 
 
+@runtime_checkable
+class Slow(Protocol):
+    """A tool that may take longer than others."""
+
+    @property
+    def timeout_s(self) -> float: ...
+
+
 class ToolRegistry:
     def __init__(self) -> None:
         self._tools: dict[str, Tool] = {}

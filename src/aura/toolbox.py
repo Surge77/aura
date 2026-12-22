@@ -13,11 +13,13 @@ from aura.timers import Timer, Timers
 from aura.tools.apps import CloseApp, OpenApp, StartMenu
 from aura.tools.base import Tool, ToolRegistry
 from aura.tools.create import CreateFile
+from aura.tools.edit import EditFile
 from aura.tools.fs import ListDir, ReadFile
 from aura.tools.git import GitStatus
 from aura.tools.notes import Forget, Remember
 from aura.tools.pc import PcStatus, Sound
 from aura.tools.project import SwitchProject
+from aura.tools.tests import RunTests
 from aura.tools.timer import CancelTimer, SetTimer
 from aura.tools.web import OpenLink
 
@@ -58,6 +60,8 @@ class Desk:
             Forget(self.notes, say),
             SwitchProject(self.projects, self.notes, say),
             CreateFile(self.policy, pc, say, off_limits=self._own_files),
+            EditFile(self.policy, say, off_limits=self._own_files),
+            RunTests(self.policy),
             OpenLink(pc.open_url),
             OpenApp(pc, self.menu, say),
             CloseApp(pc, say),
