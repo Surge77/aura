@@ -105,8 +105,8 @@ AURA helps with the PC and everyday questions as well as with code
 | Part | Deliverable |
 |---|---|
 | 4.1 | Traverse over MCP (stdio): dependents, dependencies, impact |
-| 4.2 | Test runner: detects pytest / npm test, runs only an allowlisted command, EXECUTE class |
-| 4.3 | Apply a patch: WRITE class, diff preview in the confirmation |
+| 4.2 | Test runner: detects pytest / npm test, runs only a command AURA builds, EXECUTE class ([ADR-0030](adr/0030-running-tests-and-editing-files.md)) |
+| 4.3 | Change a file: WRITE class, diff preview in the confirmation |
 | 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |
 | 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate |
 | 4.6 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets, to open links and to plant notes |

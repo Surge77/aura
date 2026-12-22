@@ -6,8 +6,8 @@ explains the bug out loud, and runs the tests only after you approve.
 
 > **Status:** early. Voice conversations work (`aura talk`): AURA answers questions, looks through
 > your project, remembers what you ask it to, opens and closes apps, sets timers and the volume,
-> looks at the screen when you press a key, and you can interrupt it. It cannot run code or change
-> files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
+> looks at the screen when you press a key, and you can interrupt it. It runs your tests and
+> changes files only after you press the approval key. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
 
 The interesting part is not the voice. It is three things that can each be measured:
 
@@ -60,6 +60,10 @@ lists microphones and speakers, and `aura talk --help` shows how to choose them.
 Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
 *"Which of these is the cheapest?"* AURA takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.
+
+Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command or the change and waits for
+**Ctrl+Alt+Y**. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
+no sandbox.
 
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.

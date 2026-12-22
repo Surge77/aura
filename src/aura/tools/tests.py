@@ -21,6 +21,7 @@ from aura.platform import processes
 from aura.policy import PathDeniedError, Policy
 from aura.redact import redact
 from aura.tools.base import Capability, ToolError, ToolResult
+from aura.tools.find_tests import may_exist
 
 TIMEOUT_S = 100.0  # the voice service hangs up on a conversation silent for 120 s
 MAX_CHARS = 6_000  # about 2,000 tokens
@@ -30,6 +31,7 @@ _NAME = re.compile(r"\w[\w ]{0,99}")  # part of a test's name, or several with "
 _PRIVATE = re.compile(r"key|token|secret|password|credential", re.IGNORECASE)
 _NOT_PASSED_ON = {"VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH"}  # AURA's, not the project's
 _NONE_FOUND = 5  # pytest's exit code
+_NO_MATCH = "No test has that in its name. Look in the test files for the right one."
 _NO_TESTS = "no test specified"  # what `npm init` writes
 
 
@@ -82,7 +84,7 @@ class RunTests:
         except OSError as exc:
             raise ToolError(f"The tests could not be started: {exc.strerror}.") from exc
         if done.code == _NONE_FOUND and "pytest" in plan.command:
-            raise ToolError("No test matches that. Look up the file and the name of the test.")
+            raise ToolError(_NO_MATCH)
         verdict = "The tests passed" if done.code == 0 else "The tests did not pass"
         return ToolResult(f"{verdict} (exit code {done.code}).\n{_shortened(done.output)}")
 
@@ -101,24 +103,27 @@ class RunTests:
         if not path and not _uses_pytest(root):
             raise ToolError("No pytest or npm tests were found in this project.")
         command = [*_python(root), "-m", "pytest", *_OPTIONS]
+        target = self._target(path) if path else None
         if name:
             if not _NAME.fullmatch(name):
                 raise ToolError("'name' must be words from the test's name")
             words = name.split()
             plain = not {"and", "or", "not"} & set(words)
+            if plain and not may_exist(words, root, target):
+                raise ToolError(_NO_MATCH)
             command += ["-k", (" and " if plain else " ").join(words)]
-        if path:
-            command.append(self._test_path(path, root))
+        if target:  # with .\, so that it is never mistaken for an option
+            command.append(f".{os.sep}{target.relative_to(root)}")
         return _Plan(tuple(command), root)
 
-    def _test_path(self, path: str, root: Path) -> str:
+    def _target(self, path: str) -> Path:
         try:
             target = self._policy.resolve(path)
         except PathDeniedError as exc:
             raise ToolError(str(exc)) from exc
         if not (target.is_dir() or (target.is_file() and target.suffix == ".py")):
             raise ToolError(f"{path!r} is not a Python test file or a folder")
-        return f".{os.sep}{target.relative_to(root)}"  # never mistaken for an option
+        return target
 
 
 def _text(args: Mapping[str, Any], key: str) -> str:

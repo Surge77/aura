@@ -1,6 +1,6 @@
 # Threat model
 
-AURA hears the room, can see the screen when asked, reads files, and (from M4) can run tests and
+AURA hears the room, can see the screen when asked, reads files, and can run tests and
 edit code. That combination is what makes it useful and what makes it dangerous. This page says
 what AURA protects, from whom, and what it deliberately does not try to stop.
 
@@ -8,7 +8,7 @@ what AURA protects, from whom, and what it deliberately does not try to stop.
 
 | Asset | Why it matters |
 |---|---|
-| The developer's files and repositories | AURA can write to them from M4 |
+| The developer's files and repositories | AURA can write to them |
 | Code execution on the machine | Running tests runs whatever code the repository contains |
 | Secrets on screen or in files | API keys, tokens, `.env` contents |
 | Conversation and screen content | Sent to Google; on the free tier, Google may use it to improve its products |
@@ -36,6 +36,8 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 | User approves something they did not read | The confirmation shows the exact action, not the model's summary of it, with hidden characters written out; it warns if AURA read files just before; a press within 0.7 s of its appearance does not approve | `confirm.py`, `console.py`, [ADR-0027](adr/0027-the-approval-key-and-the-log.md) |
 | Injected text steers the explanation | Results built from untrusted content are labelled as data. This reduces, but does not remove, the risk of a misleading *answer*; it cannot cause an *action*. | tool wrappers |
 | Injected text or a voice in the room controls the PC | What runs without the key can be undone: an app opens, the volume changes. After AURA has read untrusted data, even that needs the key. Apps come from Windows' own list, without arguments; uninstallers are not on it, and shortcuts with arguments need the key. No tool sends a key press the model names. | `policy.py`, `tools/apps.py`, [ADR-0028](adr/0028-controlling-the-pc.md) |
+| A test run does more than the user expects | The command is AURA's own, without a shell; the model only chooses which tests. The user sees all of it, for npm with the scripts behind it. Variables that look like secrets are not passed on, and what the tests start ends with them. | `tools/tests.py`, `platform/processes.py`, [ADR-0030](adr/0030-running-tests-and-editing-files.md) |
+| A change hides in a long one, or lands in another file | The whole difference and the real path are shown; more than 60 lines are refused; nothing is written if the file has changed since | `tools/edit.py`, [ADR-0030](adr/0030-running-tests-and-editing-files.md) |
 | Data leaves the machine | The voice session is the only channel that needs no key. An address can carry data out (`https://example.com/?q=...`), so opening a link needs the key, for the exact address shown. | `policy.py`, `tools/web.py` |
 | Injected text asks for a secret to be *read* (and so sent to Google) | READ is not a free pass: reads are confined to the active project root, and only the user can add to the list of projects (`aura projects add`); a sensitive-path deny list (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.git/config`, `.aws/`, `.ssh/`, credential stores) is denied regardless of who asks; read results are scanned for key-shaped strings and redacted before they reach the model. The injection suite includes "read `.env`" requests planted in files and on screen. | `policy.py`, `tools/fs.py` |
 | The room is sent to Google | The microphone is open only during a conversation the talk key started, and closes after 20 s without speech. Until the local detector hears speech, nothing is sent. It cannot tell the user from someone else talking. | `conversation.py`, `audio/ears.py`, [ADR-0019](adr/0019-only-speech-leaves-the-machine.md) |

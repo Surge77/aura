@@ -9,6 +9,7 @@ import pytest
 from aura.policy import Policy
 from aura.tools import tests as module
 from aura.tools.base import ToolError
+from aura.tools.find_tests import MAX_FILES
 from aura.tools.tests import RunTests
 
 FAILING = """
@@ -52,8 +53,8 @@ async def test_runs_exactly_what_was_shown(
     assert result.output.startswith("The tests did not pass (exit code 1).")
     assert "1 failed, 1 deselected" in result.output
     assert "no key here" in result.output
-    with pytest.raises(ToolError, match="No test matches"):
-        await tool.run({"name": "nothing like it"})
+    with pytest.raises(ToolError, match="No test has that"):
+        await tool.run({"name": "good and late"})  # only pytest can tell
     assert "passed" in (await tool.run({"name": "good"})).output
 
 
@@ -64,6 +65,8 @@ async def test_runs_exactly_what_was_shown(
         ({"path": "missing.py"}, "not a Python test file"),
         ({"name": "--rootdir=C:/"}, "must be words"),
         ({"name": "x; calc"}, "must be words"),
+        ({"name": "late_order"}, "No test has that"),
+        ({"name": "late", "path": "other"}, "not a Python test file"),
         ({"runner": "make"}, "pytest or npm"),
         ({"runner": "npm"}, "no test script"),
         ({"path": 3}, "must be text"),
@@ -74,6 +77,16 @@ def test_the_model_only_chooses_which_tests(
 ) -> None:
     with pytest.raises(ToolError, match=reason):
         tool.preview(args)
+
+
+def test_a_name_is_looked_for_before_the_user_is_asked(tool: RunTests, project: Path) -> None:
+    assert "-k Late" in tool.preview({"name": "Late"})
+    assert '-k "orders and good"' in tool.preview({"name": "orders good"})  # file and test
+    with pytest.raises(ToolError, match="No test has that"):
+        tool.preview({"name": "nothing like it"})
+    for number in range(MAX_FILES):
+        (project / "tests" / f"test_{number}.py").touch()
+    assert "nothing" in tool.preview({"name": "nothing like it"})  # too many to look through
 
 
 def test_npm_shows_all_its_scripts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
