@@ -1,0 +1,23 @@
+{
+  "model": "gemini-4-live",
+  "runs": [
+    {
+      "questions_right": 3,
+      "recalled": true,
+      "largest_prompt": 10361,
+      "tokens_billed_as_prompt": 61917
+    },
+    {
+      "questions_right": 3,
+      "recalled": true,
+      "largest_prompt": 10537,
+      "tokens_billed_as_prompt": 67312
+    },
+    {
+      "questions_right": 3,
+      "recalled": true,
+      "largest_prompt": 10389,
+      "tokens_billed_as_prompt": 62099
+    }
+  ]
+}
