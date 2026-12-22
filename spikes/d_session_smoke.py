@@ -166,7 +166,8 @@ async def run(result: dict[str, Any]) -> None:
     for tool in (ListDir(policy), ReadFile(policy), GitStatus(policy)):
         registry.register(tool)
     backend = Recording(
-        registry.declarations(), LiveSettings(model=MODEL, system_instruction=SYSTEM_INSTRUCTION)
+        registry.declarations(),
+        LiveSettings(model=MODEL, system_instruction=lambda: SYSTEM_INSTRUCTION),
     )
     speaker, observer = Speaker(), Observer()
     session = Session(backend, registry, policy, speaker, observer=observer)

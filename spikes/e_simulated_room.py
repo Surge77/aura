@@ -184,7 +184,8 @@ async def run(mode: EchoMode, result: dict[str, Any]) -> None:
     loop = asyncio.get_running_loop()
     registry = read_only_tools(policy := Policy(ROOT))
     backend = Recording(
-        registry.declarations(), LiveSettings(model=MODEL, system_instruction=SYSTEM_INSTRUCTION)
+        registry.declarations(),
+        LiveSettings(model=MODEL, system_instruction=lambda: SYSTEM_INSTRUCTION),
     )
 
     def drained() -> None:

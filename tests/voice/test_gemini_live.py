@@ -36,7 +36,10 @@ def test_config_declares_non_blocking_tools_with_json_schema() -> None:
 
 def test_config_always_enables_resumption_compression_and_transcripts() -> None:
     config = build_config(
-        LiveSettings(system_instruction="Be brief."), [], resume_handle="h1", trigger_tokens=24_000
+        LiveSettings(system_instruction=lambda: "Be brief."),
+        [],
+        resume_handle="h1",
+        trigger_tokens=24_000,
     )
 
     dumped = config.model_dump(exclude_none=True, mode="json")

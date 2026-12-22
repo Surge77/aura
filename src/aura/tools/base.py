@@ -17,6 +17,7 @@ class Capability(StrEnum):
     SCREEN = "screen"  # one screenshot: only when the user armed it this turn (ADR-0006)
     EXECUTE = "execute"  # runs code: always needs a physical confirmation
     WRITE = "write"  # changes files: always needs a physical confirmation
+    NOTES = "notes"  # changes AURA's own notes: not in a turn that read untrusted data (ADR-0025)
     NETWORK = "network"  # sends data anywhere but the voice session: denied
 
 

@@ -45,7 +45,7 @@ _DURATION = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")  # protobuf Duration JSON, e
 @dataclass(frozen=True)
 class LiveSettings:
     model: str = MODEL
-    system_instruction: str = ""
+    system_instruction: Callable[[], str] = str  # asked at every connect: the notes change
     # ADR-0017: compress early, so one turn's prompt stays far below the free tier's 65k/min.
     compression_trigger_tokens: int = 24_000
     compression_target_tokens: int = 12_000
@@ -107,7 +107,7 @@ def build_config(
         response_modalities=[types.Modality.AUDIO],
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
-        system_instruction=settings.system_instruction or None,
+        system_instruction=settings.system_instruction() or None,
         tools=[types.Tool(function_declarations=functions)] if functions else None,
         # AURA's voice detector marks the user's turns, and its start cuts the model off: the
         # server's own detection missed 7 of 10 spoken interruptions out loud (ADR-0022).

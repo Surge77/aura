@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,15 +14,17 @@ from aura.audio.echo import EchoMode, make_cleaner
 from aura.audio.playback import Playback
 from aura.audio.vad import Silero
 from aura.conversation import Conversation
+from aura.notes import Notes, NotesError, default_path
 from aura.platform.hotkey import Hotkey, HotkeyError
 from aura.platform.keys import HotkeySpec
 from aura.policy import Policy
-from aura.prompt import SYSTEM_INSTRUCTION
+from aura.prompt import system_instruction
 from aura.session.orchestrator import Session
 from aura.session.ports import Observer, State
 from aura.tools.base import ToolRegistry
 from aura.tools.fs import ListDir, ReadFile
 from aura.tools.git import GitStatus
+from aura.tools.notes import Forget, Remember
 from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from aura.voice.base import VoiceBackend
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
@@ -73,6 +76,25 @@ def read_only_tools(policy: Policy) -> ToolRegistry:
     return registry
 
 
+def all_tools(policy: Policy, notes: Notes, announce: Callable[[str], None]) -> ToolRegistry:
+    registry = read_only_tools(policy)
+    registry.register(Remember(notes, announce))
+    registry.register(Forget(notes, announce))
+    return registry
+
+
+def instruction(notes: Notes, announce: Callable[[str], None]) -> str:
+    """Unreadable notes are no reason not to talk, but the user should know."""
+    try:
+        told = notes.told()
+    except NotesError as exc:
+        announce(f"{exc} Going on without notes.")
+        return system_instruction({})
+    if notes.left_out:
+        announce(f"Your notes are too long: the oldest {notes.left_out} are left out.")
+    return system_instruction(told)
+
+
 async def talk(options: TalkOptions) -> None:
     """Run until cancelled. Raises SetupError if it cannot start."""
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
@@ -89,9 +111,12 @@ async def talk(options: TalkOptions) -> None:
     trace = Trace(options.trace) if options.trace else None
     console: Observer = Console()
     policy = Policy(options.root)
-    registry = read_only_tools(policy)
+    notes = Notes(default_path(), options.root)
+    announce = console.on_notice  # not the traced one: a trace never holds what was said
+    registry = all_tools(policy, notes, announce)
     backend: VoiceBackend = GeminiLiveBackend(
-        registry.declarations(), LiveSettings(system_instruction=SYSTEM_INSTRUCTION)
+        registry.declarations(),
+        LiveSettings(system_instruction=lambda: instruction(notes, announce)),
     )
     if trace is not None:
         backend, console = TracedBackend(backend, trace), TracedObserver(console, trace)
@@ -131,9 +156,10 @@ async def talk(options: TalkOptions) -> None:
         await session.start()
         print(f"Project     {options.root}\nMicrophone  {microphone.name}")
         print(f"Speaker     {speaker.name} (echo: {echo})")
+        print(f"Notes       {notes.path}")
         if options.trace:
             print(f"Trace       {options.trace}")
-        print("Speech and any file AURA reads go to Google, which may use free-tier data.")
+        print("Speech, notes and any file AURA reads go to Google, which may use free-tier data.")
         print(f"\nPress {options.key} and talk. Press it again to interrupt or stop. Ctrl+C quits.")
         await conversation.run()
     finally:

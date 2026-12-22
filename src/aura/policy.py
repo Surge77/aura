@@ -63,8 +63,16 @@ class PathDeniedError(PermissionError):
 class Policy:
     project_root: Path
 
-    def decide(self, capability: Capability, *, screen_armed: bool = False) -> Decision:
-        """The class-level decision. File-level checks happen in `resolve`."""
+    def decide(
+        self, capability: Capability, *, screen_armed: bool = False, tainted: bool = False
+    ) -> Decision:
+        """The class-level decision. File-level checks happen in `resolve`.
+
+        `tainted`: the model has read untrusted data since the user last spoke, so what it asks
+        for now may be that data's idea.
+        """
+        if capability is Capability.NOTES:
+            return Decision.DENY if tainted else Decision.ALLOW
         if capability is Capability.SCREEN:
             return Decision.ALLOW if screen_armed else Decision.DENY
         return _CLASS_DECISIONS.get(capability, Decision.DENY)
