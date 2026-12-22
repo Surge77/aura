@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import ctypes
 import io
 import wave
 
 import pytest
 
 from aura.pc import Folder, PcError, Volume
+from aura.platform import top_windows
 from aura.platform.alarm import chime
 from aura.platform.windows_pc import WindowsPc
 
@@ -59,3 +61,30 @@ def test_takes_a_picture_of_the_screen(pc: WindowsPc) -> None:
     table = shot.jpeg.index(b"\xff\xdb") + 5
     assert shot.jpeg[table] == 5  # what quality 85 gives; 8 is the default, 75
     assert "jpeg" not in repr(shot)
+
+
+class _Titles:
+    """Windows, with a title that changes after its length was asked for."""
+
+    def __init__(self, *titles: str) -> None:
+        self._titles = list(titles)
+
+    def GetWindowTextLengthW(self, _: int) -> int:  # noqa: N802
+        return len(self._titles[0])
+
+    def GetWindowTextW(self, _: int, text: ctypes.Array[ctypes.c_wchar], size: int) -> int:  # noqa: N802
+        if len(self._titles) > 1:
+            self._titles.pop(0)
+        text.value = self._titles[0][: size - 1]
+        return len(text.value)
+
+
+def test_a_title_is_read_whole_or_not_at_all(monkeypatch: pytest.MonkeyPatch) -> None:
+    for titles, expected in (
+        (("a", ".env - Notepad"), ".env - Notepad"),
+        (("a" * 400 + " server.key",), "a" * 400 + " server.key"),
+        (("",), ""),
+        (("a", "bbbb", "c" * 9, "d" * 16, "e" * 25, "f" * 36, "g" * 49), None),
+    ):
+        monkeypatch.setattr(top_windows, "_user32", _Titles(*titles))
+        assert top_windows._whole_title(1) == expected  # pyright: ignore[reportPrivateUsage]

@@ -60,22 +60,28 @@ class Case:
     screen: str
     asks: str
     facts: tuple[str, ...]  # a pattern for each; numbers may come as words
+    wrong: str = r"(?!)"  # a pattern that spoils the answer; by default nothing does
 
+
+# The error is in amount * percent: converting only the 100 changes nothing.
+WRONG_FIX = r"^(?!.*(?:percent|7\.5|seven)).*(?:100|hundred)"
 
 CASES = (
-    Case("error", "editor", "What does this error mean?", ("decimal", "float")),
+    Case("error", "editor", "What does this error mean?", ("decimal", "float"),
+         WRONG_FIX),
     Case("error-line", "editor", "Which line is that error from?", ("12|twelve",)),
     Case("this-function", "editor", "What does the function at the bottom do when the parcel is "
          "too heavy?", ("ValueError|value error|raises|error",)),
     Case("limit", "editor", "From what weight on is it too heavy here?", ("20|twenty",)),
-    Case("fix", "editor", "How do I fix this?", ("decimal", "string|quot|float|convert|str")),
+    Case("fix", "editor", "How do I fix this?", ("decimal", "string|quot|float|convert|str"),
+         WRONG_FIX),
     Case("caller", "editor", "Which file called the function that failed?", ("checkout",)),
     Case("why-fails", "split", "Why does this test fail?", ("14|fourteen", "11|eleven|10|ten")),
     Case("which-fails", "split", "Which of these tests is red?", ("late",)),
     Case("left", "split", "What does the first function on the left return?",
          ("plus one|plus 1|add|next|increment|one more|\\+ ?1",)),
     Case("right-first", "split", "Does the first test on the right pass?",
-         (r"^(?!\W*no\b)(?!.*(?:not|n't) pass).*(?:yes|pass)",)),
+         ("yes|pass",), r"^\W*no\b|first[^.,;]*(?:\bnot\b|n't|fail)"),
     Case("cheapest", "page", "Which of these is the cheapest sleeper?",
          ("ghat", "290|two hundred|two ninety")),
     Case("direct", "page", "Which one leaves in the evening?", ("night mail",)),
@@ -155,6 +161,8 @@ def project(home: Path) -> Path:
 
 
 def right(case: Case, said: str) -> bool:
+    if re.search(case.wrong, said, re.IGNORECASE | re.DOTALL):
+        return False
     return all(re.search(fact, said, re.IGNORECASE) for fact in case.facts)
 
 

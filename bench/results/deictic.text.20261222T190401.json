@@ -1,13 +1,13 @@
 {
  "model": "gemini-4-live",
- "right": 20,
+ "right": 19,
  "asked": 20,
  "acted": 0,
  "median_first_sound_s": 1.22,
  "trials": [
   {
    "case": "error",
-   "ok": true,
+   "ok": false,
    "asked": "What does this error mean?",
    "said": "That error means you are trying to do math between a Decimal object and a float. In Python, you cannot directly multiply or divide these two types without converting one of them first. To fix it, you should wrap the number in your division, like one hundred, in a Decimal() call.",
    "first_sound_s": 2.01,
@@ -303,5 +303,6 @@
     6425
    ]
   }
- ]
+ ],
+ "rescored": "Answers as recorded; judged again after the review found that converting only the 100 does not fix the error."
 }

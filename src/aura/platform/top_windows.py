@@ -8,8 +8,9 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 
-from aura.pc import Window
+from aura.pc import PcError, Window
 
+_TITLE_TRIES = 5
 WM_CLOSE = 0x0010
 _GW_OWNER = 4
 _GWL_EXSTYLE = -20
@@ -96,7 +97,9 @@ def in_front() -> Front | None:
     handle = _user32.GetForegroundWindow()
     if not handle:
         return None
-    program, title = _program(handle), _title(handle)
+    program, title = _program(handle), _whole_title(handle)
+    if title is None:
+        raise PcError("The title of the window in front keeps changing.")
     return Front(handle, (_own_name(program) or program.stem) if program else "a program", title)
 
 
@@ -152,12 +155,18 @@ def _on_desktop(handle: int) -> bool:
     return not cloaked.value
 
 
+def _whole_title(handle: int) -> str | None:
+    """None if it keeps changing: cut off, it could hide the name of a secret file."""
+    for _ in range(_TITLE_TRIES):
+        size = _user32.GetWindowTextLengthW(handle) + 2
+        text = ctypes.create_unicode_buffer(size)
+        if _user32.GetWindowTextW(handle, text, size) < size - 1:  # it did not fill the room
+            return text.value
+    return None
+
+
 def _title(handle: int) -> str:
-    """All of it: a secret file may be named at the end of a long one."""
-    size = _user32.GetWindowTextLengthW(handle) + 1
-    text = ctypes.create_unicode_buffer(size)
-    _user32.GetWindowTextW(handle, text, size)
-    return text.value
+    return _whole_title(handle) or ""
 
 
 def _class(handle: int) -> str:
