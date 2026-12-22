@@ -1,0 +1,52 @@
+# The latency bench's 50 questions, one per line. About half need a tool to answer.
+# The bench runs with this repository as the project, so the tool questions have real answers.
+What branch am I on?
+Are there any uncommitted changes?
+What files are in the source folder?
+What does the readme say this project is?
+Which license does this project use?
+How many tests are there in the session folder?
+What is in the docs folder?
+Is the working tree clean?
+What Python version does the project need?
+List the audio modules for me.
+What does the prompt file tell the model?
+Which dependencies does the project have?
+What is the name of the command line entry point?
+Are there any untracked files?
+What is in the spikes folder?
+Which architecture decision records exist?
+What does the plan say milestone two is about?
+Is there a contributing guide?
+What does the gitignore leave out?
+What tools can you use in this version?
+Which file defines the voice backend protocol?
+What does the threat model cover?
+How big is the orchestrator file?
+What is the latest journal entry about?
+Which test fixtures are there?
+What is a good name for a function that parses dates?
+Explain what a race condition is.
+What is the difference between a list and a tuple in Python?
+How do I undo my last git commit but keep the changes?
+What does async await do?
+Give me a tip for writing better commit messages.
+What is the time complexity of binary search?
+What is a context manager?
+Why would a test pass locally but fail in CI?
+What is echo cancellation?
+How do I create a virtual environment with uv?
+What does a type checker catch that tests miss?
+What is the difference between a process and a thread?
+Explain dependency injection in one sentence.
+What is a good way to name a feature branch?
+How should I structure a small Python package?
+What does HTTP status four twenty nine mean?
+When should I use a dataclass?
+What is a websocket?
+Summarise what latency means for a voice assistant.
+What is a flaky test?
+How do I find which commit introduced a bug?
+What is the global interpreter lock?
+Tell me a short joke about programmers.
+Thanks, that is all for now.

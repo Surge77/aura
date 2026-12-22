@@ -7,7 +7,8 @@ from pathlib import Path
 
 from aura.policy import Policy
 from aura.session.events import LinkSettings, LinkState
-from aura.session.orchestrator import Session, SessionSettings
+from aura.session.orchestrator import Session
+from aura.session.settings import SessionSettings
 from aura.tools.base import ToolRegistry
 from aura.voice.fake import FakeBackend
 from helpers import RecordingObserver, RecordingSpeaker, ScriptedTool, wait_until

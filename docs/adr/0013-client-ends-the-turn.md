@@ -1,6 +1,6 @@
 # ADR-0013: The client decides when the user has finished speaking
 
-- **Status:** accepted
+- **Status:** accepted; the signal is now `activity_end`, and server-side detection is off ([ADR-0022](0022-aura-marks-the-users-turns.md))
 - **Date:** 2026-12-14
 
 ## Context

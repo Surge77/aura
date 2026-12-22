@@ -55,7 +55,11 @@ class LiveSession(Protocol):
     """The part of google-genai's `AsyncSession` that AURA uses."""
 
     async def send_realtime_input(
-        self, *, audio: types.Blob | None = None, audio_stream_end: bool | None = None
+        self,
+        *,
+        audio: types.Blob | None = None,
+        activity_start: types.ActivityStart | None = None,
+        activity_end: types.ActivityEnd | None = None,
     ) -> None: ...
 
     async def send_client_content(self, *, turns: types.Content, turn_complete: bool) -> None: ...
@@ -105,6 +109,12 @@ def build_config(
         output_audio_transcription=types.AudioTranscriptionConfig(),
         system_instruction=settings.system_instruction or None,
         tools=[types.Tool(function_declarations=functions)] if functions else None,
+        # AURA's voice detector marks the user's turns, and its start cuts the model off: the
+        # server's own detection missed 7 of 10 spoken interruptions out loud (ADR-0022).
+        realtime_input_config=types.RealtimeInputConfig(
+            automatic_activity_detection=types.AutomaticActivityDetection(disabled=True),
+            activity_handling=types.ActivityHandling.START_OF_ACTIVITY_INTERRUPTS,
+        ),
         # Always on, so any connection can be resumed later (ADR-0007).
         session_resumption=types.SessionResumptionConfig(handle=resume_handle),
         context_window_compression=types.ContextWindowCompressionConfig(
@@ -191,6 +201,7 @@ class GeminiLiveBackend:
         self._trigger = self._settings.compression_trigger_tokens
         self._stack: contextlib.AsyncExitStack | None = None
         self._session: LiveSession | None = None
+        self._user_active = False  # activity_start sent, activity_end not yet
 
     def set_compression_trigger(self, trigger_tokens: int) -> None:
         self._trigger = max(2, trigger_tokens)
@@ -212,6 +223,7 @@ class GeminiLiveBackend:
             await stack.aclose()
             raise
         self._stack, self._session = stack, session
+        self._user_active = False
 
     def _require(self) -> LiveSession:
         if self._session is None:
@@ -221,16 +233,29 @@ class GeminiLiveBackend:
     async def send_audio(self, pcm: bytes) -> None:
         session = self._require()
         with _closed_as_not_connected():
+            if not self._user_active:
+                await session.send_realtime_input(activity_start=types.ActivityStart())
+                self._user_active = True
             await session.send_realtime_input(audio=types.Blob(data=pcm, mime_type=_AUDIO_MIME))
 
     async def end_turn(self) -> None:
         session = self._require()
+        if not self._user_active:  # nothing was said on this connection
+            return
         with _closed_as_not_connected():
-            await session.send_realtime_input(audio_stream_end=True)
+            await session.send_realtime_input(activity_end=types.ActivityEnd())
+        self._user_active = False
+
+    async def send_turn(self, pcm: bytes, note: str) -> None:
+        speech = types.Part(inline_data=types.Blob(data=pcm, mime_type=_AUDIO_MIME))
+        await self._send_whole(speech, types.Part(text=note))
 
     async def send_text(self, text: str) -> None:
+        await self._send_whole(types.Part(text=text))
+
+    async def _send_whole(self, *parts: types.Part) -> None:
         session = self._require()
-        turn = types.Content(role="user", parts=[types.Part(text=text)])
+        turn = types.Content(role="user", parts=[*parts])
         with _closed_as_not_connected():
             await session.send_client_content(turns=turn, turn_complete=True)
 
@@ -238,11 +263,8 @@ class GeminiLiveBackend:
         self, call_id: str, name: str, result: Mapping[str, Any], *, silent: bool = False
     ) -> None:
         session = self._require()
-        scheduling = (
-            types.FunctionResponseScheduling.SILENT
-            if silent
-            else types.FunctionResponseScheduling.WHEN_IDLE
-        )
+        when = types.FunctionResponseScheduling
+        scheduling = when.SILENT if silent else when.WHEN_IDLE
         response = types.FunctionResponse(
             id=call_id, name=name, response=dict(result), scheduling=scheduling
         )

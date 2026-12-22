@@ -55,7 +55,7 @@ class Link:
         self.handle: str | None = None
         self.attempts: list[ConnectAttempt] = []
         self.cold = False  # some input waited for a connection; the session resets it per turn
-        self._activity = TurnActivity(clock, self._settings.answer_wait_s)
+        self.activity = TurnActivity(clock, self._settings.answer_wait_s)
         self._fresh = False  # the next connection starts a new conversation
         self._last_input = 0.0
         self._plan: tuple[str, float] | None = None  # (reason, deadline) of a wanted reconnect
@@ -94,12 +94,12 @@ class Link:
 
     @property
     def generating(self) -> bool:
-        return self._activity.generating
+        return self.activity.generating
 
     @property
     def busy(self) -> bool:
         waiting = len(self.buffer) > 0 and self.state is not LinkState.OFFLINE
-        return waiting or self._activity.busy or self._external_busy()
+        return waiting or self.activity.busy or self._external_busy()
 
     async def events(self) -> AsyncIterator[LinkEvent]:
         """Server events across every connection, with a marker at each boundary."""
@@ -109,15 +109,19 @@ class Link:
     # --- input -----------------------------------------------------------------------------
 
     async def send_audio(self, pcm: bytes) -> None:
-        self._activity.user_talks()
+        self.activity.user_talks()
         await self._send(Pending("audio", audio=pcm))
 
     async def end_turn(self) -> None:
-        self._activity.user_finishes()
+        self.activity.user_finishes()
         await self._send(Pending("end_turn"))
 
+    async def send_turn(self, pcm: bytes, note: str) -> None:
+        self.activity.user_finishes()
+        await self._send(Pending("turn", audio=pcm, text=note))
+
     async def send_text(self, text: str) -> None:
-        self._activity.user_finishes()
+        self.activity.user_finishes()
         await self._send(Pending("text", text=text))
 
     async def send_tool_result(
@@ -134,7 +138,7 @@ class Link:
             return False
         self._last_input = self._clock()
         if not silent:
-            self._activity.expect_answer()
+            self.activity.expect_answer()
         return True
 
     async def _send(self, item: Pending) -> None:
@@ -153,9 +157,11 @@ class Link:
             await self._backend.send_audio(item.audio)
         else:
             # Before the await: the reply can arrive while the send is still finishing.
-            self._activity.expect_answer()
+            self.activity.expect_answer()
             if item.kind == "end_turn":
                 await self._backend.end_turn()
+            elif item.kind == "turn":
+                await self._backend.send_turn(item.audio, item.text)
             else:
                 await self._backend.send_text(item.text)
         self._last_input = self._clock()
@@ -188,7 +194,7 @@ class Link:
             reason = await self._serve()
             mid_turn = self.busy
             self.state = LinkState.CONNECTING
-            self._activity.connection_lost()
+            self.activity.connection_lost()
             await self._backend.close()
             self._queue.put_nowait(Disconnected(reason, mid_turn))
 
@@ -199,31 +205,28 @@ class Link:
             # The last try starts fresh: a handle the server rejects must not keep AURA offline.
             last_try = attempt == len(delays) and attempt > 0
             handle = None if last_try or self._fresh else self.handle
-            started = self._clock()
+            started, ok = self._clock(), False
             try:
                 await self._backend.connect(handle)
                 if handle is None:
                     self.handle = None  # a new conversation; the old handle is not ours any more
                     self._fresh = False
                 self.generation += 1
-                self._activity.connection_lost()  # nothing from the old connection carries over
+                self.activity.connection_lost()  # nothing from the old connection carries over
                 self._last_input = self._clock()
                 self._queue.put_nowait(Connected(self.generation, handle is not None, reason))
                 await self._flush()
+                ok = True
             except Exception:
                 log.warning("connect failed (%s, try %d)", reason, attempt + 1, exc_info=True)
-                self._record(reason, handle, started, ok=False)
-                await self._backend.close()
-                if attempt < len(delays):
-                    await asyncio.sleep(delays[attempt])
-                continue
-            self._record(reason, handle, started, ok=True)
-            return True
+            took_ms = round((self._clock() - started) * 1000, 1)
+            self.attempts.append(ConnectAttempt(reason, handle is not None, took_ms, ok))
+            if ok:
+                return True
+            await self._backend.close()
+            if attempt < len(delays):
+                await asyncio.sleep(delays[attempt])
         return False
-
-    def _record(self, reason: str, handle: str | None, started: float, *, ok: bool) -> None:
-        ms = round((self._clock() - started) * 1000, 1)
-        self.attempts.append(ConnectAttempt(reason, handle is not None, ms, ok))
 
     async def _flush(self) -> None:
         """Replay buffered input in order. Input arriving meanwhile joins the buffer's end."""
@@ -275,7 +278,7 @@ class Link:
         if isinstance(event, GoAway):
             self._request("go_away", self._clock() + event.seconds_left)
             return
-        self._activity.observe(event)
+        self.activity.observe(event)
         self._queue.put_nowait(event)
 
     async def _planned(self) -> str:

@@ -1,0 +1,71 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "mode": "mid",
+      "question": 41,
+      "cut": 50,
+      "answer_ms": 134.8,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 655.8,
+      "cut_heard": "Thanks, that is all for now.",
+      "cut_answer_ms": 120.2,
+      "cut_answered": "Anytime! Feel free to reach out if you have more questions later."
+    },
+    {
+      "mode": "tail",
+      "question": 41,
+      "cut": 49,
+      "answer_ms": 113.0,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "Tell me a short joke about programmers.",
+      "cut_answer_ms": 140.2,
+      "cut_answered": "Why do programmers prefer dark mode? Because light attracts bugs."
+    },
+    {
+      "mode": "mid",
+      "question": 44,
+      "cut": 48,
+      "answer_ms": 120.2,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 477.1,
+      "cut_heard": "What is the global interpreter lock?",
+      "cut_answer_ms": 122.3,
+      "cut_answered": "It's a mechanism used in some Python interpreters to ensure that only one thread"
+    },
+    {
+      "mode": "tail",
+      "question": 44,
+      "cut": 46,
+      "answer_ms": 112.7,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "What is a flaky test?",
+      "cut_answer_ms": 115.9,
+      "cut_answered": "A flaky test is a test that intermittently passes or fails without any changes t"
+    },
+    {
+      "mode": "mid",
+      "question": 47,
+      "cut": 45,
+      "answer_ms": 146.7,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 573.4,
+      "cut_heard": "Summarize what latency means for a voice assistant.",
+      "cut_answer_ms": 117.0,
+      "cut_answered": "It's the delay between when you finish speaking and the assistant starting to re"
+    },
+    {
+      "mode": "tail",
+      "question": 47,
+      "cut": 43,
+      "answer_ms": 106.0,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "When should I use a data class?",
+      "cut_answer_ms": 171.9,
+      "cut_answered": "You should use a data class whenever your primary goal is to store data. They au"
+    }
+  ]
+}

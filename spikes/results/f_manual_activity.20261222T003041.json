@@ -1,0 +1,77 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "mode": "mid",
+      "burst_s": 0.9,
+      "question": 41,
+      "cut": 50,
+      "answer_ms": 141.9,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 216.5,
+      "cut_heard": "Thanks, that is all for now.",
+      "cut_answer_ms": 130.1,
+      "cut_answered": "Got it! Feel free to reach out if you need more help later."
+    },
+    {
+      "mode": "tail",
+      "burst_s": 0.9,
+      "question": 41,
+      "cut": 49,
+      "answer_ms": 122.0,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "Tell me a short joke about programmers.",
+      "cut_answer_ms": 112.7,
+      "cut_answered": "Why do programmers prefer dark mode? Because light attracts bugs."
+    },
+    {
+      "mode": "mid",
+      "burst_s": 0.9,
+      "question": 44,
+      "cut": 48,
+      "answer_ms": 123.0,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 190.3,
+      "cut_heard": "What is the global interpreter lock?",
+      "cut_answer_ms": 118.2,
+      "cut_answered": "It's a mechanism used in some interpreters, like CPython, that prevents multiple"
+    },
+    {
+      "mode": "tail",
+      "burst_s": 0.9,
+      "question": 44,
+      "cut": 46,
+      "answer_ms": 118.2,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "What is a flaky test?",
+      "cut_answer_ms": 114.8,
+      "cut_answered": "A flaky test is an automated test that sometimes passes and sometimes fails, eve"
+    },
+    {
+      "mode": "mid",
+      "burst_s": 0.9,
+      "question": 47,
+      "cut": 45,
+      "answer_ms": 96.3,
+      "generation_done_before_cut": false,
+      "interrupted_after_ms": 200.2,
+      "cut_heard": "Summarize what latency means for a voice assistant.",
+      "cut_answer_ms": 146.9,
+      "cut_answered": "Latency is basically the delay between when you speak and when the assistant res"
+    },
+    {
+      "mode": "tail",
+      "burst_s": 0.9,
+      "question": 47,
+      "cut": 43,
+      "answer_ms": 106.3,
+      "generation_done_before_cut": true,
+      "interrupted_after_ms": null,
+      "cut_heard": "When should I use a data class?",
+      "cut_answer_ms": 148.8,
+      "cut_answered": "You should use a data class when your primary goal is to store data or state. Th"
+    }
+  ]
+}

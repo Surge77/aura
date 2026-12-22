@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from aura.session.events import LinkState
-from aura.session.ports import State
+from aura.session.ports import Onset, State
 from aura.session.quota import QuotaMeter
 from aura.voice.base import AudioOut, ResumptionHandle, Usage
 from helpers import wait_until
@@ -19,8 +19,8 @@ async def test_hot_quota_tightens_compression_and_recycles(rig: Rig) -> None:
 
 async def test_an_exhausted_quota_refuses_the_turn(rig: Rig) -> None:
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=1_000))
-    await wait_until(lambda: rig.session.quota.used() > 0)
-    rig.session.quota.record(20_000)  # 61k used; the next prompt alone is 40k
+    await wait_until(lambda: rig.session.budget.meter.used() > 0)
+    rig.session.budget.meter.record(20_000)  # 61k used; the next prompt alone is 40k
 
     assert not await rig.session.ask("one more")
     assert "ready again in" in rig.observer.notices[-1]
@@ -29,14 +29,14 @@ async def test_an_exhausted_quota_refuses_the_turn(rig: Rig) -> None:
 
 async def exhaust_quota(rig: Rig) -> None:
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=1_000))
-    await wait_until(lambda: rig.session.quota.used() > 0)
-    rig.session.quota.record(20_000)
+    await wait_until(lambda: rig.session.budget.meter.used() > 0)
+    rig.session.budget.meter.record(20_000)
 
 
 async def test_speech_is_refused_at_the_quota_limit_too(rig: Rig) -> None:
     await exhaust_quota(rig)
 
-    assert not rig.session.voice_onset()
+    assert rig.session.voice_onset() is Onset.REFUSED
     await rig.session.send_audio(b"\x00\x00")
     await rig.session.end_turn()
 
@@ -76,7 +76,7 @@ async def test_a_second_press_waits_for_the_new_conversation_too(rig: Rig) -> No
     assert not rig.session.begin_turn()  # still the old connection, with all its history
 
     await wait_until(lambda: len(rig.fake.connects) == 3)
-    rig.session.quota = QuotaMeter()  # a minute later
+    rig.session.budget.meter = QuotaMeter()  # a minute later
     await wait_until(rig.session.begin_turn)
 
 

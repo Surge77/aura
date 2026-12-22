@@ -73,11 +73,16 @@ class StubSession:
         self.closed_socket = False
 
     async def send_realtime_input(
-        self, *, audio: types.Blob | None = None, audio_stream_end: bool | None = None
+        self,
+        *,
+        audio: types.Blob | None = None,
+        activity_start: types.ActivityStart | None = None,
+        activity_end: types.ActivityEnd | None = None,
     ) -> None:
         if self.closed_socket:
             raise ConnectionClosed(None, None)
-        self.calls.append(("realtime", audio if audio is not None else audio_stream_end))
+        sent = audio if audio is not None else "start" if activity_start else "end"
+        self.calls.append(("realtime", sent if activity_end is None else "end"))
 
     async def send_client_content(self, *, turns: types.Content, turn_complete: bool) -> None:
         self.calls.append(("content", (turns, turn_complete)))
@@ -135,19 +140,54 @@ async def test_sends_map_to_the_sdk() -> None:
     await live.send_audio(b"\x00\x00")
     await live.end_turn()
     await live.send_text("hello")
+    await live.send_turn(b"\x01\x00", "a note")
     await live.send_tool_result("c1", "read_file", {"output": "x"})
     await live.send_tool_result("c2", "read_file", {"error": "gone"}, silent=True)
 
     calls = connector.session.calls
-    assert calls[0] == ("realtime", types.Blob(data=b"\x00\x00", mime_type="audio/pcm;rate=16000"))
-    assert calls[1] == ("realtime", True)
-    turns, complete = calls[2][1]
+    assert calls[0] == ("realtime", "start")  # the user's turn, marked by AURA (ADR-0022)
+    assert calls[1] == ("realtime", types.Blob(data=b"\x00\x00", mime_type="audio/pcm;rate=16000"))
+    assert calls[2] == ("realtime", "end")
+    turns, complete = calls[3][1]
     assert turns.parts[0].text == "hello"
     assert complete is True
-    [answered] = calls[3][1]
+    turns, complete = calls[4][1]
+    assert turns.parts[0].inline_data == types.Blob(
+        data=b"\x01\x00", mime_type="audio/pcm;rate=16000"
+    )
+    assert turns.parts[1].text == "a note"  # after the speech it is about
+    assert complete is True
+    [answered] = calls[5][1]
     assert (answered.id, answered.response) == ("c1", {"output": "x"})
     assert answered.scheduling == types.FunctionResponseScheduling.WHEN_IDLE
-    assert calls[4][1][0].scheduling == types.FunctionResponseScheduling.SILENT
+    assert calls[6][1][0].scheduling == types.FunctionResponseScheduling.SILENT
+
+
+async def test_the_server_leaves_turn_taking_to_aura() -> None:
+    live, connector = backend()
+    await live.connect()
+
+    [(_, config)] = connector.configs
+    assert config.realtime_input_config is not None
+    detection = config.realtime_input_config.automatic_activity_detection
+    assert detection is not None and detection.disabled is True
+    handling = config.realtime_input_config.activity_handling
+    assert handling == types.ActivityHandling.START_OF_ACTIVITY_INTERRUPTS
+
+
+async def test_each_turn_is_marked_once_and_a_reconnect_starts_over() -> None:
+    live, connector = backend()
+    await live.connect()
+
+    await live.end_turn()  # nothing said: nothing to end
+    await live.send_audio(b"\x00\x00")
+    await live.send_audio(b"\x00\x00")
+    await live.connect()  # dropped mid-sentence
+    await live.send_audio(b"\x00\x00")
+    await live.end_turn()
+
+    kinds = [sent if isinstance(sent, str) else "audio" for _, sent in connector.session.calls]
+    assert kinds == ["start", "audio", "audio", "start", "audio", "end"]
 
 
 async def test_events_span_turns_and_end_when_the_socket_closes() -> None:

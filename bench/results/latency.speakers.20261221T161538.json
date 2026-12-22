@@ -1,0 +1,407 @@
+{
+  "model": "gemini-4-live",
+  "room": "simulated, speakers",
+  "echo": "cancel",
+  "speech": "Windows voices (bench/make_utterances.py)",
+  "first_sound_excludes": "the device's output latency",
+  "trace": "latency.speakers.20261221T161538.trace.jsonl",
+  "per_turn": [
+    {
+      "to_first_audio_ms": 1181.1,
+      "to_first_sound_ms": 1219.4,
+      "tools": [
+        "git_status"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1002.0,
+      "to_first_sound_ms": 1029.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1215.3,
+      "to_first_sound_ms": 1249.7,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2217.4,
+      "to_first_sound_ms": 2229.6,
+      "tools": [
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 872.1,
+      "to_first_sound_ms": 900.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1954.2,
+      "to_first_sound_ms": 2029.7,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1493.2,
+      "to_first_sound_ms": 1560.1,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1084.5,
+      "to_first_sound_ms": 1139.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1837.7,
+      "to_first_sound_ms": 1869.7,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1140.6,
+      "to_first_sound_ms": 1220.2,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 4878.9,
+      "to_first_sound_ms": 4939.6,
+      "tools": [
+        "list_dir",
+        "list_dir",
+        "list_dir",
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1472.6,
+      "to_first_sound_ms": 1529.6,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 977.7,
+      "to_first_sound_ms": 1039.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2130.2,
+      "to_first_sound_ms": 2200.3,
+      "tools": [
+        "git_status"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1185.3,
+      "to_first_sound_ms": 1239.9,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1649.2,
+      "to_first_sound_ms": 1699.9,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1371.4,
+      "to_first_sound_ms": 1409.6,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1171.8,
+      "to_first_sound_ms": 1209.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1476.6,
+      "to_first_sound_ms": 1579.7,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 829.7,
+      "to_first_sound_ms": 889.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2220.5,
+      "to_first_sound_ms": 2279.8,
+      "tools": [
+        "list_dir",
+        "list_dir",
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1527.1,
+      "to_first_sound_ms": 1559.9,
+      "tools": [
+        "read_file",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1791.9,
+      "to_first_sound_ms": 1839.7,
+      "tools": [
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2516.5,
+      "to_first_sound_ms": 2559.7,
+      "tools": [
+        "list_dir",
+        "list_dir",
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1884.3,
+      "to_first_sound_ms": 1919.4,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1090.9,
+      "to_first_sound_ms": 1150.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 762.3,
+      "to_first_sound_ms": 809.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 884.5,
+      "to_first_sound_ms": 959.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1271.3,
+      "to_first_sound_ms": 1319.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 869.6,
+      "to_first_sound_ms": 909.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 890.8,
+      "to_first_sound_ms": 919.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1126.7,
+      "to_first_sound_ms": 1179.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 909.0,
+      "to_first_sound_ms": 929.2,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1136.2,
+      "to_first_sound_ms": 1169.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 892.5,
+      "to_first_sound_ms": 939.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 908.5,
+      "to_first_sound_ms": 979.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 967.0,
+      "to_first_sound_ms": 1029.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1062.8,
+      "to_first_sound_ms": 1089.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 995.5,
+      "to_first_sound_ms": 1040.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1044.3,
+      "to_first_sound_ms": 1109.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 981.0,
+      "to_first_sound_ms": 1039.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1043.0,
+      "to_first_sound_ms": 1069.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1230.3,
+      "to_first_sound_ms": 1270.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1053.8,
+      "to_first_sound_ms": 1089.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1131.3,
+      "to_first_sound_ms": 1169.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 995.4,
+      "to_first_sound_ms": 1069.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1153.7,
+      "to_first_sound_ms": 1179.2,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1214.5,
+      "to_first_sound_ms": 1249.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1101.4,
+      "to_first_sound_ms": 1179.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1042.3,
+      "to_first_sound_ms": 1089.5,
+      "tools": [],
+      "timeout": false
+    }
+  ],
+  "latency": {
+    "turns": 50,
+    "unanswered": 0,
+    "speech_end_measured": true,
+    "to_first_audio_ms": {
+      "n": 50,
+      "p50": 1131.3,
+      "p95": 2220.5,
+      "min": 762.3,
+      "max": 4878.9
+    },
+    "to_first_sound_ms": {
+      "n": 50,
+      "p50": 1179.2,
+      "p95": 2279.8,
+      "min": 809.5,
+      "max": 4939.6
+    },
+    "to_first_sound_no_tool_ms": {
+      "n": 31,
+      "p50": 1069.9,
+      "p95": 1270.4,
+      "min": 809.5,
+      "max": 1319.3
+    },
+    "to_first_sound_with_tool_ms": {
+      "n": 19,
+      "p50": 1699.9,
+      "p95": 4939.6,
+      "min": 1219.4,
+      "max": 4939.6
+    },
+    "barge_in_to_silent_ms": null
+  },
+  "barge_in": {
+    "n": 10,
+    "p50": 454.9,
+    "p95": 561.9,
+    "min": 436.3,
+    "max": 561.9
+  },
+  "barge_ins_skipped": 0
+}

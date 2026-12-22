@@ -6,7 +6,14 @@ from pathlib import Path
 
 from aura.session.events import LinkState
 from aura.session.ports import State
-from aura.voice.base import AudioOut, HeardText, SaidText, ToolCall, TurnComplete
+from aura.voice.base import (
+    AudioOut,
+    HeardText,
+    ResumptionHandle,
+    SaidText,
+    ToolCall,
+    TurnComplete,
+)
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -91,3 +98,60 @@ async def test_speaking_revives_an_offline_link_like_the_key_does(rig: Rig) -> N
     await wait_until(lambda: rig.session.link.state is LinkState.READY)
 
     assert rig.fake.sent_kinds() == ["audio", "end_turn"]  # nothing said meanwhile was lost
+
+
+async def test_an_answer_after_a_tool_result_is_still_owed_when_its_turn_completes(
+    rig: Rig,
+) -> None:
+    # Live order (bench trace, 2026-12-21): call, result sent, then the call's turn_complete.
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe"))
+    await wait_until(lambda: rig.results() != [])
+    rig.fake.emit(TurnComplete())
+    await wait_until(lambda: not rig.session.link.generating)
+
+    assert rig.session.state is State.THINKING
+    assert rig.session.busy
+
+    rig.fake.emit(AudioOut(b"\x01\x00"), TurnComplete())
+    await rig.hear_out()
+    assert rig.session.state is State.IDLE
+    assert not rig.session.busy
+
+
+async def test_an_answer_is_owed_when_the_tools_turn_completes_before_the_result(
+    rig: Rig,
+) -> None:
+    rig.tool.delay_s = 0.05
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe"), TurnComplete())
+    await wait_until(lambda: rig.results() != [])
+    await wait_until(lambda: rig.session.state is State.THINKING)
+
+    assert rig.session.busy
+
+
+async def test_a_hushed_tool_turn_does_not_come_back_as_thinking(rig: Rig) -> None:
+    rig.tool.delay_s = 5
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe", {}))
+    await wait_until(lambda: rig.tool.runs != [])
+
+    rig.session.hush()  # the device went away: no more frames will put the state right
+    rig.fake.emit(TurnComplete(), HeardText("late"))
+    await wait_until(lambda: rig.observer.captions != [])
+
+    assert rig.session.state is State.IDLE
+    assert not rig.session.busy
+
+
+async def test_a_sentence_cut_off_by_a_lost_microphone_is_not_continued(rig: Rig) -> None:
+    rig.fake.emit(ResumptionHandle("h1", resumable=True))
+    await wait_until(lambda: rig.session.link.handle == "h1")
+    rig.session.begin_turn()
+    await rig.session.send_audio(b"\x00\x00")  # the server has a turn that will never end
+    rig.session.hush()
+
+    await wait_until(lambda: rig.session.link.generation == 2)
+    assert rig.fake.connects == [None, "h1"]  # the same conversation, without the half sentence
+    assert not rig.session.busy

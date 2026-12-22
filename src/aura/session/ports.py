@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from enum import Enum, StrEnum, auto
 from typing import Protocol
 
 
@@ -13,11 +13,24 @@ class State(StrEnum):
     SPEAKING = "speaking"
 
 
+class Onset(Enum):
+    """What the session made of the user starting to talk (ADR-0022)."""
+
+    REFUSED = auto()  # the quota said no: send none of it
+    TURN = auto()  # the user's turn: send it all
+    OVER_AURA = auto()  # AURA is talking: hold it until the voice detector confirms the barge-in
+
+
 class Speaker(Protocol):
     """Playback of the model's 24 kHz speech."""
 
     @property
     def playing(self) -> bool: ...
+
+    @property
+    def unplayed(self) -> int:
+        """Bytes of speech still waiting to be played."""
+        ...
 
     def play(self, pcm: bytes) -> None: ...
 

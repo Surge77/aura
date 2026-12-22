@@ -32,31 +32,37 @@ fakes.
 ```
 hotkey (Win32 thread) ──▶ session: idle → listening
 mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms windows)
-                                     onset ─▶ new turn, or duck playback (ADR-0015);
-                                              send the last 0.3 s, then the speech (ADR-0019)
-                                     end of speech ─▶ voice.end_turn()
-                                              = send audio_stream_end (ADR-0013)
+                                     onset ─▶ new turn: activity_start, the last 0.3 s, then
+                                              the speech (ADR-0019, ADR-0022);
+                                           or over AURA: duck, and hold the speech; confirmed
+                                              as the user's: flush, and send it whole once it is
+                                              over (ADR-0023); if not: volume back, drop it
+                                     end of speech ─▶ voice.end_turn() = activity_end (ADR-0022)
 server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
 server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
-server: interrupted ─▶ playback.flush(); pending tool calls cancelled
+server: interrupted ─▶ playback.flush(); pending tool calls cancelled (after a confirmed barge-in
+        or the talk key: the server's own voice detection is off)
 server: turn_complete, and the last word played ─▶ session: speaking → idle
 ```
 
 ### Latency spans
 
-Every turn emits one trace record with these timestamps (monotonic clock):
+`aura talk --trace FILE` and the bench write one JSON line per event (`aura.trace`), marked by
+wrappers around the backend, the observer, the detector's side of the session and the speaker's
+render callback. `aura latency FILE` (`aura.latency`) turns them into these spans
+([ADR-0021](adr/0021-how-latency-is-measured.md)):
 
 | Span | From | To |
 |---|---|---|
-| `user_speech` | first voiced frame (VAD) | last voiced frame (VAD) |
-| `server_first_byte` | last voiced frame | first audio chunk received |
-| `playback_start` | first audio chunk received | first sample written to the output device |
-| **`perceived`** | **last voiced frame** | **first sample played** |
-| `barge_in_stop` | user voice onset during playback | output silenced |
+| `to_first_audio` | last voiced sample | first audio chunk received |
+| **`to_first_sound`** | **last voiced sample** | **first block handed to the speaker** |
+| `barge_in_to_silent` | user voice onset during playback | AURA leaves the speaking state (confirmed barge-in) |
 
-`perceived` is the headline number, because it is what the user feels. The server's own
-end-of-turn detection is not used for it: that would measure the model's view, not the user's.
+`to_first_sound` is the headline number, because it is what the user waits through (the device's
+own output latency, about 25 ms, comes on top). The last voiced sample is known in the bench; in a
+live run it is estimated as the detector's end of turn minus its 0.4 s of silence. A trace holds
+times, states and tool names, never words.
 
 ## Threads and the event loop
 
@@ -118,7 +124,7 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/aura/
-  cli.py                the `aura` command: talk, devices (later: bench, audit)
+  cli.py                the `aura` command: talk, devices, latency (later: audit)
   talk.py               builds the real thing: devices, hotkey, session, Gemini
   conversation.py       what the talk key means; one queue for keys and frames
   config.py             settings (env + aura.toml), validated at startup
@@ -128,12 +134,15 @@ src/aura/
     ports.py            states, and the Speaker and Observer protocols
     link.py             warm connection: resumption, goAway, idle recycle, backoff
     ducking.py          volume down on a possible barge-in, back up if it was nothing
+    interruption.py     what was said over AURA, sent whole with a note on what was heard
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
     dispatch.py         tool calls through the gate; cancellation and SILENT results
     untrusted.py        labels tool output as data
     quota.py            tokens billed per sliding minute
+    budget.py           whether the quota covers another turn, and what to do if not
+    settings.py         the session's tunable numbers
   voice/
     base.py             VoiceBackend protocol + event types
     gemini_live.py      the only google-genai import
@@ -143,6 +152,7 @@ src/aura/
     echo.py             echo canceller, half-duplex fallback; the only livekit import
     playback.py         output queue: duck, flush, and what the canceller must remove
     vad.py              speech detector (Silero) and the onset / end-of-speech rules
+    loudness.py         the user's voice or a quieter one in the room, by level
     ears.py             microphone frames in, the user's speech out to the session
     models/             the vendored Silero model
   tools/
@@ -156,8 +166,11 @@ src/aura/
     window.py           foreground window, process, VS Code title parsing
     screen.py           on-demand capture (ported from snipline)
   audit.py              hash-chained append-only JSONL
-  trace.py              latency spans, per-turn records
+  trace.py              timing events as JSON lines, from wrappers around the seams
+  latency.py            per-turn and barge-in spans, percentiles
   platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py
   app/                  tray.py, hud.py (M5)
-  bench/                latency.py, deictic.py, injection.py, wake.py
 ```
+
+`bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared
+`rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`; later `deictic.py`, `injection.py` and `wake.py`.

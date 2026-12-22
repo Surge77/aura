@@ -20,6 +20,7 @@ from aura.voice.base import IN_RATE, OUT_RATE
 log = logging.getLogger(__name__)
 
 _sd: Any = sounddevice
+_RAW = 1  # PortAudio's eStreamOptionRaw: no Windows or driver effects on the stream
 _ON_EARS = re.compile(r"head(?:phone|set)|ear(?:phone|bud|pod)|air ?pod|\bbuds\d*\b", re.IGNORECASE)
 
 
@@ -70,6 +71,20 @@ def choose(devices: list[Device], *, is_input: bool, wanted: str | None) -> Devi
     raise AudioDeviceError(f"{problem} {kind} matches {wanted!r}. Available: {names}.")
 
 
+def wasapi_settings(*, raw: bool = False) -> Any:
+    """Shared mode, converted to AURA's rates by Windows; `raw` also skips the device's effects.
+
+    Laptop microphone arrays (Intel Smart Sound and the like) run their own echo canceller and
+    noise gate, which delete anything the laptop plays: fine for a person, fatal for a test that
+    plays the user's voice from the same speakers. sounddevice has no switch for raw streams, so
+    this sets PortAudio's field directly (sounddevice is pinned).
+    """
+    settings = _sd.WasapiSettings(auto_convert=True)
+    if raw:
+        settings._streaminfo.streamOption = _RAW
+    return settings
+
+
 def echo_mode(speaker: Device) -> EchoMode:
     """How to keep this output out of the microphone (ADR-0004)."""
     return EchoMode.OFF if speaker.on_ears else EchoMode.CANCEL
@@ -89,7 +104,9 @@ class AudioStreams:
         render: Callable[[int], bytes],
         on_frame: Callable[[bytes], None],
         on_lost: Callable[[], None],
+        raw_microphone: bool = False,
     ) -> None:
+        self._raw_microphone = raw_microphone
         self._microphone = microphone
         self._speaker = speaker
         self._render = render
@@ -103,7 +120,7 @@ class AudioStreams:
             raise RuntimeError("the audio streams are already open")
         try:
             output = self._start(_sd.RawOutputStream, self._speaker, OUT_RATE, self._write)
-            self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read)
+            self._open_microphone()
         except _sd.PortAudioError as exc:
             self.close()
             raise AudioDeviceError(
@@ -112,12 +129,23 @@ class AudioStreams:
             ) from exc
         return float(output.latency)
 
+    def _open_microphone(self) -> None:
+        if self._raw_microphone:
+            try:
+                self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read, raw=True)
+                return
+            except _sd.PortAudioError:
+                log.warning("%s does not open raw; using its own effects", self._microphone.name)
+        self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read)
+
     def close(self) -> None:
         streams, self._streams = self._streams, []  # cleared first: these ends are ours
         for stream in streams:
             stream.close()
 
-    def _start(self, kind: Any, device: Device, rate: int, callback: Callable[..., None]) -> Any:
+    def _start(
+        self, kind: Any, device: Device, rate: int, callback: Callable[..., None], raw: bool = False
+    ) -> Any:
         stream = kind(
             device=device.index,
             samplerate=rate,
@@ -127,7 +155,7 @@ class AudioStreams:
             latency="low",
             callback=callback,
             finished_callback=self._finished,
-            extra_settings=_sd.WasapiSettings(auto_convert=True),
+            extra_settings=wasapi_settings(raw=raw),
         )
         self._streams.append(stream)
         stream.start()

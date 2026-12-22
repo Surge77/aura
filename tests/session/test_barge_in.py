@@ -1,12 +1,12 @@
-"""Who has the floor: coughs, interruptions and the talk key (ADR-0015, ADR-0018)."""
+"""Who has the floor: coughs, interruptions and the talk key (ADR-0015, ADR-0018, ADR-0022)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from aura.session.dispatch import CANCELLED
-from aura.session.ports import State
-from aura.voice.base import AudioOut, HeardText, Interrupted, ToolCall, TurnComplete
+from aura.session.ports import Onset, State
+from aura.voice.base import AudioOut, Interrupted, SaidText, ToolCall, TurnComplete
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -41,27 +41,56 @@ async def test_a_cough_only_ducks_for_a_moment(tmp_path: Path) -> None:
     await rig.session.close()
 
 
-async def test_heard_words_while_ducked_hand_over_the_floor(rig: Rig) -> None:
+async def test_a_confirmed_barge_in_hands_over_the_floor(rig: Rig) -> None:
+    rig.tool.delay_s = 5
+    await rig.session.ask("check and tell me")
+    rig.fake.emit(ToolCall("c1", "probe"), AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing and rig.tool.runs != [])
+
+    assert rig.session.voice_onset() is Onset.OVER_AURA
+    assert rig.speaker.ducked
+    assert rig.session.state is State.SPEAKING  # maybe only AURA's own echo
+    rig.session.confirm_barge_in()
+
+    assert rig.speaker.calls[-2:] == ["flush", "unduck"]
+    assert rig.session.state is State.LISTENING
+    await wait_until(lambda: rig.results() != [])
+    assert rig.results()[0]["result"] == CANCELLED
+    rig.session.finish_barge_in(b"\x00\x00")
+    assert rig.session.state is State.THINKING
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
+
+
+async def test_a_dismissed_onset_restores_the_volume_and_sends_nothing(rig: Rig) -> None:
     await rig.session.ask("talk")
     rig.fake.emit(AudioOut(b"\x01\x00"))
     await wait_until(lambda: rig.speaker.playing)
+    sent = rig.fake.sent_kinds()
 
     rig.session.voice_onset()
-    rig.fake.emit(HeardText("wait"))
-    await wait_until(lambda: rig.session.state is State.LISTENING)
+    rig.session.dismiss_barge_in()
 
-    assert rig.speaker.calls[-2:] == ["flush", "unduck"]
+    assert not rig.speaker.ducked
+    assert "flush" not in rig.speaker.calls
+    assert rig.session.state is State.SPEAKING
+    assert rig.fake.sent_kinds() == sent
 
 
-async def test_speaking_while_aura_is_silent_starts_a_new_turn(rig: Rig) -> None:
+async def test_speech_while_an_answer_is_owed_waits_for_confirmation(rig: Rig) -> None:
     rig.tool.delay_s = 5
     await rig.session.ask("run it")
     rig.fake.emit(ToolCall("c1", "probe"), TurnComplete())
     await wait_until(lambda: rig.tool.runs != [])
 
-    rig.session.voice_onset()  # nothing is playing: this is the user's next turn
-    await wait_until(lambda: rig.results() != [])
+    # Nothing plays yet, but a sound in the room must not cost the answer being prepared.
+    assert rig.session.voice_onset() is Onset.OVER_AURA
+    rig.session.dismiss_barge_in()
+    assert rig.session.state is State.THINKING
+    assert rig.results() == []
 
+    rig.session.voice_onset()
+    rig.session.confirm_barge_in()  # the user's next turn after all
+    await wait_until(lambda: rig.results() != [])
     assert rig.session.state is State.LISTENING
     assert rig.results()[0]["silent"] is True
 
@@ -78,15 +107,16 @@ async def test_the_talk_key_cuts_off_the_rest_of_the_answer(rig: Rig) -> None:
     assert rig.speaker.played == [b"\x01\x00", b"\x03\x00"]  # the old turn's tail never plays
 
 
-async def test_a_late_confirmation_does_not_reopen_a_finished_turn(rig: Rig) -> None:
+async def test_the_servers_interrupted_does_not_reopen_a_finished_turn(rig: Rig) -> None:
     await rig.session.ask("talk")
     rig.fake.emit(AudioOut(b"\x01\x00"))
     await wait_until(lambda: rig.speaker.playing)
 
     rig.session.voice_onset()
-    await rig.session.send_audio(b"\x00\x00")
-    await rig.session.end_turn()  # "stop" is over before the server has said anything
-    rig.fake.emit(HeardText("stop"), Interrupted())  # both confirmations, as one message has them
+    rig.session.confirm_barge_in()
+    rig.session.finish_barge_in(b"\x00\x00")
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
+    rig.fake.emit(Interrupted())  # the server stops its answer when it sees the user's turn
     await wait_until(lambda: rig.speaker.calls.count("flush") == 2)
     assert rig.session.state is State.THINKING
 
@@ -163,7 +193,7 @@ async def test_a_gap_between_chunks_is_not_the_end_of_the_answer(rig: Rig) -> No
     assert rig.session.state is State.SPEAKING
 
 
-async def test_an_answer_to_half_a_sentence_starts_ducked(rig: Rig) -> None:
+async def test_an_answer_to_half_a_sentence_gives_way_to_the_rest(rig: Rig) -> None:
     rig.session.voice_onset()
     await rig.session.end_turn()  # a pause long enough to look like the end
     rig.session.voice_onset()  # but the user goes on
@@ -172,8 +202,11 @@ async def test_an_answer_to_half_a_sentence_starts_ducked(rig: Rig) -> None:
     await wait_until(lambda: rig.speaker.playing)
     assert rig.speaker.ducked
 
-    rig.fake.emit(Interrupted())
-    await wait_until(lambda: not rig.speaker.playing)
+    rig.session.confirm_barge_in()
+    rig.fake.emit(AudioOut(b"\x02\x00"), Interrupted())
+    await wait_until(lambda: not rig.session.link.generating)
+    assert not rig.speaker.playing
+    assert rig.speaker.played == [b"\x01\x00"]
     assert rig.session.state is State.LISTENING
 
 
@@ -189,3 +222,20 @@ async def test_hush_drops_the_answer_and_the_tools(rig: Rig) -> None:
     assert rig.session.state is State.IDLE
     assert not rig.speaker.playing
     assert rig.results()[0]["silent"] is True
+
+
+async def test_the_rest_of_an_answer_cut_off_by_voice_never_plays(rig: Rig) -> None:
+    await rig.session.ask("long answer")
+    rig.fake.emit(AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing)
+
+    rig.session.voice_onset()
+    rig.session.confirm_barge_in()  # the server has not seen the user's turn yet: it streams on
+    rig.fake.emit(AudioOut(b"\x02\x00"), SaidText("the rest"))
+    rig.session.finish_barge_in(b"\x00\x00")
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn")
+    rig.fake.emit(AudioOut(b"\x02\x00"), Interrupted(), AudioOut(b"\x03\x00"))
+    await wait_until(lambda: len(rig.speaker.played) == 2)
+
+    assert rig.speaker.played == [b"\x01\x00", b"\x03\x00"]
+    assert rig.observer.captions == []  # nor is it shown as said
