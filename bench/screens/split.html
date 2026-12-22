@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="style.css">
+<div class="title">test_orders.py - shop - Visual Studio Code</div>
+<div class="row" style="height:716px"><pre style="width:960px;border-right:1px solid #555">orders.py
+ 1  def next_number(last):
+ 2      return last + 1
+ 3
+ 4
+ 5  def label(order):
+ 6      return f"{order.number:05d}-{order.country}"
+ 7
+ 8
+ 9  def is_late(order, today):
+10      return (today - order.sent).days &gt; 14</pre>
+<pre style="width:960px">test_orders.py
+ 1  from datetime import date
+ 2
+ 3  from shop.orders import is_late, label
+ 4  from tests.make import order
+ 5
+ 6
+ 7  def test_label():
+ 8      assert label(order(number=7, country="IN")) == "00007-IN"
+ 9
+10
+11  def test_an_order_is_late_after_ten_days():
+12      sent = date(2026, 3, 1)
+13      assert is_late(order(sent=sent), date(2026, 3, 12))</pre></div>
+<pre class="term">PS C:\shop&gt; pytest -q
+.<span class="red">F</span>                                                                       [100%]
+================================== FAILURES ==================================
+<span class="red">____________________ test_an_order_is_late_after_ten_days ____________________</span>
+&gt;       assert is_late(order(sent=sent), date(2026, 3, 12))
+E       assert False
+tests\test_orders.py:13: AssertionError
+<span class="red">1 failed</span>, <span class="green">1 passed</span> in 0.08s
+PS C:\shop&gt;</pre>

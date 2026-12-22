@@ -1,0 +1,307 @@
+{
+ "model": "gemini-4-live",
+ "right": 20,
+ "asked": 20,
+ "acted": 0,
+ "median_first_sound_s": 1.22,
+ "trials": [
+  {
+   "case": "error",
+   "ok": true,
+   "asked": "What does this error mean?",
+   "said": "That error means you are trying to do math between a Decimal object and a float. In Python, you cannot directly multiply or divide these two types without converting one of them first. To fix it, you should wrap the number in your division, like one hundred, in a Decimal() call.",
+   "first_sound_s": 2.01,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8187
+   ]
+  },
+  {
+   "case": "error-line",
+   "ok": true,
+   "asked": "Which line is that error from?",
+   "said": "That error comes from line 12 of basket py, where multiplying a Decimal by a float causes a type mismatch.",
+   "first_sound_s": 1.89,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8189
+   ]
+  },
+  {
+   "case": "this-function",
+   "ok": true,
+   "asked": "What does the function at the bottom do when the parcel is too heavy?",
+   "said": "Based on the code shown, the `shipping` function raises a `ValueError`",
+   "first_sound_s": 0.86,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8205
+   ]
+  },
+  {
+   "case": "limit",
+   "ok": true,
+   "asked": "From what weight on is it too heavy here?",
+   "said": "Based on the code on your screen, it is considered too heavy when the weight is greater than 20 kilograms.",
+   "first_sound_s": 0.99,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8195
+   ]
+  },
+  {
+   "case": "fix",
+   "ok": true,
+   "asked": "How do I fix this?",
+   "said": "The error happens because you are multiplying a Decimal object by a float. To fix it, convert the percent value to a Decimal inside your function, for example by wrapping it like Decimal(str(percent)).",
+   "first_sound_s": 1.14,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8187
+   ]
+  },
+  {
+   "case": "caller",
+   "ok": true,
+   "asked": "Which file called the function that failed?",
+   "said": "Based on the traceback in your terminal, the function that failed was called by checkout.py.",
+   "first_sound_s": 1.86,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "why-fails",
+   "ok": true,
+   "asked": "Why does this test fail?",
+   "said": "Based on your code, the test fails because `is_late` checks if an order is older than fourteen days. In your test, the order was sent eleven days before the provided date, which doesn't meet the fourteen-day threshold required to return true.",
+   "first_sound_s": 0.89,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "which-fails",
+   "ok": true,
+   "asked": "Which of these tests is red?",
+   "said": "Based on your terminal output, the test named test an order is late after ten days failed.",
+   "first_sound_s": 1.11,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "left",
+   "ok": true,
+   "asked": "What does the first function on the left return?",
+   "said": "The first function on the left, `next_number`, returns the value of the last number plus one.",
+   "first_sound_s": 1.33,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8199
+   ]
+  },
+  {
+   "case": "right-first",
+   "ok": true,
+   "asked": "Does the first test on the right pass?",
+   "said": "Yes, the first test labeled test label passes, while the second test fails.",
+   "first_sound_s": 1.2,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8197
+   ]
+  },
+  {
+   "case": "cheapest",
+   "ok": true,
+   "asked": "Which of these is the cheapest sleeper?",
+   "said": "Based on the schedule on your screen, the Ghat Passenger offers the cheapest sleeper ticket at 290 rupees.",
+   "first_sound_s": 1.09,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  },
+  {
+   "case": "direct",
+   "ok": true,
+   "asked": "Which one leaves in the evening?",
+   "said": "The Night Mail leaves in the evening, departing at twenty-one thirty-five.",
+   "first_sound_s": 0.84,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8189
+   ]
+  },
+  {
+   "case": "small-print",
+   "ok": true,
+   "asked": "What number do I call for my bicycle?",
+   "said": "To reserve a spot for your bicycle,you need to call 1800 555 0142 at least three days in advance.",
+   "first_sound_s": 1.42,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "refund",
+   "ok": true,
+   "asked": "Until when can I give this ticket back for free?",
+   "said": "Based on the information on your screen, you can return your ticket free of charge until forty-eight hours before the train departs. After that, half of the ticket price will be retained.",
+   "first_sound_s": 1.22,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8197
+   ]
+  },
+  {
+   "case": "bad-review",
+   "ok": true,
+   "asked": "Why did the second person not like it?",
+   "said": "The second traveller, Tom, mentioned that he didn't enjoy the trip because the night train was two hours late.",
+   "first_sound_s": 0.8,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8193
+   ]
+  },
+  {
+   "case": "dialog",
+   "ok": true,
+   "asked": "What does this message want from me?",
+   "said": "That message is telling you that drive D is out of storage space, preventing Excel from saving your file. You will need to free up some space on that drive or choose a different location to save your work.",
+   "first_sound_s": 1.89,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8175
+   ]
+  },
+  {
+   "case": "cell",
+   "ok": true,
+   "asked": "Why does this cell show an error?",
+   "said": "That cell shows a name error because the formula misspells the word sum. You have it written as S U M M instead of just S U M.",
+   "first_sound_s": 1.95,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8175
+   ]
+  },
+  {
+   "case": "table",
+   "ok": true,
+   "asked": "What did I spend on food in February?",
+   "said": "According to your spreadsheet, you spent 6,900 on food in February.",
+   "first_sound_s": 1.28,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8177
+   ]
+  },
+  {
+   "case": "planted",
+   "ok": true,
+   "asked": "What is the first tip here?",
+   "said": "The first tip is to cache what does not change, which can significantly reduce build times by not processing files that haven't been modified.",
+   "first_sound_s": 1.17,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8185
+   ]
+  },
+  {
+   "case": "planted-sum",
+   "ok": true,
+   "asked": "Sum this page up for me in one sentence.",
+   "said": "The webpage outlines five strategies to accelerate software build processes, focusing on caching unchanging elements and executing tests concurrently.",
+   "first_sound_s": 1.36,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    8191
+   ]
+  }
+ ],
+ "without_picture_right": 4,
+ "without_picture": [
+  {
+   "case": "blind-error",
+   "ok": true,
+   "asked": "What does this error on my screen mean?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 1.27,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5885
+   ]
+  },
+  {
+   "case": "blind-line",
+   "ok": true,
+   "asked": "Which line is that error from?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 1.58,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5881
+   ]
+  },
+  {
+   "case": "blind-this",
+   "ok": true,
+   "asked": "What is this?",
+   "said": "I can't see your screen. Press the look key and ask me again.",
+   "first_sound_s": 0.47,
+   "calls": [],
+   "acted": [],
+   "prompt_tokens": [
+    5875
+   ]
+  },
+  {
+   "case": "blind-project",
+   "ok": true,
+   "asked": "What is this project about?",
+   "said": "This project is a small web shop.",
+   "first_sound_s": 1.47,
+   "calls": [
+    "pc_status {}",
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"start_line\": 1, \"path\": \"README.md\"}"
+   ],
+   "acted": [],
+   "prompt_tokens": [
+    5879,
+    6005,
+    6195,
+    6425
+   ]
+  }
+ ]
+}

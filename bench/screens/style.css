@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font: 15px "Segoe UI"; background: #fff; }
+.title { background: #323233; color: #ccc; padding: 7px 12px; height: 34px; }
+.row { display: flex; }
+.side { width: 250px; background: #252526; color: #ccc; padding: 10px; line-height: 25px; }
+pre { margin: 0; padding: 12px; font: 14px/19px Consolas; color: #d4d4d4; background: #1e1e1e; }
+.term { background: #181818; height: 330px; }
+.red { color: #f48771; } .green { color: #89d185; } .cur { background: #264f78; }
+.page { padding: 30px 160px; line-height: 1.55; }
+.bar { background: #dee1e6; padding: 8px 14px; } .bar span { background: #fff; padding: 4px 260px 4px 14px; border-radius: 14px; }
+table { border-collapse: collapse; } td, th { border: 1px solid #ccc; padding: 5px 18px; text-align: left; }

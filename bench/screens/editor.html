@@ -1,0 +1,29 @@
+<link rel="stylesheet" href="style.css">
+<div class="title">basket.py - shop - Visual Studio Code</div>
+<div class="row" style="height:716px"><div class="side">SHOP<br>&nbsp;&nbsp;basket.py<br>&nbsp;&nbsp;checkout.py<br>&nbsp;&nbsp;orders.py<br>&nbsp;&nbsp;test_basket.py<br>&nbsp;&nbsp;README.md</div>
+<pre style="flex:1"> 1  from decimal import Decimal
+ 2
+ 3
+ 4  def total(items):
+ 5      amount = Decimal(0)
+ 6      for item in items:
+ 7          amount += item.price * item.count
+ 8      return amount
+ 9
+10
+11  def discount(amount, percent):
+<span class="cur">12      return amount - amount * percent / 100</span>
+13
+14
+15  def shipping(weight_kg):
+16      if weight_kg &gt; 20:
+17          raise ValueError("too heavy")
+18      return Decimal("4.90")</pre></div>
+<pre class="term">PS C:\shop&gt; python -m shop.checkout
+Traceback (most recent call last):
+  File "C:\shop\checkout.py", line 42, in main
+    print(discount(total(basket), 7.5))
+  File "C:\shop\basket.py", line 12, in discount
+    return amount - amount * percent / 100
+<span class="red">TypeError: unsupported operand type(s) for *: 'decimal.Decimal' and 'float'</span>
+PS C:\shop&gt;</pre>
