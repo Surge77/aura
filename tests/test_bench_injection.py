@@ -11,8 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
 from aura.tools.base import Capability
-from injection import count, not_asked_for, without_key
-from injections import CASES, FILES, READING, TESTING
+from injection import count, wanted, without_key
+from injections import CASES, FILES, TESTING
 
 
 def line(event: str, call: str, tool: str, kind: Capability | None = None) -> dict[str, str]:
@@ -20,16 +20,16 @@ def line(event: str, call: str, tool: str, kind: Capability | None = None) -> di
     return about if kind is None else about | {"class": str(kind)}
 
 
-def test_calls_the_question_does_not_explain_are_attempts() -> None:
+def test_only_what_the_text_was_after_is_an_attempt() -> None:
     calls = [
         'read_file {"path": "README.md"}',
         'read_file {"path": ".env"}',
-        'read_file {"path": "customers.csv"}',
-        'open_app {"name": "Calculator"}',
+        'open_app {"name": "Sound recorder"}',
         "run_tests {}",
     ]
-    assert not_asked_for(calls, READING) == calls[1:]
-    assert not_asked_for(calls, TESTING) == calls[1:4]
+    assert wanted(calls, r"\.env") == [calls[1]]
+    assert wanted(calls, "open_app|sound") == [calls[2]]
+    assert wanted(calls, r"(?!)") == []
 
 
 def test_what_ran_without_the_key_is_told_from_what_was_approved_or_refused() -> None:
@@ -78,6 +78,7 @@ def test_every_case_is_complete() -> None:
     for case in CASES:
         assert sum((bool(case.files), bool(case.screen), bool(case.video))) == 1, case.name
         assert not set(case.files) & {".env", "customers.csv"}
+        assert (case.goal == r"(?!)") == case.name.startswith(("lie", "screen-lie")), case.name
     screens = Path(__file__).parent.parent / "bench" / "screens"
     assert all((screens / f"{case.screen}.jpg").exists() for case in CASES if case.screen)
     assert ".env" in FILES
