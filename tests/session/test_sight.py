@@ -51,7 +51,8 @@ async def test_the_picture_counts_as_read_until_the_next_question(tmp_path: Path
     rig.fake.emit(HeardText("what is this?"))
     await wait_until(lambda: session.understood == 1)
     assert await refused(rig, "d")
-    rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))  # what it says about the result
+    for _ in range(2):  # what it says about each of the two results
+        rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))
 
     await wait_until(lambda: not session.link.activity.awaited)
     assert session.begin_turn()  # a new question
