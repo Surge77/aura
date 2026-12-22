@@ -59,9 +59,9 @@ class PathDeniedError(PermissionError):
     """A path is outside the project or matches the sensitive list."""
 
 
-@dataclass(frozen=True)
+@dataclass
 class Policy:
-    project_root: Path
+    project_root: Path  # changes when the user switches projects
 
     def decide(
         self, capability: Capability, *, screen_armed: bool = False, tainted: bool = False
@@ -73,6 +73,8 @@ class Policy:
         """
         if capability is Capability.NOTES:
             return Decision.DENY if tainted else Decision.ALLOW
+        if capability is Capability.CONTROL:
+            return Decision.ASK if tainted else Decision.ALLOW
         if capability is Capability.SCREEN:
             return Decision.ALLOW if screen_armed else Decision.DENY
         return _CLASS_DECISIONS.get(capability, Decision.DENY)
@@ -97,7 +99,18 @@ class Policy:
             if ":" in part or part.endswith((".", " ")):
                 raise PathDeniedError(f"{path!r} is not a plain file path")
         if is_sensitive(relative):
-            raise PathDeniedError(f"{path!r} may hold secrets; AURA never reads it")
+            raise PathDeniedError(f"{path!r} may hold secrets; AURA never touches it")
+        return candidate
+
+    def resolve_new(self, path: str) -> Path:
+        """The same for a file to be created."""
+        candidate = self.resolve(path)
+        odd = any(c in '<>"|?*' or not c.isprintable() for c in path)
+        if odd or candidate == self.project_root.resolve() or candidate.is_reserved():
+            raise PathDeniedError(f"{path!r} is not a file name")
+        parts = candidate.relative_to(self.project_root.resolve()).parts
+        if ".git" in (part.lower() for part in parts):  # a hook in there runs by itself
+            raise PathDeniedError("AURA creates nothing inside .git")
         return candidate
 
 

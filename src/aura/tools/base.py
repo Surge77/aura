@@ -18,6 +18,7 @@ class Capability(StrEnum):
     EXECUTE = "execute"  # runs code: always needs a physical confirmation
     WRITE = "write"  # changes files: always needs a physical confirmation
     NOTES = "notes"  # changes AURA's own notes: not in a turn that read untrusted data (ADR-0025)
+    CONTROL = "control"  # reversible things on the PC: a key only after untrusted data
     NETWORK = "network"  # sends data anywhere but the voice session: a physical confirmation
 
 
@@ -62,6 +63,13 @@ class Previewed(Protocol):
     be complete, and `run` must do exactly that. ToolError if the arguments make no sense."""
 
     def preview(self, args: Mapping[str, Any]) -> str: ...
+
+
+@runtime_checkable
+class Graded(Protocol):
+    """A tool whose class allows it at once, but not for every call."""
+
+    def needs_key(self, args: Mapping[str, Any]) -> bool: ...
 
 
 class ToolRegistry:

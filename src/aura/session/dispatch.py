@@ -5,6 +5,9 @@ its turn has ended (spike C), so AURA does: a new user turn abandons pending run
 abandoned run answers with a SILENT result, so the model learns the call ended without starting to
 talk about work the user already moved on from. Calls the server itself withdraws get no answer.
 
+A CONTROL call that has started is not cut off, because its effect cannot be: "open the calculator,
+please" once opened two, when the pause made "please" a turn of its own (ADR-0028).
+
 A call that needs the user's key outlives what they say (ADR-0027): "yes" to a request on the
 screen must not withdraw it. The talk key, a lost connection or a newer request does.
 """
@@ -21,7 +24,7 @@ from aura.gate import Gate
 from aura.policy import Decision
 from aura.redact import redact
 from aura.session.untrusted import label
-from aura.tools.base import Tool, ToolError, ToolRegistry
+from aura.tools.base import Capability, Tool, ToolError, ToolRegistry
 from aura.voice.base import Reply, ToolCall
 
 log = logging.getLogger(__name__)
@@ -56,9 +59,12 @@ class _Run:
     told: asyncio.Task[bool] | None = None  # telling the model that it waits
     sending: bool = False  # the result is on its way; cancelling now could cut a frame
 
+    acting: bool = False  # a CONTROL tool is at it: Windows cannot be told to stop
+
     def drop(self) -> None:
         self.abandoned = True
-        self.stop()
+        if not self.acting:  # else the model quietly learns what was done, and does not repeat it
+            self.stop()
 
     def stop(self) -> None:
         """Cancel the work in progress. A run that has not started sees its flags instead."""
@@ -170,7 +176,12 @@ class ToolDispatcher:
         tool = self._registry.get(call.name)
         if tool is None:
             return {"error": f"There is no tool called {call.name!r}."}
-        decision = self._gate.decide(tool, screen_armed=self._screen_armed(), tainted=self._tainted)
+        try:
+            decision = self._gate.decide(
+                tool, call.args, screen_armed=self._screen_armed(), tainted=self._tainted
+            )
+        except ToolError as exc:
+            return {"error": str(exc)}
         if decision is Decision.ASK:
             others = [r for r in self._runs.values() if r.waiting and not r.abandoned]
             if any(r.call.name == call.name and r.call.args == call.args for r in others):
@@ -192,7 +203,10 @@ class ToolDispatcher:
             refusal = f"{call.name} was not done: AURA failed to ask the user."
         finally:
             run.waiting = False
-        return {"error": refusal} if refusal is not None else await self._run(call, tool)
+        if refusal is not None:
+            return {"error": refusal}
+        run.acting = tool.capability is Capability.CONTROL
+        return await self._run(call, tool)
 
     def _tell_it_waits(self, run: _Run) -> None:
         call = run.call
