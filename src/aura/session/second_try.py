@@ -11,7 +11,7 @@ twice in a row: a user would have come closer by then, a room would go on for ev
 from __future__ import annotations
 
 import asyncio
-import contextlib
+import re
 from collections import deque
 from collections.abc import Callable
 
@@ -29,6 +29,8 @@ NOTE = (
     "not catch that and ask them to say it again. If it is just noise, or people talking to each "
     "other, say nothing at all.]"
 )
+# In the words the note asks for; the captions use either apostrophe.
+_APOLOGY = re.compile(r"\b(?:did not|didn['\u2019]?t)\s+(?:quite\s+)?catch\b", re.IGNORECASE)
 
 
 class SecondTry:
@@ -40,8 +42,9 @@ class SecondTry:
         self._floor_taken = floor_taken  # is somebody talking right now?
         self._speech: deque[bytes] = deque()
         self._size = 0
-        self._task: asyncio.Task[None] | None = None
-        self._heard = False  # a transcript came before the turn was over
+        self._waiting: asyncio.Task[None] | None = None  # not sending yet: may be cancelled
+        self._tasks: set[asyncio.Task[None]] = set()
+        self._answered = False  # the server has shown a sign of understanding this turn
         self._trying = False  # what the model says now answers a second try
         self._said = ""
         self._apologies = 0  # in a row
@@ -49,7 +52,7 @@ class SecondTry:
     def record(self, pcm: bytes) -> None:
         """Part of the user's turn, as it is streamed."""
         if not self._speech:
-            self._heard = False
+            self._answered = False
         self._speech.append(pcm)
         self._size += len(pcm)
         while self._size > _MAX_BYTES:
@@ -59,16 +62,22 @@ class SecondTry:
         """Call once the end is on its way: the wait counts from its delivery."""
         pcm = b"".join(self._speech)
         self.drop()
-        if pcm and not self._heard and self._apologies < MAX_APOLOGIES:
-            self._task = asyncio.create_task(self._watch(pcm), name="second-try")
+        if pcm and not self._answered and self._apologies < MAX_APOLOGIES:
+            self._waiting = asyncio.create_task(self._watch(pcm), name="second-try")
+            self._tasks.add(self._waiting)
+            self._waiting.add_done_callback(self._tasks.discard)
 
-    def observe(self, event: object) -> None:
-        """Any sign of an answer: the server has understood the turn."""
+    def observe(self, event: object, *, cut_off: bool = False) -> None:
+        """Any sign of an answer: the server has understood the turn. It can come before the end
+        of the turn is out. `cut_off`: what the model says still belongs to an older answer."""
+        if cut_off and not isinstance(event, HeardText):
+            return
         if isinstance(event, HeardText):
-            self._heard, self._apologies = True, 0
+            self._apologies = 0
         elif isinstance(event, SaidText) and self._trying:
             self._said += event.text
         if isinstance(event, HeardText | AudioOut | ToolCall):
+            self._answered = True
             self._cancel()
 
     def drop(self) -> None:
@@ -81,14 +90,13 @@ class SecondTry:
         self._trying, self._said = False, ""
 
     async def aclose(self) -> None:
-        task = self._task
         self.drop()
-        if task is not None:
-            with contextlib.suppress(asyncio.CancelledError):
-                await task
+        for task in self._tasks:  # even one that is sending: the connection is going away
+            task.cancel()
+        await asyncio.gather(*self._tasks, return_exceptions=True)
 
     def _cancel(self) -> None:
-        task, self._task = self._task, None
+        task, self._waiting = self._waiting, None
         if task is not None:
             task.cancel()
 
@@ -101,11 +109,11 @@ class SecondTry:
             or self._floor_taken()
         ):
             await asyncio.sleep(_POLL_S)
-        self._task = None  # from here on an answer must not cut the sending short
+        self._waiting = None  # from here on an answer must not cut the sending short
         if self._allowed():
             self._trying = True
             await self._link.send_turn(pcm, NOTE)
 
 
 def _apology(said: str) -> bool:
-    return "catch that" in said.lower()
+    return _APOLOGY.search(said) is not None

@@ -126,3 +126,71 @@ async def test_no_second_try_beyond_the_quota(rig: Rig) -> None:
     rig.session.budget.meter.record(20_000)
     await wait_until(lambda: rig.observer.notices != [])
     assert again(rig) == []
+
+
+@pytest.mark.parametrize("sign", [HeardText("what"), AudioOut(b"\x01\x00"), ToolCall("c", "probe")])
+async def test_an_answer_that_overtakes_the_end_of_the_turn_counts(
+    rig: Rig, sign: VoiceEvent, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = rig.fake.end_turn
+
+    async def slow_end_turn() -> None:
+        await real()
+        rig.fake.emit(sign)
+        await asyncio.sleep(0.02)
+
+    monkeypatch.setattr(rig.fake, "end_turn", slow_end_turn)
+    await say(rig)
+    await asyncio.sleep(3 * WAIT_S)
+    assert again(rig) == []
+
+
+async def test_the_rest_of_an_old_answer_is_not_a_sign(rig: Rig) -> None:
+    rig.fake.emit(AudioOut(b"\x01\x00"))
+    await wait_until(lambda: rig.speaker.playing)
+    rig.session.begin_turn()  # the talk key cuts it off
+    await rig.session.send_audio(b"\x05\x00")
+    await rig.session.end_turn()
+    rig.fake.emit(AudioOut(b"\x02\x00"), SaidText("and so on"))  # the server streams on
+    await wait_until(lambda: len(again(rig)) == 1)
+
+
+async def test_closing_does_not_leave_a_send_behind(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ended: list[str] = []
+
+    async def stuck(pcm: bytes, note: str) -> None:
+        ended.append("started")
+        try:
+            await asyncio.sleep(30)
+        finally:
+            ended.append("cancelled")
+
+    monkeypatch.setattr(rig.fake, "send_turn", stuck)
+    await say(rig)
+    await wait_until(lambda: ended == ["started"])
+    rig.fake.emit(AudioOut(b"\x01\x00"))  # an answer does not cut it short
+    await wait_until(lambda: rig.speaker.playing)
+    assert ended == ["started"]
+    await rig.session.close()
+    assert ended == ["started", "cancelled"]
+
+
+@pytest.mark.parametrize(
+    ("said", "apologies"),
+    [
+        ("I'm sorry, I didn\u2019t catch that.", True),
+        ("Sorry, I did not quite catch that.", True),
+        ("Use an except clause to catch that error.", False),
+    ],
+)
+async def test_only_apologies_count_as_apologies(rig: Rig, said: str, apologies: bool) -> None:
+    for n in range(MAX_APOLOGIES):
+        await say(rig)
+        await wait_until(lambda n=n: len(again(rig)) == n + 1)
+        rig.fake.emit(SaidText(said), AudioOut(b"\x01\x00"), TurnComplete())
+        await rig.hear_out()
+    await say(rig)
+    await asyncio.sleep(3 * WAIT_S)
+    assert len(again(rig)) == MAX_APOLOGIES + (0 if apologies else 1)

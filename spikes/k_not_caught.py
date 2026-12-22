@@ -34,7 +34,7 @@ QUESTIONS = {  # line of utterances.txt -> a word only the right answer has
     33: "manag",
     38: "thread",
     44: "websocket",
-    45: "latency",
+    45: "delay",
     46: "flaky",
 }
 LOUD = 3000.0  # RMS of the loudest tenth of a second

@@ -193,10 +193,11 @@ class Session:
                 log.exception("failed to handle %r", type(event).__name__)
 
     def _handle(self, event: LinkEvent) -> None:
-        self._second_try.observe(event)
+        cut_off = self._muted or self._interruption.open  # the rest of an answer nobody wants
+        self._second_try.observe(event, cut_off=cut_off)
         match event:
-            case AudioOut() | SaidText() | ToolCall() if self._muted or self._interruption.open:
-                if isinstance(event, ToolCall):  # the rest of an answer the user cut off
+            case AudioOut() | SaidText() | ToolCall() if cut_off:
+                if isinstance(event, ToolCall):
                     self.dispatcher.submit(event, self.link.generation, abandoned=True)
             case AudioOut(pcm=pcm):
                 if self._user_talking and not self._ducker.active:
@@ -275,8 +276,7 @@ class Session:
         self._muted = self.link.generating  # until interrupted or complete
 
     def _new_turn(self) -> None:
-        if abandoned := self.dispatcher.abandon_all():
-            log.info("new turn: abandoned %d pending tool call(s)", abandoned)
+        self.dispatcher.abandon_all()
 
     def _at_rest(self) -> State:
         """The state once the model's turn is over: what the user still hears or waits for."""

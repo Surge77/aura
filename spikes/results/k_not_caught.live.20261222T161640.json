@@ -3,7 +3,8 @@
   "counts": {
     "question x0.02, streamed": {
       "silent": 6,
-      "answered": 2
+      "answered": 1,
+      "something else": 1
     },
     "question x0.02, again": {
       "answered": 7,
@@ -97,7 +98,7 @@
       "how": "streamed",
       "kind": "question x0.02",
       "name": "45",
-      "verdict": "answered",
+      "verdict": "something else",
       "said": "I'll check your workspace to see what information exists on one latency."
     },
     {
