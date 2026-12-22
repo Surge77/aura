@@ -22,6 +22,8 @@ from aura.tools.base import Capability, ToolError, ToolResult
 MAX_BYTES = 512_000
 MAX_SHOWN_LINES = 60  # the user has to be able to read it in the terminal
 MAX_SHOWN_CHARS = 4_000
+# Without this the model at times says that it is testing the change, and is not.
+_NOT_TESTED = "No tests have run since: to test it, call run_tests now."
 
 
 @dataclass(frozen=True)
@@ -72,7 +74,7 @@ class EditFile:
         except OSError as exc:
             raise ToolError(f"It could not be changed: {exc.strerror}.") from exc
         self._announce(f"Changed {change.path}")
-        return ToolResult(f"Changed {change.path.name}.", untrusted=False)
+        return ToolResult(f"Changed {change.path.name}. {_NOT_TESTED}", untrusted=False)
 
     def _change(self, args: Mapping[str, Any]) -> _Change:
         path, old, new = args.get("path"), args.get("old"), args.get("new")

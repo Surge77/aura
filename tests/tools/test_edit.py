@@ -30,7 +30,7 @@ async def test_what_is_shown_is_what_is_changed(tool: EditFile, file: Path) -> N
     assert shown.endswith(f"in {file.resolve()}")
     assert file.read_text() == CODE
 
-    assert (await tool.run(args)).output == "Changed orders.py."
+    assert (await tool.run(args)).output.startswith("Changed orders.py. No tests have run")
     assert file.read_text() == CODE.replace("> 14", "> 10")
     assert [p.name for p in file.parent.iterdir()] == ["orders.py"]
 
