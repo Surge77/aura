@@ -77,15 +77,16 @@ async def test_a_picture_nobody_talks_about_is_dropped(rig: Rig) -> None:
 
 
 async def test_a_picture_that_is_ready_too_late_changes_nothing(rig: Rig) -> None:
-    ready = threading.Event()
+    started, ready = threading.Event(), threading.Event()
 
     def slowly() -> Picture:
+        started.set()
         ready.wait(2)
         return PICTURE
 
     await rig.press()
     looking = asyncio.create_task(asyncio.to_thread(rig.conversation.look, slowly))
-    await asyncio.sleep(0.05)  # the key is down, the picture is not there yet
+    await asyncio.to_thread(started.wait, 2)  # the key is down, the picture is not there yet
     await rig.press()  # closes the microphone
     ready.set()
     await looking

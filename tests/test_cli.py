@@ -14,7 +14,7 @@ def test_talk_defaults_to_this_folder_and_key() -> None:
 
     assert args.root == Path.cwd()
     assert str(args.key) == "Ctrl+Alt+A"
-    assert str(args.look_key) == "Ctrl+Alt+L"
+    assert args.look_key is None  # Ctrl+Alt+L, unless one of the others has it
     assert args.echo is None
 
 
@@ -112,6 +112,17 @@ def test_the_keys_must_differ(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         main(["talk", "--approve-key", "ctrl+alt+a"])
     assert "four different" in capsys.readouterr().err
+
+
+def test_the_usual_look_key_gives_way_to_a_key_the_user_chose(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    assert main(["talk", "--key", "ctrl+alt+l"]) == 1
+    assert "Set GEMINI_API_KEY" in capsys.readouterr().err  # it got past the keys
+    with pytest.raises(SystemExit):
+        main(["talk", "--key", "ctrl+alt+l", "--look-key", "ctrl+alt+l"])
 
 
 def test_audit_shows_the_log_and_checks_it(

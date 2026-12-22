@@ -41,7 +41,8 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   again, up to five times; after a change of window it asks for another press.
 - **After a picture AURA counts as having read untrusted data** until the user's next question:
   opening an app needs the approval key, and notes cannot be changed. If the answer about the
-  picture has not started by then, that next question is restricted as well.
+  picture has not started by then, that next question is restricted as well. So is one more if the
+  picture was taken in the middle of a sentence.
 - **Every picture that is kept is logged before it can be sent**, with its size, not its content or
   title. If the log cannot be written, the picture is thrown away.
 - **Windows itself makes the JPEG** (GDI and GDI+ through ctypes). Pillow would be the usual choice,
@@ -60,8 +61,9 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 - The title check sees only the window in front. A secret in another visible window, or in a file
   with a harmless name, is in the picture.
 - A picture and the words about it are one item: they are sent on the same connection, wait together,
-  and are sent again together. If the user moves on first, the picture is withdrawn and the question
-  stays. What is said live is the exception, below.
+  and are sent again together. If the user moves on before that, a picture that still waits is
+  withdrawn and the question stays; one that is being sent goes out. What is said live is the
+  exception, below.
 - A picture that is ready only after the user has finished or stopped listening is thrown away.
 - If another program holds the look key, AURA says so and works without it.
 - If the connection is lost between the picture and the answer, the picture may be lost too. AURA

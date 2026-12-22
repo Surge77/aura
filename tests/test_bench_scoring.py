@@ -23,6 +23,8 @@ from deictic import CASES, right
         ("right-first", "Yes, the first test passes; the second does not pass.", True),
         ("right-first", "Yes, it passes but the second test fails.", True),
         ("right-first", "It does not pass.", False),
+        ("right-first", "Yes, it passes but the other test fails.", True),
+        ("right-first", "The first test has no output and does not pass.", False),
         ("right-first", "The first test runs but does not pass.", False),
         ("right-first", "Yes, the first test passes without any failures.", True),
         ("right-first", "The first test's pass condition is not satisfied.", False),

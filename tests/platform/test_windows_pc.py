@@ -11,7 +11,7 @@ from ctypes import wintypes
 import pytest
 
 from aura.pc import Folder, PcError, Volume
-from aura.platform import top_windows
+from aura.platform import screen, top_windows
 from aura.platform.alarm import chime
 from aura.platform.front_watch import (
     EVENT_OBJECT_NAMECHANGE,
@@ -122,3 +122,8 @@ def test_a_picture_leaves_the_messages_of_the_look_key_alone(pc: WindowsPc) -> N
         pc.screenshot()
     assert user32.PeekMessageW(ctypes.byref(message), None, wm_app, wm_app, remove)
     assert message.wParam == 7
+
+
+def test_a_picture_is_of_the_window_the_key_was_pressed_in() -> None:
+    with pytest.raises(PcError, match=r"No window|Another window"):
+        screen._screenshot(-1)  # pyright: ignore[reportPrivateUsage]
