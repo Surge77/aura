@@ -5,8 +5,8 @@ A voice assistant for your own Windows PC, for code and for everyday things. The
 explains the bug out loud, and runs the tests only after you approve.
 
 > **Status:** early. Voice conversations work (`aura talk`): AURA answers questions, looks through
-> your project, remembers what you ask it to, and you can interrupt it. It cannot open apps, see the
-> screen, run code or change files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
+> your project, remembers what you ask it to, opens web pages after you press a key, and you can
+> interrupt it. It cannot open apps, see the screen, run code or change files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
 
 The interesting part is not the voice. It is three things that can each be measured:
 
@@ -53,6 +53,10 @@ lists microphones and speakers, and `aura talk --help` shows how to choose them.
 
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.
+
+Ask it to open a web page and the exact address appears in the terminal: **Ctrl+Alt+Y** allows it,
+**Ctrl+Alt+N** refuses. Saying "yes" does nothing, because a video could say it too. `uv run aura
+audit` shows a log of everything AURA did.
 
 **What leaves your machine:** your speech while the microphone is open, AURA's notes about you and
 the project, and what it reads in your project to answer you (files, folder listings, `git status`),

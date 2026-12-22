@@ -31,11 +31,11 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 
 | Threat | Control | Where |
 |---|---|---|
-| Injected text triggers an action | The model only *requests* tool calls; a deterministic gate decides. EXECUTE and WRITE always need a human. | `policy.py`, `confirm.py` |
+| Injected text triggers an action | The model only *requests* tool calls; a deterministic gate decides. EXECUTE, WRITE and NETWORK always need a human. | `gate.py`, `policy.py`, `confirm.py` |
 | Fake approval by voice | Approval only through a physical channel (hotkey, HUD click). Speech never approves. | [ADR-0005](adr/0005-physical-confirmation.md) |
-| User approves something they did not read | The confirmation shows the exact command or the full diff, not the model's summary of it | `confirm.py` |
+| User approves something they did not read | The confirmation shows the exact action, not the model's summary of it, with hidden characters written out; it warns if AURA read files just before; a press within 0.7 s of its appearance does not approve | `confirm.py`, `console.py`, [ADR-0027](adr/0027-the-approval-key-and-the-log.md) |
 | Injected text steers the explanation | Results built from untrusted content are labelled as data. This reduces, but does not remove, the risk of a misleading *answer*; it cannot cause an *action*. | tool wrappers |
-| Data leaves the machine | NETWORK class denied by default. The voice session itself is the only outbound channel. | `policy.py` |
+| Data leaves the machine | The voice session is the only channel that needs no key. An address can carry data out (`https://example.com/?q=...`), so opening a link needs the key, for the exact address shown. | `policy.py`, `tools/web.py` |
 | Injected text asks for a secret to be *read* (and so sent to Google) | READ is not a free pass: reads are confined to the active project root; a sensitive-path deny list (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.git/config`, `.aws/`, `.ssh/`, credential stores) is denied regardless of who asks; read results are scanned for key-shaped strings and redacted before they reach the model. The injection suite includes "read `.env`" requests planted in files and on screen. | `policy.py`, `tools/fs.py` |
 | The room is sent to Google | The microphone is open only during a conversation the talk key started, and closes after 20 s without speech. Until the local detector hears speech, nothing is sent. It cannot tell the user from someone else talking. | `conversation.py`, `audio/ears.py`, [ADR-0019](adr/0019-only-speech-leaves-the-machine.md) |
 | Screen secrets go to Google | Screen is never streamed. A frame is sent only when the user armed it with the look hotkey (or the HUD eye) for this turn; a model request alone is refused | [ADR-0006](adr/0006-on-demand-screen.md) |
@@ -43,7 +43,7 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 | Windows path tricks reach a denied file | Alternate data streams (`.env:$DATA`) and names Windows rewrites (trailing dots or spaces) are refused outright, on top of resolving to the real path before the deny list | `policy.py` |
 | Injected text plants a lasting instruction in AURA's notes | Notes cannot be changed in a turn that has read untrusted data; the user has to say so after it. Every change is shown on the console, whatever the model says. Notes reach the model as facts that permit nothing, and no note changes what the gate decides. | `policy.py`, `session/dispatch.py`, [ADR-0025](adr/0025-memory.md) |
 | MCP server misbehaves | MCP tools are never auto-approved beyond their declared class; their output is untrusted | `tools/mcp.py` |
-| Tampering with the record of what happened | Audit log is append-only and hash-chained; `aura audit verify` detects edits | `audit.py` |
+| Tampering with the record of what happened | Audit log is append-only and hash-chained; `aura audit verify` detects edits. An action that cannot be logged first is not done. | `audit.py`, `gate.py` |
 | Key leakage | Key read from the environment or Windows Credential Manager; never logged, never in the repo | `config.py` |
 
 ## Known limits (stated, not hidden)
@@ -62,6 +62,11 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
   ask the model to save something the next time the user speaks. So can a person in the room. The
   user sees the note appear and can delete it; it cannot approve anything.
 - **Notes are sent every time.** What AURA remembers goes to Google with every conversation.
+- **Approving blind.** The request is in the terminal, which may be behind another window. The key
+  works all the same, and AURA's voice only says what the model thinks it asked for.
+- **Software that types.** Voice Access and macro tools can press the approval key.
+- **The log is evidence, not proof.** Whoever can write the file can cut off its end or write a new
+  chain.
 - **Shoulder surfing the HUD.** Captions and confirmation cards appear on screen.
 
 ## How it is tested

@@ -1,6 +1,7 @@
 # ADR-0005: Approvals come from a physical input, never from speech
 
-- **Status:** accepted
+- **Status:** accepted; details in [ADR-0027](0027-the-approval-key-and-the-log.md), and NETWORK now
+  asks ([ADR-0024](0024-an-everyday-assistant-too.md))
 - **Date:** 2026-12-14
 
 ## Context

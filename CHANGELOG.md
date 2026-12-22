@@ -34,6 +34,10 @@ All notable changes to this project are recorded here. The format follows
 - `read_file` can start at a line or look for a text.
 - Speech the server made nothing of is sent once more, whole: AURA answers it, or says it did not
   catch that, instead of staying silent. ADR-0026.
+- The approval key: Ctrl+Alt+Y allows and Ctrl+Alt+N refuses the exact action on the screen; speech
+  never does. ADR-0027.
+- `open_link` opens a web page, the first action that needs the key.
+- A tamper-evident log of every tool call; `aura audit` shows it, `aura audit verify` checks it.
 
 ### Changed
 

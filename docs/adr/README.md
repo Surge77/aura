@@ -32,3 +32,4 @@ by editing history.
 | [0024](0024-an-everyday-assistant-too.md) | AURA is an everyday assistant as well as a developer's | accepted |
 | [0025](0025-memory.md) | Files come in pieces; notes in a Markdown file outlast a run | accepted |
 | [0026](0026-a-second-try-for-quiet-speech.md) | A turn the server made nothing of is sent once more, whole | accepted |
+| [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |

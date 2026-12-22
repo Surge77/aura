@@ -38,7 +38,7 @@ mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms wind
                                               as the user's: flush, and send it whole once it is
                                               over (ADR-0023); if not: volume back, drop it
                                      end of speech ─▶ voice.end_turn() = activity_end (ADR-0022)
-server: tool_call(read_file, …) ─▶ policy.check() ─▶ [confirm.ask() if EXECUTE/WRITE] ─▶ tool.run()
+server: tool_call(read_file, …) ─▶ gate.admit() ─▶ [confirm.ask() if it needs the key] ─▶ tool.run()
                                ◀─ send_tool_response(result, labelled untrusted)
 server: audio chunks (24 kHz) ─▶ playback queue ─▶ speaker  (also fed to AEC as the reverse stream)
 server: interrupted ─▶ playback.flush(); pending tool calls cancelled (after a confirmed barge-in
@@ -84,20 +84,21 @@ Every tool declares a capability class:
 |---|---|---|
 | READ | `list_dir`, `read_file`, `git_status`, Traverse queries | allow, inside the project root, minus the sensitive-path deny list |
 | SCREEN | `look_at_screen` | allow only if the user armed it for this turn (look hotkey or HUD eye), else deny |
-| EXECUTE | run tests, `regin fix` | ask |
+| EXECUTE | run tests, `regin fix`, close an app | ask |
 | WRITE | apply a patch, create a file | ask |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
-| NETWORK | anything that sends data off the machine besides the voice session itself | deny |
+| NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
 
 "Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
-approval: the confirm hotkey or a HUD click. Voice cannot approve
+approval: the approval key, or a HUD click from M5. Voice cannot approve
 ([ADR-0005](adr/0005-physical-confirmation.md)). No answer within the timeout is a refusal. A
 refusal is returned to the model as a normal tool result, so it can explain instead of retrying.
 
-Each pending approval carries a request ID, and at most one is open at a time. A confirm press
-approves only the request that is open at that instant; when a request is abandoned (new turn,
-cancellation, timeout) its ID is invalidated, so a late press approves nothing
-([ADR-0016](adr/0016-aura-owns-tool-call-lifecycle.md)).
+At most one request is open at a time. A press approves only the one that was on the screen when the
+key went down, and only after 0.7 s; once a request is withdrawn (talk key, a newer request, lost
+connection, timeout), a late press approves nothing. Speech neither approves nor withdraws one
+([ADR-0027](adr/0027-the-approval-key-and-the-log.md)). `gate.py` puts policy, key and log together:
+an approval is on the disk before the action runs, or the action does not run.
 
 `read_file` returns a file in pieces of about 2,000 tokens, or 40 lines around a text it looked for:
 what a tool returns stays in the conversation, and the oldest part of that is dropped past 24k tokens
@@ -129,8 +130,9 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/aura/
-  cli.py                the `aura` command: talk, devices, latency (later: audit)
-  talk.py               builds the real thing: devices, hotkey, session, Gemini
+  cli.py                the `aura` command: talk, notes, audit, devices, latency
+  talk.py               builds the real thing: devices, hotkeys, session, Gemini
+  console.py            what `aura talk` prints, requests for the key included
   conversation.py       what the talk key means; one queue for keys and frames
   config.py             settings (env + aura.toml), validated at startup
   prompt.py             the system instruction sent on every connection
@@ -167,17 +169,20 @@ src/aura/
     tests.py, patch.py  EXECUTE / WRITE tools (M4)
     mcp.py              Traverse over MCP (M4)
     notes.py            NOTES tools: remember, forget
+    web.py              NETWORK tool: open_link
   tokens.py             roughly how many tokens a text costs
   notes.py              what AURA remembers between runs, in a Markdown file the user can edit
   policy.py             allow / ask / deny decisions
-  confirm.py            physical-channel confirmation
+  gate.py               every tool call: policy, then the key, then the log
+  confirm.py            the one open request and what a key press does to it
   context/
     window.py           foreground window, process, VS Code title parsing
     screen.py           on-demand capture (ported from snipline)
   audit.py              hash-chained append-only JSONL
   trace.py              timing events as JSON lines, from wrappers around the seams
   latency.py            per-turn and barge-in spans, percentiles
-  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py
+  platform/             Win32 only: dpi.py, monitors.py, geometry.py, hotkey.py, keys.py,
+                        shell.py
   app/                  tray.py, hud.py (M5)
 ```
 
