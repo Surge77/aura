@@ -6,7 +6,8 @@ mixed into AURA's output: the echo canceller would then remove the question as A
 
 `on_said` fires when the last sample is handed to the device, so the trace's end of speech is early
 by the device's output latency (tens of ms); first_sound is measured at the same point, so the
-two errors cancel.
+two errors cancel. It gets the question's level at the microphone (RMS of the raw signal while it
+played): the speaker volume is the user's to change, and a quiet question is a different test.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ RATE, BLOCK = 16_000, 160
 
 class Mouth:
     def __init__(
-        self, streams: AudioStreams, speaker: Device, *, on_said: Callable[[], None]
+        self, streams: AudioStreams, speaker: Device, *, on_said: Callable[[float], None]
     ) -> None:
         self._streams = streams
         self._speaker = speaker
@@ -35,10 +36,20 @@ class Mouth:
         self._lock = threading.Lock()
         self._user = np.zeros(0, np.int16)
         self._stream: Any = None
+        self._energy = self._samples = 0.0  # the microphone while the question plays
+
+    def hear(self, frame: bytes) -> None:
+        """A raw microphone frame (the input thread)."""
+        with self._lock:
+            if len(self._user):
+                samples = np.frombuffer(frame, np.int16).astype(np.float64)
+                self._energy += float(np.dot(samples, samples))
+                self._samples += len(samples)
 
     def say(self, speech: npt.NDArray[np.int16]) -> None:
         with self._lock:
             self._user = speech.copy()
+            self._energy = self._samples = 0.0
 
     @property
     def saying(self) -> bool:
@@ -70,8 +81,9 @@ class Mouth:
         with self._lock:
             said, self._user = self._user[:frames], self._user[frames:]
             ended = len(said) > 0 and len(self._user) == 0
+            level = (self._energy / self._samples) ** 0.5 if self._samples else 0.0
         block = np.zeros(frames, np.int16)
         block[: len(said)] = said
         out[:] = block.tobytes()
         if ended:
-            self._on_said()
+            self._on_said(level)

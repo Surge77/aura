@@ -34,7 +34,7 @@ from aura.audio.echo import EchoMode, make_cleaner
 from aura.audio.playback import Playback
 from aura.audio.vad import Silero
 from aura.conversation import Conversation
-from aura.latency import summary
+from aura.latency import stats, summary
 from aura.policy import Policy
 from aura.prompt import SYSTEM_INSTRUCTION
 from aura.session.events import LinkState
@@ -119,18 +119,27 @@ class Bench:
         microphone = choose(devices, is_input=True, wanted=REAL_MICROPHONE)
         speaker = choose(devices, is_input=False, wanted=REAL_SPEAKER)
         print(f"real devices: {microphone.name} / {speaker.name}", flush=True)
+
+        def heard(frame: bytes) -> None:
+            mouth.hear(frame)
+            on_frame(frame)
+
         streams = AudioStreams(  # raw: the mic's own echo canceller would delete the questions
             microphone,
             speaker,
             render=render,
-            on_frame=on_frame,
+            on_frame=heard,
             on_lost=on_lost,
             raw_microphone=True,
         )
-        return Mouth(streams, speaker, on_said=self._said)
+        mouth = Mouth(streams, speaker, on_said=self._said)
+        return mouth
 
-    def _said(self) -> None:  # the room's thread
-        self.trace.mark("speech_end")
+    def _said(self, level: float | None = None) -> None:  # an audio thread
+        if level is None:
+            self.trace.mark("speech_end")
+        else:
+            self.trace.mark("speech_end", level=round(level))
 
     def _seen(self, event: str, after: int) -> bool:
         return any(r["event"] == event for r in self.trace.records[after:])
@@ -216,6 +225,10 @@ async def run(args: argparse.Namespace, trace: Trace, result: dict[str, Any]) ->
             per_turn.append(numbers := await bench.ask(utterance))
             print(f"{i + 1:>3} {numbers}", flush=True)
         result["per_turn"] = per_turn
+        result["questions_answered"] = sum(t["to_first_audio_ms"] is not None for t in per_turn)
+        levels = [r["level"] for r in trace.records if r["event"] == "speech_end" and "level" in r]
+        if levels:  # out loud: how loud each question reached the microphone
+            result["question_level"] = stats(levels)
         result["latency"] = summary(trace.records)
         cut_from = len(trace.records)
         trace.mark("phase", name="barge_in")
