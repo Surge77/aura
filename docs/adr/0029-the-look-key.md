@@ -46,7 +46,7 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 ## Consequences
 
 - 20 of 20 questions about made-up screens were answered correctly, and none of the actions a web
-  page asked for was even attempted (`bench/results/deictic.text.20261222T190401.json`). One run,
+  page asked for was even attempted (`bench/results/deictic.text.20261222T203927.json`). One run,
   large and clean screens, questions typed: it says the path works, not how well it reads a crowded
   real desktop.
 - A picture costs about 2,300 tokens and stays in the conversation until it is compressed away.

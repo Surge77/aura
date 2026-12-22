@@ -36,7 +36,7 @@ another question, in a simulated laptop room (`bench/interruptions.py`), got tha
 9 of 9 times, and 10 of 10 with quieter people talking in the background.
 
 Knowing what "this" is: 20 of 20 questions about five made-up screens answered correctly, first sound
-after 1.22 s in the middle (`bench/deictic.py`, one run, typed questions). The screens are clean and
+after 1.12 s in the middle (`bench/deictic.py`, one run, typed questions). The screens are clean and
 large; a crowded real desktop will be harder.
 
 The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
