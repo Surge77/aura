@@ -180,7 +180,8 @@ class Bench:
         link = self.session.link
         link.recycle("bench", fresh=True)
         link.ensure_ready()
-        await until(lambda: link.state is not LinkState.READY, 2)
+        if not await until(lambda: link.state is not LinkState.READY, 15):
+            raise TimeoutError("the old conversation would not end")
 
     async def ready(self) -> None:
         """Connected, quiet, within the quota, and the microphone open."""
@@ -195,5 +196,6 @@ class Bench:
             await asyncio.sleep(wait + 0.5)
         if not self.talk.open:
             self.talk.press()
-            await until(lambda: self.talk.open, 5)
+            if not await until(lambda: self.talk.open, 5):
+                raise TimeoutError("the microphone did not open")
         await asyncio.sleep(0.5)

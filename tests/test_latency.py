@@ -149,3 +149,31 @@ def test_describe_says_when_the_end_of_speech_is_estimated() -> None:
     text = describe(summary([r(0, "end_turn"), r(900, "first_audio")]))
 
     assert "estimated" in text
+
+
+def test_the_old_answers_audio_is_not_the_answer_to_an_interruption() -> None:
+    (turn,) = turns(
+        [
+            r(0, "speech_end"),
+            r(400, "end_turn", whole=True),
+            r(410, "first_audio"),  # of the answer being interrupted
+            r(500, "interrupted"),
+            r(900, "first_audio"),
+            r(950, "first_sound"),
+        ]
+    )
+
+    assert turn.to_first_audio_ms == 900
+    assert turn.to_first_sound_ms == 950
+
+
+def test_a_dismissed_onset_is_no_barge_in_unless_the_bench_knows_better() -> None:
+    noise = [r(0, "state", state="speaking"), r(10, "voice_onset"), r(20, "barge_in_dismissed")]
+    end = [r(9000, "state", state="idle")]
+    assert barge_ins(noise + end) == []
+
+    real = [r(30, "voice_onset"), r(500, "state", state="listening")]
+    assert [b.to_silent_ms for b in barge_ins(noise + real)] == [470]
+
+    marked = [r(0, "state", state="speaking"), r(5, "barge_in"), *noise[1:], *real]
+    assert [b.to_silent_ms for b in barge_ins(marked)] == [495]

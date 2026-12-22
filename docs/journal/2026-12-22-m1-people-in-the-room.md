@@ -28,6 +28,15 @@ and as loud as the test questions, and the server transcribed one of them.
   quiet questions were answered equally often (8, 3 and 0 of 8 at three levels). AURA says nothing
   when this happens, which is worth fixing.
 
+## After the review fixes
+
+- Five more interruptions in the simulated quiet laptop room: 5 of 5 stopped AURA, 4 of 5 understood
+  (the fifth was taken for somebody else, and AURA went on with its old answer). Together with the
+  runs above: 13 of 14 in that room.
+- The note now quotes only what was played. The server runs about a second ahead of the speaker, so
+  it used to claim the user had heard more. On clean clips both rules did equally well: 6 of 6
+  questions answered, 3 of 4 asides ignored.
+
 ## Not verified
 
 - A full latency run with this code. Both were stopped after 21 questions because the machine ran out

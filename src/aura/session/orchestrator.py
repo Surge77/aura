@@ -136,6 +136,9 @@ class Session:
         """Stop talking and listening, and drop whatever the last turn was still doing."""
         self._silence()
         self.link.activity.write_off()
+        if self.link.activity.user_talking:  # the microphone went away in mid-sentence
+            self.link.activity.user_finishes()
+            self.link.recycle("unfinished turn")  # or the next question would be added to it
         self._set(State.IDLE)
 
     @property
@@ -165,9 +168,9 @@ class Session:
 
     def confirm_barge_in(self) -> None:
         """The user's: they take the floor, and the answer still streaming in is dropped."""
+        self._interruption.begin(self._speaker.unplayed)
         self._yield_floor()
         self.budget.refused = False
-        self._interruption.begin()
 
     def dismiss_barge_in(self) -> None:
         """It was not the user: AURA carries on at full volume."""
@@ -185,16 +188,18 @@ class Session:
 
     def _handle(self, event: LinkEvent) -> None:
         match event:
-            case AudioOut() | SaidText() if self._muted or self._interruption.open:
-                pass  # the rest of an answer the user cut off
+            case AudioOut() | SaidText() | ToolCall() if self._muted or self._interruption.open:
+                if isinstance(event, ToolCall):  # the rest of an answer the user cut off
+                    self.dispatcher.submit(event, self.link.generation, abandoned=True)
             case AudioOut(pcm=pcm):
                 if self._user_talking and not self._ducker.active:
                     self._ducker.duck()  # it answers half a sentence: the user went on talking
                 self._speaker.play(pcm)
+                self._interruption.voiced += len(pcm)
                 if self.state is not State.LISTENING:
                     self._set(State.SPEAKING)
             case SaidText(text=text):
-                self._interruption.heard += text
+                self._interruption.said += text
                 self._observer.on_caption("aura", text)
             case HeardText(text=text):
                 self.understood += 1
@@ -244,7 +249,7 @@ class Session:
 
     def _listen(self) -> None:
         self.link.cold = False
-        self._interruption.heard = ""
+        self._interruption.forget_answer()
         self.link.ensure_ready()
         self._set(State.LISTENING)
 

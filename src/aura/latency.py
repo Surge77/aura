@@ -25,6 +25,7 @@ class Turn:
     first_audio_ms: float | None = None  # received from the server
     first_sound_ms: float | None = None  # handed to the speaker
     tools: list[str] = field(default_factory=list[str])
+    whole: bool = False  # said over AURA: the old answer goes on until `interrupted` (ADR-0023)
 
     def _since_speech(self, at: float | None) -> float | None:
         if at is None:
@@ -66,7 +67,7 @@ def turns(records: Sequence[Record]) -> list[Turn]:
         if event == "speech_end":
             speech_end = ms
         elif event == "end_turn":
-            current, complete = Turn(ms, speech_end), False
+            current, complete = Turn(ms, speech_end, whole=record.get("whole", False)), False
             speech_end = None
             found.append(current)
         elif current is None:
@@ -79,6 +80,9 @@ def turns(records: Sequence[Record]) -> list[Turn]:
             current.tools.append(record["name"])
         elif event == "turn_complete" and current.first_audio_ms is not None:
             complete = True  # generated, but a short answer may not have reached the speaker yet
+        elif event == "interrupted" and current.whole:
+            current.first_audio_ms = current.first_sound_ms = None  # that was the old answer's
+            current.whole = False
         elif event == "interrupted" and current.first_audio_ms is not None:
             current = None  # later audio belongs to no turn of ours
     return found
@@ -88,6 +92,7 @@ def barge_ins(records: Sequence[Record]) -> list[BargeIn]:
     found: list[BargeIn] = []
     speaking = False
     current: BargeIn | None = None
+    marked = False  # by a bench, which knows the user is talking
     for record in records:
         ms, event = record["ms"], record["event"]
         if event == "state":
@@ -97,8 +102,11 @@ def barge_ins(records: Sequence[Record]) -> list[BargeIn]:
                 current = None
             speaking = now_speaking
         elif event in ("voice_onset", "barge_in") and speaking and current is None:
-            current = BargeIn(ms)
+            current, marked = BargeIn(ms), event == "barge_in"
             found.append(current)
+        elif event == "barge_in_dismissed" and current is not None and not marked:
+            found.remove(current)  # not the user, by the detector's own verdict
+            current = None
     return found
 
 

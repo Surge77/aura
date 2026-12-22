@@ -58,6 +58,11 @@ class Playback:
         with self._lock:
             return bool(self._queue) or self._sounding
 
+    @property
+    def unplayed(self) -> int:
+        with self._lock:
+            return len(self._queue)
+
     def play(self, pcm: bytes) -> None:
         with self._lock:
             if self._latency_s is not None:

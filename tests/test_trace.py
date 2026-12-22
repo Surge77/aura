@@ -258,3 +258,18 @@ def test_trace_is_usable_from_the_event_loop(tmp_path: Path) -> None:
 
     asyncio.run(run())
     assert len(read_trace(tmp_path / "t.jsonl")) == 1
+
+
+def test_a_full_disk_is_reported_and_does_not_stop_the_conversation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def full(record: object) -> str:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr("aura.trace.json.dumps", full)
+    trace = Trace(tmp_path / "t.jsonl")
+    trace.mark("x")
+    trace.mark("y")
+    trace.close()
+    assert events(trace) == ["x", "y"]
+    assert "incomplete" in caplog.text

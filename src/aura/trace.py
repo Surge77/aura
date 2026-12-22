@@ -9,6 +9,7 @@ is safe to attach to a bug report. `aura.latency` turns a trace into numbers.
 from __future__ import annotations
 
 import json
+import logging
 import queue
 import threading
 import time
@@ -31,6 +32,8 @@ from aura.voice.base import (
     VoiceBackend,
     VoiceEvent,
 )
+
+log = logging.getLogger(__name__)
 
 Record = dict[str, Any]
 SOUND_THRESHOLD = 300  # 16-bit peak; quieter blocks are silence or the tail of a fade
@@ -74,10 +77,13 @@ class Trace:
             writer.join()
 
     def _write(self, path: Path) -> None:
-        with path.open("a", encoding="utf-8") as file:
-            while (record := self._unwritten.get()) is not None:
-                file.write(json.dumps(record) + "\n")
-                file.flush()  # a crash must not lose the turn that explains it
+        try:
+            with path.open("a", encoding="utf-8") as file:
+                while (record := self._unwritten.get()) is not None:
+                    file.write(json.dumps(record) + "\n")
+                    file.flush()  # a crash must not lose the turn that explains it
+        except OSError:
+            log.exception("the trace in %s is incomplete", path)
 
 
 def read_trace(path: Path) -> list[Record]:

@@ -28,15 +28,23 @@ class Interruption:
         self._waiting: list[bytes] = []
         self._task: asyncio.Task[None] | None = None
         self._speaking = False
-        self.heard = ""  # what AURA has said since the user's last turn
+        self._heard = ""
+        self.said = ""  # since the user's last turn, as captions and as bytes of audio
+        self.voiced = 0
 
     @property
     def open(self) -> bool:
         """The user has taken the floor and the server does not know yet."""
         return self._speaking or bool(self._waiting)
 
-    def begin(self) -> None:
+    def begin(self, unplayed: int) -> None:
+        """The user takes the floor with `unplayed` bytes of the answer still in the queue."""
+        if not self.open:
+            self._heard = heard_part(self.said, self.voiced, unplayed)
         self._speaking = True
+
+    def forget_answer(self) -> None:
+        self.said, self.voiced, self._heard = "", 0, ""
 
     def finish(self, pcm: bytes) -> None:
         """The user stopped talking: send it, as soon as the server can take it."""
@@ -65,9 +73,21 @@ class Interruption:
                 await asyncio.sleep(_POLL_S)
                 continue
             pcm = self._waiting.pop(0)
-            note, self.heard = note_for(self.heard), ""
+            note = note_for(self._heard)
+            self.forget_answer()
             self._on_send()
             await self._link.send_turn(pcm, note)
+
+
+def heard_part(said: str, voiced: int, unplayed: int) -> str:
+    """The words the user can have heard: the server runs about a second ahead of the speaker.
+
+    Captions carry no times, so the words are taken to be spread evenly over the audio.
+    """
+    if unplayed <= 0 or voiced <= 0:
+        return said
+    played = max(0.0, 1 - unplayed / voiced)
+    return said[: int(len(said) * played)].rpartition(" ")[0]
 
 
 def note_for(heard: str) -> str:

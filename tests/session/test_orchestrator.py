@@ -6,7 +6,14 @@ from pathlib import Path
 
 from aura.session.events import LinkState
 from aura.session.ports import State
-from aura.voice.base import AudioOut, HeardText, SaidText, ToolCall, TurnComplete
+from aura.voice.base import (
+    AudioOut,
+    HeardText,
+    ResumptionHandle,
+    SaidText,
+    ToolCall,
+    TurnComplete,
+)
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -135,4 +142,16 @@ async def test_a_hushed_tool_turn_does_not_come_back_as_thinking(rig: Rig) -> No
     await wait_until(lambda: rig.observer.captions != [])
 
     assert rig.session.state is State.IDLE
+    assert not rig.session.busy
+
+
+async def test_a_sentence_cut_off_by_a_lost_microphone_is_not_continued(rig: Rig) -> None:
+    rig.fake.emit(ResumptionHandle("h1", resumable=True))
+    await wait_until(lambda: rig.session.link.handle == "h1")
+    rig.session.begin_turn()
+    await rig.session.send_audio(b"\x00\x00")  # the server has a turn that will never end
+    rig.session.hush()
+
+    await wait_until(lambda: rig.session.link.generation == 2)
+    assert rig.fake.connects == [None, "h1"]  # the same conversation, without the half sentence
     assert not rig.session.busy

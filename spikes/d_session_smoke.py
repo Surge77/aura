@@ -44,6 +44,8 @@ def ms() -> float:
 class Speaker:
     """Records the model's speech; never plays it, so `playing` stays False."""
 
+    unplayed = 0
+
     def __init__(self) -> None:
         self.pcm = bytearray()
         self.chunks = 0
