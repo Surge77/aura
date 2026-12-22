@@ -9,11 +9,12 @@ is safe to attach to a bug report. `aura.latency` turns a trace into numbers.
 from __future__ import annotations
 
 import json
+import queue
 import threading
 import time
 from collections.abc import AsyncIterator, Callable, Mapping
 from pathlib import Path
-from typing import Any, TextIO
+from typing import Any
 
 import numpy as np
 
@@ -36,36 +37,47 @@ SOUND_THRESHOLD = 300  # 16-bit peak; quieter blocks are silence or the tail of 
 
 
 class Trace:
-    """Thread-safe: the audio thread marks the first sound, the event loop everything else."""
+    """Thread-safe: the audio thread marks the first sound, the event loop everything else.
+
+    A thread of its own writes the file: a slow disk must never hold up the speaker.
+    """
 
     def __init__(
         self, path: Path | None = None, *, clock: Callable[[], float] = time.perf_counter
     ) -> None:
         self._clock = clock
         self._start = clock()
-        self._lock = threading.Lock()
-        self._file: TextIO | None = None
+        self.records: list[Record] = []
+        self._unwritten: queue.SimpleQueue[Record | None] = queue.SimpleQueue()  # None: close
+        self._writer: threading.Thread | None = None
         if path is not None:
             path.parent.mkdir(parents=True, exist_ok=True)
-            self._file = path.open("a", encoding="utf-8")
-        self.records: list[Record] = []
+            path.open("a", encoding="utf-8").close()  # fail here, not on the writer's thread
+            self._writer = threading.Thread(
+                target=self._write, args=(path,), name="trace", daemon=True
+            )
+            self._writer.start()
 
     def now_ms(self) -> float:
         return round((self._clock() - self._start) * 1000, 1)
 
     def mark(self, event: str, **fields: Any) -> None:
         record: Record = {"ms": self.now_ms(), "event": event, **fields}
-        with self._lock:
-            self.records.append(record)
-            if self._file is not None:
-                self._file.write(json.dumps(record) + "\n")
-                self._file.flush()  # a crash must not lose the turn that explains it
+        self.records.append(record)
+        if self._writer is not None:
+            self._unwritten.put(record)
 
     def close(self) -> None:
-        with self._lock:
-            if self._file is not None:
-                self._file.close()
-                self._file = None
+        writer, self._writer = self._writer, None
+        if writer is not None:
+            self._unwritten.put(None)
+            writer.join()
+
+    def _write(self, path: Path) -> None:
+        with path.open("a", encoding="utf-8") as file:
+            while (record := self._unwritten.get()) is not None:
+                file.write(json.dumps(record) + "\n")
+                file.flush()  # a crash must not lose the turn that explains it
 
 
 def read_trace(path: Path) -> list[Record]:
@@ -100,8 +112,7 @@ class TracedBackend:
         await self._inner.send_audio(pcm)
 
     async def end_turn(self) -> None:
-        self._sending = self._answering = False
-        self._trace.mark("end_turn")
+        self._sending = self._answering = False  # TracedTurns marks it: this may be a replay
         await self._inner.end_turn()
 
     async def send_turn(self, pcm: bytes, note: str) -> None:
@@ -204,6 +215,7 @@ class TracedTurns:
         await self._inner.send_audio(pcm)
 
     async def end_turn(self) -> None:
+        self._trace.mark("end_turn")  # here, not when it is sent: a cold connection is a wait too
         await self._inner.end_turn()
 
 

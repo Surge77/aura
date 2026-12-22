@@ -112,8 +112,7 @@ async def test_backend_marks_the_first_audio_of_each_answer_only() -> None:
     assert len(seen) == 10  # everything passes through
     assert events(trace) == [
         "connected",
-        "user_audio",
-        "end_turn",
+        "user_audio",  # the end of the turn is the detector's to mark: this one may be a replay
         "first_audio",
         "tool_call",
         "turn_complete",
@@ -209,7 +208,12 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
     await turns.send_audio(b"")
     await turns.end_turn()
     assert inner.calls == ["onset", "confirm", "dismiss", "finish", "audio", "end"]
-    assert events(trace) == ["voice_onset", "barge_in_confirmed", "barge_in_dismissed"]
+    assert events(trace) == [
+        "voice_onset",
+        "barge_in_confirmed",
+        "barge_in_dismissed",
+        "end_turn",
+    ]
 
 
 def test_sound_watch_marks_where_sound_starts_after_silence() -> None:
@@ -224,6 +228,25 @@ def test_sound_watch_marks_where_sound_starts_after_silence() -> None:
 
     assert out[1] == loud
     assert events(trace) == ["first_sound", "first_sound"]  # the fade did not count as new
+
+
+def test_marking_does_not_wait_for_the_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    disk = threading.Event()
+
+    def slow_dumps(record: object) -> str:
+        assert disk.wait(5)
+        return "{}"
+
+    monkeypatch.setattr("aura.trace.json.dumps", slow_dumps)
+    trace = Trace(tmp_path / "t.jsonl")
+    trace.mark("first_sound")  # on the audio thread: returns although nothing can be written
+    assert events(trace) == ["first_sound"]
+    assert (tmp_path / "t.jsonl").read_text() == ""
+    disk.set()
+    trace.close()
+    assert (tmp_path / "t.jsonl").read_text() == "{}\n"
 
 
 def test_trace_is_usable_from_the_event_loop(tmp_path: Path) -> None:

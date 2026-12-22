@@ -60,12 +60,13 @@ def turns(records: Sequence[Record]) -> list[Turn]:
     found: list[Turn] = []
     speech_end: float | None = None
     current: Turn | None = None
+    complete = False
     for record in records:
         ms, event = record["ms"], record["event"]
         if event == "speech_end":
             speech_end = ms
         elif event == "end_turn":
-            current = Turn(ms, speech_end)
+            current, complete = Turn(ms, speech_end), False
             speech_end = None
             found.append(current)
         elif current is None:
@@ -74,9 +75,11 @@ def turns(records: Sequence[Record]) -> list[Turn]:
             current.first_audio_ms = ms
         elif event == "first_sound" and current.first_sound_ms is None:
             current.first_sound_ms = ms
-        elif event == "tool_call":
+        elif event == "tool_call" and not complete:
             current.tools.append(record["name"])
-        elif event in ("interrupted", "turn_complete") and current.first_audio_ms is not None:
+        elif event == "turn_complete" and current.first_audio_ms is not None:
+            complete = True  # generated, but a short answer may not have reached the speaker yet
+        elif event == "interrupted" and current.first_audio_ms is not None:
             current = None  # later audio belongs to no turn of ours
     return found
 

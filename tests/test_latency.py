@@ -60,14 +60,29 @@ def test_audio_after_a_finished_answer_is_not_the_next_turns() -> None:
             r(0, "first_audio"),  # before any turn: ignored
             r(10, "end_turn"),
             r(500, "first_audio"),
-            r(900, "turn_complete"),
-            r(950, "first_sound"),  # the tail of the old answer reaching the speaker
+            r(900, "interrupted"),
+            r(950, "first_sound"),  # nobody's: the answer was cut off
             r(2000, "end_turn"),
         ]
     )
 
     assert [t.first_sound_ms for t in found] == [None, None]
     assert found[1].first_audio_ms is None
+
+
+def test_a_short_answer_complete_before_it_sounds_still_counts() -> None:
+    (turn,) = turns(
+        [
+            r(0, "speech_end"),
+            r(400, "end_turn"),
+            r(600, "first_audio"),
+            r(601, "turn_complete"),
+            r(610, "first_sound"),
+            r(700, "first_sound"),  # after a pause in the same answer
+        ]
+    )
+
+    assert turn.to_first_sound_ms == 610
 
 
 def test_a_tool_turn_stays_open_through_its_turn_complete_before_audio() -> None:
