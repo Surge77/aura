@@ -79,8 +79,7 @@ class Interruption:
             note = note_for(self._heard)
             self.forget_answer()
             self._on_send()
-            await self._sight.send(picture)
-            await self._link.send_turn(pcm, note)
+            await self._link.send_turn(pcm, note, self._sight.goes_out(picture))
 
 
 def heard_part(said: str, voiced: int, unplayed: int) -> str:

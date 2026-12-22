@@ -7,8 +7,9 @@ import pytest
 from aura.audit import AuditLog, entries
 from aura.look import Eye, secret_file
 from aura.pc import PcError
-from aura.platform import screen, top_windows
-from aura.platform.screen import fitted
+from aura.platform import top_windows
+from aura.platform.front_watch import Changes
+from aura.platform.screen import fitted, stayed
 from fake_pc import FakePc
 
 
@@ -74,14 +75,13 @@ def test_pictures_are_scaled_down_never_up() -> None:
     assert fitted(1366, 768) == (1366, 768)
 
 
-def test_the_title_is_that_of_the_window_in_the_picture(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_title_is_that_of_the_window_in_the_picture() -> None:
     before = top_windows.Front(1, "Code", "a.py - shop")
-    now = [before]
-    monkeypatch.setattr(top_windows, "in_front", lambda: now[0])
-    during = screen._title_during  # pyright: ignore[reportPrivateUsage]
-    assert during(before, list) == "a.py - shop"
-    now[0] = top_windows.Front(1, "Code", ".env - shop")
-    assert secret_file(during(before, list)) == ".env"
-    now[0] = top_windows.Front(2, "Notepad", "b.txt")
-    with pytest.raises(PcError, match="Another window"):
-        during(before, list)
+    other_file = top_windows.Front(1, "Code", ".env - shop")
+    assert stayed(before, before, Changes())
+    assert stayed(before, before, Changes(frozenset({1}), frozenset({2})))  # others may
+    assert not stayed(before, other_file, Changes())
+    assert not stayed(before, before, Changes(renamed=frozenset({1})))  # to .env and back
+    for after, came in ((before, [2, 1]), (top_windows.Front(2, "Notes", "b"), [2]), (None, [1])):
+        with pytest.raises(PcError, match="Another window"):
+            stayed(before, after, Changes(frozenset(came)))
