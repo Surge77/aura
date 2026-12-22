@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from aura.session.buffer import InputBuffer, Pending
 from aura.session.events import LinkState
 from aura.session.ports import Onset
 from aura.tools.base import Capability
-from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, ToolCall, TurnComplete
+from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, Reply, ToolCall, TurnComplete
 from helpers import wait_until
 from session_rig import Rig, make_rig
 
@@ -51,7 +53,8 @@ async def test_the_picture_counts_as_read_until_the_next_question(tmp_path: Path
     rig.fake.emit(HeardText("what is this?"))
     await wait_until(lambda: session.understood == 1)
     assert await refused(rig, "d")
-    rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))  # what it says about the result
+    for _ in range(2):  # what it says about each of the two results
+        rig.fake.emit(TurnComplete(), AudioOut(b"\1\0"))
 
     await wait_until(lambda: not session.link.activity.awaited)
     assert session.begin_turn()  # a new question
@@ -103,25 +106,22 @@ async def test_the_key_withdraws_a_picture_that_waits_for_the_connection(tmp_pat
     session.sight.show(PICTURE)
     session.link.state = LinkState.CONNECTING
     await speak(rig)  # both wait now
-    assert len(session.link.buffer) == 2
     session.hush()
-    assert session.link.buffer.pop().kind == "audio"
-    assert len(session.link.buffer) == 0
+    waiting = session.link.buffer.pop()
+    assert waiting.kind == "audio"
+    assert waiting.picture is None
     await session.close()
 
 
 def test_a_withdrawn_picture_does_not_come_back_when_sending_it_failed() -> None:
     buffer = InputBuffer()
-    item = Pending("picture", picture=PICTURE, batch=buffer.batch)
-    buffer.add(item)
-    popped = buffer.pop()
-    buffer.push_back(popped)
-    assert len(buffer) == 1
-    popped = buffer.pop()
+    item = Pending("text", text="this?", picture=PICTURE, batch=buffer.batch)
+    buffer.push_back(item)
+    assert buffer.pop() == item
     buffer.forget_pictures()
-    buffer.push_back(popped)
+    buffer.push_back(item)
     buffer.add(item)
-    assert len(buffer) == 0
+    assert [buffer.pop().picture for _ in range(2)] == [None, None]
 
 
 async def test_an_answer_still_to_come_keeps_the_restriction(tmp_path: Path) -> None:
@@ -161,12 +161,58 @@ async def test_a_picture_stays_with_the_words_it_was_taken_for(tmp_path: Path) -
 
 def test_a_picture_is_not_sent_without_the_words_about_it() -> None:
     buffer = InputBuffer(max_audio_s=1)
-    second = b"\1\0" * 16_000
-    buffer.add(Pending("picture", picture=PICTURE))
-    buffer.add(Pending("audio", audio=second[:16_000]))
-    buffer.add(Pending("audio", audio=second[:16_000]))
+    half = b"\1\0" * 8_000
+    first = Pending("audio", audio=half, picture=PICTURE)
+    buffer.add(Pending("audio", audio=half))
     buffer.add(Pending("end_turn"))
-    buffer.add(Pending("audio", audio=second[:16_000]))  # half of the words are left
-    assert len(buffer) == 4
-    buffer.add(Pending("audio", audio=second[:16_000]))  # and now none
-    assert [buffer.pop().kind for _ in range(len(buffer))] == ["end_turn", "audio", "audio"]
+    buffer.push_back(first)  # could not be sent
+    buffer.add(Pending("audio", audio=half))  # the start of the words has to go
+    assert buffer.pop().picture == PICTURE  # it goes with the rest of them
+    buffer.push_back(first)
+    buffer.add(Pending("audio", audio=half))
+    buffer.add(Pending("audio", audio=half))  # and now all of them
+    left = [buffer.pop() for _ in range(len(buffer))]
+    assert [item.kind for item in left] == ["end_turn", "audio", "audio"]
+    assert not any(item.picture for item in left)
+
+
+async def test_a_picture_is_sent_again_if_its_question_was_lost(tmp_path: Path) -> None:
+    """A new connection may know nothing of it."""
+    rig = await make_rig(tmp_path)
+    send_text, broken = rig.fake.send_text, [True]
+
+    async def once_broken(text: str) -> None:
+        if broken.pop() if broken else False:
+            raise ConnectionError
+        await send_text(text)
+
+    rig.fake.send_text = once_broken
+    assert await rig.session.ask("what is this?", PICTURE)
+    await wait_until(lambda: "text" in rig.fake.sent_kinds())
+    assert rig.fake.sent_kinds() == ["picture", "picture", "text"]
+    await rig.session.close()
+
+
+async def test_a_picture_that_came_after_the_last_word_is_not_kept(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    assert rig.session.begin_turn()
+    await speak(rig)
+    rig.session.sight.show(PICTURE)
+    await rig.session.end_turn()
+    assert rig.session.sight.take() is None
+    await rig.session.close()
+
+
+async def test_the_key_during_the_sending_of_a_result_keeps_the_restriction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = await make_rig(tmp_path)
+    link, seen = rig.session.link, list[bool]()
+
+    async def slow(*_: object) -> None:
+        seen.append(link.activity.awaited)
+
+    monkeypatch.setattr(rig.fake, "send_tool_result", slow)
+    assert await link.send_tool_result(link.generation, "a", "probe", {}, Reply.FINAL)
+    assert seen == [True]
+    await rig.session.close()

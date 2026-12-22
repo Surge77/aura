@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import io
 import wave
+from ctypes import wintypes
 
 import pytest
 
 from aura.pc import Folder, PcError, Volume
-from aura.platform import screen, top_windows
+from aura.platform import top_windows
 from aura.platform.alarm import chime
-from aura.platform.front_watch import EVENT_SYSTEM_FOREGROUND, front_changes
+from aura.platform.front_watch import (
+    EVENT_OBJECT_NAMECHANGE,
+    EVENT_SYSTEM_FOREGROUND,
+    front_changes,
+)
 from aura.platform.windows_pc import WindowsPc
 
 
@@ -91,33 +97,28 @@ def test_a_title_is_read_whole_or_not_at_all(monkeypatch: pytest.MonkeyPatch) ->
         assert top_windows._whole_title(1) == expected  # pyright: ignore[reportPrivateUsage]
 
 
-def test_hears_of_a_window_that_only_flashed_to_the_front() -> None:
-    """Announced the way Windows does it, without really moving a window."""
+def test_hears_what_happens_to_the_window_in_front() -> None:
+    """Announced the way Windows does it, without really moving or renaming a window."""
     user32 = ctypes.WinDLL("user32")
     user32.GetDesktopWindow.restype = ctypes.c_void_p
     window = user32.GetDesktopWindow()
     with front_changes() as changes:
-        assert window not in changes()
+        assert window not in changes().came_to_front | changes().renamed
         user32.NotifyWinEvent(EVENT_SYSTEM_FOREGROUND, ctypes.c_void_p(window), 0, 0)
-        assert window in changes()
+        assert window in changes().came_to_front
+        user32.NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, ctypes.c_void_p(window), -4, 0)
+        assert window not in changes().renamed  # something inside it
+        user32.NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, ctypes.c_void_p(window), 0, 0)
+        assert window in changes().renamed
 
 
-def test_a_picture_belongs_to_the_window_in_front_all_the_time(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    title_during = screen._title_during  # pyright: ignore[reportPrivateUsage]
-    before = top_windows.Front(1, "Editor", "a.py")
-    for after, came_to_front, expected in (
-        (before, [], "a.py"),
-        (before, [1], "a.py"),
-        (top_windows.Front(1, "Editor", ".env"), [], "a.py - .env"),
-        (before, [2, 1], None),  # came and went during the copy
-        (top_windows.Front(2, "Notes", "b"), [], None),
-        (None, [], None),
-    ):
-        monkeypatch.setattr(top_windows, "in_front", lambda after=after: after)
-        if expected is None:
-            with pytest.raises(PcError, match="Another window"):
-                title_during(before, lambda seen=came_to_front: seen)
-        else:
-            assert title_during(before, lambda seen=came_to_front: seen) == expected
+def test_a_picture_leaves_the_messages_of_the_look_key_alone(pc: WindowsPc) -> None:
+    """Another press, or the request to stop, may arrive while the picture is taken."""
+    user32, kernel32 = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    message, wm_app, remove = wintypes.MSG(), 0x8000, 1
+    user32.PeekMessageW(ctypes.byref(message), None, wm_app, wm_app, 0)  # makes the queue
+    assert user32.PostThreadMessageW(kernel32.GetCurrentThreadId(), wm_app, 7, 0)
+    with contextlib.suppress(PcError):
+        pc.screenshot()
+    assert user32.PeekMessageW(ctypes.byref(message), None, wm_app, wm_app, remove)
+    assert message.wParam == 7

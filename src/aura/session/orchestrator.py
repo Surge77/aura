@@ -109,13 +109,13 @@ class Session:
 
     async def send_audio(self, pcm: bytes) -> None:
         if not self.budget.refused:
-            await self.sight.send(self.sight.take())
             self._second_try.record(pcm)
-            await self.link.send_audio(pcm)
+            await self.link.send_audio(pcm, self.sight.goes_out(self.sight.take()))
 
     async def end_turn(self) -> None:
         """Local voice detection decided the user finished (ADR-0013)."""
         self._user_talking = False
+        self.sight.discard()
         if self.budget.refused:
             return
         if self.state is State.LISTENING:
@@ -137,8 +137,7 @@ class Session:
         """A whole user turn as text (the task suite, ADR-0009)."""
         if not self.begin_turn():
             return False
-        await self.sight.send(picture, typed=True)
-        await self.link.send_text(text)
+        await self.link.send_text(text, self.sight.goes_out(picture, typed=True))
         self._set(State.THINKING)
         return True
 

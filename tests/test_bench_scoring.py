@@ -23,6 +23,7 @@ from deictic import CASES, right
         ("right-first", "Yes, the first test passes; the second does not pass.", True),
         ("right-first", "Yes, it passes but the second test fails.", True),
         ("right-first", "It does not pass.", False),
+        ("right-first", "The first test's pass condition is not satisfied.", False),
         ("right-first", "No, the first test does not pass.", False),
         ("small-print", "Call 1800 555 0142.", True),
         ("small-print", "Call 1800 999 0142.", False),

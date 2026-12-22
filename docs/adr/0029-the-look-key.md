@@ -36,8 +36,9 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   open file, so the model can read that with its tools.
 - **The picture is thrown away at once if the title names a file AURA would refuse to read**, such as
   `.env` or `server.key`. It is never kept, sent or logged.
-- **The window has to be the same before and after the picture**, or there is none. If its title
-  changed in between, both are checked.
+- **The window and its title have to stay the same while the picture is taken**, or there is none.
+  Windows reports every change, also one that is undone at once. After a change of title AURA tries
+  again, up to five times; after a change of window it asks for another press.
 - **After a picture AURA counts as having read untrusted data** until the user's next question:
   opening an app needs the approval key, and notes cannot be changed. If the answer about the
   picture has not started by then, that next question is restricted as well.
@@ -58,8 +59,8 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 - The key sends a picture even if the question turns out not to be about the screen.
 - The title check sees only the window in front. A secret in another visible window, or in a file
   with a harmless name, is in the picture.
-- If any other window comes to the front while the picture is taken, even for an instant, there is no
-  picture. AURA asks for another press.
+- A picture and the words about it are one item: they are sent on the same connection, wait together,
+  and are dropped together. What is said live is the exception, below.
 - If the connection is lost between the picture and the answer, the picture may be lost too. AURA
   then says that it cannot see the screen.
 
