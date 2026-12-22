@@ -108,7 +108,8 @@ class Policy:
         odd = any(c in '<>"|?*' or not c.isprintable() for c in path)
         if odd or candidate == self.project_root.resolve() or candidate.is_reserved():
             raise PathDeniedError(f"{path!r} is not a file name")
-        parts = candidate.relative_to(self.project_root.resolve()).parts
+        # As asked for and as resolved, root included: neither a link nor the root may hide it.
+        parts = (*candidate.parts, *PurePosixPath(path.replace("\\", "/")).parts)
         if ".git" in (part.lower() for part in parts):  # a hook in there runs by itself
             raise PathDeniedError("AURA creates nothing inside .git")
         return candidate

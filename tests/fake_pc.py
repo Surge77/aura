@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import time
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,7 +37,8 @@ class FakePc:
     listed: int = 0
     did: list[str] = field(default_factory=list[str])
     error: Exception | None = None
-    launch_takes_s: float = 0.0
+    launching: threading.Event | None = None  # a launch lasts until this is set
+    protected: tuple[int, ...] = ()  # windows that run as administrator
 
     def open_url(self, url: str) -> None:
         self.did.append(f"open {url}")
@@ -50,17 +51,19 @@ class FakePc:
 
     def launch(self, app: App) -> None:
         self.did.append(f"launch {app.app_id}")
-        time.sleep(self.launch_takes_s)
+        if self.launching is not None:
+            self.launching.wait(5)
 
     def open_windows(self) -> list[Window]:
         return list(self.windows)
 
-    def ask_to_close(self, windows: Sequence[Window]) -> None:
-        if self.error is not None:
-            raise self.error
+    def ask_to_close(self, windows: Sequence[Window]) -> list[Window]:
+        refused = [w for w in windows if w.handle in self.protected]
+        windows = [w for w in windows if w not in refused]
         self.did.append(f"close {[w.handle for w in windows]}")
         if not self.stubborn:
             self.windows = [w for w in self.windows if w not in windows]
+        return refused
 
     def volume(self) -> Volume:
         if self.error is not None:

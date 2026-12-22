@@ -87,14 +87,25 @@ class CancelTimer:
         self._timers = timers
         self._announce = announce
 
-    async def run(self, args: Mapping[str, Any]) -> ToolResult:
-        label = args.get("label")
+    def preview(self, args: Mapping[str, Any]) -> str:
         try:
-            timer = self._timers.cancel(label if isinstance(label, str) else None)
+            timer = self._timers.find(_label(args))
+        except TimerError as exc:
+            raise ToolError(str(exc)) from exc
+        return f"Cancel the timer {timer.label!r}, due at {timer.due:%H:%M:%S}"
+
+    async def run(self, args: Mapping[str, Any]) -> ToolResult:
+        try:
+            timer = self._timers.cancel(_label(args))
         except TimerError as exc:
             raise ToolError(str(exc)) from exc
         self._announce(f"Timer cancelled: {timer.label}")
         return ToolResult(f"Cancelled: {timer.label}.", untrusted=False)
+
+
+def _label(args: Mapping[str, Any]) -> str | None:
+    label = args.get("label")
+    return label if isinstance(label, str) else None
 
 
 def _spoken(timer: Timer, now: datetime) -> str:

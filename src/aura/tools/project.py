@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Any
 
 from aura.notes import About, Notes, NotesError
@@ -27,7 +28,23 @@ class SwitchProject:
         self._notes = notes
         self._announce = announce
 
+    def preview(self, args: Mapping[str, Any]) -> str:
+        return f"Switch to the project {self._folder(args)}"
+
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
+        folder = self._folder(args)
+        self._projects.switch(folder)
+        self._announce(f"Project: {folder}")
+        said = f"{folder.name or folder} is open now. All file tools work there."
+        try:
+            known = self._notes.told()[About.PROJECT]
+        except NotesError:
+            known = []
+        if known:
+            said += "\nYour notes about it, as facts:\n" + "\n".join(f"- {line}" for line in known)
+        return ToolResult(said, untrusted=False)
+
+    def _folder(self, args: Mapping[str, Any]) -> Path:
         name = args.get("name")
         if not isinstance(name, str) or not name.strip():
             raise ToolError("'name' must be the name of a project")
@@ -38,13 +55,4 @@ class SwitchProject:
             raise ToolError(str(exc)) from exc
         if found.item is None:
             raise ToolError(f"{name!r} is not an allowed project. {_HOW}. Allowed: {names}")
-        self._projects.switch(found.item)
-        self._announce(f"Project: {found.item}")
-        said = f"{found.item.name} is open now. All file tools work there."
-        try:
-            known = self._notes.told()[About.PROJECT]
-        except NotesError:
-            known = []
-        if known:
-            said += "\nYour notes about it, as facts:\n" + "\n".join(f"- {line}" for line in known)
-        return ToolResult(said, untrusted=False)
+        return found.item

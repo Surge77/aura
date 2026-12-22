@@ -48,8 +48,9 @@ class PcStatus:
     def _battery(self) -> str:
         battery = self._pc.battery()
         if battery is None:
-            return "This PC has no battery."
-        return f"Battery {battery.percent}%, {'plugged in' if battery.plugged_in else 'in use'}."
+            return "No battery, or Windows does not know."
+        power = {True: ", plugged in", False: ", in use", None: ""}[battery.plugged_in]
+        return f"Battery {battery.percent}%{power}."
 
     def _volume(self) -> str:
         try:
@@ -96,7 +97,9 @@ class Sound:
             if (mute, level, change) != (None, None, None):
                 done.append(await asyncio.to_thread(self._set, level, change, mute))
         except PcError as exc:
-            raise ToolError(str(exc)) from exc
+            if done:  # what was done is not undone by what failed after it
+                self._announce(" ".join(done))
+            raise ToolError(" ".join([*done, str(exc)])) from exc
         self._announce(" ".join(done))
         return ToolResult(" ".join(done), untrusted=False)
 
@@ -108,7 +111,10 @@ class Sound:
             if mute is None and level > 0:
                 mute = False  # "louder" while muted should be heard
         self._pc.set_volume(level, mute)
-        return _level(self._pc.volume())
+        try:
+            return _level(self._pc.volume())
+        except PcError:  # it is set all the same
+            return "Volume changed."
 
 
 def _level(volume: Volume) -> str:

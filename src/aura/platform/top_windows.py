@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from ctypes import wintypes
 from pathlib import Path
 
-from aura.pc import PcError, Window
+from aura.pc import Window
 
 WM_CLOSE = 0x0010
 _GW_OWNER = 4
@@ -111,13 +111,15 @@ def open_windows() -> list[Window]:
     return found
 
 
-def ask_to_close(windows: Sequence[Window]) -> None:
-    denied = 0
+def ask_to_close(windows: Sequence[Window]) -> list[Window]:
+    """Returns the windows Windows does not let AURA ask."""
+    denied: list[Window] = []
     for window in windows:
-        if not _user32.PostMessageW(window.handle, WM_CLOSE, 0, 0):
-            denied += ctypes.get_last_error() == _ERROR_ACCESS_DENIED  # else it is gone already
-    if denied:
-        raise PcError(f"{windows[0].app} runs as administrator, so AURA cannot close it.")
+        if _user32.PostMessageW(window.handle, WM_CLOSE, 0, 0):
+            continue
+        if ctypes.get_last_error() == _ERROR_ACCESS_DENIED:  # else it is gone already
+            denied.append(window)
+    return denied
 
 
 def _on_desktop(handle: int) -> bool:

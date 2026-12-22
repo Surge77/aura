@@ -32,4 +32,5 @@ def battery() -> Battery | None:
         return None
     if status.BatteryLifePercent == _UNKNOWN:
         return None
-    return Battery(status.BatteryLifePercent, status.ACLineStatus == 1)
+    plugged_in = {0: False, 1: True}.get(status.ACLineStatus)
+    return Battery(status.BatteryLifePercent, plugged_in)

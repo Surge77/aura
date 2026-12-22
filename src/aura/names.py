@@ -58,6 +58,14 @@ def find[T](said: str, named: Iterable[tuple[str, T]], *, spare_words: int = 1) 
     return Found(None, tuple(dict.fromkeys(close))[:MAX_CHOICES])
 
 
+def find_only[T](said: str, named: Iterable[tuple[str, T]], *, spare_words: int = 1) -> Found[T]:
+    """The same where two things with one name are different things: then neither is taken."""
+    entries = list(named)
+    first = find(said, entries, spare_words=spare_words)
+    last = find(said, reversed(entries), spare_words=spare_words)
+    return first if first.item == last.item else Found(None)
+
+
 def _words(text: str) -> list[str]:
     return _WORD.findall(text.casefold())
 

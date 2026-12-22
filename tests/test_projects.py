@@ -101,3 +101,27 @@ def test_the_command(
     main(["projects"])
     assert "(not there)" in capsys.readouterr().out
     assert main(["projects", "remove", str(tmp_path / "shop")]) == 0
+
+
+def test_paths_that_sound_the_same(tmp_path: Path) -> None:
+    one, two = tmp_path / "one-api" / "api", tmp_path / "oneapi" / "api"
+    for folder in (one, two):
+        folder.mkdir(parents=True)
+    add(tmp_path / "p.txt", two)
+    projects = Projects(tmp_path / "p.txt", one, lambda _: None)
+    assert projects.find(str(two)).item == two
+    assert projects.find(str(two).replace("\\", " ")).item is None
+
+
+def test_a_failed_write_keeps_the_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    file = tmp_path / "p.txt"
+    add(file, tmp_path)
+
+    def fail(*_: object) -> None:
+        raise OSError(28, "No space left")
+
+    monkeypatch.setattr(Path, "replace", fail)
+    with pytest.raises(ProjectsError, match="No space"):
+        add(file, tmp_path / "other")
+    assert listed(file) == [tmp_path]
+    assert [p.name for p in tmp_path.iterdir()] == ["p.txt"]

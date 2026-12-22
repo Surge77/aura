@@ -156,21 +156,29 @@ class CloseApp:
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         windows = self._windows(_name(args))
         app = windows[0].app
-        try:
-            self._pc.ask_to_close(windows)
-        except PcError as exc:
-            raise ToolError(str(exc)) from exc
-        handles, deadline = {w.handle for w in windows}, time.monotonic() + self._wait_s
-        while handles & {w.handle for w in self._pc.open_windows()}:
-            if time.monotonic() > deadline:
-                return ToolResult(
-                    f"{app} was asked to close and is still open. It may be asking the user "
-                    "about unsaved work: tell them to look.",
-                    untrusted=False,
-                )
+        refused = self._pc.ask_to_close(windows)
+        admin = f"{len(refused)} of its windows run as administrator, so AURA cannot close them."
+        if len(refused) == len(windows):
+            raise ToolError(f"{app} was not closed: {admin}")
+        asked = {w.handle for w in windows if w not in refused}
+        deadline = time.monotonic() + self._wait_s
+        left = asked & {w.handle for w in self._pc.open_windows()}
+        while left and time.monotonic() < deadline:
             await asyncio.sleep(_POLL_S)
-        self._announce(f"Closed {app}")
-        return ToolResult(f"{app} is closed.", untrusted=False)
+            left = asked & {w.handle for w in self._pc.open_windows()}
+        if not left and not refused:
+            self._announce(f"Closed {app}")
+            return ToolResult(f"{app} is closed.", untrusted=False)
+        said = [f"{len(asked) - len(left)} of {len(windows)} windows of {app} are closed."]
+        if left:
+            said.append(
+                f"{len(left)} asked to close and still open: it may be asking the user about "
+                "unsaved work. Tell them to look."
+            )
+        if refused:
+            said.append(admin)
+        self._announce(" ".join(said))
+        return ToolResult(" ".join(said), untrusted=False)
 
     def _windows(self, name: str) -> list[Window]:
         """Every window of the one app `name` means. A few milliseconds, so on the event loop."""

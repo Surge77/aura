@@ -40,7 +40,7 @@ class Volume:
 @dataclass(frozen=True)
 class Battery:
     percent: int
-    plugged_in: bool
+    plugged_in: bool | None  # None: Windows does not know
 
 
 class MediaKey(StrEnum):
@@ -62,14 +62,18 @@ class Pc(Protocol):
     def launch(self, app: App) -> None: ...
     def open_windows(self) -> list[Window]: ...
 
-    def ask_to_close(self, windows: Sequence[Window]) -> None:
-        """Like clicking the X: a program with unsaved work asks the user, and may stay open."""
+    def ask_to_close(self, windows: Sequence[Window]) -> list[Window]:
+        """Like clicking the X: a program with unsaved work asks the user, and may stay open.
+        Returns those that cannot be asked, because they run as administrator."""
         ...
 
     def volume(self) -> Volume: ...
     def set_volume(self, percent: int | None = None, muted: bool | None = None) -> None: ...
     def press_media(self, key: MediaKey) -> None: ...
-    def battery(self) -> Battery | None: ...
+    def battery(self) -> Battery | None:
+        """None without a battery, or if Windows does not know."""
+        ...
+
     def folder(self, which: Folder) -> Path: ...
 
     def ring(self, title: str, text: str) -> None:

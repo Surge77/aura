@@ -7,7 +7,7 @@ user finds it again.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -48,7 +48,15 @@ class CreateFile:
         "required": ["folder", "name", "text"],
     }
 
-    def __init__(self, policy: Policy, pc: Pc, announce: Callable[[str], None]) -> None:
+    def __init__(
+        self,
+        policy: Policy,
+        pc: Pc,
+        announce: Callable[[str], None],
+        *,
+        off_limits: Sequence[Path] = (),  # AURA's own files: they grant or change what it may do
+    ) -> None:
+        self._off_limits = off_limits
         self._policy = policy
         self._pc = pc
         self._announce = announce
@@ -89,6 +97,8 @@ class CreateFile:
             raise ToolError("'folder' must be project, desktop or documents") from exc
         except (PathDeniedError, PcError) as exc:
             raise ToolError(str(exc)) from exc
+        if path in [own.resolve() for own in self._off_limits]:
+            raise ToolError("That is one of AURA's own files. Only the user can create it.")
         if path.exists():
             raise ToolError(f"{path.name} exists already. Choose another name.")
         return _File(path, text)
@@ -96,5 +106,10 @@ class CreateFile:
 
 def _write(file: _File) -> None:
     file.path.parent.mkdir(parents=True, exist_ok=True)
-    with file.path.open("x", encoding="utf-8", newline="") as out:  # x: never over another file
-        out.write(file.text)
+    out = file.path.open("x", encoding="utf-8", newline="")  # x: never over another file
+    try:
+        with out:
+            out.write(file.text)
+    except OSError:
+        file.path.unlink(missing_ok=True)  # ours, and only half of it
+        raise

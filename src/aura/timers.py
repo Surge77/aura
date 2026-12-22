@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from aura.names import find
+from aura.names import find_only
 
 MAX_TIMERS = 20
 MAX_AHEAD = timedelta(hours=24)
@@ -63,16 +63,20 @@ class Timers:
         self._tasks[timer] = asyncio.create_task(self._wait(timer), name="timer")
         return timer
 
-    def cancel(self, label: str | None) -> Timer:
+    def find(self, label: str | None) -> Timer:
         """The one timer `label` names, or the only one there is."""
         running = self.running
         if not running:
             raise TimerError("No timer is running.")
-        found = find(label, ((t.label, t) for t in running), spare_words=5) if label else None
+        found = find_only(label, ((t.label, t) for t in running), spare_words=5) if label else None
         timer = found.item if found else running[0] if len(running) == 1 else None
         if timer is None:
             listed = "; ".join(f"{t.label} at {t.due:%H:%M}" for t in running)
             raise TimerError(f"It is not clear which timer. Running: {listed}.")
+        return timer
+
+    def cancel(self, label: str | None) -> Timer:
+        timer = self.find(label)
         self._tasks.pop(timer).cancel()
         return timer
 

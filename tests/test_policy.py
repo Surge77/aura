@@ -161,3 +161,10 @@ def test_nested_repository_config_is_sensitive(path: str) -> None:
 
 def test_nested_git_metadata_other_than_config_is_readable() -> None:
     assert not is_sensitive(PurePosixPath("vendor/repo/.git/HEAD"))
+
+
+def test_nothing_is_created_under_a_root_inside_git(tmp_path: Path) -> None:
+    root = tmp_path / ".git" / "hooks"
+    root.mkdir(parents=True)
+    with pytest.raises(PathDeniedError, match=r"inside \.git"):
+        Policy(root).resolve_new("pre-commit")

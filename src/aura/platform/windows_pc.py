@@ -40,8 +40,8 @@ class WindowsPc:
     def open_windows(self) -> list[Window]:
         return top_windows.open_windows()
 
-    def ask_to_close(self, windows: Sequence[Window]) -> None:
-        top_windows.ask_to_close(windows)
+    def ask_to_close(self, windows: Sequence[Window]) -> list[Window]:
+        return top_windows.ask_to_close(windows)
 
     def volume(self) -> Volume:
         return sound.volume()

@@ -70,3 +70,12 @@ async def test_limits() -> None:
     with pytest.raises(TimerError, match="already"):
         timers.set("one more", NOON + timedelta(minutes=1))
     assert len(timers.stop()) == MAX_TIMERS
+
+
+async def test_two_timers_with_one_name_are_not_told_apart_by_guessing() -> None:
+    timers = Timers(lambda _: None, Clock())
+    for minutes in (3, 9):
+        timers.set("tea", NOON + timedelta(minutes=minutes))
+    with pytest.raises(TimerError, match=r"tea at 12:03; tea at 12:09"):
+        timers.cancel("tea")
+    assert len(timers.stop()) == 2

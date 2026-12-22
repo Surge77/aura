@@ -220,6 +220,12 @@ class ToolDispatcher:
                 result = await tool.run(call.args)
             outcome = "failed" if result.error else "done"
         except TimeoutError:
+            if tool.capability is Capability.CONTROL:  # Windows may still be at it
+                outcome = "unknown"
+                return {
+                    "error": f"{call.name} has not finished after {self._timeout_s:g} s. It may "
+                    "still happen: tell the user, and do not repeat it."
+                }
             return {"error": f"{call.name} took longer than {self._timeout_s:g} s and was stopped."}
         except ToolError as exc:
             outcome = "failed"

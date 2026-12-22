@@ -108,6 +108,11 @@ async def test_closing_what_is_not_open_is_never_put_to_the_user(pc: FakePc) -> 
     tool = CloseApp(pc, print)
     with pytest.raises(ToolError, match="No window of 'spotify' is open"):
         tool.preview({"name": "spotify"})
-    pc.error = PcError("Google Chrome runs as administrator, so AURA cannot close it.")
-    with pytest.raises(ToolError, match="administrator"):
-        await tool.run({"name": "chrome"})
+
+
+async def test_windows_that_run_as_administrator(pc: FakePc) -> None:
+    pc.protected = (1,)
+    result = await CloseApp(pc, print).run({"name": "chrome"})
+    assert "1 of 2 windows of Google Chrome are closed. 1 of its" in result.output
+    with pytest.raises(ToolError, match="not closed"):
+        await CloseApp(pc, print).run({"name": "chrome"})

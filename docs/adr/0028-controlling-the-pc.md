@@ -62,7 +62,8 @@ gate works the request out again after the key and refuses if it changed.
 
 **Projects** (`switch_project`)
 - Only the folder AURA was started in and those the user listed with `aura projects add`. No tool can
-  add to that list, because being on it means AURA may read the folder.
+  add to that list, because being on it means AURA may read the folder. `create_file` refuses to
+  create the list itself, or AURA's notes.
 - The file tools and the project's notes switch along. What was said about the old project stays in
   the conversation.
 

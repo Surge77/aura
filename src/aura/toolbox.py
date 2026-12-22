@@ -43,6 +43,7 @@ class Desk:
     ) -> None:
         self._pc = pc
         self._announce = announce
+        self._own_files = (notes, projects)
         self.policy = Policy(root)
         self.notes = Notes(notes, root)
         self.projects = Projects(projects, root, self._switched)
@@ -56,7 +57,7 @@ class Desk:
             Remember(self.notes, say),
             Forget(self.notes, say),
             SwitchProject(self.projects, self.notes, say),
-            CreateFile(self.policy, pc, say),
+            CreateFile(self.policy, pc, say, off_limits=self._own_files),
             OpenLink(pc.open_url),
             OpenApp(pc, self.menu, say),
             CloseApp(pc, say),

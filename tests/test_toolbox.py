@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -119,10 +120,13 @@ async def test_after_reading_a_file_even_opening_an_app_needs_the_key(bench: Ben
 
 async def test_a_pause_in_the_middle_does_not_undo_what_was_done(bench: Bench) -> None:
     """ "Open the calculator, please": the rest of the sentence comes as a turn of its own."""
-    bench.pc.launch_takes_s = 0.05
+    bench.pc.launching = threading.Event()
     call_id = bench.call("open_app", name="calculator")
-    await wait_until(lambda: len(bench.pc.did) == 1)
-    bench.dispatcher.abandon_unasked()
+    try:
+        await wait_until(lambda: len(bench.pc.did) == 1)
+        bench.dispatcher.abandon_unasked()
+    finally:
+        bench.pc.launching.set()
     await wait_until(lambda: call_id in bench.results)
     assert "is opening" in str(bench.results[call_id])  # "cancelled" would have it done again
     assert bench.silent == {call_id}
@@ -146,6 +150,33 @@ async def test_a_yes_counts_only_for_what_was_on_the_screen(bench: Bench, tmp_pa
     await wait_until(lambda: close in bench.results)
     assert "something else now" in str(bench.results[close])
     assert bench.pc.did == []
+
+
+async def test_after_a_file_the_card_names_the_one_timer_and_project(bench: Bench) -> None:
+    now = local_now()
+    tea = bench.desk.timers.set("tea", now + timedelta(minutes=1))
+    bench.desk.timers.set("green tea", now + timedelta(minutes=9))
+    await bench.result("read_file", path="README.md")
+    call_id = bench.call("cancel_timer", label="tea")
+    await wait_until(lambda: len(bench.card.requests) == 1)
+    assert f"'tea', due at {tea.due:%H:%M:%S}" in bench.card.requests[0].shown
+    bench.desk.timers.cancel("tea")  # as if it had rung
+    bench.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: call_id in bench.results)
+    assert [t.label for t in bench.desk.timers.running] == ["green tea"]
+
+    bench.call("switch_project", name="shop")
+    await wait_until(lambda: len(bench.card.requests) == 2)
+    assert str(bench.desk.projects.current) in bench.card.requests[1].shown
+
+
+async def test_aura_cannot_create_its_own_files(bench: Bench, tmp_path: Path) -> None:
+    bench.desk.projects.switch(tmp_path)  # started in the home folder, say
+    for name in ("p.txt", "P.TXT", "n.md"):
+        assert "own files" in await bench.result(
+            "create_file", folder="project", name=name, text="C:\\"
+        )
+    assert bench.card.requests == []
 
 
 async def test_a_timer_that_is_up_is_shown_and_rung(bench: Bench) -> None:

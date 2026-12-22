@@ -7,10 +7,11 @@ because being on it lets AURA read everything in the folder that is not sensitiv
 from __future__ import annotations
 
 import os
+import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-from aura.names import Found, find
+from aura.names import Found, find_only
 
 
 class ProjectsError(Exception):
@@ -65,7 +66,10 @@ class Projects:
         }
 
     def find(self, name: str) -> Found[Path]:
-        return find(name, self.allowed().items())
+        allowed = self.allowed()
+        if name in allowed:  # word for word: "one-api" and "oneapi" sound the same
+            return Found(allowed[name])
+        return find_only(name, allowed.items())
 
     def switch(self, folder: Path) -> None:
         self.current = folder
@@ -81,8 +85,17 @@ class Projects:
 
 
 def _write(path: Path, folders: list[Path]) -> None:
+    """All or nothing, like the notes."""
+    temporary: str | None = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join(f"{folder}\n" for folder in folders), encoding="utf-8")
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
+        ) as file:
+            temporary = file.name
+            file.write("".join(f"{folder}\n" for folder in folders))
+        Path(temporary).replace(path)
     except OSError as exc:
+        if temporary is not None:
+            Path(temporary).unlink(missing_ok=True)
         raise ProjectsError(f"Cannot write {path}: {exc.strerror}.") from exc
