@@ -130,6 +130,7 @@ class Session:
             return
         self._user_talking = False
         self._interruption.finish(pcm)
+        self.sight.discard()
         if self.state is State.LISTENING:
             self._set(State.THINKING)
 

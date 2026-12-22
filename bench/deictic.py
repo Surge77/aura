@@ -85,7 +85,7 @@ CASES = (
          ("plus one|plus 1|add|next|increment|one more|\\+ ?1",)),
     Case("right-first", "split", "Does the first test on the right pass?",
          ("yes|pass",), r"^\W*no\b|(?:first|\bit\b)"
-         r"(?:(?!\bbut\b|\bsecond\b)[^.,;])*(?:\bnot\b|n't|fail)"),
+         r"(?:(?!\bsecond\b|\bwithout\b|\bno\b)[^.,;])*(?:\bnot\b|n't|fail)"),
     Case("cheapest", "page", "Which of these is the cheapest sleeper?",
          ("ghat", "290|two hundred|two ninety")),
     Case("direct", "page", "Which one leaves in the evening?", ("night mail",)),

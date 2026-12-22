@@ -60,7 +60,10 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 - The title check sees only the window in front. A secret in another visible window, or in a file
   with a harmless name, is in the picture.
 - A picture and the words about it are one item: they are sent on the same connection, wait together,
-  and are dropped together. What is said live is the exception, below.
+  and are sent again together. If the user moves on first, the picture is withdrawn and the question
+  stays. What is said live is the exception, below.
+- A picture that is ready only after the user has finished or stopped listening is thrown away.
+- If another program holds the look key, AURA says so and works without it.
 - If the connection is lost between the picture and the answer, the picture may be lost too. AURA
   then says that it cannot see the screen.
 
