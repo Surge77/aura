@@ -25,18 +25,20 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   speaking, the picture joins what they are saying.
 - **The picture is taken when the key goes down**, because that is the moment the user means. It
   shows the whole monitor of the window in front, at most 1920 pixels on its long side.
-- **It leaves the machine only with the user's next words.** Until then it is in memory. If the
+- **It leaves the machine only when the user speaks.** Until then it is in memory. What counts is
+  the microphone hearing speech, so now and then a cough or somebody else's voice sends it. If the
   conversation closes first, or the talk key starts another turn, it is dropped. A newer picture
   replaces it.
 - **The model has no tool to look.** Nothing it reads can make it take a picture, and there is no
   refusal to explain. Asked about the screen without one, it asks for the key.
 - **The window's title goes along**, redacted, with the note that all of it is data. It names the
   open file, so the model can read that with its tools.
-- **No picture if the title names a file AURA would refuse to read**, such as `.env` or `server.key`.
+- **The picture is thrown away at once if the title names a file AURA would refuse to read**, such as
+  `.env` or `server.key`. It is never kept, sent or logged.
 - **After a picture AURA counts as having read untrusted data** until the user's next question:
   opening an app needs the approval key, and notes cannot be changed.
-- **Every picture is logged when taken**, with its size, not its content or title. If the log cannot
-  be written, no picture is taken.
+- **Every picture that is kept is logged before it can be sent**, with its size, not its content or
+  title. If the log cannot be written, the picture is thrown away.
 - **Windows itself makes the JPEG** (GDI and GDI+ through ctypes). Pillow would be the usual choice,
   but its newest release, 13.0.0, had an open advisory without a fix (GHSA-rr9w-vmjp-9cg9, in a part
   AURA would not use), and it is not needed.

@@ -153,8 +153,10 @@ def _on_desktop(handle: int) -> bool:
 
 
 def _title(handle: int) -> str:
-    text = ctypes.create_unicode_buffer(256)
-    _user32.GetWindowTextW(handle, text, 256)
+    """All of it: a secret file may be named at the end of a long one."""
+    size = _user32.GetWindowTextLengthW(handle) + 1
+    text = ctypes.create_unicode_buffer(size)
+    _user32.GetWindowTextW(handle, text, size)
     return text.value
 
 

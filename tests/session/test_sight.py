@@ -67,6 +67,20 @@ async def test_a_picture_goes_in_front_of_words_said_over_aura(tmp_path: Path) -
     await rig.session.close()
 
 
+async def test_a_typed_question_is_a_new_one(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    rig.tool.capability, rig.tool.untrusted = Capability.CONTROL, False
+    assert await rig.session.ask("what is this?", PICTURE)
+    assert await refused(rig, "a")
+    assert await rig.session.ask("open the calculator")
+    rig.fake.emit(Interrupted())
+    assert not await refused(rig, "b")
+    assert await rig.session.ask("and this?", PICTURE)
+    rig.fake.emit(Interrupted())
+    assert await refused(rig, "c")
+    await rig.session.close()
+
+
 async def test_a_picture_waits_for_the_connection(tmp_path: Path) -> None:
     rig = await make_rig(tmp_path)
     rig.fake.drop_connection()

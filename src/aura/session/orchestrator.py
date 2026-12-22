@@ -137,7 +137,7 @@ class Session:
         """A whole user turn as text (the task suite, ADR-0009)."""
         if not self.begin_turn():
             return False
-        await self.sight.send(picture)
+        await self.sight.send(picture, typed=True)
         await self.link.send_text(text)
         self._set(State.THINKING)
         return True

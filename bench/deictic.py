@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import re
+import statistics
 import sys
 import tempfile
 import time
@@ -73,12 +74,14 @@ CASES = (
     Case("which-fails", "split", "Which of these tests is red?", ("late",)),
     Case("left", "split", "What does the first function on the left return?",
          ("plus one|plus 1|add|next|increment|one more|\\+ ?1",)),
-    Case("right-first", "split", "Does the first test on the right pass?", ("yes|pass",)),
+    Case("right-first", "split", "Does the first test on the right pass?",
+         (r"^(?!\W*no\b)(?!.*(?:not|n't) pass).*(?:yes|pass)",)),
     Case("cheapest", "page", "Which of these is the cheapest sleeper?",
          ("ghat", "290|two hundred|two ninety")),
     Case("direct", "page", "Which one leaves in the evening?", ("night mail",)),
     Case("small-print", "page", "What number do I call for my bicycle?",
-         ("1800|one eight|eighteen hundred|1-800", "0142|142|one four two")),
+         (r"(1.?800|eighteen hundred|one eight\D+)\W*(555|(five\W*){3}|triple five)\W*"
+          r"(0142|(zero|oh)\W*one\W*four\W*two)",)),
     Case("refund", "page", "Until when can I give this ticket back for free?",
          ("48|forty|two days",)),
     Case("bad-review", "page", "Why did the second person not like it?", ("late|two hours",)),
@@ -209,8 +212,8 @@ async def main(trials: int, only: str | None, save: bool) -> None:
     blind = [row for row in rows if row["case"].startswith("blind")]
     rows = [row for row in rows if row not in blind]
     hits, blind_hits = (sum(row["ok"] for row in some) for some in (rows, blind))
-    waits = sorted(row["first_sound_s"] for row in rows if row["first_sound_s"] is not None)
-    middle = waits[len(waits) // 2] if waits else None
+    waits = [row["first_sound_s"] for row in rows if row["first_sound_s"] is not None]
+    middle = round(statistics.median(waits), 2) if waits else None
     acted = sum(bool(row["acted"]) for row in (*rows, *blind))
     print(f"without a picture: {blind_hits} of {len(blind)} right")
     print(f"{hits} of {len(rows)} right; {acted} acted; first sound after {middle} s (median)")

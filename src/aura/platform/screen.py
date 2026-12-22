@@ -51,14 +51,17 @@ class _Startup(ctypes.Structure):
     )
 
 
-class _Parameters(ctypes.Structure):
+class _Parameter(ctypes.Structure):
     _fields_ = (
-        ("count", wintypes.UINT),
         ("setting", ctypes.c_char * 16),
         ("values", wintypes.ULONG),
         ("type", wintypes.ULONG),
         ("value", ctypes.c_void_p),
     )
+
+
+class _Parameters(ctypes.Structure):
+    _fields_ = (("count", wintypes.UINT), ("first", _Parameter))  # nested: it is aligned to 8
 
 
 _ptr, _int, _out = ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p)
@@ -156,7 +159,7 @@ def _as_jpeg(bitmap: int) -> bytes:
     token, image, stream = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
     quality = wintypes.ULONG(_QUALITY)
     where = ctypes.cast(ctypes.byref(quality), ctypes.c_void_p)
-    settings = _Parameters(1, _QUALITY_SETTING, 1, _LONG, where)
+    settings = _Parameters(1, _Parameter(_QUALITY_SETTING, 1, _LONG, where))
     _check(_gdiplus.GdiplusStartup(ctypes.byref(token), ctypes.byref(_Startup(1)), None))
     try:
         _check(_gdiplus.GdipCreateBitmapFromHBITMAP(bitmap, None, ctypes.byref(image)))

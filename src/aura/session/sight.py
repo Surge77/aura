@@ -38,8 +38,10 @@ class Sight:
         if self._sent_at is not None and self._understood() > self._sent_at:
             self._sent_at = None
 
-    async def send(self, picture: Picture | None = None) -> None:
+    async def send(self, picture: Picture | None = None, *, typed: bool = False) -> None:
         """Call right before the user's words go out."""
+        if typed:  # nothing to make out: it is a new question
+            self._sent_at = None
         picture, self._waiting = picture or self._waiting, None
         if picture is not None:
             self._sent_at = self._understood()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import PurePosixPath
 
@@ -12,6 +13,10 @@ from aura.redact import redact
 from aura.voice.base import Picture
 
 _MAX_TITLE = 200
+_BETWEEN = re.compile(r"\s+[-\u2013\u2014|]\s+")  # file - folder - program
+_AROUND = "*\u25cf\"'()[],;:"
+_FILE_LIKE = re.compile(r"[./_\d]|\w-\w")
+_SUFFIX = re.compile(r"\.\w{1,10}$")
 
 
 class Eye:
@@ -47,9 +52,14 @@ def note_for(shot: Screenshot) -> str:
 
 def secret_file(title: str) -> str | None:
     """A file named in a window's title that AURA would not read either: editors show it there."""
-    for word in title.replace("\\", "/").split():
-        name = word.strip("*\u25cf\"'()[],;:")
-        file_like = "." in name or name.lower().startswith("id_")  # not "Secrets of the sea"
-        if file_like and is_sensitive(PurePosixPath(name)):
-            return name
+    for part in _BETWEEN.split(title.replace("\\", "/")):
+        words = [word.strip(_AROUND) for word in part.split()]
+        whole = part.strip(_AROUND + " ")
+        # A word of prose is not a file: "Secrets of the sea". One on its own may be.
+        files = [word for word in words if len(words) == 1 or _FILE_LIKE.search(word)]
+        if _SUFFIX.search(whole):
+            files.append(whole)  # a name with spaces in it
+        for name in files:
+            if is_sensitive(PurePosixPath(name)):
+                return name
     return None

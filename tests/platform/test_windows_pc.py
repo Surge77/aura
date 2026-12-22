@@ -56,4 +56,6 @@ def test_takes_a_picture_of_the_screen(pc: WindowsPc) -> None:
     assert shot.jpeg.startswith(b"\xff\xd8")
     assert shot.jpeg.endswith(b"\xff\xd9")
     assert 0 < max(shot.width, shot.height) <= 1920
+    table = shot.jpeg.index(b"\xff\xdb") + 5
+    assert shot.jpeg[table] == 5  # what quality 85 gives; 8 is the default, 75
     assert "jpeg" not in repr(shot)
