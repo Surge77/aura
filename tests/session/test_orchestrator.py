@@ -122,3 +122,17 @@ async def test_an_answer_is_owed_when_the_tools_turn_completes_before_the_result
     await wait_until(lambda: rig.session.state is State.THINKING)
 
     assert rig.session.busy
+
+
+async def test_a_hushed_tool_turn_does_not_come_back_as_thinking(rig: Rig) -> None:
+    rig.tool.delay_s = 5
+    await rig.session.ask("what is in src?")
+    rig.fake.emit(ToolCall("c1", "probe", {}))
+    await wait_until(lambda: rig.tool.runs != [])
+
+    rig.session.hush()  # the device went away: no more frames will put the state right
+    rig.fake.emit(TurnComplete(), HeardText("late"))
+    await wait_until(lambda: rig.observer.captions != [])
+
+    assert rig.session.state is State.IDLE
+    assert not rig.session.busy

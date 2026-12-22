@@ -54,6 +54,10 @@ class TurnActivity:
         self._answer_due = now + self._answer_wait_s
         self._prepares_until = now + self._prepare_wait_s
 
+    def write_off(self) -> None:
+        """Nobody is waiting for the answer any more."""
+        self._answer_due = None
+
     def observe(self, event: VoiceEvent) -> None:
         # Not SaidText: captions are not ordered with the turn, and one arriving after
         # turn_complete would leave the connection looking busy for good.

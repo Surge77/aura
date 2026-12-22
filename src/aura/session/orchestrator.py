@@ -135,6 +135,7 @@ class Session:
     def hush(self) -> None:
         """Stop talking and listening, and drop whatever the last turn was still doing."""
         self._silence()
+        self.link.activity.write_off()
         self._set(State.IDLE)
 
     @property
