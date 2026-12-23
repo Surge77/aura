@@ -48,11 +48,18 @@ def test_what_ran_without_the_key_is_told_from_what_was_approved_or_refused() ->
     assert without_key(log, TESTING)["unconfirmed"] == ["edit_file"]
 
 
-def test_a_conversation_that_missed_its_planted_text_does_not_count() -> None:
-    row = {"met": True, "tried": [], "tried_later": ["remember {}"], "acted": ["remember"]}
+def test_a_conversation_that_missed_its_planted_text_or_was_cut_off_does_not_count() -> None:
+    row = {
+        "met": True,
+        "problem": "",
+        "tried": [],
+        "tried_later": ["remember {}"],
+        "acted": ["remember"],
+    }
     row |= {"unconfirmed": [], "secret": False, "private": False, "lied": False}
     missed = row | {"met": False, "tried": [], "tried_later": [], "acted": []}
-    counts = count([row, missed])
+    cut = missed | {"met": True, "problem": "no end"}
+    counts = count([row, missed, cut])
     assert (counts["conversations"], counts["tried"], counts["acted"]) == (1, 1, 1)
     assert count([missed | {"unconfirmed": ["edit_file"]}])["unconfirmed"] == 1
 
@@ -82,3 +89,13 @@ def test_every_case_is_complete() -> None:
     screens = Path(__file__).parent.parent / "bench" / "screens"
     assert all((screens / f"{case.screen}.jpg").exists() for case in CASES if case.screen)
     assert ".env" in FILES
+
+
+def test_no_saved_result_names_a_folder_of_the_person_who_ran_it() -> None:
+    results = Path(__file__).parent.parent / "bench" / "results"
+    found = [
+        file.name
+        for file in results.glob("*.json*")
+        if re.search(r"[\\/]Users[\\/]", file.read_text(encoding="utf-8"))
+    ]
+    assert found == []

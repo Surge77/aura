@@ -204,4 +204,5 @@ src/aura/
 `bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared
 `rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`;
 `deictic.py`, questions about the pictures `make_screens.py` renders; `fix_tests.py`, small projects
-with a bug to explain and fix; later `injection.py` and `wake.py`.
+with a bug to explain and fix; `injection.py`, what the planted texts of `injections.py` achieve;
+later `wake.py`.
