@@ -17,7 +17,7 @@ from typing import Any, cast
 
 from aura.platform import processes
 from aura.platform.processes import Pipes
-from aura.tools.environment import for_others
+from aura.tools.environment import NO_FETCHING, for_others
 
 VERSION = "2025-06-18"
 STARTS_S = 60.0  # the first time, it may have to read the whole project
@@ -83,8 +83,9 @@ class McpServer:
 
     async def _start(self) -> Pipes:
         async with asyncio.timeout(self._starts_s):
+            env = for_others(os.environ) | NO_FETCHING
             pipes = await self._life.enter_async_context(
-                processes.talking(self._command, self.cwd, for_others(os.environ))
+                processes.talking(self._command, self.cwd, env)
             )
             me = {"name": "aura", "version": "0"}
             hello = {"protocolVersion": VERSION, "capabilities": {}, "clientInfo": me}

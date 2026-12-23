@@ -11,6 +11,7 @@ words.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -61,15 +62,17 @@ class ListDir:
         lines: list[str] = []
         room = PIECE_TOKENS
         try:
-            entries = sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
+            with os.scandir(target) as listing:  # does not follow links, wherever they lead
+                entries = sorted(
+                    listing, key=lambda e: (not e.is_dir(follow_symlinks=False), e.name.lower())
+                )
         except OSError as exc:
             return ToolResult(
                 f"cannot list {args.get('path')!r}: {exc.strerror}", False, error=True
             )
         for entry in entries:
-            rel = entry.relative_to(self._policy.project_root.resolve()).as_posix()
             try:
-                self._policy.resolve(rel)
+                self._policy.resolve(entry.path)
             except PathDeniedError:
                 continue  # never even reveal the names of sensitive files
             lines.append(entry.name + ("/" if entry.is_dir() else ""))
