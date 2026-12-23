@@ -81,8 +81,7 @@ class Gate:
             self._note("refused", **about)
             return "Refused: this needs the user's approval key, which is not available. Say so."
         try:
-            state = _state(tool, call.args)  # first: what is shown is not older than this
-            shown = _preview(tool, call.args)
+            shown, state = _snapshot(tool, call.args)
         except ToolError as exc:
             self._note("refused", **about)
             return str(exc)
@@ -95,7 +94,7 @@ class Gate:
         if not self._note(str(verdict), durable=True, **about) and verdict is Verdict.APPROVED:
             return "Refused: AURA cannot write its log, and does nothing it cannot log. Say so."
         if verdict is Verdict.APPROVED:
-            if (changed := _changed(tool, call.args, shown, state)) is not None:
+            if (changed := _changed(tool, call.args, (shown, state))) is not None:
                 self._note("changed", **about)
             return changed
         if verdict is Verdict.TIMED_OUT:
@@ -134,21 +133,20 @@ class Gate:
         return True
 
 
-def _preview(tool: Tool, args: Mapping[str, Any]) -> str:
+def _snapshot(tool: Tool, args: Mapping[str, Any]) -> tuple[str, str]:
+    """What the user is shown, and a mark for what else the call depends on."""
+    if isinstance(tool, Bound):
+        return tool.snapshot(args)
     if isinstance(tool, Previewed):
-        return tool.preview(args)
-    return f"{tool.name} {json.dumps(dict(args), ensure_ascii=False, default=str)}"
+        return tool.preview(args), ""
+    return f"{tool.name} {json.dumps(dict(args), ensure_ascii=False, default=str)}", ""
 
 
-def _state(tool: Tool, args: Mapping[str, Any]) -> str:
-    return tool.state(args) if isinstance(tool, Bound) else ""
-
-
-def _changed(tool: Tool, args: Mapping[str, Any], shown: str, state: str) -> str | None:
+def _changed(tool: Tool, args: Mapping[str, Any], seen: tuple[str, str]) -> str | None:
     """The user said yes to what was on the screen. Another project may be open since, or another
     app: then the same call would do something else. None if it still means the same."""
     try:
-        if _preview(tool, args) == shown and _state(tool, args) == state:
+        if _snapshot(tool, args) == seen:
             return None
     except ToolError as exc:
         return str(exc)

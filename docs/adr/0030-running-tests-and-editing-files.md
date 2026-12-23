@@ -40,7 +40,8 @@ so what matters is that the user can judge what they allow.
   just before it is written, nothing happens.
 - The file is written on the event loop, not on a thread: between the last check, the change and its
   result nothing else in AURA can happen, so a change is either done or not. For a file of at most 512
-  kB that takes milliseconds; on a disk that hangs, AURA would hang with it. `create_file` does the same.
+  kB that takes milliseconds. On a disk that hangs, AURA hangs with it, and a test run that is going
+  on at that moment is not ended after its 100 seconds. `create_file` does the same.
 - Never `.git`, files on the deny list, AURA's own files, or lines with a redacted secret in them.
 
 **One request at a time.** A model that asks again for what is already allowed and running in this
