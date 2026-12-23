@@ -32,6 +32,8 @@ over MCP. It is not published yet, so AURA has to be complete without it.
 
 ## Consequences
 
+- Eight questions about what uses what, in a project of 26 files: 7 right with it, 1 without, with a
+  third of the tokens (`bench/results/links.text.20261223T192325.json`).
 - Traverse writes its index to `.traverse/` in the project, which ignores itself in git. AURA's READ
   tools otherwise write nothing; setting `AURA_TRAVERSE` is the user's consent.
 - Lists are cut after 30 entries and say how many there are.
