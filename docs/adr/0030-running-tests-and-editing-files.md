@@ -19,11 +19,14 @@ so what matters is that the user can judge what they allow.
 - The user sees the exact command. For npm that says nothing, so they also see the script in
   `package.json`, with `pretest` and `posttest`, which npm runs unasked.
 - A test's name is looked up in the test files first, so a guess does not cost the user a key press.
+  When the text of the files cannot tell (parametrized tests, their own names for test files), the
+  user is asked.
 - No shell. npm is started through node, because `npm.cmd` would hand the line to `cmd.exe`.
 - The project's own `.venv` or `venv`, else the Python the user has installed; never AURA's.
 - Environment variables whose names look like keys or passwords are not passed on.
 - Everything the tests start ends with them, by a Windows job, also when the user stops them. After
-  100 seconds they are stopped.
+  100 seconds they are stopped. The program is started suspended and runs only once it is in the job;
+  if that fails, there is no test run.
 - The output is redacted, cut to the start and the end, and labelled as data.
 
 **`edit_file` (WRITE)**
@@ -32,11 +35,14 @@ so what matters is that the user can judge what they allow.
   file exactly once.
 - The user sees the difference, all of it, computed by AURA from the file. A change of more than 60
   lines is refused: nobody checks that on a screen.
-- If the file is different when the key is pressed, or just before it is written, nothing happens.
+- If anything in the file is different when the key is pressed, also where the user does not see it, or
+  just before it is written, nothing happens.
+- A change that has begun is finished: it takes milliseconds and cannot be called back. If it seems to
+  hang, AURA says that it may still happen, not that it was stopped.
 - Never `.git`, files on the deny list, AURA's own files, or lines with a redacted secret in them.
 
-**One request at a time.** A model that asks again for what is already allowed and running is told to
-wait; the user is not asked twice.
+**One request at a time.** A model that asks again for what is already allowed and running in this
+project is told to wait; the user is not asked twice.
 
 ## Consequences
 
@@ -52,7 +58,10 @@ wait; the user is not asked twice.
   tokens, more than the free tier allows in one minute. AURA then shortens what it
   remembers, and may ask the user to wait.
 - A project whose tests need a key from the environment fails them under AURA.
-- A process started in the first milliseconds, before the job holds the test run, could outlive it.
+- The key allows a command, not the text of the files it reads. What another program writes to
+  `package.json` or a test after the key press is what runs.
+- Windows cannot compare and replace a file in one step. What another program saves to the same file in
+  the instant between the two is lost.
 
 ## Alternatives considered
 

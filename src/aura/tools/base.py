@@ -65,6 +65,14 @@ class Previewed(Protocol):
 
 
 @runtime_checkable
+class Bound(Protocol):
+    """A tool whose call depends on more than its preview shows. If this has changed when the user
+    presses the key, the call is not done."""
+
+    def state(self, args: Mapping[str, Any]) -> str: ...
+
+
+@runtime_checkable
 class Graded(Protocol):
     """A tool whose class allows it at once, but not for every call."""
 

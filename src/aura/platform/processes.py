@@ -1,14 +1,14 @@
 """Runs a program so that nothing it starts outlives it.
 
 A virtual environment's python.exe, and npm, start the real work as a child. Ending the first
-process would leave that child running, so all of them go into a Windows job that ends as one.
+process would leave that child running, so all of them go into a Windows job that ends as one. The
+program is started suspended and runs only once it is in the job: no job, no run.
 """
 
 from __future__ import annotations
 
 import asyncio
 import ctypes
-import logging
 import subprocess
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
@@ -16,11 +16,10 @@ from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 
-log = logging.getLogger(__name__)
-
 _KILL_ON_CLOSE = 0x2000
 _EXTENDED_LIMITS = 9
-_SET_QUOTA_AND_TERMINATE = 0x0101
+_CREATE_SUSPENDED = 0x0004
+_TO_ASSIGN_AND_RESUME = 0x0100 | 0x0001 | 0x0800  # set quota, terminate, suspend and resume
 _POLL_S = 0.05
 _CHUNK = 64 * 1024
 _KEPT = 256 * 1024  # bytes at the start, and as many at the end
@@ -55,6 +54,10 @@ _kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
 _kernel32.OpenProcess.restype = wintypes.HANDLE
 _kernel32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
 _kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+# ResumeThread is the documented way, but asyncio does not keep the handle of the first thread.
+_ntdll = ctypes.WinDLL("ntdll")
+_ntdll.NtResumeProcess.argtypes = (wintypes.HANDLE,)
+_ntdll.NtResumeProcess.restype = ctypes.c_long  # an NTSTATUS: negative is an error
 
 
 @dataclass(frozen=True)
@@ -65,7 +68,7 @@ class Finished:
 
 async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Finished:
     """Run it to its end. Cancelling ends it, with everything it started. OSError if it cannot
-    start."""
+    start, or not in a way that it can be ended."""
     process = await asyncio.create_subprocess_exec(
         *command,
         cwd=cwd,
@@ -73,7 +76,7 @@ async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Fini
         stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.STDOUT,
-        creationflags=subprocess.CREATE_NO_WINDOW,
+        creationflags=subprocess.CREATE_NO_WINDOW | _CREATE_SUSPENDED,
     )
     if process.stdout is None:
         raise OSError("no output")
@@ -95,19 +98,30 @@ async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Fini
 
 @contextmanager
 def _job(pid: int) -> Generator[None]:
-    job = _kernel32.CreateJobObjectW(None, None)
+    """Puts the suspended process into a job, lets it run, and ends all of the job at the end."""
+    job = _worked(_kernel32.CreateJobObjectW(None, None))
     try:
         limits = _Limits(flags=_KILL_ON_CLOSE)
         size = ctypes.sizeof(limits)
-        _kernel32.SetInformationJobObject(job, _EXTENDED_LIMITS, ctypes.byref(limits), size)
-        process = _kernel32.OpenProcess(_SET_QUOTA_AND_TERMINATE, False, pid)
-        if not (process and _kernel32.AssignProcessToJobObject(job, process)):
-            log.warning("What the program starts may outlive it: %d", ctypes.get_last_error())
-        if process:
+        _worked(
+            _kernel32.SetInformationJobObject(job, _EXTENDED_LIMITS, ctypes.byref(limits), size)
+        )
+        process = _worked(_kernel32.OpenProcess(_TO_ASSIGN_AND_RESUME, False, pid))
+        try:
+            _worked(_kernel32.AssignProcessToJobObject(job, process))
+            if _ntdll.NtResumeProcess(process) < 0:
+                raise OSError(0, "Windows did not let it run")
+        finally:
             _kernel32.CloseHandle(process)
         yield
     finally:
         _kernel32.CloseHandle(job)
+
+
+def _worked(result: int | None) -> int:
+    if not result:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return result
 
 
 async def _read(stream: asyncio.StreamReader) -> str:

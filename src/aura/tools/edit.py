@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import difflib
+import hashlib
 import os
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
@@ -66,6 +67,10 @@ class EditFile:
         """The path comes last: it stays in sight however long the change is."""
         change = self._change(args)
         return f"Change a file like this:\n{change.shown}\nin {change.path}"
+
+    def state(self, args: Mapping[str, Any]) -> str:
+        """The whole file: the difference shows only the lines around the change."""
+        return hashlib.sha256(self._change(args).before).hexdigest()
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         change = self._change(args)
@@ -129,7 +134,8 @@ def _difference(before: str, after: str) -> str:
 
 
 def _replace(change: _Change) -> None:
-    """All or nothing, and only if the file is still what the user saw a change of."""
+    """All or nothing, and not if the file has changed since it was read. Windows cannot compare and
+    replace in one step: what another program saves between the two lines is lost."""
     handle, name = tempfile.mkstemp(dir=change.path.parent, suffix=".tmp")
     temporary = Path(name)
     try:
