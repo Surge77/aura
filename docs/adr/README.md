@@ -36,3 +36,4 @@ by editing history.
 | [0028](0028-controlling-the-pc.md) | Controlling the PC | accepted |
 | [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted |
 | [0030](0030-running-tests-and-editing-files.md) | Running the project's tests and editing its files | accepted |
+| [0033](0033-one-answer-for-several-results.md) | One answer for all results of a turn | accepted |

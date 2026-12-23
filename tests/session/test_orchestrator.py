@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+from aura.session import batch
 from aura.session.events import LinkState
 from aura.session.ports import State
 from aura.voice.base import (
@@ -101,9 +104,9 @@ async def test_speaking_revives_an_offline_link_like_the_key_does(rig: Rig) -> N
 
 
 async def test_an_answer_after_a_tool_result_is_still_owed_when_its_turn_completes(
-    rig: Rig,
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Live order (bench trace, 2026-12-21): call, result sent, then the call's turn_complete.
+    monkeypatch.setattr(batch, "HOLD_S", 0.01)  # the end of the turn comes later than expected
     await rig.session.ask("what is in src?")
     rig.fake.emit(ToolCall("c1", "probe"))
     await wait_until(lambda: rig.results() != [])

@@ -20,7 +20,7 @@ PICTURE = Picture(b"jpeg", "[the screen]")
 async def refused(rig: Rig, call_id: str) -> bool:
     """A CONTROL call: free, unless the model read something untrusted."""
     before = len(rig.results())
-    rig.fake.emit(ToolCall(call_id, "probe"))
+    rig.fake.emit(ToolCall(call_id, "probe"), TurnComplete())
     await wait_until(lambda: len(rig.results()) > before)
     result = str(rig.results()[-1]["result"])
     assert "Cancelled" not in result

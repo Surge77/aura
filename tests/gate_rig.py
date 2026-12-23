@@ -37,6 +37,7 @@ class Desk:
 
     def call(self, call_id: str, name: str = "act", **args: Any) -> None:
         self.dispatcher.submit(ToolCall(call_id, name, args), generation=1)
+        self.dispatcher.turn_over()
 
     async def shown(self, count: int = 1) -> None:
         await wait_until(lambda: len(self.card.requests) == count)

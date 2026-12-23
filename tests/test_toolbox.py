@@ -39,6 +39,7 @@ class Bench:
         self.count += 1
         call_id = f"c{self.count}"
         self.dispatcher.submit(ToolCall(call_id, name, args), 1)
+        self.dispatcher.turn_over()
         return call_id
 
     async def result(self, name: str, /, **args: object) -> str:

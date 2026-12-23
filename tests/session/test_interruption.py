@@ -80,7 +80,7 @@ async def test_a_tool_the_old_answer_still_asks_for_is_not_run(rig: Rig) -> None
 
     rig.session.finish_barge_in(SAID)
     await wait_until(lambda: turns(rig) != [])
-    rig.fake.emit(Interrupted(), ToolCall("new", "probe", {}))
+    rig.fake.emit(Interrupted(), ToolCall("new", "probe", {}), TurnComplete())
     await wait_until(lambda: len(rig.results()) == 2)
     assert len(rig.tool.runs) == 1
 
