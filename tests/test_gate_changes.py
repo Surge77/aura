@@ -103,23 +103,52 @@ async def test_the_same_call_about_another_project_is_asked_for(tmp_path: Path) 
     assert "refused it" in (await desk.result("c3"))[0]["error"]
 
 
-@pytest.mark.parametrize(
-    ("approve", "expected"), [(False, "refused it with the key"), (True, "ok")]
-)
-async def test_what_the_model_has_not_heard_yet_is_told_again(
-    tmp_path: Path, approve: bool, expected: str
-) -> None:
+async def test_a_refusal_still_on_its_way_is_not_called_allowed(tmp_path: Path) -> None:
     desk, may_send = make(tmp_path), asyncio.Event()
     desk.hold = may_send
     desk.call("c1")
     await desk.shown()
-    desk.gate.press(approve=approve, at=LATER)
-    await wait_until(lambda: desk.events() in (["denied"], ["approved", "done"]))
+    desk.gate.press(approve=False, at=LATER)
+    await wait_until(lambda: desk.events() == ["denied"])
     desk.call("c2")
     await asyncio.sleep(0.05)
     may_send.set()
-    assert expected in str((await desk.result("c2"))[0])
+    assert "refused it with the key" in (await desk.result("c2"))[0]["error"]
     assert len(desk.card.requests) == 1
+
+
+async def test_an_old_result_is_not_given_to_a_new_call(tmp_path: Path) -> None:
+    """What it was about may have changed since, and it would no longer count as untrusted."""
+    desk, may_send = make(tmp_path), asyncio.Event()
+    desk.hold = may_send
+    desk.call("c1")
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: desk.events() == ["approved", "done"])
+    desk.call("c2")
+    await asyncio.sleep(0.05)
+    may_send.set()
+    assert await desk.result("c2") == (RUNNING, False)
+    assert len(desk.card.requests) == 1
+
+
+async def test_what_is_shown_and_what_is_checked_come_from_one_look(
+    tmp_path: Path, file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An editor that saves between two looks could show one version and have another changed."""
+    desk, looks = with_edits(tmp_path), list[bytes]()
+    real = Path.read_bytes
+
+    def read_bytes(self: Path) -> bytes:
+        read = real(self)
+        if self == file:
+            looks.append(read)
+        return read
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    desk.call("c1", "edit_file", **CHANGE)
+    await desk.shown()
+    assert len(looks) == 1
 
 
 async def test_a_call_the_server_took_back_is_asked_for_again(tmp_path: Path) -> None:
