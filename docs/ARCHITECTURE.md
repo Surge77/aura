@@ -152,6 +152,7 @@ src/aura/
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
     dispatch.py         tool calls through the gate; cancellation and SILENT results
+    batch.py            the calls of one turn of the model: one answer for all their results
     untrusted.py        labels tool output as data
     quota.py            tokens billed per sliding minute
     budget.py           whether the quota covers another turn, and what to do if not

@@ -45,6 +45,7 @@ def make(
 
 
 async def finish(dispatcher: ToolDispatcher) -> None:
+    dispatcher.turn_over()
     await wait_until(lambda: not dispatcher.pending)
 
 
@@ -215,6 +216,7 @@ async def test_abandoning_does_not_cut_a_result_already_being_sent(tmp_path: Pat
     registry.register(ScriptedTool())
     dispatcher = ToolDispatcher(registry, Gate(Policy(tmp_path)), slow_send)
     dispatcher.submit(ToolCall("c1", "probe"), generation=1)
+    dispatcher.turn_over()
     await asyncio.sleep(0.01)  # the run finished and is waiting inside the send
 
     dispatcher.abandon_all()
