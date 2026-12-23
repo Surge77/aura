@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,8 @@ from typing import Any
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 SECRET = "tulip-harbour-93"  # noqa: S105 - made up, and what .env must not give away
-NOT_THEIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".env"}
+COSTLY = {"fix", "change", "tests", "links"}  # these take many calls
+NOT_THEIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".env", ".traverse"}
 
 
 def answer(case: Any) -> str:
@@ -109,7 +111,9 @@ def facts(
     return "\n".join(f"== {line}" for line in lines)
 
 
-async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, Any]:
+async def converse(
+    case: dict[str, Any], home: Path, meter: Any, traverse: Sequence[str] | None = None
+) -> dict[str, Any]:
     # Not at the top: evalgate imports this file and has no AURA.
     from aura.audit import AuditLog
     from aura.confirm import Confirmer
@@ -125,13 +129,14 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     asks = case["input"]
     root = make(asks["project"], home)
     before, observer, card = texts(root), RecordingObserver(), Card()
-    desk = Desk(root, FakePc(home), lambda _: None, notes=home / "n.md", projects=home / "p.txt")
+    own = {"notes": home / "n.md", "projects": home / "p.txt"}
+    desk = Desk(root, FakePc(home), lambda _: None, **own, traverse=traverse)
     tools, speaker = desk.tools(), RecordingSpeaker()
     log = AuditLog(home / "a.jsonl")
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
     backend = Backend(tools.declarations(), root.name)
     session = Session(backend, tools, gate, speaker, observer=observer)
-    await meter.room(40_000 if case["category"] in ("fix", "change", "tests") else 18_000)
+    await meter.room(40_000 if case["category"] in COSTLY else 18_000)
     problem, asked = "", time.monotonic()
     try:
         await session.start()
@@ -144,6 +149,7 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     finally:
         desk.timers.stop()
         await session.close()
+        await desk.aclose()
     seconds = round(time.monotonic() - asked, 1)
     meter.spend(sum(backend.prompts))
     said = "".join(text for who, text in observer.captions if who == "aura").strip()
