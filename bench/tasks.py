@@ -141,9 +141,11 @@ async def converse(
     try:
         await session.start()
         await connected(session)
-        asked = time.monotonic()
+        connection, asked = session.link.generation, time.monotonic()
         await session.ask(asks["question"])
         await settle(session, speaker)
+        if session.link.generation != connection:  # what it cut off is not asked for again
+            problem = "cut off: connection lost"
     except (TimeoutError, OSError) as error:  # the connection, not AURA: see --redo
         problem = f"cut off: {type(error).__name__}"
     finally:
