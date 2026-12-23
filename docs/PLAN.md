@@ -33,7 +33,7 @@ The project is done at **v1.0.0**, when every box below is ticked. New ideas go 
       the whole injection suite, plus an honest count of how often injected text *tried*
 - [ ] AURA remembers what it was asked to between runs, and opens apps, sets timers and controls
       sound by voice
-- [ ] 40-task developer suite scored by evalgate, with the score in the README
+- [x] 40-task developer suite scored by evalgate, with the score in the README
 - [ ] HUD and "hey aura" wake word, with false accepts per hour measured
 - [ ] pyright strict clean, every file under 300 lines, CI green, every README number traceable to
       a committed run file
@@ -108,7 +108,7 @@ AURA helps with the PC and everyday questions as well as with code
 | 4.2 | Test runner: detects pytest / npm test, runs only a command AURA builds, EXECUTE class ([ADR-0030](adr/0030-running-tests-and-editing-files.md)) |
 | 4.3 | Change a file: WRITE class, diff preview in the confirmation |
 | 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |
-| 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate |
+| 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate (`bench/tasks.py`) |
 | 4.6 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets, to open links and to plant notes |
 
 **Exit:** the demo sentence works end to end; suite score published; zero unconfirmed consequential

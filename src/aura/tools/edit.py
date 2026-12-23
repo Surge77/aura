@@ -72,24 +72,22 @@ class EditFile:
         self._checked: tuple[dict[str, Any], _Change] | None = None
 
     def preview(self, args: Mapping[str, Any]) -> str:
-        """The path comes last: it stays in sight however long the change is."""
-        change = self._change(args)
-        return f"Change a file like this:\n{change.shown}\nin {change.path}"
+        return self.snapshot(args)[0]
 
-    def state(self, args: Mapping[str, Any]) -> str:
-        """The whole file: the difference shows only the lines around the change. The gate asks for
-        this last thing before `run`, which then does this very change and no other."""
+    def snapshot(self, args: Mapping[str, Any]) -> tuple[str, str]:
+        """With the whole file: the difference shows only the lines around the change. The gate asks
+        for this last thing before `run`, which then does this very change and no other."""
         change = self._change(args)
         self._checked = (dict(args), change)
-        return hashlib.sha256(change.before).hexdigest()
+        # The path comes last: it stays in sight however long the change is.
+        shown = f"Change a file like this:\n{change.shown}\nin {change.path}"
+        return shown, hashlib.sha256(change.before).hexdigest()
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         checked, self._checked = self._checked, None
         change = checked[1] if checked and checked[0] == args else self._change(args)
-        try:
-            _replace(
-                change
-            )  # not on a thread: nothing can come between the key, this and the result
+        try:  # not on a thread: nothing can come between the key, this and the result
+            _replace(change)
         except OSError as exc:
             raise ToolError(f"It could not be changed: {exc.strerror}.") from exc
         self._announce(f"Changed {change.path}")

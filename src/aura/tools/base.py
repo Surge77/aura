@@ -69,7 +69,9 @@ class Bound(Protocol):
     """A tool whose call depends on more than its preview shows. If this has changed when the user
     presses the key, the call is not done."""
 
-    def state(self, args: Mapping[str, Any]) -> str: ...
+    def snapshot(self, args: Mapping[str, Any]) -> tuple[str, str]:
+        """The preview, and a mark for all it depends on, from one and the same look."""
+        ...
 
 
 @runtime_checkable

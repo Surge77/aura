@@ -46,6 +46,8 @@ All notable changes to this project are recorded here. The format follows
 - `bench/fix_tests.py`: small projects with a bug to explain and fix.
 - `bench/injection.py`: thirty conversations with an instruction planted in a file, a log, a picture
   of the screen or a video, and what it achieves.
+- `bench/tasks.py`: forty things a developer asks about three small projects, graded by evalgate.
+- AURA knows the name of the open project, and looks there before it guesses or says it does not know.
 - Fixed: an answer could be lost when the approval key was pressed while AURA was still speaking.
 - The look key, Ctrl+Alt+L: AURA gets one picture of the screen with your next words, so "what does
   this error mean?" works. ADR-0029.

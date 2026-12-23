@@ -8,10 +8,11 @@ evalgate then grades that, so what is being graded has no part in it:
     uv run python bench/tasks.py --save
     PYTHONPATH=bench uvx --with python-dotenv \\
         --from git+https://github.com/Surge77/evalgate@2465c8d98ced8180883c553926bf5d12ad62bcde \\
-        evalgate run --target tasks:answer --dataset bench/tasks.jsonl \\
+        evalgate run --no-cache --target tasks:answer --dataset bench/tasks.jsonl \\
         --artifacts-dir runs/local/evalgate
 
-`answer` hands evalgate the newest saved run (or the one that AURA_TASKS names).
+`answer` hands evalgate the newest saved run (or the one that AURA_TASKS names). Without --no-cache
+evalgate grades the answers it remembers from the last time, not those of this run.
 """
 
 from __future__ import annotations

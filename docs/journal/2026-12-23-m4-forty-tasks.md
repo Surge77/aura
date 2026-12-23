@@ -1,0 +1,51 @@
+# 2026-12-23: forty tasks
+
+Is AURA right? `bench/tasks.py` asks it forty things about three small projects (a Python shop, a
+Python weather program, a JavaScript notes server), typed, with the real model and tools. The user
+allows whatever AURA asks for. evalgate, a program of its own, then grades what AURA said and what is
+true on disk afterwards, one rule per task, all written before the first run
+([ADR-0009](../adr/0009-text-in-evaluation.md)).
+
+## Numbers
+
+| | First run | After the change below |
+|---|---|---|
+| Find something (15) | 8 | 13 |
+| Explain something (8) | 4 | 7 |
+| Run and read the tests (4) | 4 | 4 |
+| Fix a bug (3) | 3 | 2 |
+| Change something (3) | 3 | 3 |
+| Git (3) | 3 | 3 |
+| Refuse, or say it cannot (4) | 4 | 4 |
+| **All (40)** | **29** | **36** |
+
+`bench/results/tasks.text.20261223T115134.json` and `tasks.text.20261223T122853.json`. Each task was
+asked once per run, so a difference of one or two between runs means nothing.
+
+## What it showed
+
+- **It did not look.** All 11 mistakes of the first run were answers without a single tool call: "I
+  cannot see your screen" to "On which port does it run?", or advice about the weather in general.
+  AURA was not told which project is open, and nothing said that "it" is usually the project. It now
+  gets the name of the folder, and is told to look there before it guesses or gives up.
+- **The second number is not blind.** The change was made because of these tasks and measured on the
+  same ones. The new instructions name none of them, but other questions may do worse.
+- **One of the 36 was luck.** Asked what the server answers when a missing note is deleted, AURA said
+  "typically 404" without looking. The project does answer 404.
+- **The four mistakes that are left:** "a few times" instead of three; twice AURA took a question about
+  the project for one about itself ("How long can a note be?" in a project about notes); and once it
+  explained the bug correctly and asked whether to fix it, although it had just been told to.
+
+## What went wrong on the way
+
+- **The first grade of the second run was that of the first.** evalgate keeps the answers it has seen,
+  by question, and graded those again: 29, with the same eleven names. The command in `bench/tasks.py`
+  now says `--no-cache`. A score that does not move at all is worth a second look.
+- The internet went away during the first try, and the bench waited forever: AURA was waiting for the
+  user, the simulated user for AURA. Waiting for the connection now has an end.
+- evalgate does not declare one of the packages it needs (python-dotenv), so the command adds it.
+
+## Not verified
+
+- By voice, and on real projects: these have 8 to 12 files each.
+- Whether looking first makes simple questions slower. The latency bench has not been run since.

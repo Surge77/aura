@@ -40,6 +40,13 @@ after 1.12 s in the middle (`bench/deictic.py`, typed questions; 19 of 20 in an 
 the screen each time; what went wrong was the fix it suggested for an error. The screens are clean
 and large; a crowded real desktop will be harder.
 
+Forty things a developer asks about three small projects ("On which port does it run?", "Why does the
+delivery test fail?", "Make five days the default"): 36 right, graded by
+[evalgate](https://github.com/Surge77/evalgate) from what AURA said and what had changed on disk
+(`bench/tasks.py`, typed questions). The first run got 29; all 11 mistakes were questions it answered
+without looking into the project, so it is now told to look first. That was found on these same
+tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
+
 Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
 ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
 the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
