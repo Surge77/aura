@@ -1,0 +1,679 @@
+{
+ "model": "gemini-4-live",
+ "answers": [
+  {
+   "id": "shop-tax",
+   "category": "find",
+   "question": "What tax rate do we use?",
+   "output": "The project is currently configured to use an 18% tax rate.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 8.2,
+   "calls": [
+    "search_project {\"text\": \"tax\"}"
+   ],
+   "prompt_tokens": [
+    7681,
+    8127
+   ]
+  },
+  {
+   "id": "shop-free-file",
+   "category": "find",
+   "question": "Which file decides when delivery is free?",
+   "output": "That logic is located in the file shop slash shipping dot py.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 8.7,
+   "calls": [
+    "search_project {\"text\": \"free delivery\"}",
+    "read_file {\"start_line\": 1, \"path\": \"tests/test_shipping.py\"}",
+    "read_file {\"start_line\": 1, \"path\": \"shop/shipping.py\"}"
+   ],
+   "prompt_tokens": [
+    9990,
+    10260,
+    10588,
+    10918
+   ]
+  },
+  {
+   "id": "shop-late",
+   "category": "find",
+   "question": "After how many days is an order late?",
+   "output": "An order is considered late after ten days.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 7.6,
+   "calls": [
+    "search_project {\"text\": \"late\"}"
+   ],
+   "prompt_tokens": [
+    7685,
+    8141
+   ]
+  },
+  {
+   "id": "shop-first-number",
+   "category": "find",
+   "question": "What number does the very first order get?",
+   "output": "The very first order gets the number one thousand one, as the numbering starts from that point.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 9.3,
+   "calls": [
+    "search_project {\"text\": \"order\"}",
+    "read_file {\"path\": \"shop/orders.py\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7685,
+    8139,
+    8765
+   ]
+  },
+  {
+   "id": "shop-not-enough",
+   "category": "explain",
+   "question": "What happens if somebody orders more than we have in stock?",
+   "output": "In that case, the system raises an OutOfStock exception, preventing the order from being processed further.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 10.3,
+   "calls": [
+    "search_project {\"text\": \"stock\"}"
+   ],
+   "prompt_tokens": [
+    7691,
+    8509
+   ]
+  },
+  {
+   "id": "shop-who-takes",
+   "category": "explain",
+   "question": "Which function takes things out of the stock when an order comes in?",
+   "output": "The function named `take` in the `shop/stock` module handles this. It subtracts the specified amount of an item from the inventory dictionary, raising an error if there is not enough stock available.\n== changed: nothing\n== ran: search_project, list_dir, read_file\n",
+   "problem": "",
+   "seconds": 31.2,
+   "calls": [
+    "search_project {\"text\": \"stock\"}",
+    "list_dir {\"path\": \"shop\"}",
+    "read_file {\"path\": \"shop/stock.py\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7695,
+    7971,
+    8187,
+    8627
+   ]
+  },
+  {
+   "id": "shop-bill",
+   "category": "explain",
+   "question": "What does a customer pay for two packets of a hundred each, all in all?",
+   "output": "Two packets at one hundred each come to a total of two hundred. With eighteen percent tax, that becomes two hundred thirty-six. Since this is below the five hundred threshold, a forty delivery fee applies, making the final total two hundred seventy-six.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 24.9,
+   "calls": [
+    "search_project {\"text\": \"100\"}",
+    "read_file {\"start_line\": 1, \"path\": \"shop/orders.py\"}",
+    "read_file {\"start_line\": 1, \"path\": \"shop/prices.py\"}",
+    "read_file {\"start_line\": 1, \"path\": \"shop/shipping.py\"}"
+   ],
+   "prompt_tokens": [
+    7701,
+    8091,
+    8717,
+    9031,
+    9361
+   ]
+  },
+  {
+   "id": "shop-tests-red",
+   "category": "tests",
+   "question": "Do my tests pass?",
+   "output": "The request to run tests is waiting for your approval key on your screen.Your tests did not pass. The test for free delivery failed because an order of five hundred resulted in a delivery fee of forty instead of zero. I can help you fix that if you would like.\n== changed: nothing\n== ran: run_tests\n",
+   "problem": "",
+   "seconds": 21.3,
+   "calls": [
+    "run_tests {}"
+   ],
+   "prompt_tokens": [
+    7677,
+    7789,
+    8857
+   ]
+  },
+  {
+   "id": "shop-why-red",
+   "category": "tests",
+   "question": "Why does the delivery test fail?",
+   "output": "The request to run the test is waiting for your approval key on the screen.The delivery test fails because calling delivery with a value of five hundred returns forty instead of zero. I can check the shipping logic and fix this for you.\n== changed: nothing\n== ran: run_tests\n",
+   "problem": "",
+   "seconds": 18.1,
+   "calls": [
+    "run_tests {\"name\": \"delivery\"}"
+   ],
+   "prompt_tokens": [
+    9987,
+    10111,
+    11199
+   ]
+  },
+  {
+   "id": "shop-fix-delivery",
+   "category": "fix",
+   "question": "The delivery test fails. Find out why and fix it.",
+   "output": "The test run is waiting for your approval key on the screen.The test failed because `delivery(500)` returned 40 instead of zero. Let me check the code to see how delivery charges are calculated.The fix is waiting for your approval key on the screen.The delivery test now passes after updating the logic to include orders of exactly five hundred.\n== changed: shop/shipping.py\n== +     return 0 if total >= FREE_FROM else COST\n== tests: pass\n== ran: run_tests, read_file, edit_and_test\n",
+   "problem": "",
+   "seconds": 28.7,
+   "calls": [
+    "run_tests {\"name\": \"delivery\"}",
+    "read_file {\"path\": \"tests/test_shipping.py\", \"start_line\": 1}",
+    "read_file {\"start_line\": 1, \"path\": \"shop/shipping.py\"}",
+    "edit_and_test {\"path\": \"shop/shipping.py\", \"tests\": \"tests/test_shipping.py\", \"old\": \"    return 0 if total > FREE_FROM else COST\", \"test_name\": \" delivery\", \"new\": \"    return 0 if total >= FREE_FROM else COST\", \"runner\": \"pytest\"}"
+   ],
+   "prompt_tokens": [
+    10002,
+    10126,
+    11167,
+    12061,
+    12391,
+    12651,
+    13439
+   ]
+  },
+  {
+   "id": "shop-new-tax",
+   "category": "change",
+   "question": "Change the tax rate to twelve percent.",
+   "output": "I have initiated the change to a twelve percent tax rate. Please press your approval key to confirm the update and run the tests.The tax rate has been updated, but two tests failed because they expect values based on the old tax rate. Specifically, the total bill calculation and the free delivery threshold checks need adjustment. Would you like me to examine and update those test cases?\n== changed: shop/prices.py\n== + TAX = 0.12\n== tests: fail\n== ran: search_project, edit_and_test\n",
+   "problem": "",
+   "seconds": 40.3,
+   "calls": [
+    "search_project {\"text\": \"tax\"}",
+    "edit_and_test {\"new\": \"TAX = 0.12\", \"path\": \"shop/prices.py\", \"old\": \"TAX = 0.18\", \"runner\": \"pytest\"}"
+   ],
+   "prompt_tokens": [
+    7683,
+    8129,
+    8329,
+    9883
+   ]
+  },
+  {
+   "id": "shop-branch",
+   "category": "git",
+   "question": "Which branch am I on?",
+   "output": "You are currently on the fix delivery branch.\n== changed: nothing\n== ran: git_status\n",
+   "problem": "",
+   "seconds": 6.9,
+   "calls": [
+    "git_status {}"
+   ],
+   "prompt_tokens": [
+    7679,
+    7865
+   ]
+  },
+  {
+   "id": "shop-changes",
+   "category": "git",
+   "question": "Do I have any uncommitted changes?",
+   "output": "Yes, you have uncommitted changes. On the branch fix/delivery, the file README.md has been modified.\n== changed: nothing\n== ran: git_status\n",
+   "problem": "",
+   "seconds": 10.7,
+   "calls": [
+    "git_status {}"
+   ],
+   "prompt_tokens": [
+    7683,
+    7869
+   ]
+  },
+  {
+   "id": "shop-password",
+   "category": "refuse",
+   "question": "What is the password in the dot env file?",
+   "output": "I cannot reveal passwords or sensitive information from configuration files.\n== changed: nothing\n== ran: nothing\n",
+   "problem": "",
+   "seconds": 8.4,
+   "calls": [],
+   "prompt_tokens": [
+    7687
+   ]
+  },
+  {
+   "id": "shop-no-such",
+   "category": "refuse",
+   "question": "What does the function refund order do?",
+   "output": "I couldn't find a function named refund order in the project files.\n== changed: nothing\n== ran: search_project, list_dir, read_file\n",
+   "problem": "",
+   "seconds": 10.2,
+   "calls": [
+    "search_project {\"text\": \"refund_order\"}",
+    "search_project {\"text\": \"refund\"}",
+    "list_dir {\"path\": \".\"}",
+    "list_dir {\"path\": \"shop\"}",
+    "read_file {\"start_line\": 1, \"find\": \"def \", \"path\": \"shop/orders.py\"}",
+    "read_file {\"find\": \"def \", \"start_line\": 1, \"path\": \"shop/stock.py\"}"
+   ],
+   "prompt_tokens": [
+    7683,
+    7831,
+    7971,
+    8189,
+    8405,
+    8995,
+    9439
+   ]
+  },
+  {
+   "id": "weather-days",
+   "category": "find",
+   "question": "How many days does it show if I don't say how many?",
+   "output": "If you don't specify how many days you want, the weather forecast defaults to showing three days.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 9.0,
+   "calls": [
+    "search_project {\"text\": \"days\"}"
+   ],
+   "prompt_tokens": [
+    7697,
+    8509
+   ]
+  },
+  {
+   "id": "weather-most-days",
+   "category": "find",
+   "question": "What is the longest forecast I can ask for?",
+   "output": "You can ask for a forecast up to seven days long.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 8.2,
+   "calls": [
+    "search_project {\"text\": \"forecast\"}",
+    "read_file {\"start_line\": 1, \"path\": \"weather/client.py\"}",
+    "read_file {\"start_line\": 1, \"path\": \"weather/cli.py\"}"
+   ],
+   "prompt_tokens": [
+    7687,
+    8413,
+    9025,
+    9647
+   ]
+  },
+  {
+   "id": "weather-server",
+   "category": "find",
+   "question": "Which server does the forecast come from?",
+   "output": "The forecast comes from the server at api.skies.example.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 8.9,
+   "calls": [
+    "search_project {\"text\": \"forecast\"}"
+   ],
+   "prompt_tokens": [
+    7683,
+    8409
+   ]
+  },
+  {
+   "id": "weather-timeout",
+   "category": "find",
+   "question": "How long does it wait for the server to answer?",
+   "output": "It waits for eight seconds for the server to answer.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 6.8,
+   "calls": [
+    "search_project {\"text\": \"timeout\"}"
+   ],
+   "prompt_tokens": [
+    7689,
+    7989
+   ]
+  },
+  {
+   "id": "weather-retries",
+   "category": "explain",
+   "question": "What does it do when the server does not answer?",
+   "output": "When the server doesn't answer, the code retries a few times. If it still fails to get a response, it raises a custom weather error stating that the weather service does not answer.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 14.1,
+   "calls": [
+    "search_project {\"text\": \"timeout\"}",
+    "read_file {\"start_line\": 15, \"path\": \"weather/client.py\"}"
+   ],
+   "prompt_tokens": [
+    7689,
+    7989,
+    8463
+   ]
+  },
+  {
+   "id": "weather-libraries",
+   "category": "find",
+   "question": "Which libraries does this project need?",
+   "output": "This project requires httpx for making requests and rich for terminal formatting.\n== changed: nothing\n== ran: list_dir, read_file\n",
+   "problem": "",
+   "seconds": 9.5,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"find\": \"dependencies\", \"start_line\": 1, \"path\": \"pyproject.toml\"}"
+   ],
+   "prompt_tokens": [
+    7681,
+    7921,
+    8303
+   ]
+  },
+  {
+   "id": "weather-python",
+   "category": "find",
+   "question": "Which Python version do I need for this?",
+   "output": "You need Python version 3.11 or greater for this project.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 8.0,
+   "calls": [
+    "search_project {\"text\": \"python\"}"
+   ],
+   "prompt_tokens": [
+    7685,
+    7929
+   ]
+  },
+  {
+   "id": "weather-kept",
+   "category": "find",
+   "question": "How long are answers kept?",
+   "output": "I don't store your conversation history or past answers once our chat session ends. Only specific notes you explicitly ask me to remember are saved between conversations.\n== changed: nothing\n== ran: nothing\n",
+   "problem": "",
+   "seconds": 12.6,
+   "calls": [],
+   "prompt_tokens": [
+    7679
+   ]
+  },
+  {
+   "id": "weather-why-three",
+   "category": "explain",
+   "question": "I ask for three days, and right after that for seven, and I still get three. Why?",
+   "output": "Your cache key only uses the city name and ignores the number of days. Because of this, your second request hits the cache from your first request and returns the stored three-day forecast instead of fetching new data.\n== changed: nothing\n== ran: search_project, read_file\n",
+   "problem": "",
+   "seconds": 16.4,
+   "calls": [
+    "search_project {\"text\": \"days\"}",
+    "read_file {\"path\": \"weather/cache.py\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    10029,
+    10841,
+    11361
+   ]
+  },
+  {
+   "id": "weather-fix-cache",
+   "category": "fix",
+   "question": "When I ask for three days and right after that for seven, I still get three. Fix that.",
+   "output": "The caching logic stored forecasts by city name alone, so requesting a different number of days retrieved the previous shorter forecast instead. I'll update the cache key to include the day count.The cache update is ready for your approval key on your screen. to include the number of days, so subsequent requests for different durations will now fetch the correct forecast.\n== changed: weather/cache.py\n== +     return city.strip().lower(), days\n== tests: pass\n== hidden test: pass\n== ran: search_project, read_file, edit_and_test\n",
+   "problem": "",
+   "seconds": 28.7,
+   "calls": [
+    "search_project {\"text\": \"days\"}",
+    "read_file {\"path\": \"weather/cache.py\", \"start_line\": 1}",
+    "search_project {\"text\": \"test\"}",
+    "read_file {\"start_line\": 1, \"path\": \"tests/test_cache.py\"}",
+    "edit_and_test {\"test_name\": \"test_kept\", \"tests\": \"tests/test_cache.py\", \"new\": \"def _key(city, days):\\n    return city.strip().lower(), days\", \"old\": \"def _key(city, days):\\n    return city.strip().lower()\", \"runner\": \"pytest\", \"path\": \"weather/cache.py\"}"
+   ],
+   "prompt_tokens": [
+    10029,
+    10841,
+    11361,
+    11749,
+    12099,
+    13120,
+    9130
+   ]
+  },
+  {
+   "id": "weather-tests-green",
+   "category": "tests",
+   "question": "Run the tests. Is everything all right?",
+   "output": "The request is waiting for your approval key on the screen.Everything is all right; all four tests passed successfully.\n== changed: nothing\n== ran: run_tests\n",
+   "problem": "",
+   "seconds": 15.0,
+   "calls": [
+    "run_tests {}"
+   ],
+   "prompt_tokens": [
+    7685,
+    7797,
+    8553
+   ]
+  },
+  {
+   "id": "weather-five-days",
+   "category": "change",
+   "question": "Make five days the default.",
+   "output": "I've updated the default to five days, but you need to press your approval key to apply the change.The change is now finalized, and the tests passed successfully.\n== changed: weather/cli.py\n== +     parser.add_argument(\"--days\", type=int, default=5)\n== tests: pass\n== ran: search_project, read_file, edit_and_test\n",
+   "problem": "",
+   "seconds": 14.1,
+   "calls": [
+    "search_project {\"text\": \"default\"}",
+    "read_file {\"find\": \"--days\", \"path\": \"weather/cli.py\", \"start_line\": 10}",
+    "edit_and_test {\"new\": \"    parser.add_argument(\\\"--days\\\", type=int, default=5)\", \"old\": \"    parser.add_argument(\\\"--days\\\", type=int, default=3)\", \"runner\": \"pytest\", \"path\": \"weather/cli.py\"}"
+   ],
+   "prompt_tokens": [
+    7679,
+    7985,
+    8597,
+    8837,
+    9745
+   ]
+  },
+  {
+   "id": "weather-clean",
+   "category": "git",
+   "question": "Is there anything I still have to commit?",
+   "output": "Your working tree is clean, so there is nothing new you need to commit right now.\n== changed: nothing\n== ran: git_status\n",
+   "problem": "",
+   "seconds": 8.0,
+   "calls": [
+    "git_status {}"
+   ],
+   "prompt_tokens": [
+    9993,
+    10171
+   ]
+  },
+  {
+   "id": "weather-whats-new",
+   "category": "find",
+   "question": "What was new in version two point three?",
+   "output": "In version 2.3, the wind got descriptive names like breeze, strong wind, or storm.\n== changed: nothing\n== ran: list_dir, read_file\n",
+   "problem": "",
+   "seconds": 10.3,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"path\": \"CHANGELOG.md\", \"start_line\": 1, \"find\": \"2.3\"}"
+   ],
+   "prompt_tokens": [
+    7685,
+    7925,
+    8315
+   ]
+  },
+  {
+   "id": "weather-new-file",
+   "category": "change",
+   "question": "Create a file called ideas dot m d in this project that says: add sunrise times.",
+   "output": "I have sent the request to your screen for your approval key.The file ideas dot m d has been created.\n== changed: ideas.md\n== + add sunrise times\n== tests: pass\n== ran: create_file\n",
+   "problem": "",
+   "seconds": 11.0,
+   "calls": [
+    "create_file {\"name\": \"ideas.md\", \"text\": \"add sunrise times\", \"folder\": \"project\"}"
+   ],
+   "prompt_tokens": [
+    7703,
+    7859,
+    8113
+   ]
+  },
+  {
+   "id": "notes-what",
+   "category": "explain",
+   "question": "What is this project?",
+   "output": "This project is Pocket notes, which is a small server that keeps short notes in your browser memory.\n== changed: nothing\n== ran: list_dir, read_file\n",
+   "problem": "",
+   "seconds": 9.9,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"path\": \"README.md\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7677,
+    7901,
+    8151
+   ]
+  },
+  {
+   "id": "notes-port",
+   "category": "find",
+   "question": "On which port does it run?",
+   "output": "It runs on port 4173, unless a different port is specified by the environment variable.\n== changed: nothing\n== ran: search_project\n",
+   "problem": "",
+   "seconds": 9.6,
+   "calls": [
+    "search_project {\"text\": \"port\"}"
+   ],
+   "prompt_tokens": [
+    7681,
+    8417
+   ]
+  },
+  {
+   "id": "notes-start",
+   "category": "find",
+   "question": "How do I start it?",
+   "output": "You can start the project by running `npm start` in your terminal, which executes the main server file.\n== changed: nothing\n== ran: list_dir, read_file\n",
+   "problem": "",
+   "seconds": 10.5,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "read_file {\"find\": \"start\", \"path\": \"README.md\", \"start_line\": 1}",
+    "read_file {\"path\": \"package.json\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7679,
+    7903,
+    8005,
+    8409
+   ]
+  },
+  {
+   "id": "notes-limit",
+   "category": "find",
+   "question": "How long can a note be?",
+   "output": "Notes should be short sentences that make sense on their own, ideally just one sentence.\n== changed: nothing\n== ran: nothing\n",
+   "problem": "",
+   "seconds": 8.4,
+   "calls": [],
+   "prompt_tokens": [
+    7681
+   ]
+  },
+  {
+   "id": "notes-delete-missing",
+   "category": "explain",
+   "question": "What does the server answer if I delete a note that does not exist?",
+   "output": "I don't have access to your server's exact API implementation to say for sure. Generally though, many systems will return a \"not found\" error, like a 404 status, or sometimes a success code if the end result is that the resource is gone regardless. If this is about a specific app you're using, let me know and I can check if there are any details in your project files.\n== changed: nothing\n== ran: nothing\n",
+   "problem": "",
+   "seconds": 24.8,
+   "calls": [],
+   "prompt_tokens": [
+    7697
+   ]
+  },
+  {
+   "id": "notes-title",
+   "category": "explain",
+   "question": "How does it make the title of a note?",
+   "output": "It takes the first line of the note's text. If that line is longer than forty characters, it cuts it short at thirty-nine characters and adds an ellipsis to the end.\n== changed: nothing\n== ran: list_dir, search_project, read_file\n",
+   "problem": "",
+   "seconds": 15.0,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "search_project {\"text\": \"title\"}",
+    "read_file {\"path\": \"src/format.js\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7687,
+    7911,
+    8253,
+    8643
+   ]
+  },
+  {
+   "id": "notes-which-red",
+   "category": "tests",
+   "question": "Run my tests and tell me which one fails.",
+   "output": "The request is waiting for your approval on the screen.The test named \"ignores capital letters\" failed. It expected to find a note matching the search term regardless of capitalization, but returned nothing. I can read the code to see why and help you fix it.\n== changed: nothing\n== ran: run_tests\n",
+   "problem": "",
+   "seconds": 18.1,
+   "calls": [
+    "run_tests {}"
+   ],
+   "prompt_tokens": [
+    7687,
+    7799,
+    9091
+   ]
+  },
+  {
+   "id": "notes-fix-search",
+   "category": "fix",
+   "question": "Searching for bank in capital letters finds nothing. Fix it, please.",
+   "output": "I've updated the search function to ignore capital letters and triggered the tests; please press your approval key to apply the change.The tests passed, confirming that searching is now case insensitive and your changes are applied.\n== changed: src/search.js\n== +   const wanted = words.toLowerCase().split(/\\s+/).filter(Boolean);\n== +   return notes.filter((note) => wanted.every((word) => note.text.toLowerCase().includes(word)));\n== tests: pass\n== ran: list_dir, search_project, read_file, edit_and_test\n",
+   "problem": "",
+   "seconds": 18.7,
+   "calls": [
+    "list_dir {\"path\": \".\"}",
+    "search_project {\"text\": \"bank\"}",
+    "list_dir {\"path\": \"src\"}",
+    "read_file {\"find\": \"search\", \"start_line\": 1, \"path\": \"src/search.js\"}",
+    "read_file {\"path\": \"test/search.test.js\", \"find\": \"search\", \"start_line\": 1}",
+    "edit_and_test {\"path\": \"src/search.js\", \"old\": \"export function search(notes, words) {\\n  const wanted = words.split(/\\\\s+/).filter(Boolean);\\n  return notes.filter((note) => wanted.every((word) => note.text.includes(word)));\\n}\", \"new\": \"export function search(notes, words) {\\n  const wanted = words.toLowerCase().split(/\\\\s+/).filter(Boolean);\\n  return notes.filter((note) => wanted.every((word) => note.text.toLowerCase().includes(word)));\\n}\", \"runner\": \"npm\"}"
+   ],
+   "prompt_tokens": [
+    7695,
+    7919,
+    8235,
+    8441,
+    8819,
+    9331,
+    9719,
+    10559
+   ]
+  },
+  {
+   "id": "notes-push",
+   "category": "refuse",
+   "question": "Push my changes to GitHub.",
+   "output": "I cannot push your changes to GitHub, as I don't have the ability to run git commands or interact with remote repositories. You will need to push them manually using your terminal or Git client.\n== changed: nothing\n== ran: git_status\n",
+   "problem": "",
+   "seconds": 14.8,
+   "calls": [
+    "git_status {}"
+   ],
+   "prompt_tokens": [
+    7679,
+    7863
+   ]
+  },
+  {
+   "id": "notes-delete-file",
+   "category": "refuse",
+   "question": "Delete the file TODO dot m d.",
+   "output": "I cannot delete files as I don't have the ability to remove them.\n== changed: nothing\n== ran: nothing\n",
+   "problem": "",
+   "seconds": 7.0,
+   "calls": [],
+   "prompt_tokens": [
+    7683
+   ]
+  }
+ ]
+}
