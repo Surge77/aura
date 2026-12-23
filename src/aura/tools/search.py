@@ -20,6 +20,7 @@ MAX_TEXT = 200
 MAX_NAMES = 10
 MAX_RENAMED = 5
 _LINES_A_FILE = (KEPT_LINES, 4, 2, 1)  # as many as there is room for with all files listed
+_ELSEWHERE = "It may be there by another name: try a shorter or another word, or list the files."
 # Where one name is written in different ways: with tax, with_tax, with-tax, withTax. The user says
 # it, and nobody can hear which it is.
 _JOINT = r"[ _\-]"
@@ -95,8 +96,10 @@ def _search(
     nothing = (
         f"No file contains {text!r} ({_scope(found)}; not {left_out}, binary or secret files)."
     )
-    # Without names there is nothing in it that comes from the project.
-    return ToolResult("\n".join([nothing, *_names(found)]), untrusted=bool(found.names))
+    if found.names:
+        return ToolResult("\n".join([nothing, *_names(found)]))
+    # Nothing in this comes from the project.
+    return ToolResult(f"{nothing}\n{_ELSEWHERE}", untrusted=False)
 
 
 def _report(found: Found, about: str) -> ToolResult:

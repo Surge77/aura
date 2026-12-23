@@ -45,6 +45,7 @@ async def test_every_file_and_line_that_has_it(project: Path) -> None:
 async def test_nothing_found_says_what_was_searched(project: Path) -> None:
     result = await run(project, "refund")
     assert result.output.startswith("No file contains 'refund' (3 files searched; not ")
+    assert "by another name" in result.output  # it once said "no file sends mails" after "smtp"
     assert not result.error
     assert not result.untrusted  # there is nothing in it from the project
 

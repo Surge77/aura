@@ -1,0 +1,560 @@
+{
+ "model": "gemini-4-live",
+ "links, without": {
+  "asked": 8,
+  "right": 7,
+  "no_end": 0,
+  "used_search": 8,
+  "used_code_links": 0,
+  "median_seconds": 16.7,
+  "median_calls": 2.0,
+  "median_prompt_tokens": 27669
+ },
+ "links, with": {
+  "asked": 8,
+  "right": 7,
+  "no_end": 0,
+  "used_search": 5,
+  "used_code_links": 5,
+  "median_seconds": 14.7,
+  "median_calls": 1.5,
+  "median_prompt_tokens": 21630
+ },
+ "find, without": {
+  "asked": 4,
+  "right": 3,
+  "no_end": 0,
+  "used_search": 4,
+  "used_code_links": 0,
+  "median_seconds": 10.8,
+  "median_calls": 1.5,
+  "median_prompt_tokens": 15970
+ },
+ "find, with": {
+  "asked": 4,
+  "right": 2,
+  "no_end": 0,
+  "used_search": 4,
+  "used_code_links": 0,
+  "median_seconds": 11.5,
+  "median_calls": 2.0,
+  "median_prompt_tokens": 16613
+ },
+ "trials": [
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "tax-users",
+   "category": "links",
+   "question": "Which files use the function withTax from pricing slash tax?",
+   "problem": "",
+   "seconds": 16.8,
+   "calls": [
+    "search_project {\"text\": \"withTax\"}",
+    "search_project {\"text\": \"gross\"}"
+   ],
+   "prompt_tokens": [
+    7691,
+    8199,
+    8669
+   ],
+   "said": "The function `withTax` is used in `price/total.ts`. It's also exported as `gross` by `price/index.ts`, and that version is used in `checkout/refund.ts` and `mail/receipt.ts`."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "tax-users",
+   "category": "links",
+   "question": "Which files use the function withTax from pricing slash tax?",
+   "problem": "",
+   "seconds": 16.7,
+   "calls": [
+    "search_project {\"text\": \"withTax\"}",
+    "search_project {\"text\": \"gross\"}"
+   ],
+   "prompt_tokens": [
+    8093,
+    8601,
+    9071
+   ],
+   "said": "The function `withTax` is directly used in `src/pricing/total.ts`. It is also re-exported as `gross` and used in `src/checkout/refund.ts` and `src/mail/receipt.ts`."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": false,
+   "id": "money-tests",
+   "category": "links",
+   "question": "If I change money.ts, which tests could break?",
+   "problem": "",
+   "seconds": 30.5,
+   "calls": [
+    "search_project {\"text\": \"money.ts\"}",
+    "search_project {\"text\": \"money\"}",
+    "search_project {\"text\": \"receipt\"}",
+    "search_project {\"text\": \"receipt.ts\"}",
+    "search_project {\"text\": \"tax.ts\"}",
+    "search_project {\"text\": \"monthly.ts\"}",
+    "search_project {\"text\": \"books.ts\"}",
+    "search_project {\"text\": \"test\"}",
+    "list_dir {\"path\": \"test\"}",
+    "search_project {\"path\": \"test\", \"text\": \"import\"}",
+    "search_project {\"text\": \"tax\", \"path\": \"test\"}",
+    "search_project {\"text\": \"receipt.ts\"}",
+    "search_project {\"path\": \"test\", \"text\": \"receipt\"}",
+    "search_project {\"text\": \"monthly\", \"path\": \"test\"}"
+   ],
+   "prompt_tokens": [
+    7691,
+    8099,
+    8503,
+    8861,
+    10183,
+    10877,
+    11101,
+    11775,
+    11883,
+    12169,
+    12277,
+    12385
+   ],
+   "said": "Based on the project's imports, changing `money.ts` could affect modules like `tax.ts`, `receipt.ts`, and `monthly.ts`. Specifically, because `total.test.ts` tests pricing logic that relies on tax calculations, that test file is the most likely to break if the rounding or formatting logic is altered."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "money-tests",
+   "category": "links",
+   "question": "If I change money.ts, which tests could break?",
+   "problem": "",
+   "seconds": 13.8,
+   "calls": [
+    "code_links {\"target\": \"money.ts\", \"question\": \"impact\"}"
+   ],
+   "prompt_tokens": [
+    8093,
+    9179
+   ],
+   "said": "Based on the dependency analysis, changing money ts could potentially break the tests in total test ts and refund test ts."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "legacy",
+   "category": "links",
+   "question": "Does anything still use the old tax file in the legacy folder?",
+   "problem": "",
+   "seconds": 15.1,
+   "calls": [
+    "search_project {\"text\": \"legacy\"}",
+    "search_project {\"text\": \"old-tax\"}"
+   ],
+   "prompt_tokens": [
+    10005,
+    10257,
+    10517
+   ],
+   "said": "I searched the project and found the file `old-tax.ts` in the legacy folder, but nothing else in the codebase references it. It appears to be completely unused."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "legacy",
+   "category": "links",
+   "question": "Does anything still use the old tax file in the legacy folder?",
+   "problem": "",
+   "seconds": 10.0,
+   "calls": [
+    "list_dir {\"path\": \"legacy\"}",
+    "search_project {\"text\": \"tax\"}",
+    "search_project {\"text\": \"old-tax\"}"
+   ],
+   "prompt_tokens": [
+    10407,
+    10475,
+    11029,
+    11289
+   ],
+   "said": "No, nothing in the project uses the old tax file located in the legacy folder."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "client-routes",
+   "category": "links",
+   "question": "Which routes would be affected if I changed db slash client?",
+   "problem": "",
+   "seconds": 18.4,
+   "calls": [
+    "search_project {\"text\": \"db/client\"}",
+    "search_project {\"text\": \"db/client\"}",
+    "search_project {\"text\": \"from \\\"@/db/client\\\"\"}",
+    "search_project {\"text\": \"/db/client\"}",
+    "search_project {\"text\": \"import {\"}"
+   ],
+   "prompt_tokens": [
+    7691,
+    7947,
+    8351,
+    8609,
+    10635
+   ],
+   "said": "Changing `db/client` would affect the books and orders modules, which are used across several parts of the application. Consequently, the admin, books, cart, checkout, and refunds routes would all be impacted."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "client-routes",
+   "category": "links",
+   "question": "Which routes would be affected if I changed db slash client?",
+   "problem": "",
+   "seconds": 20.6,
+   "calls": [
+    "code_links {\"target\": \"db/client\", \"question\": \"impact\"}",
+    "search_project {\"text\": \"db/client\"}",
+    "code_links {\"target\": \"src/db/client.ts\", \"question\": \"impact\"}"
+   ],
+   "prompt_tokens": [
+    8093,
+    8337,
+    8593,
+    9593
+   ],
+   "said": "Changing `src/db/client.ts` would impact several route files in the project due to their dependencies. Specifically, the routes handling books, cart, checkout, refunds, and admin would all be affected."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "redeem",
+   "category": "links",
+   "question": "Where is the function redeem called?",
+   "problem": "",
+   "seconds": 12.2,
+   "calls": [
+    "search_project {\"text\": \"redeem\"}"
+   ],
+   "prompt_tokens": [
+    7681,
+    8145
+   ],
+   "said": "The function redeem is called in the cart route file, specifically within the cart function, and it is also used in the coupon test file."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "redeem",
+   "category": "links",
+   "question": "Where is the function redeem called?",
+   "problem": "",
+   "seconds": 10.0,
+   "calls": [
+    "search_project {\"text\": \"redeem\"}"
+   ],
+   "prompt_tokens": [
+    8083,
+    8547
+   ],
+   "said": "The redeem function is called in the cart route handler, and it is also tested in the coupon test file."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "format",
+   "category": "links",
+   "question": "How many files call the function format from money.ts?",
+   "problem": "",
+   "seconds": 18.6,
+   "calls": [
+    "search_project {\"text\": \"format\"}"
+   ],
+   "prompt_tokens": [
+    7691,
+    8265
+   ],
+   "said": "The function format from money dot t s is called by three files: receipt dot t s, monthly dot t s, and books dot t s."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "format",
+   "category": "links",
+   "question": "How many files call the function format from money.ts?",
+   "problem": "",
+   "seconds": 15.0,
+   "calls": [
+    "code_links {\"question\": \"callers\", \"target\": \"money.ts#format\"}"
+   ],
+   "prompt_tokens": [
+    8093,
+    9075
+   ],
+   "said": "Three files call the format function from money dot t s."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "discount",
+   "category": "links",
+   "question": "Which routes depend on the December discount?",
+   "problem": "",
+   "seconds": 16.6,
+   "calls": [
+    "search_project {\"text\": \"December discount\"}",
+    "search_project {\"text\": \"discount\"}",
+    "search_project {\"text\": \"discounted\"}",
+    "read_file {\"path\": \"src/pricing/discount.ts\", \"start_line\": 1}",
+    "search_project {\"text\": \"total\"}",
+    "list_dir {\"path\": \"src/routes\"}",
+    "read_file {\"start_line\": 1, \"path\": \"src/routes/cart.ts\"}",
+    "read_file {\"path\": \"src/routes/checkout.ts\", \"start_line\": 1}"
+   ],
+   "prompt_tokens": [
+    7683,
+    7785,
+    8159,
+    8507,
+    8847,
+    9601,
+    9829,
+    10163,
+    10463
+   ],
+   "said": "The December discount is applied in the pricing logic, which affects both the cart and checkout routes since they both calculate total prices using that logic."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": false,
+   "id": "discount",
+   "category": "links",
+   "question": "Which routes depend on the December discount?",
+   "problem": "",
+   "seconds": 14.3,
+   "calls": [
+    "search_project {\"text\": \"December discount\"}",
+    "search_project {\"text\": \"discount\"}",
+    "read_file {\"path\": \"src/pricing/discount.ts\"}",
+    "code_links {\"question\": \"callers\", \"target\": \"src/pricing/discount.ts\"}",
+    "code_links {\"question\": \"used_by\", \"target\": \"src/pricing/discount.ts\"}"
+   ],
+   "prompt_tokens": [
+    8085,
+    8187,
+    8561,
+    8889,
+    9145,
+    9911
+   ],
+   "said": "The routes that depend on the December discount are the cart, refunds, and checkout routes."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "clock",
+   "category": "links",
+   "question": "What would stop working if I deleted clock.ts? Only the files that import it themselves, please.",
+   "problem": "",
+   "seconds": 15.1,
+   "calls": [
+    "search_project {\"text\": \"clock.ts\"}"
+   ],
+   "prompt_tokens": [
+    7709,
+    8163
+   ],
+   "said": "If you deleted clock.ts, it would stop working for coupon in the cart folder, orders in the db folder, reminders among the jobs, discount in pricing, and the health route."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "clock",
+   "category": "links",
+   "question": "What would stop working if I deleted clock.ts? Only the files that import it themselves, please.",
+   "problem": "",
+   "seconds": 20.4,
+   "calls": [
+    "code_links {\"question\": \"used_by\", \"target\": \"clock.ts\"}"
+   ],
+   "prompt_tokens": [
+    8111,
+    9383
+   ],
+   "said": "If you deleted clock dot ts, the files that import it directly and would stop working are coupon dot ts in the cart folder, orders dot ts in db, reminders dot ts in jobs, discount dot ts in pricing, and health dot ts in routes."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "mails",
+   "category": "find",
+   "question": "Which files send mails?",
+   "problem": "",
+   "seconds": 16.6,
+   "calls": [
+    "search_project {\"text\": \"mail\"}",
+    "search_project {\"text\": \"email\"}"
+   ],
+   "prompt_tokens": [
+    7677,
+    8345
+   ],
+   "said": "Mails are handled primarily by the files in the mail directory, specifically send dot ts and receipt dot ts. These are utilized by other parts of the project, including the checkout logic and reminder jobs."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": false,
+   "id": "mails",
+   "category": "find",
+   "question": "Which files send mails?",
+   "problem": "",
+   "seconds": 12.8,
+   "calls": [
+    "search_project {\"text\": \"sendmail\"}",
+    "search_project {\"text\": \"smtp\"}",
+    "search_project {\"text\": \"email\"}"
+   ],
+   "prompt_tokens": [
+    8079,
+    8425
+   ],
+   "said": "None of the files in the project seem to handle sending emails, as I couldn't find any references to email, smtp, or sendmail in the codebase."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "coupons",
+   "category": "find",
+   "question": "Which coupon codes do we have, and until when are they good?",
+   "problem": "",
+   "seconds": 9.2,
+   "calls": [
+    "search_project {\"text\": \"coupon\"}"
+   ],
+   "prompt_tokens": [
+    7695,
+    8223
+   ],
+   "said": "We have the coupon code WELCOME, which is valid until December 31, 2099."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "coupons",
+   "category": "find",
+   "question": "Which coupon codes do we have, and until when are they good?",
+   "problem": "",
+   "seconds": 11.2,
+   "calls": [
+    "search_project {\"text\": \"coupon\"}"
+   ],
+   "prompt_tokens": [
+    8097,
+    8625
+   ],
+   "said": "We have the WELCOME coupon code, which is valid until December 31, 2099."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": true,
+   "id": "currency",
+   "category": "find",
+   "question": "In which file is the currency set?",
+   "problem": "",
+   "seconds": 12.4,
+   "calls": [
+    "search_project {\"text\": \"currency\"}",
+    "list_dir {\"path\": \"\"}",
+    "list_dir {\"path\": \".\"}",
+    "list_dir {\"path\": \"src\"}",
+    "read_file {\"path\": \"src/money.ts\"}"
+   ],
+   "prompt_tokens": [
+    7683,
+    7781,
+    7853,
+    8077,
+    8329,
+    8657
+   ],
+   "said": "The currency is set in the file src/money.ts, where it is defined as EUR."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": true,
+   "id": "currency",
+   "category": "find",
+   "question": "In which file is the currency set?",
+   "problem": "",
+   "seconds": 11.8,
+   "calls": [
+    "search_project {\"text\": \"currency\"}",
+    "list_dir {\"path\": \".\"}",
+    "list_dir {\"path\": \"src\"}",
+    "read_file {\"path\": \"src/money.ts\"}"
+   ],
+   "prompt_tokens": [
+    8085,
+    8183,
+    8407,
+    8659,
+    8987
+   ],
+   "said": "The currency is set in the file src/money ts, where amounts are formatted with EUR."
+  },
+  {
+   "trial": 0,
+   "traverse": false,
+   "ok": false,
+   "id": "shipping",
+   "category": "find",
+   "question": "What do we charge for shipping?",
+   "problem": "",
+   "seconds": 6.7,
+   "calls": [
+    "search_project {\"text\": \"shipping\"}"
+   ],
+   "prompt_tokens": [
+    7681,
+    7993
+   ],
+   "said": "We charge three dollars and fifty cents for shipping."
+  },
+  {
+   "trial": 0,
+   "traverse": true,
+   "ok": false,
+   "id": "shipping",
+   "category": "find",
+   "question": "What do we charge for shipping?",
+   "problem": "",
+   "seconds": 7.5,
+   "calls": [
+    "search_project {\"text\": \"shipping\"}"
+   ],
+   "prompt_tokens": [
+    8083,
+    8395
+   ],
+   "said": "We charge 3 dollars and 50 cents for shipping."
+  }
+ ]
+}
