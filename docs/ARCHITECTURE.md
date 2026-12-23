@@ -82,7 +82,7 @@ Every tool declares a capability class:
 
 | Class | Examples | Default |
 |---|---|---|
-| READ | `list_dir`, `read_file`, `git_status`, `code_links` | allow, inside the project root, minus the sensitive-path deny list |
+| READ | `list_dir`, `read_file`, `search_project`, `git_status`, `code_links` | allow, inside the project root, minus the sensitive-path deny list |
 | EXECUTE | run tests, change a file and run its tests, close an app | ask |
 | WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
@@ -106,7 +106,8 @@ an approval is on the disk before the action runs, or the action does not run.
 
 `read_file` returns a file in pieces of about 2,000 tokens, or 40 lines around a text it looked for:
 what a tool returns stays in the conversation, and the oldest part of that is dropped past 24k tokens
-(ADR-0017).
+(ADR-0017). `search_project` looks through all files and has the same room for its answer
+([ADR-0034](adr/0034-searching-the-whole-project.md)).
 
 READ results pass a secret scanner (key-shaped strings, private-key blocks) that redacts before
 the result is sent, because reading a file means sending it to Google.

@@ -54,8 +54,8 @@ class CodeLinks:
     name = "code_links"
     description = (
         "What uses what in a JavaScript or TypeScript project, from an index of all imports: "
-        "complete, unlike reading files. Use it for: what breaks if this changes, who calls it, "
-        "what depends on it."
+        "complete, unlike reading or searching files. Use it, and not search_project, for: what "
+        "breaks if this changes, who calls it, what depends on it."
     )
     capability = Capability.READ
     timeout_s = TIMEOUT_S

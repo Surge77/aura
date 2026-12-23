@@ -74,6 +74,28 @@ async def test_names_of_files_count_too(project: Path) -> None:
     assert result.untrusted
 
 
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ('export { with_tax as gross } from "./tax";', "gross"),
+        ("import { total, with_tax as gross } from './tax'", "gross"),
+        ("    with_tax as gross,", "gross"),
+        ("import shop.with_tax as wt", "wt"),
+        ("use shop::with_tax as gross;", "gross"),
+        ("export { with_tax as default };", None),
+        ("except with_tax as exc:", None),
+        ("price = with_tax as number", None),
+    ],
+)
+async def test_another_name_for_it_is_pointed_out(
+    project: Path, line: str, name: str | None
+) -> None:
+    write(project, {"src/index.ts": f"{line}\n"})
+    output = (await run(project, "with_tax")).output
+    hint = f"search for that too: {name} (by src/index.ts)\n"
+    assert (hint in output) if name else ("Not complete" not in output)
+
+
 async def test_many_files_are_all_named_with_fewer_lines_of_each(tmp_path: Path) -> None:
     write(tmp_path, {f"m{n:02}.py": "use(total)\n" * 20 for n in range(60)})
     result = await run(tmp_path, "total")

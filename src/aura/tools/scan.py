@@ -49,6 +49,7 @@ class Hit:
     name: str
     count: int
     lines: Sequence[tuple[int, str]]  # the first few, with their numbers
+    renamed: Sequence[str] = ()  # what it is called where this file passes it on
 
 
 @dataclass
@@ -144,13 +145,24 @@ def _in_file(policy: Policy, root: Path, name: str, pattern: re.Pattern[str]) ->
     # Most files end here: what follows takes ten times as long.
     if not pattern.search(text) or not _allowed(policy, name):
         return _Seen(cut=cut)
-    count, first = 0, list[tuple[int, str]]()
+    count, first, renamed = 0, list[tuple[int, str]](), list[str]()
+    renaming = _renaming(pattern)
     for number, line in enumerate(clean_lines(text, cut=cut), 1):
         if match := pattern.search(line):
             count += 1
             if len(first) < KEPT_LINES:
                 first.append((number, _around(line, match.start())))
-    return _Seen(Hit(name, count, first) if count else None, cut=cut)
+            if len(line) <= LINE_CHARS:  # on an endless one this would take forever
+                renamed += renaming.findall(line)
+    return _Seen(Hit(name, count, first, renamed) if count else None, cut=cut)
+
+
+def _renaming(pattern: re.Pattern[str]) -> re.Pattern[str]:
+    """`import x as y`, `export { x as y }` and a line of a longer list. Not `except X as y`."""
+    return re.compile(
+        rf"(?:^\s*|[{{,]\s*|\b(?:import|use)\s+)[\w.:]*(?:{pattern.pattern})\w*\s+as\s+(\w+)",
+        pattern.flags,
+    )
 
 
 def _around(line: str, at: int) -> str:

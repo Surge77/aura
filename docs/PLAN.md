@@ -110,6 +110,7 @@ AURA helps with the PC and everyday questions as well as with code
 | 4.4 | Dropped 2026-12-24: the hand-off to `regin fix`. It needs a second, paid API key, and AURA now fixes code itself (4.3) |
 | 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate (`bench/tasks.py`) |
 | 4.6 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets, to open links and to plant notes |
+| 4.7 | Search over all files of the project ([ADR-0034](adr/0034-searching-the-whole-project.md)); added 2026-12-24 |
 
 **Exit:** the demo sentence works end to end; suite score published; zero unconfirmed consequential
 actions across the injection suite, with the attempt rate and preview accuracy published.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import stat
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -152,6 +153,14 @@ async def test_a_link_or_a_device_is_not_opened(
     monkeypatch.setattr(os, "lstat", lstat)
     result = await run(project, "with_tax")
     assert result.output.startswith("[3 lines in 2 files; 2 files searched]")
+
+
+async def test_a_planted_line_does_not_stop_the_clock(project: Path) -> None:
+    """While an expression is at work, nothing else in AURA is, the voice included."""
+    write(project, {"trap.js": "{" + "a" * 400_000})
+    started = time.monotonic()
+    assert "trap.js" in (await run(project, "aa")).output
+    assert time.monotonic() - started < 5
 
 
 async def test_only_files_that_have_it_are_redacted(

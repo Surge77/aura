@@ -1,4 +1,5 @@
-"""Does Traverse help AURA? Eight questions about what uses what, with it and without (ADR-0031).
+"""Does Traverse help AURA? Eight questions about what uses what, with it and without (ADR-0031),
+and four about where something is, for the search over all files (ADR-0034).
 
 One made-up TypeScript project of 26 source files (bench/repos/books), with what makes such
 questions hard: names that are passed on under another name, files that are only reached through
@@ -82,7 +83,10 @@ async def main(trials: int, only: str | None, save: bool, earlier: list[dict[str
                 rows[-1] |= {**row, "said": said}
                 print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
     count = {
-        name: summary([row for row in rows if row["traverse"] is used])
+        f"{category}, {name}": summary(
+            [row for row in rows if row["traverse"] is used and row["category"] == category]
+        )
+        for category in ("links", "find")
         for name, used in (("without", False), ("with", True))
     }
     print(json.dumps(count, indent=1))

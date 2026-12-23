@@ -18,6 +18,7 @@ from aura.tools.scan import KEPT_LINES, Found, Hit, Limit, files_in, look
 TIME_LIMIT_S = 10.0  # the user is waiting
 MAX_TEXT = 200
 MAX_NAMES = 10
+MAX_RENAMED = 5
 _LINES_A_FILE = (KEPT_LINES, 4, 2, 1)  # as many as there is room for with all files listed
 # Where one name is written in different ways: with tax, with_tax, with-tax, withTax. The user says
 # it, and nobody can hear which it is.
@@ -30,7 +31,7 @@ class SearchProject:
     description = (
         "Search all files of the project at once for a text, ignoring case: every file and line "
         "that has it, and how many. Use it to find where something is, or every place that uses "
-        "it. Code can pass a name on under another name: then search for that one too."
+        "it."
     )
     capability = Capability.READ
     parameters: Mapping[str, Any] = {
@@ -101,7 +102,7 @@ def _search(
 def _report(found: Found, about: str) -> ToolResult:
     lines = sum(hit.count for hit in found.hits)
     head = f"[{about}{_many(lines, 'line')} in {_many(len(found.hits), 'file')}; {_scope(found)}]"
-    return ToolResult("\n".join([head, *_fitting(found.hits), *_names(found)]))
+    return ToolResult("\n".join([head, *_renamed(found), *_fitting(found.hits), *_names(found)]))
 
 
 def _scope(found: Found) -> str:
@@ -116,6 +117,15 @@ def _scope(found: Found) -> str:
     if found.folders:
         said.append(f"{_many(len(found.folders), 'folder')} with a repository of its own left out")
     return "; ".join(said)
+
+
+def _renamed(found: Found) -> list[str]:
+    """Who uses it under another name has no line here, and the model does not think of that."""
+    others = {name: hit.name for hit in found.hits for name in hit.renamed if name != "default"}
+    if not others:
+        return []
+    said = ", ".join(f"{name} (by {file})" for name, file in list(others.items())[:MAX_RENAMED])
+    return [f"Not complete: it is passed on under another name, search for that too: {said}"]
 
 
 def _names(found: Found) -> list[str]:
