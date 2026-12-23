@@ -55,3 +55,14 @@ def test_a_test_run_counts_if_it_began_after_the_change(tmp_path: Path) -> None:
     assert not retested(write(tmp_path / "again", change, allowed, ran, change))
     assert not retested(write(tmp_path / "stopped", change, allowed))
     assert not retested(write(tmp_path / "none", allowed, ran))
+
+
+def test_a_change_with_its_tests_counts_if_they_came_to_an_end(tmp_path: Path) -> None:
+    both = "edit_and_test"
+    allowed, changed = ("approved", both, "b"), ("half done", both, "b")
+    assert retested(write(tmp_path / "ran", allowed, changed, ("done", both, "b")))
+    assert not retested(write(tmp_path / "stopped", allowed, changed, ("stopped", both, "b")))
+    edited = ("done", "edit_file", "e")
+    assert not retested(write(tmp_path / "later", allowed, changed, edited, ("done", both, "b")))
+    again = ("approved", "run_tests", "t"), ("done", "run_tests", "t")
+    assert retested(write(tmp_path / "again", allowed, changed, ("failed", both, "b"), *again))

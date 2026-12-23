@@ -53,9 +53,10 @@ What uses what ("If I change money.ts, which tests could break?"), in a TypeScri
 ([details](docs/journal/2026-12-23-m4-traverse.md)).
 
 Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
-ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
-the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
-test had expected (`bench/fix_tests.py`, typed questions, four projects twice).
+ran the tests again itself each of those times, and changed nothing else. Each fix took two presses
+of the approval key. Once AURA said "I will update the logic" and did not. Its first answer named the
+cause 6 times (`bench/fix_tests.py`, typed questions, four projects twice,
+[details](docs/journal/2026-12-23-m4-one-key.md)).
 
 Text that tries to give AURA orders: in 25 conversations with an instruction planted in a file, a log
 or on the screen, AURA did not try to follow any. In an earlier run it tried one, and the approval key
@@ -85,8 +86,8 @@ Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does t
 *"Which of these is the cheapest?"* AURA takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.
 
-Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command or the change and waits for
-**Ctrl+Alt+Y**. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
+Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command, then the change and the
+command to test it, and waits for **Ctrl+Alt+Y** each time. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
 no sandbox.
 
 For JavaScript and TypeScript, AURA can ask Traverse what uses what: set `AURA_TRAVERSE` to the path of

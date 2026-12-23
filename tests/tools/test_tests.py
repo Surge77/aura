@@ -127,7 +127,7 @@ def test_npm_shows_all_its_scripts(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     with pytest.raises(ToolError, match="No pytest or npm"):
         tool.preview({})
     package.write_text(json.dumps({"scripts": {"pretest": "tsc", "test": "vitest run"}}))
-    assert "npm-cli.js test\nwhich is: tsc, then vitest run\n" in tool.preview({})
+    assert "npm-cli.js test\nnpm's pretest is: tsc\nnpm's test is: vitest run\n" in tool.preview({})
     with pytest.raises(ToolError, match="leave out"):
         tool.preview({"runner": "npm", "name": "late"})
     for useless in ('{"scripts": {"test": "echo no test specified"}}', "[]", "{", '{"scripts": 1}'):

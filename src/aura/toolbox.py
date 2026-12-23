@@ -14,6 +14,7 @@ from aura.tools.apps import CloseApp, OpenApp, StartMenu
 from aura.tools.base import Tool, ToolRegistry
 from aura.tools.create import CreateFile
 from aura.tools.edit import EditFile
+from aura.tools.edit_and_test import EditAndTest
 from aura.tools.fs import ListDir, ReadFile
 from aura.tools.git import GitStatus
 from aura.tools.notes import Forget, Remember
@@ -58,13 +59,16 @@ class Desk:
     def tools(self) -> ToolRegistry:
         pc, say = self._pc, self._announce
         registry = read_only_tools(self.policy)
+        edit = EditFile(self.policy, say, off_limits=self._own_files)
+        tests = RunTests(self.policy)
         more: tuple[Tool, ...] = (
             Remember(self.notes, say),
             Forget(self.notes, say),
             SwitchProject(self.projects, self.notes, say),
             CreateFile(self.policy, pc, say, off_limits=self._own_files),
-            EditFile(self.policy, say, off_limits=self._own_files),
-            RunTests(self.policy),
+            edit,
+            tests,
+            EditAndTest(edit, tests),
             OpenLink(pc.open_url),
             OpenApp(pc, self.menu, say),
             CloseApp(pc, say),

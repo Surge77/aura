@@ -41,6 +41,7 @@ TOOL_TIMEOUT_S = 30.0
 ResultSender = Callable[[int, str, str, Mapping[str, Any], Reply], Awaitable[bool]]
 
 CANCELLED = {"error": "Cancelled: the user started a new turn. Do not mention this call."}
+STOPPED = "The rest was stopped: the user started a new turn. Do not mention this call."
 ASKING = {  # an interim result: without it the model waits in silence, and so does the user
     "status": "Nothing is done yet: the request is on the user's screen and waits for their "
     "approval key. Tell them so in one short sentence. Speech does not approve it."
@@ -67,6 +68,7 @@ class _Run:
     refusal: str | None = None  # why it was not done; the model may not have it yet
     project: Path | None = None  # the one that was open when it was asked for
     told: asyncio.Task[bool] | None = None  # telling the model that it waits
+    half: str = ""  # what the first half of the call has done, for good
     known: bool = False  # it has a result: cancelling now would only hide what was done
     untrusted: bool = False  # and that is data from outside
     sending: bool = False  # the result is on its way
@@ -76,6 +78,9 @@ class _Run:
         self.abandoned = True
         if not self.acting:  # else the model quietly learns what was done, and does not repeat it
             self.stop()
+
+    def cut_short(self) -> Mapping[str, Any]:
+        return {"error": f"{self.half} {STOPPED}"} if self.half else CANCELLED
 
     def stop(self) -> None:
         """Cancel the work in progress. A run that has not started sees its flags instead."""
@@ -170,14 +175,14 @@ class ToolDispatcher:
                 if not run.abandoned:
                     await run.batch.complete()
                 if run.abandoned and run.untrusted:  # the new turn has not read anything yet
-                    result = CANCELLED
+                    result = run.cut_short()
             except asyncio.CancelledError:
                 if self._closing or run.withdrawn or not run.abandoned:
                     raise
                 task = asyncio.current_task()
                 if task is not None:
                     task.uncancel()  # our own cancel, handled: later awaits must not see it
-                result = CANCELLED
+                result = run.cut_short()
             if run.withdrawn:
                 return
             run.sending = True
@@ -245,11 +250,20 @@ class ToolDispatcher:
         run.told = asyncio.ensure_future(sending)
 
     async def _run(self, run: _Run, tool: Tool) -> Mapping[str, Any]:
+        answer = await self._outcome(run, tool)
+        # Said outside the label: it is AURA's own word, and true also if the rest has failed.
+        return {"done": run.half, **answer} if run.half else answer
+
+    async def _outcome(self, run: _Run, tool: Tool) -> Mapping[str, Any]:
         call, outcome = run.call, "stopped"
         timeout_s = tool.timeout_s if isinstance(tool, Slow) else self._timeout_s
         try:
             async with asyncio.timeout(timeout_s):
                 result = await tool.run(call.args)
+                if result.then is not None:
+                    self._gate.finished(call, "half done")
+                    run.half = redact(result.output).text
+                    result = await result.then()
             outcome = "failed" if result.error else "done"
         except TimeoutError:
             if tool.capability is Capability.CONTROL:  # Windows may still be at it

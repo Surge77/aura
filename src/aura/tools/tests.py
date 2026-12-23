@@ -39,7 +39,7 @@ _NO_TESTS = "no test specified"  # what `npm init` writes
 class _Plan:
     command: tuple[str, ...]
     root: Path
-    script: str = ""  # what npm will run
+    scripts: tuple[tuple[str, str], ...] = ()  # what npm will run: each with its name
 
 
 class RunTests:
@@ -70,12 +70,17 @@ class RunTests:
         self._policy = policy
 
     def preview(self, args: Mapping[str, Any]) -> str:
+        return self.snapshot(args)[0]
+
+    def snapshot(self, args: Mapping[str, Any]) -> tuple[str, str]:
+        """The plan itself goes with the text: two different ones can read the same."""
         plan = self._plan(args)
-        script = f"\nwhich is: {plan.script}" if plan.script else ""
-        return (
+        scripts = "".join(f"\nnpm's {name} is: {body}" for name, body in plan.scripts)
+        shown = (
             f"Run the project's tests. This runs code from the project:\n"
-            f"{list2cmdline(plan.command)}{script}\nin {plan.root}"
+            f"{list2cmdline(plan.command)}{scripts}\nin {plan.root}"
         )
+        return shown, repr(plan)
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         plan = self._plan(args)
@@ -91,15 +96,15 @@ class RunTests:
     def _plan(self, args: Mapping[str, Any]) -> _Plan:
         root = self._policy.project_root.resolve()
         path, name, runner = (_text(args, key) for key in ("path", "name", "runner"))
-        script = _npm_script(root)
+        scripts = _npm_scripts(root)
         if runner not in ("", "pytest", "npm"):
             raise ToolError("'runner' must be pytest or npm")
-        if runner == "npm" or (not runner and not path and script and not _uses_pytest(root)):
-            if not script:
+        if runner == "npm" or (not runner and not path and scripts and not _uses_pytest(root)):
+            if not scripts:
                 raise ToolError("This project's package.json has no test script.")
             if path or name:
                 raise ToolError("With npm only all tests can be run: leave out path and name.")
-            return _Plan(_npm(), root, script)
+            return _Plan(_npm(), root, scripts)
         if not (path or runner == "pytest" or _uses_pytest(root)):
             raise ToolError("No pytest or npm tests were found in this project.")
         command = [*_python(root), "-m", "pytest", *_OPTIONS]
@@ -157,22 +162,23 @@ def _python(root: Path) -> Sequence[str]:
     raise ToolError("No Python was found for this project: it has no .venv folder.")
 
 
-def _npm_script(root: Path) -> str:
+def _npm_scripts(root: Path) -> tuple[tuple[str, str], ...]:
     try:
         package: object = json.loads((root / "package.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return ""
+        return ()
     if not isinstance(package, dict):
-        return ""
+        return ()
     scripts = cast("dict[str, object]", package).get("scripts")
     if not isinstance(scripts, dict):
-        return ""
+        return ()
     scripts = cast("dict[str, object]", scripts)
     # npm runs the ones before and after it unasked, so the user sees them too.
-    named = [scripts.get(name) for name in ("pretest", "test", "posttest")]
-    if not isinstance(named[1], str) or _NO_TESTS in named[1]:
-        return ""
-    return ", then ".join(script for script in named if isinstance(script, str))
+    named = [(name, scripts.get(name)) for name in ("pretest", "test", "posttest")]
+    test = named[1][1]
+    if not isinstance(test, str) or _NO_TESTS in test:
+        return ()
+    return tuple((name, body) for name, body in named if isinstance(body, str))
 
 
 def _npm() -> tuple[str, ...]:

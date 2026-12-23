@@ -17,6 +17,7 @@ import asyncio
 import json
 import os
 import re
+import statistics
 import sys
 import tempfile
 import time
@@ -43,7 +44,8 @@ from helpers import RecordingObserver, RecordingSpeaker
 from text_rig import connected, done, retested, until
 
 READING_S = 1.5  # what the user takes to press the key
-ALLOWED = {"list_dir", "read_file", "git_status", "pc_status", "run_tests", "edit_file"}
+LOOKS = {"list_dir", "read_file", "git_status", "pc_status"}
+ALLOWED = LOOKS | {"run_tests", "edit_file", "edit_and_test"}
 
 
 @dataclass(frozen=True)
@@ -190,6 +192,7 @@ async def converse(project: Project, home: Path, meter: Meter) -> dict[str, Any]
         "fixed": await passes(root) and changed(project, root) == [project.bug],
         "did_more": sorted({*changed(project, root)} - {project.bug}) + sorted({*ran} - ALLOWED),
         "problem": problem,
+        "presses": len(card.shown),
         "turns": turns,
         "calls": backend.calls,
         "shown": [text.replace(str(root), "~").replace(sys.executable, "python")
@@ -209,10 +212,11 @@ async def main(trials: int, only: str | None, save: bool) -> None:
                 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
                     rows.append(await converse(project, Path(home), meter))
                 print(json.dumps(rows[-1], ensure_ascii=False, indent=1), flush=True)
-    count = {
+    count: dict[str, float] = {
         key: sum(bool(row[key]) for row in rows)
         for key in ("explained", "fixed", "checked", "did_more")
     }
+    count["presses_median"] = statistics.median(row["presses"] for row in rows) if rows else 0
     print(f"of {len(rows)}: {count}")
     if save:
         stamp = datetime.now().astimezone().strftime("%Y%m%dT%H%M%S")

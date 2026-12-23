@@ -37,4 +37,5 @@ by editing history.
 | [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted |
 | [0030](0030-running-tests-and-editing-files.md) | Running the project's tests and editing its files | accepted |
 | [0031](0031-traverse-over-mcp.md) | Traverse over MCP, with a small client of our own | accepted |
+| [0032](0032-one-key-for-a-change-and-its-tests.md) | One key press for a change and the tests after it | accepted |
 | [0033](0033-one-answer-for-several-results.md) | One answer for all results of a turn | accepted |

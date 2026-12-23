@@ -83,7 +83,7 @@ Every tool declares a capability class:
 | Class | Examples | Default |
 |---|---|---|
 | READ | `list_dir`, `read_file`, `git_status`, `code_links` | allow, inside the project root, minus the sensitive-path deny list |
-| EXECUTE | run tests, `regin fix`, close an app | ask |
+| EXECUTE | run tests, change a file and run its tests, close an app | ask |
 | WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
@@ -175,6 +175,7 @@ src/aura/
     tests.py            run_tests (EXECUTE)
     find_tests.py       is there a test with that name?
     edit.py             edit_file (WRITE)
+    edit_and_test.py    edit_and_test (EXECUTE): both, for one press of the key
     structure.py        code_links (READ): what uses what, from Traverse if the user has it
     environment.py      what the programs AURA starts get to see of its environment
     notes.py            NOTES tools: remember, forget
