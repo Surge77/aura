@@ -84,7 +84,7 @@ Every tool declares a capability class:
 |---|---|---|
 | READ | `list_dir`, `read_file`, `git_status`, Traverse queries | allow, inside the project root, minus the sensitive-path deny list |
 | EXECUTE | run tests, `regin fix`, close an app | ask |
-| WRITE | apply a patch, create a file | ask |
+| WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
 | NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
@@ -171,7 +171,9 @@ src/aura/
   tools/
     base.py             Tool protocol, registry, capability classes
     fs.py, git.py       READ tools
-    tests.py, patch.py  EXECUTE / WRITE tools (M4)
+    tests.py            run_tests (EXECUTE)
+    find_tests.py       is there a test with that name?
+    edit.py             edit_file (WRITE)
     mcp.py              Traverse over MCP (M4)
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
@@ -193,7 +195,7 @@ src/aura/
   audit.py              hash-chained append-only JSONL
   trace.py              timing events as JSON lines, from wrappers around the seams
   latency.py            per-turn and barge-in spans, percentiles
-  platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture),
+  platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture), processes.py,
                         shell.py; windows_pc.py does pc.py with start_menu.py,
                         top_windows.py, sound.py, power.py and alarm.py
   app/                  tray.py, hud.py (M5)
@@ -201,4 +203,5 @@ src/aura/
 
 `bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared
 `rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`;
-`deictic.py`, questions about the pictures `make_screens.py` renders; later `injection.py` and `wake.py`.
+`deictic.py`, questions about the pictures `make_screens.py` renders; `fix_tests.py`, small projects
+with a bug to explain and fix; later `injection.py` and `wake.py`.

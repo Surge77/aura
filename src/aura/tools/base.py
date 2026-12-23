@@ -65,10 +65,28 @@ class Previewed(Protocol):
 
 
 @runtime_checkable
+class Bound(Protocol):
+    """A tool whose call depends on more than its preview shows. If this has changed when the user
+    presses the key, the call is not done."""
+
+    def snapshot(self, args: Mapping[str, Any]) -> tuple[str, str]:
+        """The preview, and a mark for all it depends on, from one and the same look."""
+        ...
+
+
+@runtime_checkable
 class Graded(Protocol):
     """A tool whose class allows it at once, but not for every call."""
 
     def needs_key(self, args: Mapping[str, Any]) -> bool: ...
+
+
+@runtime_checkable
+class Slow(Protocol):
+    """A tool that may take longer than others."""
+
+    @property
+    def timeout_s(self) -> float: ...
 
 
 class ToolRegistry:

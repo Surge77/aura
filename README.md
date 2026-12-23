@@ -6,8 +6,8 @@ explains the bug out loud, and runs the tests only after you approve.
 
 > **Status:** early. Voice conversations work (`aura talk`): AURA answers questions, looks through
 > your project, remembers what you ask it to, opens and closes apps, sets timers and the volume,
-> looks at the screen when you press a key, and you can interrupt it. It cannot run code or change
-> files yet. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
+> looks at the screen when you press a key, and you can interrupt it. It runs your tests and
+> changes files only after you press the approval key. See the [plan](docs/PLAN.md) and the [journal](docs/journal/).
 
 The interesting part is not the voice. It is three things that can each be measured:
 
@@ -40,6 +40,11 @@ after 1.12 s in the middle (`bench/deictic.py`, typed questions; 19 of 20 in an 
 the screen each time; what went wrong was the fix it suggested for an error. The screens are clean
 and large; a crowded real desktop will be harder.
 
+Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
+ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
+the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
+test had expected (`bench/fix_tests.py`, typed questions, four projects twice).
+
 The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
 `aura talk --trace FILE` then `aura latency FILE` measures your own.
 
@@ -60,6 +65,10 @@ lists microphones and speakers, and `aura talk --help` shows how to choose them.
 Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
 *"Which of these is the cheapest?"* AURA takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.
+
+Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command or the change and waits for
+**Ctrl+Alt+Y**. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
+no sandbox.
 
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.

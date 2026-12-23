@@ -92,9 +92,13 @@ class Front:
     title: str
 
 
+def front_handle() -> int | None:
+    return _user32.GetForegroundWindow()
+
+
 def in_front() -> Front | None:
     """The window the user is working in, also if it is a dialog or runs as administrator."""
-    handle = _user32.GetForegroundWindow()
+    handle = front_handle()
     if not handle:
         return None
     program, title = _program(handle), _whole_title(handle)

@@ -35,3 +35,4 @@ by editing history.
 | [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |
 | [0028](0028-controlling-the-pc.md) | Controlling the PC | accepted |
 | [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted |
+| [0030](0030-running-tests-and-editing-files.md) | Running the project's tests and editing its files | accepted |

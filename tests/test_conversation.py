@@ -3,120 +3,21 @@
 from __future__ import annotations
 
 import asyncio
-import threading
-from collections.abc import AsyncIterator, Callable
-from dataclasses import dataclass, field
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
 
-from aura.audio.devices import AudioDeviceError
-from aura.audio.ears import Ears
-from aura.audio.echo import MIC_FRAME_BYTES, Trusting
-from aura.audio.playback import Playback
-from aura.conversation import Conversation
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.events import LinkSettings, LinkState
-from aura.session.orchestrator import Session
 from aura.session.ports import State
-from aura.tools.base import ToolRegistry
-from aura.voice.base import AudioOut, Picture, TurnComplete, Usage
-from aura.voice.fake import FakeBackend
-from helpers import RecordingObserver, wait_until
-
-SPEECH = b"\x5a" * MIC_FRAME_BYTES
-QUIET = b"\x01" * MIC_FRAME_BYTES
-
-
-class LoudnessModel:
-    def probability(self, window: bytes) -> float:
-        return window[0] / 100
-
-    def reset(self) -> None:
-        pass
-
-
-class FakeStreams:
-    def __init__(self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> None:
-        self.on_frame = on_frame
-        self.on_lost = on_lost
-        self.opens = 0
-        self.live = False
-        self.error: str | None = None
-
-    def open(self) -> float:
-        if self.error:
-            raise AudioDeviceError(self.error)
-        self.opens += 1
-        self.live = True
-        return 0.0
-
-    def close(self) -> None:
-        self.live = False
-
-
-@dataclass
-class Rig:
-    session: Session
-    fake: FakeBackend
-    playback: Playback
-    observer: RecordingObserver
-    now: list[float] = field(default_factory=lambda: [1000.0])
-    streams: FakeStreams = field(init=False)
-    conversation: Conversation = field(init=False)
-
-    def make_streams(
-        self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]
-    ) -> FakeStreams:
-        self.streams = FakeStreams(on_frame, on_lost)
-        return self.streams
-
-    async def press(self) -> None:
-        self.conversation.press()
-        await settle()
-
-    async def hear(self, frame: bytes, seconds: float) -> None:
-        for _ in range(round(seconds * 100)):
-            self.streams.on_frame(frame)
-            self.now[0] += 0.01
-        await settle()
-
-    async def answer(self, *, finished: bool = True) -> None:
-        self.fake.emit(AudioOut(b"\1\0" * 2400), *([TurnComplete()] if finished else []))
-        await wait_until(lambda: self.playback.playing)
-        await settle()
-
-
-async def settle() -> None:
-    for _ in range(20):
-        await asyncio.sleep(0)
+from aura.voice.base import AudioOut, TurnComplete, Usage
+from conversation_rig import QUIET, SPEECH, Rig, open_rig, settle
+from helpers import wait_until
 
 
 @pytest.fixture
 async def rig(tmp_path: Path) -> AsyncIterator[Rig]:
-    fake, observer, playback = FakeBackend(), RecordingObserver(), Playback()
-    session = Session(
-        fake,
-        ToolRegistry(),
-        Gate(Policy(tmp_path)),
-        playback,
-        observer=observer,
-        link_settings=LinkSettings(backoff_s=(0.01,), poll_s=0.005, answer_wait_s=0.05),
-    )
-    made = Rig(session, fake, playback, observer)
-    ears = Ears(session, Trusting(), LoudnessModel())
-    made.conversation = Conversation(
-        session, playback, ears, observer, made.make_streams, clock=lambda: made.now[0]
-    )
-    await session.start()
-    await wait_until(lambda: session.link.state is LinkState.READY)
-    task = asyncio.create_task(made.conversation.run())
-    yield made
-    task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
-    assert not made.streams.live  # whatever happened, the microphone ends up closed
-    await session.close()
+    async with open_rig(tmp_path) as rig:
+        yield rig
 
 
 async def test_the_microphone_is_closed_until_the_key(rig: Rig) -> None:
@@ -262,80 +163,3 @@ async def test_a_stuck_loop_drops_the_oldest_frames_and_counts_them(rig: Rig) ->
     await settle()
 
     assert rig.conversation.dropped_frames == 100
-
-
-PICTURE = Picture(b"jpeg", "[the screen]")
-
-
-async def look(rig: Rig) -> None:
-    rig.conversation.look(lambda: PICTURE)
-    await settle()
-
-
-async def test_the_look_key_sends_its_picture_with_the_next_words_only(rig: Rig) -> None:
-    await look(rig)
-    assert rig.session.state is State.LISTENING
-    assert rig.fake.sent == []  # nothing leaves before the user speaks
-
-    await rig.hear(SPEECH, 0.5)
-    await rig.press()
-    await rig.answer()
-    await rig.press()
-    await rig.hear(SPEECH, 0.5)
-
-    kinds = rig.fake.sent_kinds()
-    assert kinds[:2] == ["picture", "audio"]
-    assert kinds.count("picture") == 1
-
-
-async def test_the_look_key_in_mid_sentence_does_not_end_it(rig: Rig) -> None:
-    await rig.press()
-    await rig.hear(SPEECH, 0.5)
-    await look(rig)
-    await rig.hear(SPEECH, 0.5)
-
-    kinds = rig.fake.sent_kinds()
-    assert "end_turn" not in kinds
-    assert 0 < kinds.index("picture") < len(kinds) - 1
-
-
-async def test_the_look_key_interrupts_aura(rig: Rig) -> None:
-    await rig.press()
-    await rig.hear(SPEECH, 0.5)
-    await rig.press()
-    await rig.answer(finished=False)
-
-    await look(rig)
-
-    assert not rig.playback.playing
-    await rig.hear(SPEECH, 0.5)
-    assert "picture" in rig.fake.sent_kinds()
-
-
-async def test_a_picture_nobody_talks_about_is_dropped(rig: Rig) -> None:
-    await look(rig)
-    await rig.press()  # closes the microphone
-    assert not rig.streams.live
-    await rig.press()
-    await rig.hear(SPEECH, 0.5)
-    assert "picture" not in rig.fake.sent_kinds()
-
-
-async def test_a_picture_that_is_ready_too_late_changes_nothing(rig: Rig) -> None:
-    ready = threading.Event()
-
-    def slowly() -> Picture:
-        ready.wait(2)
-        return PICTURE
-
-    await rig.press()
-    looking = asyncio.create_task(asyncio.to_thread(rig.conversation.look, slowly))
-    await asyncio.sleep(0.05)  # the key is down, the picture is not there yet
-    await rig.press()  # closes the microphone
-    ready.set()
-    await looking
-    await settle()
-    assert not rig.streams.live  # not opened again
-    await rig.press()
-    await rig.hear(SPEECH, 0.5)
-    assert "picture" not in rig.fake.sent_kinds()

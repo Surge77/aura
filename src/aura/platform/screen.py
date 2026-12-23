@@ -20,6 +20,7 @@ from aura.platform.front_watch import Changes, front_changes
 MAX_SIDE = 1920
 _QUALITY = 85
 _TRIES = 5
+_MOVED = "Another window came to the front just then. Press the key again."
 _PER_MONITOR_AWARE_V2 = -4
 _NEAREST = 2
 _HALFTONE = 4
@@ -106,18 +107,20 @@ _seek = ctypes.WINFUNCTYPE(
 
 def screenshot() -> Screenshot:
     """The whole monitor that holds most of the window in front."""
-    with ThreadPoolExecutor(
-        1
-    ) as own_thread:  # see front_watch: the look key's has its own messages
-        return own_thread.submit(_screenshot).result()
+    meant = top_windows.front_handle()  # now, not when the thread has started
+    # A thread of its own (see front_watch): that of the look key has other messages waiting.
+    with ThreadPoolExecutor(1) as own_thread:
+        return own_thread.submit(_screenshot, meant).result()
 
 
-def _screenshot() -> Screenshot:
+def _screenshot(meant: int | None) -> Screenshot:
     for _ in range(_TRIES):
         with front_changes() as changes, _real_pixels():
             front = top_windows.in_front()
             if front is None:
                 raise PcError("No window is in front.")
+            if front.handle != meant:
+                raise PcError(_MOVED)
             area = _monitor_of(front.handle)
             size = fitted(area.right - area.left, area.bottom - area.top)
             with _copied(area, size) as bitmap:
@@ -142,7 +145,7 @@ def stayed(before: top_windows.Front, after: top_windows.Front | None, changes: 
     """
     others = changes.came_to_front - {before.handle}
     if after is None or after.handle != before.handle or others:
-        raise PcError("Another window came to the front just then. Press the key again.")
+        raise PcError(_MOVED)
     return after.title == before.title and before.handle not in changes.renamed
 
 

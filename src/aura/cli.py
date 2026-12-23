@@ -70,7 +70,6 @@ def build_parser() -> argparse.ArgumentParser:
     talk_parser.add_argument(
         "--look-key",
         type=_hotkey,
-        default=DEFAULT_LOOK,
         help=f"like the talk key, with a picture of the screen (default: {DEFAULT_LOOK})",
     )
     talk_parser.add_argument("--microphone", help="part of the device name (default: Windows')")
@@ -197,14 +196,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _print_audit(default_log(), check=args.check == "verify")
     if args.command == "latency":
         return _print_latency(args.trace)
-    if len({args.key, args.look_key, args.approve_key, args.deny_key}) < 4:
+    keys = [args.key, args.approve_key, args.deny_key]
+    keys += [args.look_key] if args.look_key else []  # the usual one gives way to the others
+    if len(set(keys)) < len(keys):
         parser.error("the talk, look, approve and deny keys must be four different ones")
     options = TalkOptions(
         root=args.root,
         key=args.key,
         approve=args.approve_key,
         deny=args.deny_key,
-        look=args.look_key,
+        look=args.look_key or _hotkey(DEFAULT_LOOK),
         microphone=args.microphone,
         speaker=args.speaker,
         echo=args.echo,

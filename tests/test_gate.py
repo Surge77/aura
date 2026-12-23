@@ -4,70 +4,17 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from aura.audit import AuditLog, entries, verify
-from aura.confirm import Confirmer, Verdict
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.dispatch import CANCELLED, WAITING, ToolDispatcher
-from aura.tools.base import Capability, ToolError, ToolRegistry
-from aura.voice.base import Reply, ToolCall
-from helpers import RecordingCard, ScriptedTool, wait_until
-
-LATER = 1e12  # a press long after any request was shown
-
-
-@dataclass
-class Desk:
-    dispatcher: ToolDispatcher
-    gate: Gate
-    log: AuditLog
-    card: RecordingCard
-    act: ScriptedTool
-    warnings: list[str]
-    told: list[str] = field(default_factory=list[str])  # that the request waits for the key
-    results: dict[str, tuple[Mapping[str, Any], bool]] = field(
-        default_factory=dict[str, tuple[Mapping[str, Any], bool]]
-    )
-
-    def call(self, call_id: str, name: str = "act", **args: Any) -> None:
-        self.dispatcher.submit(ToolCall(call_id, name, args), generation=1)
-
-    async def shown(self, count: int = 1) -> None:
-        await wait_until(lambda: len(self.card.requests) == count)
-
-    async def result(self, call_id: str) -> tuple[Mapping[str, Any], bool]:
-        await wait_until(lambda: call_id in self.results)
-        return self.results[call_id]
-
-    def events(self) -> list[str]:
-        return [e["event"] for e in entries(self.log.path)]
-
-
-def make(tmp_path: Path, *, timeout_s: float = 5.0, log: Path | None = None) -> Desk:
-    card, warnings = RecordingCard(), list[str]()
-    act = ScriptedTool("act", Capability.EXECUTE, untrusted=False)
-    registry = ToolRegistry()
-    for tool in (act, ScriptedTool("look"), ScriptedTool("note", Capability.NOTES)):
-        registry.register(tool)
-    audit = AuditLog(log or tmp_path / "log" / "audit.jsonl")
-    confirmer = Confirmer(card, timeout_s=timeout_s)
-    gate = Gate(Policy(tmp_path), confirmer=confirmer, audit=audit, warn=warnings.append)
-
-    async def send(_: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply) -> bool:
-        if how is Reply.INTERIM:
-            desk.told.append(call_id)
-            return True
-        desk.results[call_id] = (result, how is Reply.SILENT)
-        return True
-
-    desk = Desk(ToolDispatcher(registry, gate, send), gate, audit, card, act, warnings)
-    return desk
+from aura.audit import verify
+from aura.confirm import Verdict
+from aura.session.dispatch import CANCELLED, RUNNING, WAITING
+from aura.tools.base import ToolError
+from gate_rig import LATER, Desk, make
+from helpers import wait_until
 
 
 @pytest.fixture
@@ -145,6 +92,25 @@ async def test_speech_neither_approves_nor_withdraws(desk: Desk) -> None:
 
     desk.gate.press(approve=True, at=LATER)
     assert (await desk.result("c1"))[0] == {"output": "ok"}
+
+
+async def test_what_is_running_already_is_not_asked_for_twice(desk: Desk) -> None:
+    done, real = asyncio.Event(), desk.act.run
+
+    async def run(args: Mapping[str, Any]) -> Any:
+        await done.wait()
+        return await real(args)
+
+    desk.act.run = run  # type: ignore[method-assign]
+    desk.call("c1")
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: desk.events() == ["approved"])
+    desk.call("c2")
+    assert await desk.result("c2") == (RUNNING, False)
+    done.set()
+    assert (await desk.result("c1"))[0] == {"output": "ok"}
+    assert len(desk.card.requests) == 1
 
 
 async def test_what_the_user_asks_for_next_replaces_it(desk: Desk) -> None:

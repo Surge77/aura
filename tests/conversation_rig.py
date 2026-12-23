@@ -1,0 +1,116 @@
+"""A conversation with everything but the sound card and the server."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from aura.audio.devices import AudioDeviceError
+from aura.audio.ears import Ears
+from aura.audio.echo import MIC_FRAME_BYTES, Trusting
+from aura.audio.playback import Playback
+from aura.conversation import Conversation
+from aura.gate import Gate
+from aura.policy import Policy
+from aura.session.events import LinkSettings, LinkState
+from aura.session.orchestrator import Session
+from aura.tools.base import ToolRegistry
+from aura.voice.base import AudioOut, TurnComplete
+from aura.voice.fake import FakeBackend
+from helpers import RecordingObserver, wait_until
+
+SPEECH = b"\x5a" * MIC_FRAME_BYTES
+QUIET = b"\x01" * MIC_FRAME_BYTES
+
+
+class LoudnessModel:
+    def probability(self, window: bytes) -> float:
+        return window[0] / 100
+
+    def reset(self) -> None:
+        pass
+
+
+class FakeStreams:
+    def __init__(self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> None:
+        self.on_frame = on_frame
+        self.on_lost = on_lost
+        self.opens = 0
+        self.live = False
+        self.error: str | None = None
+
+    def open(self) -> float:
+        if self.error:
+            raise AudioDeviceError(self.error)
+        self.opens += 1
+        self.live = True
+        return 0.0
+
+    def close(self) -> None:
+        self.live = False
+
+
+@dataclass
+class Rig:
+    session: Session
+    fake: FakeBackend
+    playback: Playback
+    observer: RecordingObserver
+    now: list[float] = field(default_factory=lambda: [1000.0])
+    streams: FakeStreams = field(init=False)
+    conversation: Conversation = field(init=False)
+
+    def make_streams(
+        self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]
+    ) -> FakeStreams:
+        self.streams = FakeStreams(on_frame, on_lost)
+        return self.streams
+
+    async def press(self) -> None:
+        self.conversation.press()
+        await settle()
+
+    async def hear(self, frame: bytes, seconds: float) -> None:
+        for _ in range(round(seconds * 100)):
+            self.streams.on_frame(frame)
+            self.now[0] += 0.01
+        await settle()
+
+    async def answer(self, *, finished: bool = True) -> None:
+        self.fake.emit(AudioOut(b"\1\0" * 2400), *([TurnComplete()] if finished else []))
+        await wait_until(lambda: self.playback.playing)
+        await settle()
+
+
+async def settle() -> None:
+    for _ in range(20):
+        await asyncio.sleep(0)
+
+
+@asynccontextmanager
+async def open_rig(tmp_path: Path) -> AsyncGenerator[Rig]:
+    fake, observer, playback = FakeBackend(), RecordingObserver(), Playback()
+    session = Session(
+        fake,
+        ToolRegistry(),
+        Gate(Policy(tmp_path)),
+        playback,
+        observer=observer,
+        link_settings=LinkSettings(backoff_s=(0.01,), poll_s=0.005, answer_wait_s=0.05),
+    )
+    made = Rig(session, fake, playback, observer)
+    ears = Ears(session, Trusting(), LoudnessModel())
+    made.conversation = Conversation(
+        session, playback, ears, observer, made.make_streams, clock=lambda: made.now[0]
+    )
+    await session.start()
+    await wait_until(lambda: session.link.state is LinkState.READY)
+    task = asyncio.create_task(made.conversation.run())
+    yield made
+    task.cancel()
+    await asyncio.gather(task, return_exceptions=True)
+    assert not made.streams.live  # whatever happened, the microphone ends up closed
+    await session.close()
