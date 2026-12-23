@@ -86,7 +86,7 @@ class Policy:
         try:
             root = self.project_root.resolve()
             asked = Path(os.path.normpath(root / path))
-            candidate = None if _leaves(asked, root.drive.lower()) else asked.resolve()
+            candidate = None if leaves(asked, root.drive.lower()) else asked.resolve()
         except (OSError, RuntimeError, ValueError) as exc:  # loops, invalid names
             raise PathDeniedError(f"{path!r} cannot be resolved") from exc
         if candidate is None or not candidate.is_relative_to(root):
@@ -114,7 +114,7 @@ class Policy:
         return candidate
 
 
-def _leaves(path: Path, drive: str, more_links: int = 20) -> bool:
+def leaves(path: Path, drive: str, more_links: int = 20) -> bool:
     """Whether this path, or a link on the way, leads to another drive or computer. Finds out
     without following anything: a link is read, not opened."""
     if path.drive.lower() != drive:
@@ -125,7 +125,7 @@ def _leaves(path: Path, drive: str, more_links: int = 20) -> bool:
             if to[5:6] == ":":  # Windows' long way to write a local path: \\?\C:\folder
                 to = to.removeprefix("\\\\?\\")
             target = Path(os.path.normpath(part.parent / to / path.relative_to(part)))
-            return more_links == 0 or _leaves(target, drive, more_links - 1)
+            return more_links == 0 or leaves(target, drive, more_links - 1)
     return False
 
 

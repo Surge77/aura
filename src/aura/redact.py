@@ -33,19 +33,30 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws access key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     ("openai/anthropic key", re.compile(r"\bsk-(?:ant-|proj-)?[0-9A-Za-z_\-]{20,}")),
     ("slack token", re.compile(r"\bxox[abpors]-[0-9A-Za-z-]{10,}")),
-    ("jwt", re.compile(r"\beyJ[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}")),
+    # Not \b: after each "-" of a planted "eyJ-eyJ-..." it would search to the end again.
+    (
+        "jwt",
+        re.compile(
+            r"(?<![0-9A-Za-z_\-])eyJ[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}"
+        ),
+    ),
 )
 
 # user:password@ inside a URL (git remotes, database URLs).
 _URL_CREDENTIALS = re.compile(r"(?i)\b([a-z][a-z0-9+.\-]{0,20}://[^\s/:@]{1,256}:)[^\s/@]{1,512}@")
 
 # A name followed by ':' or '=' at a line start or a JSON property boundary. The name is bounded
-# to 64 characters, so a long unbroken run cannot cause quadratic backtracking.
+# to 64 characters, so a long unbroken run cannot cause quadratic backtracking. A line can also
+# begin with the mark some Windows programs put at the start of a file, and end in "\r\n" or in
+# anything else that Python counts as white space but `$` does not as the end of a line.
+_ENDS = r"\r\f\v\x1c-\x1e\x85\u2028\u2029"
 _ASSIGNMENT = re.compile(
-    r"""(?m)(?P<pre>(?:^|[{,])[ \t]*(?:export[ \t]+)?(?P<kq>["']?)(?P<key>[\w.\-]{1,64})(?P=kq)"""
+    r"""(?m)(?P<pre>(?:^\ufeff?|[{,"""
+    + _ENDS
+    + r"""])[ \t]*(?:export[ \t]+)?(?P<kq>["']?)(?P<key>[\w.\-]{1,64})(?P=kq)"""
     r"""[ \t]*[:=][ \t]*)"""
     r"""(?:(?P<q>["'])(?P<qv>[^"'\n]{8,4096})(?P=q)"""
-    r"""|(?P<uv>[^\s"'()\[\]{},;]{8,4096})(?=[ \t]*(?:[,}]|\#|$)))"""
+    r"""|(?P<uv>[^\s"'()\[\]{},;]{8,4096})(?=[ \t]*(?:[,}""" + _ENDS + r"""]|\#|$)))"""
 )
 _SECRET_NAME = re.compile(r"secret|token|password|passwd|api[_\-]?key|private[_\-]?key", re.I)
 
