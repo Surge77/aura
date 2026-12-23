@@ -40,3 +40,4 @@ by editing history.
 | [0032](0032-one-key-for-a-change-and-its-tests.md) | One key press for a change and the tests after it | accepted |
 | [0033](0033-one-answer-for-several-results.md) | One answer for all results of a turn | accepted |
 | [0034](0034-searching-the-whole-project.md) | One search over all files of the project | accepted |
+| [0035](0035-the-display-in-its-own-thread.md) | The display has the main thread, AURA another; no qasync | accepted |

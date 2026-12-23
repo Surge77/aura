@@ -9,7 +9,7 @@ Dependencies point down only. Nothing in a lower layer imports from a higher one
 
 ```
                          app shell
-            aura.cli, aura.talk · aura.app.tray · aura.app.hud
+            aura.cli, aura.talk · aura.app (the display)
                               │
                     session orchestrator
        aura.session — state machine, reconnects, turns, interruptions
@@ -68,10 +68,10 @@ times, states and tool names, never words.
 
 | Thread | Owns | Talks to the loop by |
 |---|---|---|
-| main (asyncio) | session, voice backend, tools, policy, audit | — |
+| asyncio (the main one if there is no display) | session, voice backend, tools, policy, audit | — |
 | PortAudio input / output callbacks | raw frames | `loop.call_soon_threadsafe` into bounded queues |
 | Win32 hotkey thread | `RegisterHotKey` + its message pump | `loop.call_soon_threadsafe` |
-| Qt (M5) | HUD and tray | `qasync` runs the asyncio loop on Qt's loop |
+| Qt, always the main one | captions, card and tray, if installed | `loop.call_soon_threadsafe`; gets each `View` as a Qt signal ([ADR-0035](adr/0035-the-display-in-its-own-thread.md)) |
 
 Audio callbacks never block and never allocate large buffers. A full queue drops the oldest frame
 and counts the drop in the trace, so overload is visible instead of silent.
@@ -94,7 +94,7 @@ The screen has no class, because no tool can see it: the user's look key takes o
 counts as having read untrusted data ([ADR-0029](adr/0029-the-look-key.md)).
 
 "Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
-approval: the approval key, or a HUD click from M5. Voice cannot approve
+approval: the approval key, or a click on the card. Voice cannot approve
 ([ADR-0005](adr/0005-physical-confirmation.md)). No answer within the timeout is a refusal. A
 refusal is returned to the model as a normal tool result, so it can explain instead of retrying.
 
@@ -203,7 +203,9 @@ src/aura/
   platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture), processes.py,
                         shell.py; windows_pc.py does pc.py with start_menu.py,
                         top_windows.py, sound.py, power.py and alarm.py
-  app/                  tray.py, hud.py (M5)
+  app/                  the display: view.py (what is shown, without Qt), shell.py (the two
+                        threads), hud.py (what, when, where), captions.py, card.py, tray.py,
+                        panel.py and look.py (drawing), start.py
 ```
 
 `bench/` (beside `src/`, not in the package): `latency.py` and `interruptions.py`, on the shared

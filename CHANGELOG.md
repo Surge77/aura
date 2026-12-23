@@ -42,6 +42,8 @@ All notable changes to this project are recorded here. The format follows
 - `run_tests` and `edit_file`: AURA runs the project's pytest or npm tests and changes its files,
   each with your approval key and after showing the command or the difference. ADR-0030.
 - `edit_and_test`: a change and the tests after it, for one press of the key instead of two. ADR-0032.
+- A display: captions as AURA speaks them, a card with Allow and Refuse, and a tray icon. Optional
+  (`uv sync --extra hud`), off with `--no-display`. ADR-0035.
 - `search_project`: every place in the project that has a text, from all files at once. ADR-0034.
 - `code_links`: what breaks if this changes, and who calls it, in JavaScript and TypeScript projects.
   Only with Traverse, which is not published yet. ADR-0031.

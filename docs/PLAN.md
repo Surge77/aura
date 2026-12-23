@@ -119,7 +119,7 @@ actions across the injection suite, with the attempt rate and preview accuracy p
 
 | Part | Deliverable |
 |---|---|
-| 5.1 | HUD: state, live captions, confirmation card; tray icon; Qt bridged to asyncio |
+| 5.1 | HUD: state, live captions, confirmation card; tray icon; Qt and asyncio in two threads ([ADR-0035](adr/0035-the-display-in-its-own-thread.md)) |
 | 5.2 | Custom "hey aura" wake-word model, trained in Colab, run locally |
 | 5.3 | Wake-word bench: false accepts per hour over an hour of background audio, false rejects over 50 recorded calls |
 | 5.4 | Telling the user's voice from others as loud as it ([ADR-0023](adr/0023-interruptions-go-out-whole.md)), if a speaker model passes the dependency review |
