@@ -73,5 +73,5 @@ project is told to wait; the user is not asked twice.
 - **A command the model writes:** the user would have to judge a new command line each time.
 - **A unified diff from the model:** models get line numbers wrong, and a patch tool then guesses.
 - **Undo instead of asking:** a changed file can be restored, but it may have run by then.
-- **Handing over to regin:** another agent and another API key for what two tools do. Still open for
-  larger changes.
+- **Handing over to regin:** another agent and another API key for what two tools do. Dropped from the
+  plan on 2026-12-24.

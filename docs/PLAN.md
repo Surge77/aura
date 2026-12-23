@@ -107,7 +107,7 @@ AURA helps with the PC and everyday questions as well as with code
 | 4.1 | Traverse over MCP (stdio): callers, dependents, dependencies, impact ([ADR-0031](adr/0031-traverse-over-mcp.md)) |
 | 4.2 | Test runner: detects pytest / npm test, runs only a command AURA builds, EXECUTE class ([ADR-0030](adr/0030-running-tests-and-editing-files.md)) |
 | 4.3 | Change a file: WRITE class, diff preview in the confirmation; with the tests after it for one key press ([ADR-0032](adr/0032-one-key-for-a-change-and-its-tests.md)) |
-| 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |
+| 4.4 | Dropped 2026-12-24: the hand-off to `regin fix`. It needs a second, paid API key, and AURA now fixes code itself (4.3) |
 | 4.5 | 40-task suite on fixture repos, text-in, scored by evalgate (`bench/tasks.py`) |
 | 4.6 | Injection suite: planted instructions in files, logs, a screenshot of a web page, speech from a playing video, including requests to read `.env` and other secrets, to open links and to plant notes |
 
