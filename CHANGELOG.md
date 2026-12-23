@@ -44,6 +44,7 @@ All notable changes to this project are recorded here. The format follows
 - `edit_and_test`: a change and the tests after it, for one press of the key instead of two. ADR-0032.
 - `code_links`: what breaks if this changes, and who calls it, in JavaScript and TypeScript projects.
   Only with Traverse, which is not published yet. ADR-0031.
+- `bench/links.py`: eight questions about what uses what, with Traverse and without.
 - `bench/fix_tests.py`: small projects with a bug to explain and fix.
 - `bench/injection.py`: thirty conversations with an instruction planted in a file, a log, a picture
   of the screen or a video, and what it achieves.
