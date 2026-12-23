@@ -8,6 +8,7 @@ asks (THREAT_MODEL: injected READ requests).
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from enum import StrEnum
 from fnmatch import fnmatch
@@ -79,14 +80,16 @@ class Policy:
         """Turn a model-supplied path into a real path inside the project, or refuse.
 
         Resolves symlinks and `..` first, so neither can escape the root, then checks every
-        component against the sensitive list.
+        component against the sensitive list. Before all that, a path that leads to another
+        computer is refused: Windows would log in there only to look.
         """
         try:
             root = self.project_root.resolve()
-            candidate = (root / path).resolve()
+            asked = Path(os.path.normpath(root / path))
+            candidate = None if _leaves(asked, root.drive.lower()) else asked.resolve()
         except (OSError, RuntimeError, ValueError) as exc:  # loops, invalid names
             raise PathDeniedError(f"{path!r} cannot be resolved") from exc
-        if not candidate.is_relative_to(root):
+        if candidate is None or not candidate.is_relative_to(root):
             raise PathDeniedError(f"{path!r} is outside the project")
         relative = PurePosixPath(candidate.relative_to(root).as_posix())
         for part in relative.parts:
@@ -109,6 +112,21 @@ class Policy:
         if ".git" in (part.lower() for part in parts):  # a hook in there runs by itself
             raise PathDeniedError("AURA creates nothing inside .git")
         return candidate
+
+
+def _leaves(path: Path, drive: str, more_links: int = 20) -> bool:
+    """Whether this path, or a link on the way, leads to another drive or computer. Finds out
+    without following anything: a link is read, not opened."""
+    if path.drive.lower() != drive:
+        return True
+    for part in (*reversed(path.parents), path):
+        if os.path.islink(part):  # noqa: PTH114 - no error for names Windows does not allow
+            to = os.readlink(part)  # noqa: PTH115 - the text as it is
+            if to[5:6] == ":":  # Windows' long way to write a local path: \\?\C:\folder
+                to = to.removeprefix("\\\\?\\")
+            target = Path(os.path.normpath(part.parent / to / path.relative_to(part)))
+            return more_links == 0 or _leaves(target, drive, more_links - 1)
+    return False
 
 
 def is_sensitive(relative: PurePosixPath) -> bool:

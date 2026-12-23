@@ -1,12 +1,13 @@
 """The gate is the defence against injected requests, so its edges are tested hardest."""
 
+import os
 from pathlib import Path, PurePosixPath
 
 import pytest
 
 from aura.policy import Decision, PathDeniedError, Policy, is_sensitive
 from aura.tools.base import Capability
-from aura.tools.fs import ReadFile
+from aura.tools.fs import ListDir, ReadFile
 
 
 @pytest.fixture
@@ -68,6 +69,73 @@ def test_symlink_escaping_the_project_is_denied(project: Path, tmp_path: Path) -
         pytest.skip("creating symlinks needs Developer Mode or admin on Windows")
     with pytest.raises(PathDeniedError, match="outside"):
         Policy(project).resolve("escape")
+
+
+@pytest.fixture
+def looked_at(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """What Windows is asked about. A name on another computer is enough to log in there."""
+    paths, really = list[str](), os.path.realpath
+
+    def realpath(path: str, **kw: bool) -> str:
+        paths.append(str(path))
+        return str(path) if "server" in str(path) else really(path, **kw)
+
+    monkeypatch.setattr(os.path, "realpath", realpath)
+    return paths
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "\\\\server\\share\\x.py",
+        "//server/share/x.py",
+        "\\\\?\\UNC\\server\\share\\x.py",
+        "\\\\.\\pipe\\server",
+        "Q:/server/x.py",
+    ],
+)
+def test_another_computer_is_refused_without_asking_it(
+    project: Path, looked_at: list[str], path: str
+) -> None:
+    with pytest.raises(PathDeniedError, match="outside"):
+        Policy(project).resolve(path)
+    assert not [asked for asked in looked_at if "server" in asked]
+
+
+@pytest.mark.parametrize(
+    ("links", "denied"),
+    [
+        ({"src": "\\\\?\\UNC\\server\\share"}, True),
+        ({"src": "other", "other": "\\\\server\\share"}, True),
+        ({"src": "src"}, True),
+        ({"src": "other"}, False),
+    ],
+)
+async def test_a_link_to_another_computer_is_not_followed(
+    project: Path,
+    looked_at: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    links: dict[str, str],
+    denied: bool,
+) -> None:
+    """Made up, because Windows lets only some accounts create a link."""
+
+    def islink(path: Path | str) -> bool:
+        return Path(path).name in links
+
+    def readlink(path: Path | str) -> str:
+        return links[Path(path).name]
+
+    monkeypatch.setattr(os.path, "islink", islink)
+    monkeypatch.setattr(os, "readlink", readlink)
+    if denied:
+        with pytest.raises(PathDeniedError, match="outside"):
+            Policy(project).resolve("src/app.py")
+        listed = await ListDir(Policy(project)).run({"path": "."})
+        assert "src" not in listed.output
+    else:
+        assert Policy(project).resolve("src/app.py").name == "app.py"
+    assert not [asked for asked in looked_at if "server" in asked]
 
 
 @pytest.mark.parametrize(

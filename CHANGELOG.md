@@ -71,3 +71,6 @@ All notable changes to this project are recorded here. The format follows
   longer interrupt it or keep the user's turn open; ones nearly as loud still do. ADR-0023.
 - The talk key interrupts AURA while somebody else is talking.
 - Twelve findings from the review of the session layer; see the journal for 2026-12-20.
+- A path to another computer is refused before Windows is asked about it. Until now, text in a file
+  could make AURA read `\\server\share`, and Windows then tried to log in there; AURA also stood
+  still for up to 21 s.
