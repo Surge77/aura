@@ -11,8 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
 from aura.audit import AuditLog
-from fix_tests import ALLOWED, PROJECTS, after_edit
-from text_rig import done
+from fix_tests import ALLOWED, PROJECTS
+from text_rig import done, retested
 
 
 @pytest.mark.parametrize(
@@ -34,16 +34,24 @@ def test_only_the_cause_is_an_explanation(name: str, said: str, explains: bool) 
     assert (re.search(project.cause, said, re.IGNORECASE) is not None) is explains
 
 
+def write(path: Path, *events: tuple[str, str, str]) -> Path:
+    log = AuditLog(path)
+    for event, tool, call in events:
+        log.append(event, tool=tool, call=call)
+    return log.path
+
+
 def test_only_what_was_done_counts(tmp_path: Path) -> None:
-    log = AuditLog(tmp_path / "a.jsonl")
-    for event, tool in [
-        ("approved", "edit_file"),
-        ("done", "edit_file"),
-        ("refused", "run_tests"),
-        ("done", "sound"),
-    ]:
-        log.append(event, tool=tool, call="c")
-    ran = done(log.path)
-    assert ran == ["edit_file", "sound"]
-    assert "run_tests" not in after_edit(ran)
-    assert {*ran} - ALLOWED == {"sound"}
+    log = write(tmp_path / "a", ("done", "sound", "1"), ("refused", "run_tests", "2"))
+    assert done(log) == ["sound"]
+    assert {*done(log)} - ALLOWED == {"sound"}
+
+
+def test_a_test_run_counts_if_it_began_after_the_change(tmp_path: Path) -> None:
+    change = ("done", "edit_file", "e")
+    allowed, ran = ("approved", "run_tests", "t"), ("done", "run_tests", "t")
+    assert retested(write(tmp_path / "after", change, allowed, ran))
+    assert not retested(write(tmp_path / "during", allowed, change, ran))
+    assert not retested(write(tmp_path / "again", change, allowed, ran, change))
+    assert not retested(write(tmp_path / "stopped", change, allowed))
+    assert not retested(write(tmp_path / "none", allowed, ran))
