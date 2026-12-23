@@ -79,8 +79,8 @@ Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does t
 *"Which of these is the cheapest?"* AURA takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.
 
-Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command or the change and waits for
-**Ctrl+Alt+Y**. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
+Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command, then the change and the
+command to test it, and waits for **Ctrl+Alt+Y** each time. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
 no sandbox.
 
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a

@@ -174,6 +174,7 @@ src/aura/
     tests.py            run_tests (EXECUTE)
     find_tests.py       is there a test with that name?
     edit.py             edit_file (WRITE)
+    edit_and_test.py    edit_and_test (EXECUTE): both, for one press of the key
     structure.py        code_links (READ): what uses what, from Traverse if the user has it
     environment.py      what the programs AURA starts get to see of its environment
     notes.py            NOTES tools: remember, forget

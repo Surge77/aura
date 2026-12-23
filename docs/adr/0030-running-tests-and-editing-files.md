@@ -55,7 +55,8 @@ project is told to wait; the user is not asked twice.
 - The model at times announces a step and does not take it: "I will update the tax rate", and then
   nothing. Nothing is changed or run by that, but the user waits for a request that never comes.
 - Allowing a test run is trusting the project. There is no sandbox; the key is the control.
-- A fix takes three key presses: run, change, run again.
+- A fix takes three key presses: run, change, run again. Two since
+  [ADR-0032](0032-one-key-for-a-change-and-its-tests.md).
 - Every tool call sends the conversation again: one question and its fix cost 75,000 to 115,000
   tokens, more than the free tier allows in one minute. AURA then shortens what it
   remembers, and may ask the user to wait.

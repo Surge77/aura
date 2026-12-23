@@ -37,6 +37,7 @@ TOOL_TIMEOUT_S = 30.0
 ResultSender = Callable[[int, str, str, Mapping[str, Any], Reply], Awaitable[bool]]
 
 CANCELLED = {"error": "Cancelled: the user started a new turn. Do not mention this call."}
+STOPPED = "The rest was stopped: the user started a new turn. Do not mention this call."
 ASKING = {  # an interim result: without it the model waits in silence, and so does the user
     "status": "Nothing is done yet: the request is on the user's screen and waits for their "
     "approval key. Tell them so in one short sentence. Speech does not approve it."
@@ -63,7 +64,7 @@ class _Run:
     project: Path | None = None  # the one that was open when it was asked for
     told: asyncio.Task[bool] | None = None  # telling the model that it waits
     sending: bool = False  # the result is on its way; cancelling now could cut a frame
-
+    half: str = ""  # what the first half of the call has done, for good
     acting: bool = False  # a CONTROL tool is at it: Windows cannot be told to stop
 
     def drop(self) -> None:
@@ -158,7 +159,7 @@ class ToolDispatcher:
                 task = asyncio.current_task()
                 if task is not None:
                     task.uncancel()  # our own cancel, handled: later awaits must not see it
-                result = CANCELLED
+                result = {"error": f"{run.half} {STOPPED}"} if run.half else CANCELLED
             if run.withdrawn:
                 return
             silent = run.abandoned
@@ -216,19 +217,28 @@ class ToolDispatcher:
             run.refusal = refusal
             return {"error": refusal}
         run.acting = tool.capability is Capability.CONTROL
-        return await self._run(call, tool)
+        return await self._run(run, tool)
 
     def _tell_it_waits(self, run: _Run) -> None:
         call = run.call
         sending = self._send(run.generation, call.call_id, call.name, ASKING, Reply.INTERIM)
         run.told = asyncio.ensure_future(sending)
 
-    async def _run(self, call: ToolCall, tool: Tool) -> Mapping[str, Any]:
-        outcome = "stopped"
+    async def _run(self, run: _Run, tool: Tool) -> Mapping[str, Any]:
+        answer = await self._outcome(run, tool)
+        # Said outside the label: it is AURA's own word, and true also if the rest has failed.
+        return {"done": run.half, **answer} if run.half else answer
+
+    async def _outcome(self, run: _Run, tool: Tool) -> Mapping[str, Any]:
+        call, outcome = run.call, "stopped"
         timeout_s = tool.timeout_s if isinstance(tool, Slow) else self._timeout_s
         try:
             async with asyncio.timeout(timeout_s):
                 result = await tool.run(call.args)
+                if result.then is not None:
+                    self._gate.finished(call, "half done")
+                    run.half = result.output
+                    result = await result.then()
             outcome = "failed" if result.error else "done"
         except TimeoutError:
             if tool.capability is Capability.CONTROL:  # Windows may still be at it

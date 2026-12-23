@@ -6,7 +6,7 @@ a capability class on every tool, because the policy gate decides by class (ADR-
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
@@ -27,11 +27,15 @@ class ToolResult:
 
     `untrusted` marks output built from files, screens or processes. The session labels it as
     data before it reaches the model; the label is a mitigation, the gate is the defence.
+
+    `then` is the second half of a call that does two things. The first half is done, and this
+    result stays true whatever comes of the second.
     """
 
     output: str
     untrusted: bool = True
     error: bool = False
+    then: Callable[[], Awaitable[ToolResult]] | None = None
 
 
 class ToolError(Exception):

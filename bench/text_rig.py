@@ -15,6 +15,7 @@ from aura.session.ports import State
 from helpers import RecordingSpeaker
 
 CONNECTS_S = 60.0
+BOTH = "edit_and_test"
 
 
 async def until(predicate: Callable[[], bool]) -> None:
@@ -46,10 +47,16 @@ def retested(log: Path) -> bool:
     """Was a test run allowed after the last change, and did it get to its end? One that was going
     on during the change may have tested the old code."""
     lines = list(entries(log))
-    changes = [n for n, line in enumerate(lines) if _is(line, "done", "edit_file")]
+    changes = [
+        n
+        for n, line in enumerate(lines)
+        if _is(line, "done", "edit_file") or _is(line, "half done", BOTH)
+    ]
     if not changes:
         return False
-    after = lines[changes[-1] :]
+    after, call = lines[changes[-1] :], lines[changes[-1]]["call"]
+    if any(_is(line, "done", BOTH) and line["call"] == call for line in after):
+        return True
     allowed = {line["call"] for line in after if _is(line, "approved", "run_tests")}
     return any(_is(line, "done", "run_tests") and line["call"] in allowed for line in after)
 
