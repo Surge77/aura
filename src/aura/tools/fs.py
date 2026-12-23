@@ -12,6 +12,7 @@ words.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from aura.policy import PathDeniedError, Policy
@@ -112,21 +113,17 @@ class ReadFile:
         if not target.is_file():
             return ToolResult(f"{path!r} is not a file", False, error=True)
         try:
-            with target.open("rb") as handle:
-                raw = handle.read(MAX_FILE_BYTES + 1)
+            loaded = load(target)
         except OSError as exc:
             return ToolResult(f"cannot read {path!r}: {exc.strerror}", False, error=True)
-        if b"\x00" in raw[:4096]:
+        if loaded is None:
             return ToolResult(f"{path!r} looks binary; not read", False, error=True)
-        # The whole file is redacted before it is cut, so no secret can straddle two pieces.
-        text = redact(raw[:MAX_FILE_BYTES].decode("utf-8", errors="replace")).text
-        lines = _lines(text)
+        text, cut = loaded
+        lines = clean_lines(text, cut=cut)
         if not lines:
             return ToolResult("(empty file)", untrusted=False)
         about, most = list[str](), len(lines)
-        if len(raw) > MAX_FILE_BYTES:
-            if len(lines) > 1:
-                lines.pop()  # cut mid-line: half a key would not have been recognised
+        if cut:
             about.append(f"only the first {MAX_FILE_BYTES // 1000} kB of this file can be read")
         if find is not None:
             matches = [n for n, line in enumerate(lines, 1) if find in line.lower() and n >= start]
@@ -142,6 +139,23 @@ class ReadFile:
         if end < len(lines):
             about.append(f"continues at start_line {end + 1}")
         return ToolResult(f"[{'; '.join(about)}]\n{body}")
+
+
+def load(target: Path) -> tuple[str, bool] | None:
+    """The text as it is, with its secrets, and whether the file goes on. None if it is binary."""
+    with target.open("rb") as handle:
+        raw = handle.read(MAX_FILE_BYTES + 1)
+    if b"\x00" in raw[:4096]:
+        return None
+    return raw[:MAX_FILE_BYTES].decode("utf-8", errors="replace"), len(raw) > MAX_FILE_BYTES
+
+
+def clean_lines(text: str, *, cut: bool) -> list[str]:
+    """The lines without secrets. All of it is redacted first, so none can straddle two pieces."""
+    lines = _lines(redact(text).text)
+    if cut and len(lines) > 1:
+        lines.pop()  # cut mid-line: half a key would not have been recognised
+    return lines
 
 
 def _start_line(args: Mapping[str, Any]) -> int:

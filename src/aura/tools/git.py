@@ -16,7 +16,7 @@ import asyncio
 import re
 import shutil
 from collections.abc import Mapping
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from aura.policy import Policy, is_sensitive
@@ -26,6 +26,8 @@ TIMEOUT_S = 10.0
 # Command-line config has the highest precedence, so this beats any repository setting.
 _SAFETY = ("--no-optional-locks", "-c", "core.fsmonitor=false")
 _STATUS = ("status", "--porcelain=v1", "--branch", "--untracked-files=normal")
+# Tracked, or new and not ignored. Runs no filter: it only compares names.
+_FILES = ("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate")
 # -z: NUL-separated, so no character inside a key name can split an entry.
 _CONFIG = ("config", "--list", "--show-scope", "--name-only", "-z")
 
@@ -116,6 +118,22 @@ async def why_not_git(root: Path) -> str:
             f"({', '.join(sorted(set(risky)))}), so AURA will not run git here."
         )
     return ""
+
+
+async def listed_files(folder: Path) -> list[str] | None:
+    """The project's own files in this folder, as git sees it. None if it cannot tell: no
+    repository, one that git must not work in, or a folder that it ignores."""
+    git = shutil.which("git")
+    if git is None or await why_not_git(folder):
+        return None
+    try:
+        code, out, _ = await _git(git, folder, *_FILES)
+    except TimeoutError:
+        return None
+    # A repository made by somebody else can name any path: only those in the folder count.
+    names = [PureWindowsPath(name) for name in out.split("\0") if name]
+    own = [name.as_posix() for name in names if not name.anchor and ".." not in name.parts]
+    return own if code == 0 and own else None
 
 
 class GitStatus:

@@ -19,7 +19,7 @@ _NAMED = re.compile(r"^\s*(?:async\s+)?(?:def|class)\s+(\w+)", re.MULTILINE)
 _MADE_UP = re.compile(r"parametrize|params\s*=|pytest_generate_tests|pytest_collect")
 _OTHER_FILES = re.compile(r"^\s*python_files\s*=", re.MULTILINE)
 _SETTINGS = ("pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg")
-_NOT_THEIRS = {"build", "dist", "node_modules", "venv", "site-packages", "__pycache__"}
+NOT_THEIRS = {"build", "dist", "node_modules", "venv", "site-packages", "__pycache__"}
 
 
 def may_exist(words: Sequence[str], root: Path, target: Path | None) -> bool:
@@ -57,7 +57,7 @@ def _files(root: Path, target: Path | None) -> list[Path]:
         return [target]
     found: list[Path] = []
     for number, (folder, folders, names) in enumerate(os.walk(target or root)):
-        folders[:] = [name for name in folders if name not in _NOT_THEIRS and name[0] != "."]
+        folders[:] = [name for name in folders if name not in NOT_THEIRS and name[0] != "."]
         found += [Path(folder, name) for name in names if _TEST_FILE.fullmatch(name)]
         if number >= MAX_FOLDERS or len(found) > MAX_FILES:
             return []

@@ -53,6 +53,7 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "asked": len(ended),
         "right": sum(row["ok"] for row in ended),
         "no_end": sum(row["problem"] == NO_END for row in ended),
+        "used_search": sum(any(c.startswith("search_") for c in r["calls"]) for r in ended),
         "used_code_links": sum(any(c.startswith("code_links") for c in r["calls"]) for r in ended),
         "median_seconds": round(statistics.median(row["seconds"] for row in ended), 1),
         "median_calls": statistics.median(len(row["calls"]) for row in ended),

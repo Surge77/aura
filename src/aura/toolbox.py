@@ -20,6 +20,7 @@ from aura.tools.git import GitStatus
 from aura.tools.notes import Forget, Remember
 from aura.tools.pc import PcStatus, Sound
 from aura.tools.project import SwitchProject
+from aura.tools.search import SearchProject
 from aura.tools.structure import CodeLinks
 from aura.tools.tests import RunTests
 from aura.tools.timer import CancelTimer, SetTimer
@@ -28,7 +29,7 @@ from aura.tools.web import OpenLink
 
 def read_only_tools(policy: Policy) -> ToolRegistry:
     registry = ToolRegistry()
-    for tool in (ListDir(policy), ReadFile(policy), GitStatus(policy)):
+    for tool in (ListDir(policy), ReadFile(policy), SearchProject(policy), GitStatus(policy)):
         registry.register(tool)
     return registry
 

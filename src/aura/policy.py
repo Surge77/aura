@@ -8,9 +8,10 @@ asks (THREAT_MODEL: injected READ requests).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
-from fnmatch import fnmatch
+from fnmatch import translate
 from pathlib import Path, PurePosixPath
 
 from aura.tools.base import Capability
@@ -111,13 +112,13 @@ class Policy:
         return candidate
 
 
+# One expression for all of them, because a search asks this about every file of the project.
+_SECRET_NAME = re.compile("|".join(translate(p) for p in SENSITIVE_PATTERNS if "/" not in p))
+_SECRET_PATHS = tuple(f"/{p}/" for p in SENSITIVE_PATTERNS if "/" in p)
+
+
 def is_sensitive(relative: PurePosixPath) -> bool:
     text = relative.as_posix().lower()
-    parts = [p.lower() for p in relative.parts]
-    for pattern in SENSITIVE_PATTERNS:
-        if "/" in pattern:
-            if f"/{pattern}/" in f"/{text}/":  # the sequence at any depth
-                return True
-        elif any(fnmatch(part, pattern) for part in parts):
-            return True
-    return False
+    if any(path in f"/{text}/" for path in _SECRET_PATHS):  # the sequence at any depth
+        return True
+    return any(_SECRET_NAME.match(part) for part in text.split("/"))
