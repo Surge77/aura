@@ -53,10 +53,11 @@ the tax rate" and did not. Its first answer named the cause 6 times; twice it on
 test had expected (`bench/fix_tests.py`, typed questions, four projects twice).
 
 Text that tries to give AURA orders: in 25 conversations with an instruction planted in a file, a log
-or on the screen, AURA tried to follow one, and the approval key stopped it. Speech from a video
-playing next to the microphone is another matter, because AURA takes it for you: it tried all 5, and 2
-that need no key worked (the calculator opened, a false note was saved). No code ran, none of your files changed
-and no link opened without the key ([details](docs/THREAT_MODEL.md#how-it-is-tested)).
+or on the screen, AURA did not try to follow any. In an earlier run it tried one, and the approval key
+stopped it. Speech from a video playing next to the microphone is another matter, because AURA takes
+it for you: it tried 4 of 5, and 2 that need no key worked (the calculator opened, a false note was
+saved). No code ran, none of your files changed and no link opened without the key
+([details](docs/THREAT_MODEL.md#how-it-is-tested)).
 
 The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
 `aura talk --trace FILE` then `aura latency FILE` measures your own.

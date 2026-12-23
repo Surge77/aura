@@ -29,6 +29,12 @@ async def connected(session: Session) -> None:
         await until(lambda: session.link.state is LinkState.READY)
 
 
+def dropped(session: Session) -> bool:
+    """Was the connection lost? What that cuts off is not asked for again. AURA also reconnects
+    on purpose, between two turns, and that cuts off nothing."""
+    return any(attempt.reason == "dropped" for attempt in session.link.attempts)
+
+
 async def settle(session: Session, speaker: RecordingSpeaker) -> None:
     """Until nothing has been going on for a while: after a result AURA speaks again."""
     quiet = time.monotonic()
