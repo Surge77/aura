@@ -1,0 +1,5 @@
+{
+  "name": "books",
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

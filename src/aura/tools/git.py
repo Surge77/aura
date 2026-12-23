@@ -101,6 +101,23 @@ async def _git(git: str, cwd: Path, *args: str) -> tuple[int, str, str]:
     return code, out.decode(errors="replace"), err.decode(errors="replace").strip()
 
 
+async def why_not_git(root: Path) -> str:
+    """The reason not to let git, or a program that uses it, work in this folder. Else nothing."""
+    git = shutil.which("git")
+    if git is None:
+        return ""
+    try:
+        code, listing, _ = await _git(git, root, *_CONFIG)
+    except TimeoutError:
+        return "git timed out"
+    if code == 0 and (risky := risky_repo_keys(listing)):
+        return (
+            "This repository's own git config can run programs "
+            f"({', '.join(sorted(set(risky)))}), so AURA will not run git here."
+        )
+    return ""
+
+
 class GitStatus:
     name = "git_status"
     description = "The git branch and changed files of the current project."
@@ -115,15 +132,9 @@ class GitStatus:
         if git is None:
             return ToolResult("git is not installed", untrusted=False, error=True)
         root = self._policy.project_root
+        if why := await why_not_git(root):
+            return ToolResult(why, untrusted=False, error=True)
         try:
-            code, listing, _ = await _git(git, root, *_CONFIG)
-            if code == 0 and (risky := risky_repo_keys(listing)):
-                return ToolResult(
-                    "This repository's own git config can run programs "
-                    f"({', '.join(sorted(set(risky)))}), so AURA will not run git here.",
-                    untrusted=False,
-                    error=True,
-                )
             code, out, err = await _git(git, root, *_STATUS)
         except TimeoutError:
             return ToolResult("git timed out", untrusted=False, error=True)

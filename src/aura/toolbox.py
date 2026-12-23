@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from aura.notes import Notes
@@ -19,6 +19,7 @@ from aura.tools.git import GitStatus
 from aura.tools.notes import Forget, Remember
 from aura.tools.pc import PcStatus, Sound
 from aura.tools.project import SwitchProject
+from aura.tools.structure import CodeLinks
 from aura.tools.tests import RunTests
 from aura.tools.timer import CancelTimer, SetTimer
 from aura.tools.web import OpenLink
@@ -42,6 +43,7 @@ class Desk:
         *,
         notes: Path,
         projects: Path,
+        traverse: Sequence[str] | None = None,
     ) -> None:
         self._pc = pc
         self._announce = announce
@@ -51,6 +53,7 @@ class Desk:
         self.projects = Projects(projects, root, self._switched)
         self.timers = Timers(self._ring)
         self.menu = StartMenu(pc)
+        self._links = CodeLinks(self.policy, traverse) if traverse else None
 
     def tools(self) -> ToolRegistry:
         pc, say = self._pc, self._announce
@@ -72,7 +75,13 @@ class Desk:
         )
         for tool in more:
             registry.register(tool)
+        if self._links is not None:
+            registry.register(self._links)
         return registry
+
+    async def aclose(self) -> None:
+        if self._links is not None:
+            await self._links.aclose()
 
     def _switched(self, folder: Path) -> None:
         self.policy.project_root = folder

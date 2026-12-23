@@ -10,8 +10,8 @@ from __future__ import annotations
 import asyncio
 import ctypes
 import subprocess
-from collections.abc import Generator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import AsyncGenerator, Generator, Mapping, Sequence
+from contextlib import asynccontextmanager, contextmanager, suppress
 from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +23,7 @@ _TO_ASSIGN_AND_RESUME = 0x0100 | 0x0001 | 0x0800  # set quota, terminate, suspen
 _POLL_S = 0.05
 _CHUNK = 64 * 1024
 _KEPT = 256 * 1024  # bytes at the start, and as many at the end
+_LONGEST_LINE = 8 * 1024 * 1024
 
 
 class _Limits(ctypes.Structure):
@@ -93,6 +94,40 @@ async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Fini
         reading.cancel()
         if process.returncode is None:
             process.kill()
+            await process.wait()
+
+
+@dataclass(frozen=True)
+class Pipes:
+    to: asyncio.StreamWriter
+    lines: asyncio.StreamReader  # its standard output
+
+
+@asynccontextmanager
+async def talking(
+    command: Sequence[str], cwd: Path, env: Mapping[str, str]
+) -> AsyncGenerator[Pipes]:
+    """A program to talk with. It ends, with everything it started, when the block does. OSError
+    as in `run`."""
+    process = await asyncio.create_subprocess_exec(
+        *command,
+        cwd=cwd,
+        env=dict(env),
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+        limit=_LONGEST_LINE,
+        creationflags=subprocess.CREATE_NO_WINDOW | _CREATE_SUSPENDED,
+    )
+    try:
+        if process.stdin is None or process.stdout is None:
+            raise OSError("no pipes")
+        with _job(process.pid):
+            yield Pipes(process.stdin, process.stdout)
+    finally:
+        if process.returncode is None:
+            with suppress(ProcessLookupError):  # it has just ended with its job
+                process.kill()
             await process.wait()
 
 

@@ -30,6 +30,7 @@ from aura.prompt import system_instruction
 from aura.session.orchestrator import Session
 from aura.session.ports import Observer
 from aura.toolbox import Desk
+from aura.tools.structure import traverse
 from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from aura.voice.base import VoiceBackend
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
@@ -82,7 +83,18 @@ async def talk(options: TalkOptions) -> None:
     observer: Observer = console
     announce = console.on_notice  # not the traced one: a trace never holds what was said
     pc = WindowsPc()
-    desk = Desk(options.root, pc, announce, notes=default_path(), projects=default_projects())
+    try:
+        links = traverse(os.environ)
+    except ValueError as exc:
+        raise SetupError(str(exc)) from exc
+    desk = Desk(
+        options.root,
+        pc,
+        announce,
+        notes=default_path(),
+        projects=default_projects(),
+        traverse=links,
+    )
     registry = desk.tools()
     audit = AuditLog(default_log())
     gate = Gate(desk.policy, confirmer=Confirmer(console), audit=audit, warn=announce)
@@ -166,5 +178,6 @@ async def talk(options: TalkOptions) -> None:
         for timer in desk.timers.stop():
             announce(f"This timer will not ring any more: {timer.label}, {timer.due:%H:%M}")
         await session.close()
+        await desk.aclose()
         if trace is not None:
             trace.close()

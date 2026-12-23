@@ -82,7 +82,7 @@ Every tool declares a capability class:
 
 | Class | Examples | Default |
 |---|---|---|
-| READ | `list_dir`, `read_file`, `git_status`, Traverse queries | allow, inside the project root, minus the sensitive-path deny list |
+| READ | `list_dir`, `read_file`, `git_status`, `code_links` | allow, inside the project root, minus the sensitive-path deny list |
 | EXECUTE | run tests, `regin fix`, close an app | ask |
 | WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
@@ -175,7 +175,8 @@ src/aura/
     tests.py            run_tests (EXECUTE)
     find_tests.py       is there a test with that name?
     edit.py             edit_file (WRITE)
-    mcp.py              Traverse over MCP (M4)
+    structure.py        code_links (READ): what uses what, from Traverse if the user has it
+    environment.py      what the programs AURA starts get to see of its environment
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
     apps.py             open_app (CONTROL) and close_app (EXECUTE)
@@ -183,6 +184,7 @@ src/aura/
     timer.py            set_timer, cancel_timer (CONTROL)
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
+  mcp.py                a small client for one MCP server on this PC
   tokens.py             roughly how many tokens a text costs
   notes.py              what AURA remembers between runs, in a Markdown file the user can edit
   pc.py                 the PC as the tools see it: a protocol, so tests use a stand-in

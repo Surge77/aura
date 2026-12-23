@@ -47,6 +47,11 @@ delivery test fail?", "Make five days the default"): 34 right, graded by
 questions it answered without looking into the project, so it is now told to look first. That was
 found on these same tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
 
+What uses what ("If I change money.ts, which tests could break?"), in a TypeScript project of 26 files:
+7 of 8 right with Traverse, a separate program that indexes a project's imports, and 1 of 8 without it
+(`bench/links.py`, typed questions). AURA has no search over all files of a project yet
+([details](docs/journal/2026-12-23-m4-traverse.md)).
+
 Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
 ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
 the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
@@ -83,6 +88,10 @@ moment, and sends it with your next words. It never looks by itself.
 Ask *"Why is this test failing?"*, then *"Fix it."* AURA shows the command or the change and waits for
 **Ctrl+Alt+Y**. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is
 no sandbox.
+
+For JavaScript and TypeScript, AURA can ask Traverse what uses what: set `AURA_TRAVERSE` to the path of
+its `traverse.js`. It is not published yet, and AURA works without it. It keeps its index in the
+project, in a folder `.traverse` that git ignores.
 
 Say *"remember that I prefer short answers"* and AURA will know it next time too. Its notes are a
 Markdown file you can edit; `uv run aura notes` shows them and where the file is.
