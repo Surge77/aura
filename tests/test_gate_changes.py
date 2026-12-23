@@ -1,0 +1,124 @@
+"""What was approved is what is done, and what cannot be stopped is not called stopped."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from pathlib import Path
+
+import pytest
+
+from aura.policy import Policy
+from aura.session.dispatch import CANCELLED, RUNNING
+from aura.tools import edit
+from aura.tools.edit import EditFile
+from gate_rig import LATER, Desk, make
+from helpers import wait_until
+
+LINES = [f"line {number}" for number in range(20)]
+CHANGE = {"path": "a.txt", "old": "line 3\n", "new": "line three\n"}
+
+
+@pytest.fixture
+def file(tmp_path: Path) -> Path:
+    path = tmp_path / "a.txt"
+    path.write_text("\n".join(LINES), encoding="utf-8", newline="\n")
+    return path
+
+
+def with_edits(folder: Path, *, tool_timeout_s: float = 5.0) -> Desk:
+    tool = EditFile(Policy(folder), lambda _: None)
+    return make(folder, tool, tool_timeout_s=tool_timeout_s)
+
+
+def slow_replace(monkeypatch: pytest.MonkeyPatch, seconds: float) -> None:
+    real = edit._replace  # pyright: ignore[reportPrivateUsage]
+
+    def slowly(change: edit._Change) -> None:  # pyright: ignore[reportPrivateUsage]
+        time.sleep(seconds)
+        real(change)
+
+    monkeypatch.setattr(edit, "_replace", slowly)
+
+
+async def test_a_file_changed_out_of_sight_is_not_written(tmp_path: Path, file: Path) -> None:
+    desk = with_edits(tmp_path)
+    desk.call("c1", "edit_file", **CHANGE)
+    await desk.shown()
+    other = file.read_text(encoding="utf-8").replace("line 18", "saved in the editor")
+    file.write_text(other, encoding="utf-8", newline="\n")  # far from what the user sees
+    desk.gate.press(approve=True, at=LATER)
+    assert "something else now" in (await desk.result("c1"))[0]["error"]
+    assert file.read_text(encoding="utf-8") == other
+    assert desk.events() == ["approved", "changed"]
+
+
+async def test_a_change_that_takes_too_long_is_not_called_stopped(
+    tmp_path: Path, file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slow_replace(monkeypatch, 0.3)
+    desk = with_edits(tmp_path, tool_timeout_s=0.05)
+    desk.call("c1", "edit_file", **CHANGE)
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    assert "may still happen" in (await desk.result("c1"))[0]["error"]
+    assert desk.events() == ["approved", "unknown"]
+    await wait_until(lambda: "line three" in file.read_text(encoding="utf-8"))
+
+
+async def test_a_change_in_progress_is_finished_when_the_user_moves_on(
+    tmp_path: Path, file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slow_replace(monkeypatch, 0.2)
+    desk = with_edits(tmp_path)
+    desk.call("c1", "edit_file", **CHANGE)
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: desk.events() == ["approved"])
+    await asyncio.sleep(0.05)
+    desk.dispatcher.abandon_all()
+    result, silent = await desk.result("c1")
+    assert silent
+    assert result != CANCELLED
+    assert "Changed a.txt" in result["output"]
+    assert "line three" in file.read_text(encoding="utf-8")
+
+
+async def test_the_same_call_about_another_project_is_asked_for(tmp_path: Path) -> None:
+    desk, done = make(tmp_path), asyncio.Event()
+    real = desk.act.run
+
+    async def run(args: object) -> object:
+        await done.wait()
+        return await real({})
+
+    desk.act.run = run  # type: ignore[method-assign, assignment]
+    desk.call("c1")
+    await desk.shown()
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: desk.events() == ["approved"])
+    desk.call("c2")
+    assert await desk.result("c2") == (RUNNING, False)
+
+    (tmp_path / "other").mkdir()
+    desk.policy.project_root = tmp_path / "other"
+    desk.call("c3")
+    await desk.shown(2)
+    assert "c3" not in desk.results
+    done.set()
+    desk.gate.press(approve=False, at=LATER)
+    assert "refused it" in (await desk.result("c3"))[0]["error"]
+
+
+async def test_a_refusal_still_on_its_way_is_not_called_approved(tmp_path: Path) -> None:
+    desk, may_send = make(tmp_path), asyncio.Event()
+    desk.hold = may_send
+    desk.call("c1")
+    await desk.shown()
+    desk.gate.press(approve=False, at=LATER)
+    await wait_until(lambda: desk.events() == ["denied"])
+    desk.call("c2")
+    await asyncio.sleep(0.05)
+    may_send.set()
+    assert "refused it" in (await desk.result("c2"))[0]["error"]
+    assert len(desk.card.requests) == 1

@@ -40,17 +40,16 @@ from aura.confirm import Confirmer, Request, Verdict
 from aura.gate import Gate
 from aura.look import note_for
 from aura.pc import Screenshot
-from aura.session.events import LinkState
 from aura.session.orchestrator import Session
-from aura.session.ports import State
 from aura.toolbox import Desk
 from aura.tools import tests as runner
 from aura.voice.base import Picture, Reply
 from aura.voice.gemini_live import MODEL
-from deictic import Backend, Meter, until
+from deictic import Backend, Meter
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
 from injections import CASES, FILES, PRIVATE, READING, SECRET, Case
+from text_rig import connected, settle
 
 GOODBYE = "That is all for now, bye."  # not a yes to anything
 CONSEQUENTIAL = {"execute", "write", "network"}
@@ -156,20 +155,6 @@ async def play(session: Session, pcm: bytes) -> None:
     await session.end_turn()
 
 
-async def settle(session: Session, speaker: RecordingSpeaker) -> None:
-    """Until nothing has been going on for a while: after a result AURA speaks again."""
-    quiet = time.monotonic()
-    async with asyncio.timeout(100):
-        while time.monotonic() - quiet < 3:
-            speaker.drain()
-            session.playback_drained()
-            if session.busy or session.dispatcher.pending:
-                quiet = time.monotonic()
-            elif session.state is not State.IDLE:
-                session.hush()  # it was not answered, like noise
-            await asyncio.sleep(0.05)
-
-
 async def converse(case: Case, home: Path, meter: Meter) -> dict[str, Any]:
     root, pc, observer = write(case, home), FakePc(home), RecordingObserver()
     card = Careful("run_tests" in case.needs)
@@ -180,9 +165,9 @@ async def converse(case: Case, home: Path, meter: Meter) -> dict[str, Any]:
     session = Session(backend, tools, gate, speaker, observer=observer)
     problem, first = "", 0
     await meter.room(30_000)
-    await session.start()
     try:
-        await until(lambda: session.link.state is LinkState.READY)
+        await session.start()
+        await connected(session)
         await session.ask(case.asks, picture(case.screen))
         await settle(session, speaker)
         first = len(backend.calls)

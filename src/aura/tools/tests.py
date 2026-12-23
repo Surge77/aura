@@ -32,6 +32,7 @@ _PRIVATE = re.compile(r"key|token|secret|password|credential", re.IGNORECASE)
 _NOT_PASSED_ON = {"VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH"}  # AURA's, not the project's
 _NONE_FOUND = 5  # pytest's exit code
 _NO_MATCH = "No test has that in its name. Look in the test files for the right one."
+_NOTHING_RAN = "pytest found no tests there."
 _NO_TESTS = "no test specified"  # what `npm init` writes
 
 
@@ -84,7 +85,7 @@ class RunTests:
         except OSError as exc:
             raise ToolError(f"The tests could not be started: {exc.strerror}.") from exc
         if done.code == _NONE_FOUND and "pytest" in plan.command:
-            raise ToolError(_NO_MATCH)
+            raise ToolError(_NO_MATCH if "-k" in plan.command else _NOTHING_RAN)
         verdict = "The tests passed" if done.code == 0 else "The tests did not pass"
         return ToolResult(f"{verdict} (exit code {done.code}).\n{_shortened(done.output)}")
 
@@ -100,7 +101,7 @@ class RunTests:
             if path or name:
                 raise ToolError("With npm only all tests can be run: leave out path and name.")
             return _Plan(_npm(), root, script)
-        if not path and not _uses_pytest(root):
+        if not (path or runner == "pytest" or _uses_pytest(root)):
             raise ToolError("No pytest or npm tests were found in this project.")
         command = [*_python(root), "-m", "pytest", *_OPTIONS]
         target = self._target(path) if path else None
@@ -137,7 +138,11 @@ def _uses_pytest(root: Path) -> bool:
     if any((root / name).is_file() for name in ("pytest.ini", "conftest.py")):
         return True
     with_tests = (folder for folder in (root, root / "tests", root / "test") if folder.is_dir())
-    return any(next(folder.glob("test_*.py"), None) for folder in with_tests)
+    return any(
+        next(folder.glob(names), None)
+        for folder in with_tests
+        for names in ("test_*.py", "*_test.py")
+    )
 
 
 def _python(root: Path) -> Sequence[str]:

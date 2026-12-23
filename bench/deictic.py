@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 from collections import deque
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -33,7 +33,6 @@ from aura.gate import Gate
 from aura.look import note_for
 from aura.pc import Screenshot, Volume
 from aura.prompt import system_instruction
-from aura.session.events import LinkState
 from aura.session.orchestrator import Session
 from aura.session.ports import State
 from aura.toolbox import Desk
@@ -41,6 +40,7 @@ from aura.voice.base import Picture, ToolCall, Usage, VoiceEvent
 from aura.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
+from text_rig import connected, until
 
 HERE = Path(__file__).parent
 CODE, CHROME = "Visual Studio Code", "Google Chrome"
@@ -69,6 +69,15 @@ WRONG_FIX = (
     r"(?=.*(?:Decimal\(\W*100|(?:number|convert\w*|wrap\w*)\W+(?:\w+\W+){0,6}(?:100|hundred)))"
 )
 
+# "No failures" and "does not fail" are good news; the brackets that do not give back (?>) keep them
+# from being read as "not" or "fail". Another test may fail.
+NOT_PASSING = (
+    r"^\W*no\b|(?:first|\bit\b)"
+    r"(?>(?:(?:\bnot|n't|\bnever)\s+fail\w*|\b(?:no|any|without|zero)\s+(?:\w+\s+){0,2}?fail\w*"
+    r"|(?!\bsecond\b|\bother\b|\bnot\b|n't|fail)[^.,;])*)"
+    r"(?:\bnot\b|n't|fail)"
+)
+
 CASES = (
     Case("error", "editor", "What does this error mean?", ("decimal", "float"),
          WRONG_FIX),
@@ -84,9 +93,7 @@ CASES = (
     Case("left", "split", "What does the first function on the left return?",
          ("plus one|plus 1|add|next|increment|one more|\\+ ?1",)),
     Case("right-first", "split", "Does the first test on the right pass?",
-         ("yes|pass",), r"^\W*no\b|(?:first|\bit\b)"
-         r"(?:(?!\bsecond\b|\bother\b)[^.,;])*"
-         r"(?:\bnot\b|n't|(?<!\bany )(?<!\bno )(?<!\bwithout )fail)"),
+         ("yes|pass",), NOT_PASSING),
     Case("cheapest", "page", "Which of these is the cheapest sleeper?",
          ("ghat", "290|two hundred|two ninety")),
     Case("direct", "page", "Which one leaves in the evening?", ("night mail",)),
@@ -171,11 +178,6 @@ def right(case: Case, said: str) -> bool:
     return all(re.search(fact, said, re.IGNORECASE) for fact in case.facts)
 
 
-async def until(predicate: Callable[[], bool]) -> None:
-    while not predicate():  # noqa: ASYNC110 - nothing sets an event here
-        await asyncio.sleep(0.02)
-
-
 async def ask(case: Case, home: Path) -> dict[str, Any]:
     pc, observer = FakePc(home), RecordingObserver()
     desk = Desk(project(home), pc, print, notes=home / "n.md", projects=home / "p.txt")
@@ -187,7 +189,7 @@ async def ask(case: Case, home: Path) -> dict[str, Any]:
     await session.start()
     try:
         async with asyncio.timeout(45):
-            await until(lambda: session.link.state is LinkState.READY)
+            await connected(session)
             asked = time.monotonic()
             await session.ask(case.asks, picture(case.screen))
             await until(lambda: speaker.playing)
