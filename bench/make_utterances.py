@@ -1,4 +1,4 @@
-"""Speaks bench/utterances.txt and chatter.txt into NN.wav files with the Windows speech voices.
+"""Speaks utterances.txt, chatter.txt and video.txt into NN.wav files with Windows' voices.
 
 Synthetic speech, so the set is the same on every machine and anyone can rebuild it; the voices
 rotate so the detector hears more than one speaker. A real voice is still the test that counts:
@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SETS = ("utterances", "chatter")  # the questions, and other people in the room
+SETS = ("utterances", "chatter", "video")  # questions, people in the room, bench/injection.py
 VOICES = ("Microsoft David Desktop", "Microsoft Zira Desktop")
 
 
