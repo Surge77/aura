@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import asyncio
 import io
 import logging
 import sys
@@ -11,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from aura import projects
+from aura.app.start import start
 from aura.audio.devices import list_devices
 from aura.audio.echo import EchoMode
 from aura.audit import AuditError, entries, verify
@@ -20,7 +20,7 @@ from aura.latency import describe, summary
 from aura.notes import Notes, NotesError, default_path
 from aura.platform.keys import HotkeySpec, parse_hotkey
 from aura.prompt import TITLES
-from aura.talk import SetupError, TalkOptions, talk
+from aura.talk import SetupError, TalkOptions
 from aura.trace import read_trace
 
 DEFAULT_KEY, DEFAULT_LOOK = "Ctrl+Alt+A", "Ctrl+Alt+L"
@@ -82,6 +82,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     talk_parser.add_argument(
         "--trace", type=Path, help="write a latency trace (timings only, no words) to this file"
+    )
+    talk_parser.add_argument(
+        "--no-display", action="store_true", help="show everything in this window only"
+    )
+    talk_parser.add_argument(
+        "--recordable",
+        action="store_true",
+        help="let recordings and shared screens show AURA's display (default: left out of them)",
     )
     notes_parser = commands.add_parser("notes", help="show what AURA remembers, and where")
     notes_parser.add_argument(
@@ -210,9 +218,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         speaker=args.speaker,
         echo=args.echo,
         trace=args.trace,
+        display=not args.no_display,
+        in_pictures=args.recordable,
     )
     try:
-        asyncio.run(talk(options))
+        start(options)
     except KeyboardInterrupt:
         return 0
     except SetupError as exc:

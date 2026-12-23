@@ -16,6 +16,10 @@ dependencies = [
     "sounddevice==0.5.6",  # MIT; PortAudio streams (aura.audio.devices)
 ]
 
+[project.optional-dependencies]
+# LGPL-3.0, used as the separate library that pip installs; 224 MB, so AURA works without it.
+hud = ["PySide6-Essentials==6.12.1"]  # Qt; the display on the screen (ADR-0035, aura.app)
+
 [project.scripts]
 aura = "aura.cli:main"
 

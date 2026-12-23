@@ -9,6 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from aura.app.view import Controls, Everywhere, Place, Watching
 from aura.audio.devices import AudioDeviceError, AudioStreams, choose, echo_mode, list_devices
 from aura.audio.ears import Ears, Turns
 from aura.audio.echo import EchoMode, make_cleaner
@@ -32,7 +33,7 @@ from aura.session.ports import Observer
 from aura.toolbox import Desk
 from aura.tools.structure import traverse
 from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
-from aura.voice.base import VoiceBackend
+from aura.voice.base import OUT_RATE, VoiceBackend
 from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 
@@ -51,6 +52,8 @@ class TalkOptions:
     speaker: str | None = None
     echo: EchoMode | None = None  # None: decide from the speaker
     trace: Path | None = None  # write a latency trace here (aura.trace)
+    display: bool = True  # if its library is installed
+    in_pictures: bool = False  # whether pictures and recordings of the screen show the display
 
 
 def instruction(notes: Notes, project: str, announce: Callable[[str], None]) -> str:
@@ -65,8 +68,8 @@ def instruction(notes: Notes, project: str, announce: Callable[[str], None]) -> 
     return system_instruction(told, project)
 
 
-async def talk(options: TalkOptions) -> None:
-    """Run until cancelled. Raises SetupError if it cannot start."""
+async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
+    """Run until cancelled. Raises SetupError if it cannot start. `eyes`: the display, if any."""
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
         raise SetupError("Set GEMINI_API_KEY in your environment first.")
     try:
@@ -80,8 +83,9 @@ async def talk(options: TalkOptions) -> None:
     loop = asyncio.get_running_loop()
     trace = Trace(options.trace) if options.trace else None
     console = Console(options.approve, options.deny)
-    observer: Observer = console
-    announce = console.on_notice  # not the traced one: a trace never holds what was said
+    shown: Place = console if eyes is None else Everywhere(console, eyes)
+    observer: Observer = shown
+    announce = shown.on_notice  # not the traced one: a trace never holds what was said
     pc = WindowsPc()
     try:
         links = traverse(os.environ)
@@ -97,7 +101,7 @@ async def talk(options: TalkOptions) -> None:
     )
     registry = desk.tools()
     audit = AuditLog(default_log())
-    gate = Gate(desk.policy, confirmer=Confirmer(console), audit=audit, warn=announce)
+    gate = Gate(desk.policy, confirmer=Confirmer(shown), audit=audit, warn=announce)
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
         LiveSettings(
@@ -138,6 +142,23 @@ async def talk(options: TalkOptions) -> None:
         at = time.monotonic()
         loop.call_soon_threadsafe(lambda: gate.press(approve=approve, at=at))
 
+    running = asyncio.current_task()
+
+    def end() -> None:  # from the tray
+        if running is not None:
+            loop.call_soon_threadsafe(running.cancel)
+
+    def clicked(number: int, approve: bool) -> None:  # on the thread of the display
+        at = time.monotonic()
+        loop.call_soon_threadsafe(click, number, approve, at)
+
+    def click(number: int, approve: bool, at: float) -> None:
+        # The card may still show a request that is over, while the next one is already open.
+        if eyes is not None and eyes.asks(number):
+            gate.press(approve=approve, at=at)
+        else:
+            announce("That request is over.")
+
     eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
 
     def look() -> None:  # on the hotkey thread: what the user sees now, not a moment later
@@ -171,6 +192,19 @@ async def talk(options: TalkOptions) -> None:
             else:
                 print(f"{options.look} to talk about what is on the screen: it sends one picture.")
             print(f"When AURA asks for your key: {options.approve} allows, {options.deny} refuses.")
+            if eyes is not None:
+                eyes.unplayed_s = lambda: playback.unplayed / (OUT_RATE * 2)
+                eyes.ready(
+                    Controls(
+                        talk=conversation.press,
+                        decide=clicked,
+                        quit=end,
+                        level_db=lambda: (playback if playback.playing else ears).level_db,
+                        talk_key=str(options.key),
+                        approve_key=str(options.approve),
+                        deny_key=str(options.deny),
+                    )
+                )
             await conversation.run()
     except HotkeyError as exc:
         raise SetupError(str(exc)) from exc

@@ -7,7 +7,7 @@ from aura.platform.keys import HotkeySpec
 from aura.session.ports import State
 
 _BELL = "\a"  # the terminal may be behind another window: it sounds, or flashes in the taskbar
-_VERDICTS = {
+VERDICTS = {
     Verdict.APPROVED: "Allowed.",
     Verdict.DENIED: "Refused.",
     Verdict.TIMED_OUT: "No key in time: not done.",
@@ -42,7 +42,7 @@ class Console:
         self._line(f"+-- {approve} allows it, {deny} refuses. {timeout_s:g} s.")
 
     def on_verdict(self, verdict: Verdict) -> None:
-        self._line(f"! {_VERDICTS[verdict]}")
+        self._line(f"! {VERDICTS[verdict]}")
 
     def _line(self, text: str, end: str = "\n") -> None:
         if self._speaker is not None:
