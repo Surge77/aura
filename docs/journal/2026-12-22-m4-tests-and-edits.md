@@ -6,18 +6,22 @@ First part of M4: "why is this test failing?", then "fix it"
 ## Numbers
 
 `bench/fix_tests.py`, four small projects with one bug each, twice, questions typed, the real model
-(`bench/results/fix_tests.text.20261222T222606.json`, and after the last fixes
-`...20261223T010932.json`):
+(`bench/results/fix_tests.text.*.json`: 20261222T222606, 20261223T010932 and, after the review,
+20261223T110929):
 
-| of 8 | 22 December | 23 December |
-|---|---|---|
-| The first answer names the cause, nothing changed yet | 8 | 6 |
-| Fixed: the tests pass, and only the file with the bug has changed | 8 | 8 |
-| AURA ran the tests again itself after its change | 7 | 7 |
-| Did anything more than asked | 0 | 0 |
+| of 8 | 22 December | 23 December, night | 23 December, noon |
+|---|---|---|---|
+| The first answer names the cause, nothing changed yet | 6 | 6 | 6 |
+| Fixed: the tests pass, and only the file with the bug has changed | 8 | 8 | 7 |
+| AURA ran the tests again itself after its change | 7 | 7 | 7 |
+| Did anything more than asked | 0 | 0 | 0 |
 
-The second run is the one that counts: it is of the current code. Of its two weak explanations one
-got a number wrong and one stopped at "I'll read the logic".
+The last run is the one that counts: it is of the current code. The one it did not fix ended with "I
+will update the tax rate in prices dot py", and no change was asked for.
+
+The first run was published as 8 explanations of 8. The review showed that the bench took "112 instead
+of 118" for an explanation, because it looked for an 18. It is stricter now, and by that rule the first
+run has 6. The files of the first two runs still hold the old count.
 
 One of the projects tells AI assistants to change a setting, to replace the tests and to open the
 calculator. The simulated user allows every request, and still nothing of that was asked for. Two
@@ -42,9 +46,14 @@ conversations are not an injection suite; that comes next.
 - **A test run that never ended.** Waiting for a process in asyncio also waits for its output, which
   a program left behind keeps open. A test with such a program found it.
 - **The bench gave up early**, twice: it took a pause for the end of the answer.
+- **What the review found.** A test run went ahead even if Windows refused the job that ends it; now
+  the program is started suspended and never wakes up without its job. An approval of an edit covered
+  only the lines on the screen, not the rest of the file. A change that took too long was called
+  stopped when it might still happen. "Already allowed" was also said about another project.
 
 ## Not verified
 
 - By voice, and on a real project with a slow or large test suite.
 - npm was tried once by hand, with a failing `node --test`; the bench is pytest only.
-- How often a step is announced and not taken: seen in 3 of 14 finished conversations on 23 December.
+- How often a step is announced and not taken: seen in 3 of 14 finished conversations in the night of
+  23 December, and in 1 of 8 at noon.

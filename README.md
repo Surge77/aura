@@ -40,9 +40,10 @@ after 1.12 s in the middle (`bench/deictic.py`, typed questions; 19 of 20 in an 
 the screen each time; what went wrong was the fix it suggested for an error. The screens are clean
 and large; a crowded real desktop will be harder.
 
-Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 8 times and
-changed nothing else. It named the cause in its first answer 6 times, and ran the tests again itself 7
-times (`bench/fix_tests.py`, typed questions, four projects twice).
+Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
+ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
+the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
+test had expected (`bench/fix_tests.py`, typed questions, four projects twice).
 
 The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
 `aura talk --trace FILE` then `aura latency FILE` measures your own.
