@@ -48,9 +48,10 @@ questions it answered without looking into the project, so it is now told to loo
 found on these same tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
 
 What uses what ("If I change money.ts, which tests could break?"), in a TypeScript project of 26 files:
-7 of 8 right with Traverse, a separate program that indexes a project's imports, and 1 of 8 without it
-(`bench/links.py`, typed questions). AURA has no search over all files of a project yet
-([details](docs/journal/2026-12-23-m4-traverse.md)).
+7 of 8 right since AURA can search all files of a project at once, and 1 of 8 before. With Traverse, a
+separate program that indexes a project's imports, it is 7 of 8 as well, though not the same seven. Four
+other questions about where something is, asked twice each: 5 of 8 right (`bench/links.py`, typed
+questions, [details](docs/journal/2026-12-24-m4-search.md)).
 
 Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
 ran the tests again itself each of those times, and changed nothing else. Each fix took two presses
