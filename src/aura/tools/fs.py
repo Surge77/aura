@@ -156,8 +156,10 @@ def load(target: Path) -> tuple[str, bool] | None:
 def clean_lines(text: str, *, cut: bool) -> list[str]:
     """The lines without secrets. All of it is redacted first, so none can straddle two pieces."""
     lines = _lines(redact(text).text)
-    if cut and len(lines) > 1:
-        lines.pop()  # cut mid-line: half a key would not have been recognised
+    if cut and lines:  # mid-line: half a key would not have been recognised
+        last = lines.pop()
+        if not lines:  # all of it is one line, and no key is as long as half of that
+            lines = [last[: len(last) // 2]]
     return lines
 
 

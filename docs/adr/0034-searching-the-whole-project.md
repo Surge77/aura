@@ -32,12 +32,19 @@ Whoever plants a text can ask for a search, and learns something from the answer
 nothing. "Does `.env` contain `tulip`?" must get the same answer whatever is in there.
 
 - Secret files are left out before they are opened, and are not in the count of files searched. Their
-  names are not given away.
-- A file is redacted before its lines are matched, so the start of a key finds nothing.
-- Each file with a match goes through `Policy.resolve`. If that refuses, the file counts as one without
-  the text.
-- Links and devices are not opened. A link in a repository can point to another computer, and Windows
-  logs in there to look at it.
+  names are not given away. That goes for every name Windows has for them: `.env.`, `.env::$DATA`, and
+  `ENV~1` on some drives. A planted list of files can contain them.
+- A line counts for what it says after redaction, and `[REDACTED]` itself matches nothing. Otherwise a
+  search for "act" would find a hidden key only if the key happened to contain those letters.
+- What is cut off at the end of a long file is not searched: half a key does not look like one.
+- Links, junctions and what lies behind them are not opened, nor are devices. A link can point to
+  another computer, and Windows logs in there to look at it. A path the model names itself is resolved
+  as for `read_file`, inside the project.
+- Each file with a match goes through `Policy.resolve` as well. If that refuses, the file counts as one
+  without the text.
+
+The time still tells a little: a file with a match takes some milliseconds longer. In a project so large
+that the time runs out, the number of files searched could give that away, if somebody asked many times.
 
 ## Consequences
 
@@ -46,7 +53,10 @@ nothing. "Does `.env` contain `tulip`?" must get the same answer whatever is in 
 - In a project of 5,800 files, a rare name takes 2 s, and up to about 15 s the first time, because
   Windows checks each file when it is first opened. Then the answer covers only part of the files and
   says so.
-- What it finds is text. That `gross` is `withTax` under another name is for the model to see.
+- What it finds is text. Where a line passes a name on as another one (`export { withTax as gross }`),
+  the answer says so, and the model has to search for that one too.
+- Of eight questions about what uses what, it got 7 right with this tool and 1 without
+  ([journal](../journal/2026-12-24-m4-search.md)).
 
 ## Alternatives considered
 

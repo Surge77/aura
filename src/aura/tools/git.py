@@ -179,7 +179,12 @@ async def listed_files(folder: Path) -> list[str] | None:
     # A repository made by somebody else can name any path: only those in the folder count.
     names = [PureWindowsPath(name) for name in out.split("\0") if name]
     own = [name.as_posix() for name in names if not name.anchor and ".." not in name.parts]
-    return own if code == 0 and own else None
+    # Nothing at all: either all is ignored, or this is an ignored folder of a larger repository.
+    return own if code == 0 and (own or _is_repository(folder)) else None
+
+
+def _is_repository(folder: Path) -> bool:
+    return (folder / ".git").exists()
 
 
 class GitStatus:

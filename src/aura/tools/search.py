@@ -17,8 +17,9 @@ from aura.tools.scan import KEPT_LINES, Found, Hit, Limit, files_in, look
 
 TIME_LIMIT_S = 10.0  # the user is waiting
 MAX_TEXT = 200
-MAX_NAMES = 10
 MAX_RENAMED = 5
+MAX_LIST_TOKENS = 300  # of names, in one of the two lines with several
+_MAX_WORDS = 8  # that may be written together: with a hundred, one file takes a second
 _LINES_A_FILE = (KEPT_LINES, 4, 2, 1)  # as many as there is room for with all files listed
 _ELSEWHERE = "It may be there by another name: try a shorter or another word, or list the files."
 # Where one name is written in different ways: with tax, with_tax, with-tax, withTax. The user says
@@ -83,19 +84,23 @@ def _search(
     policy: Policy, target: Path, listed: Sequence[str] | None, text: str, limit: Limit
 ) -> ToolResult:
     files = files_in(target, policy.project_root.resolve(), listed, limit)
+    # Out of time before it was even clear which files there are; git tells it all at once.
+    unlisted = listed is None and limit.reached
     found = look(policy, files, re.compile(re.escape(text), re.IGNORECASE), limit)
     words = [re.escape(word) for word in _JOINTS.split(text) if word]
-    if not found.hits and not found.left and len(words) > 1:
+    if not found.hits and not found.left and 1 < len(words) <= _MAX_WORDS:
         close = look(policy, files, re.compile(f"{_JOINT}?".join(words), re.IGNORECASE), limit)
         if close.hits:
             return _report(close, f"nothing has exactly {text!r}, but this is close; ")
-        found.names = found.names or close.names
+        if close.left:  # it finds all that the first one finds, so this is how far it got
+            found = close
+        elif not found.names:
+            found.names, found.more_names = close.names, close.more_names
     if found.hits:
         return _report(found, "")
-    left_out = "what git ignores" if listed else "folders like node_modules"
-    nothing = (
-        f"No file contains {text!r} ({_scope(found)}; not {left_out}, binary or secret files)."
-    )
+    left_out = "folders like node_modules" if listed is None else "what git ignores"
+    scope = f"{_scope(found, unlisted)}; not {left_out}, binary or secret files"
+    nothing = f"No file contains {text!r} ({scope})."
     if found.names:
         return ToolResult("\n".join([nothing, *_names(found)]))
     # Nothing in this comes from the project.
@@ -105,13 +110,17 @@ def _search(
 def _report(found: Found, about: str) -> ToolResult:
     lines = sum(hit.count for hit in found.hits)
     head = f"[{about}{_many(lines, 'line')} in {_many(len(found.hits), 'file')}; {_scope(found)}]"
-    return ToolResult("\n".join([head, *_renamed(found), *_fitting(found.hits), *_names(found)]))
+    around = [head, *_renamed(found), *_names(found)]
+    room = PIECE_TOKENS - sum(estimate_tokens(line) + 1 for line in around)
+    return ToolResult("\n".join([*around, *_fitting(found.hits, room)]))
 
 
-def _scope(found: Found) -> str:
+def _scope(found: Found, unlisted: bool = False) -> str:
     """What the answer rests on: "nothing uses it" is only worth as much as that."""
     said = [f"{_many(found.searched, 'file')} searched"]
-    if found.left:
+    if unlisted:
+        said.append("stopped before all files were even listed: search in one folder")
+    elif found.left:
         said.append(
             f"stopped before {found.left} more: search in one folder, or for something rarer"
         )
@@ -127,23 +136,33 @@ def _renamed(found: Found) -> list[str]:
     others = {name: hit.name for hit in found.hits for name in hit.renamed if name != "default"}
     if not others:
         return []
-    said = ", ".join(f"{name} (by {file})" for name, file in list(others.items())[:MAX_RENAMED])
+    said = _some([f"{name} (by {file})" for name, file in others.items()][:MAX_RENAMED])
     return [f"Not complete: it is passed on under another name, search for that too: {said}"]
 
 
 def _names(found: Found) -> list[str]:
     if not found.names:
         return []
-    more = len(found.names) - MAX_NAMES
-    names = ", ".join(found.names[:MAX_NAMES]) + (f" and {more} more" if more > 0 else "")
-    return [f"In the names of files: {names}"]
+    return [f"In the names of files: {_some(found.names, found.more_names)}"]
 
 
-def _fitting(hits: Sequence[Hit]) -> list[str]:
+def _some(names: Sequence[str], more: int = 0) -> str:
+    """As many as there is room for, but at least one."""
+    kept, room = list[str](), MAX_LIST_TOKENS
+    for name in names:
+        room -= estimate_tokens(name) + 1
+        if room < 0 and kept:
+            break
+        kept.append(name)
+    more += len(names) - len(kept)
+    return ", ".join(kept) + (f" and {more} more" if more else "")
+
+
+def _fitting(hits: Sequence[Hit], most_tokens: int) -> list[str]:
     """All files if possible, with fewer lines of each if need be."""
     shown: list[str] = []
     for most in _LINES_A_FILE:
-        shown, room = [], PIECE_TOKENS
+        shown, room = [], most_tokens
         for number, hit in enumerate(hits):
             of = f" ({hit.count} lines, the first {most})" if hit.count > most else ""
             block = [f"{hit.name}{of}", *(f"  {n}: {line}" for n, line in hit.lines[:most])]

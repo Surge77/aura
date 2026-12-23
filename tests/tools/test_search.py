@@ -8,6 +8,7 @@ import threading
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -148,6 +149,49 @@ async def test_out_of_time_says_how_much_is_missing(project: Path) -> None:
     git(project, "init", "-q")
     result = await listed.run({"text": "with tax"})
     assert "0 files searched; stopped before 3 more: search in one folder" in result.output
+
+
+async def test_out_of_time_in_the_second_spelling_is_said_too(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first look got through, so it seemed complete."""
+    looks = list[int]()
+
+    def look(*args: Any) -> scan.Found:
+        looks.append(1)
+        if len(looks) == 2:
+            args[3].stop()
+        return scan.look(*args)
+
+    monkeypatch.setattr("aura.tools.search.look", look)
+    result = await run(project, "with tax")
+    assert "0 files searched; stopped before 3 more" in result.output
+
+
+async def test_out_of_time_while_listing_is_said_even_without_a_single_file(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def none(*_: object) -> list[str]:
+        return []
+
+    monkeypatch.setattr("aura.tools.search.files_in", none)
+    result = await run(project, "with_tax", time_limit_s=0)
+    assert "0 files searched; stopped before all files were even listed" in result.output
+
+
+async def test_all_ignored_is_not_the_same_as_no_repository(tmp_path: Path) -> None:
+    write(tmp_path, {".git/info/exclude": "*\n", "ignored.py": "with_tax\n"})
+    git(tmp_path, "init", "-q")
+    (tmp_path / ".git/info/exclude").write_text("*\n")
+    assert "(0 files searched; not what git ignores" in (await run(tmp_path, "with_tax")).output
+
+
+async def test_long_names_do_not_crowd_out_the_answer(tmp_path: Path) -> None:
+    write(tmp_path, {f"total_{n:0180}.py": "total\n" * 9 for n in range(10)})
+    result = await run(tmp_path, "total")
+    assert estimate_tokens(result.output) <= PIECE_TOKENS + 100
+    assert "In the names of files: total_" in result.output
+    assert " more\n" in result.output
 
 
 async def test_nobody_waits_for_a_search_that_was_called_off(project: Path) -> None:

@@ -2,8 +2,8 @@
 
 Nothing here may depend on what a secret says, not even a number: whoever plants text could ask
 AURA to search for a guess and learn from the answer whether it was right. So secret files are left
-out before they are opened, a file is redacted before its lines are matched, and a file that
-`Policy.resolve` refuses counts as one without the text.
+out before they are opened, under any name Windows has for them. A line counts only for what it says
+after redaction, and `[REDACTED]` itself matches nothing. Only the time still differs by a little.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from aura.policy import PathDeniedError, Policy, is_sensitive
+from aura.redact import REDACTED
 from aura.tools.find_tests import NOT_THEIRS
 from aura.tools.fs import clean_lines, load
 
@@ -26,7 +27,13 @@ AT_ONCE = 8  # the first look at a file takes Windows some milliseconds, however
 ENOUGH = 300  # files: nobody can do anything with more
 KEPT_LINES = 8
 LINE_CHARS = 200
+KEPT_NAMES = 10
+_KEPT_RENAMED = 5
 _BEFORE_MATCH = 60
+_MAX_NAME = 1000  # characters; the rest of a planted list
+# Another way to write a name: a data stream, or an ending that Windows drops.
+_ODD = re.compile(r":|[. ](?:/|$)")
+_NOTHING = "\n" * len(REDACTED)  # no pattern contains it, and what follows stays in its place
 
 
 class Limit:
@@ -55,7 +62,8 @@ class Hit:
 @dataclass
 class Found:
     hits: list[Hit] = field(default_factory=list[Hit])
-    names: list[str] = field(default_factory=list[str])  # files that are called that
+    names: list[str] = field(default_factory=list[str])  # files that are called that, the first
+    more_names: int = 0
     searched: int = 0
     cut: int = 0  # so long that only the start was searched
     left: int = 0  # not searched: no time, or enough found
@@ -66,14 +74,21 @@ class Found:
 class _Seen:
     hit: Hit | None = None
     cut: bool = False
+    text: bool = True
     folder: bool = False
 
 
 def files_in(target: Path, root: Path, listed: Sequence[str] | None, limit: Limit) -> list[str]:
     """All that may be searched, relative to the project. `listed`: what git says is there."""
     start = _below(root, target)
-    names = (start + name for name in listed) if listed else _walk(target, root, limit)
-    return [name for name in names if not is_sensitive(PurePosixPath(name))]
+    names = _walk(target, root, limit) if listed is None else (start + name for name in listed)
+    return [
+        name
+        for name in names
+        if len(name) <= _MAX_NAME
+        and not _ODD.search(name)
+        and not is_sensitive(PurePosixPath(name))
+    ]
 
 
 def _below(root: Path, folder: str | Path) -> str:
@@ -86,74 +101,114 @@ def _walk(target: Path, root: Path, limit: Limit) -> Iterator[str]:
     """Without git: everything but what programs usually make."""
     if target.is_file():
         yield target.relative_to(root).as_posix()
-    for folder, folders, names in os.walk(target):  # does not follow links
+    for folder, folders, names in os.walk(target):
         if limit.reached:
             return
         folders[:] = sorted(
             name
             for name in folders
-            if name not in NOT_THEIRS and (name[0] != "." or name == ".github")
+            if name not in NOT_THEIRS
+            and (name[0] != "." or name == ".github")
+            and not _is_link(os.path.join(folder, name))  # noqa: PTH118 - as fast as it gets
         )
         start = _below(root, folder)
         yield from (start + name for name in sorted(names))
 
 
+class _Places:
+    """Which names mean the file at that very place. Behind a link or a junction is another one,
+    perhaps on another computer, where Windows would log in to look."""
+
+    def __init__(self, policy: Policy, root: Path) -> None:
+        self._policy = policy
+        self._root = root
+        self._known: dict[str, bool] = {"": True}
+
+    def has(self, name: str) -> bool:
+        if "~" in name and not self.real(name):  # ENV~1 is a short name for .env
+            return False
+        folder = name.rpartition("/")[0]
+        if folder not in self._known:
+            at, fine = "", True
+            for part in folder.split("/"):
+                at = f"{at}/{part}" if at else part
+                fine = fine and not _is_link(f"{self._root}/{at}")
+                self._known[at] = fine
+        return self._known[folder]
+
+    def real(self, name: str) -> bool:
+        try:
+            path = self._policy.resolve(name)
+        except PathDeniedError:
+            return False
+        return path.is_file() and _below(self._root, path)[:-1].lower() == name.lower()
+
+
+def _is_link(path: str) -> bool:
+    return os.path.islink(path) or os.path.isjunction(path)  # noqa: PTH114
+
+
 def look(policy: Policy, files: Sequence[str], pattern: re.Pattern[str], limit: Limit) -> Found:
-    root, found = policy.project_root.resolve(), Found()
+    root = policy.project_root.resolve()
+    found, places = Found(), _Places(policy, root)
+    missing: set[str] = set()
 
     def one(name: str) -> _Seen | str | None:
-        return "left" if limit.reached else _in_file(policy, root, name, pattern)
+        return "left" if limit.reached else _in_file(places, root, name, pattern)
 
     with ThreadPoolExecutor(AT_ONCE, thread_name_prefix="search") as pool:
         for name, seen in zip(files, pool.map(one, files), strict=True):
             if isinstance(seen, str):
                 found.left += 1
-            elif seen is not None and seen.folder:
+            elif seen is None:
+                missing.add(name)
+            elif seen.folder:
                 found.folders.append(name)
-            elif seen is not None:
+            elif seen.text:
                 found.searched += 1
                 found.cut += seen.cut
                 if seen.hit is not None:
                     found.hits.append(seen.hit)
                     if len(found.hits) == ENOUGH:
                         limit.stop()
-    found.names = [name for name in files if pattern.search(name) and _allowed(policy, name)]
+    called = [name for name in files if pattern.search(name) and name not in missing]
+    found.names = [name for name in called[:KEPT_NAMES] if places.has(name) and places.real(name)]
+    found.more_names = len(called[KEPT_NAMES:])
     return found
 
 
-def _allowed(policy: Policy, name: str) -> bool:
-    try:
-        return policy.resolve(name).is_file()
-    except PathDeniedError:
-        return False
-
-
-def _in_file(policy: Policy, root: Path, name: str, pattern: re.Pattern[str]) -> _Seen | None:
-    """None if it is not there or no text."""
+def _in_file(places: _Places, root: Path, name: str, pattern: re.Pattern[str]) -> _Seen | None:
+    """None if it is not there."""
     path = root / name
     try:
+        if not places.has(name):
+            return None
         kind = os.lstat(path).st_mode
         if stat.S_ISDIR(kind):
             return _Seen(folder=True)
-        # Not a link, which could lead to another computer, nor a device, which never ends.
-        loaded = load(path) if stat.S_ISREG(kind) else None
+        if not stat.S_ISREG(kind):  # a link, or a device, which never ends
+            return None
+        loaded = load(path)
     except (OSError, ValueError):
         return None
     if loaded is None:
-        return None
+        return _Seen(text=False)
     text, cut = loaded
-    # Most files end here: what follows takes ten times as long.
-    if not pattern.search(text) or not _allowed(policy, name):
+    # Most files end here: what follows takes ten times as long. Nothing is lost, because a match
+    # that touches no redacted part is in the text as it was, too.
+    if not pattern.search(text) or not places.real(name):
         return _Seen(cut=cut)
     count, first, renamed = 0, list[tuple[int, str]](), list[str]()
     renaming = _renaming(pattern)
     for number, line in enumerate(clean_lines(text, cut=cut), 1):
-        if match := pattern.search(line):
+        open_part = line.replace(REDACTED, _NOTHING)
+        if match := pattern.search(open_part):
             count += 1
             if len(first) < KEPT_LINES:
                 first.append((number, _around(line, match.start())))
-            if len(line) <= LINE_CHARS:  # on an endless one this would take forever
-                renamed += renaming.findall(line)
+            # On an endless line this would take forever.
+            if len(line) <= LINE_CHARS and len(renamed) < _KEPT_RENAMED:
+                renamed += renaming.findall(open_part)
     return _Seen(Hit(name, count, first, renamed) if count else None, cut=cut)
 
 
