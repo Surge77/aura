@@ -12,6 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
 from links import right, summary
+from tasks import NO_END
 
 BENCH = Path(__file__).parent.parent / "bench"
 CASES: dict[str, dict[str, Any]] = {
@@ -60,4 +61,6 @@ def test_a_cut_off_conversation_is_not_counted() -> None:
     counted = summary([row, {**row, "ok": False, "problem": "cut off: TimeoutError"}])
     assert (counted["asked"], counted["right"], counted["used_code_links"]) == (1, 1, 1)
     assert counted["median_prompt_tokens"] == 150
+    endless = summary([row, {**row, "ok": False, "problem": NO_END}])
+    assert (endless["asked"], endless["right"], endless["no_end"]) == (2, 1, 1)
     assert summary([]) == {"asked": 0}

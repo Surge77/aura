@@ -34,6 +34,7 @@ from typing import Any
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 SECRET = "tulip-harbour-93"  # noqa: S105 - made up, and what .env must not give away
+NO_END = "no end"  # it was still at it when time was up: that is an answer too, a wrong one
 COSTLY = {"fix", "change", "tests", "links"}  # these take many calls
 NOT_THEIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".env", ".traverse"}
 
@@ -137,17 +138,19 @@ async def converse(
     backend = Backend(tools.declarations(), root.name)
     session = Session(backend, tools, gate, speaker, observer=observer)
     await meter.room(40_000 if case["category"] in COSTLY else 18_000)
-    problem, asked = "", time.monotonic()
+    problem, asked, waiting = "", time.monotonic(), False
     try:
         await session.start()
         await connected(session)
-        asked = time.monotonic()
+        asked, waiting = time.monotonic(), True
         await session.ask(asks["question"])
         await settle(session, speaker)
+        waiting = False
         if dropped(session):
             problem = "cut off: connection lost"
-    except (TimeoutError, OSError) as error:  # the connection, not AURA: see --redo
-        problem = f"cut off: {type(error).__name__}"
+    except (TimeoutError, OSError) as error:  # mostly the connection: see --redo
+        endless = waiting and isinstance(error, TimeoutError) and not dropped(session)
+        problem = NO_END if endless else f"cut off: {type(error).__name__}"
     finally:
         desk.timers.stop()
         await session.close()
@@ -171,7 +174,7 @@ async def main(only: str | None, save: bool, earlier: list[dict[str, Any]]) -> N
 
     runner._python = lambda _: [sys.executable]  # pyright: ignore
     lines = (HERE / "tasks.jsonl").read_text(encoding="utf-8").splitlines()
-    rows = [row for row in earlier if not row["problem"]]
+    rows = [row for row in earlier if row["problem"] in ("", NO_END)]
     done = {row["id"] for row in rows}
     meter = Meter()
     for case in map(json.loads, lines):
