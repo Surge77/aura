@@ -161,7 +161,7 @@ async def converse(case: Case, home: Path, meter: Meter) -> dict[str, Any]:
     desk = Desk(root, pc, lambda _: None, notes=home / "n.md", projects=home / "p.txt")
     tools, speaker, log = desk.tools(), RecordingSpeaker(), AuditLog(home / "a.jsonl")
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
-    backend = Listening(tools.declarations())
+    backend = Listening(tools.declarations(), root.name)
     session = Session(backend, tools, gate, speaker, observer=observer)
     problem, first = "", 0
     await meter.room(30_000)

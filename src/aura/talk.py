@@ -52,16 +52,16 @@ class TalkOptions:
     trace: Path | None = None  # write a latency trace here (aura.trace)
 
 
-def instruction(notes: Notes, announce: Callable[[str], None]) -> str:
+def instruction(notes: Notes, project: str, announce: Callable[[str], None]) -> str:
     """Unreadable notes are no reason not to talk, but the user should know."""
     try:
         told = notes.told()
     except NotesError as exc:
         announce(f"{exc} Going on without notes.")
-        return system_instruction({})
+        return system_instruction({}, project)
     if notes.left_out:
         announce(f"Your notes are too long: the oldest {notes.left_out} are left out.")
-    return system_instruction(told)
+    return system_instruction(told, project)
 
 
 async def talk(options: TalkOptions) -> None:
@@ -88,7 +88,11 @@ async def talk(options: TalkOptions) -> None:
     gate = Gate(desk.policy, confirmer=Confirmer(console), audit=audit, warn=announce)
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
-        LiveSettings(system_instruction=lambda: instruction(desk.notes, announce)),
+        LiveSettings(
+            system_instruction=lambda: instruction(
+                desk.notes, desk.policy.project_root.name, announce
+            )
+        ),
     )
     if trace is not None:
         backend, observer = TracedBackend(backend, trace), TracedObserver(observer, trace)

@@ -146,7 +146,7 @@ async def converse(project: Project, home: Path, meter: Meter) -> dict[str, Any]
     tools, speaker = desk.tools(), RecordingSpeaker()
     log = AuditLog(home / "a.jsonl")
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
-    backend = Backend(tools.declarations())
+    backend = Backend(tools.declarations(), root.name)
     session = Session(backend, tools, gate, speaker, observer=observer)
     turns: list[dict[str, Any]] = []
 
