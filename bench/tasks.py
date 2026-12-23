@@ -126,15 +126,15 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     backend = Backend(tools.declarations())
     session = Session(backend, tools, gate, speaker, observer=observer)
     await meter.room(30_000)
-    await session.start()
     problem, asked = "", time.monotonic()
     try:
+        await session.start()
         await until(lambda: session.link.state is LinkState.READY)
         asked = time.monotonic()
         await session.ask(asks["question"])
         await settle(session, speaker)
-    except TimeoutError:
-        problem = "no end"
+    except (TimeoutError, OSError) as error:  # the connection, not AURA: see --redo
+        problem = f"cut off: {type(error).__name__}"
     finally:
         desk.timers.stop()
         await session.close()
@@ -149,7 +149,7 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     }  # fmt: skip
 
 
-async def main(only: str | None, save: bool) -> None:
+async def main(only: str | None, save: bool, earlier: list[dict[str, Any]]) -> None:
     sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
     from aura.tools import tests as runner
     from aura.voice.gemini_live import MODEL
@@ -157,10 +157,11 @@ async def main(only: str | None, save: bool) -> None:
 
     runner._python = lambda _: [sys.executable]  # pyright: ignore
     lines = (HERE / "tasks.jsonl").read_text(encoding="utf-8").splitlines()
-    rows: list[dict[str, Any]] = []
+    rows = [row for row in earlier if not row["problem"]]
+    done = {row["id"] for row in rows}
     meter = Meter()
     for case in map(json.loads, lines):
-        if only is None or case["id"].startswith(only):
+        if case["id"] not in done and (only is None or case["id"].startswith(only)):
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
                 rows.append(await converse(case, Path(home), meter))
             print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
@@ -176,5 +177,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", help="the start of the ids")
     parser.add_argument("--save", action="store_true")
+    parser.add_argument("--redo", type=Path, help="a saved run: ask again what was cut off in it")
     options = parser.parse_args()
-    asyncio.run(main(options.only, options.save))
+    saved: list[dict[str, Any]] = []
+    if options.redo:
+        saved = json.loads(options.redo.read_text(encoding="utf-8"))["answers"]
+    asyncio.run(main(options.only, options.save, saved))
