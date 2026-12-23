@@ -104,7 +104,7 @@ AURA helps with the PC and everyday questions as well as with code
 
 | Part | Deliverable |
 |---|---|
-| 4.1 | Traverse over MCP (stdio): dependents, dependencies, impact |
+| 4.1 | Traverse over MCP (stdio): callers, dependents, dependencies, impact ([ADR-0031](adr/0031-traverse-over-mcp.md)) |
 | 4.2 | Test runner: detects pytest / npm test, runs only a command AURA builds, EXECUTE class ([ADR-0030](adr/0030-running-tests-and-editing-files.md)) |
 | 4.3 | Change a file: WRITE class, diff preview in the confirmation |
 | 4.4 | Optional hand-off to `regin fix` (needs an Anthropic key; skipped cleanly without one) |

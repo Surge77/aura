@@ -1,0 +1,20 @@
+"""What the programs AURA starts get to see of its environment."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+
+_PRIVATE = re.compile(r"key|token|secret|password|credential", re.IGNORECASE)
+_NOT_PASSED_ON = {"VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH"}  # AURA's, not the project's
+
+
+def for_others(ours: Mapping[str, str]) -> dict[str, str]:
+    """Without AURA's own Python, and without anything that sounds like a secret."""
+    kept = {
+        name: value
+        for name, value in ours.items()
+        if name.upper() not in _NOT_PASSED_ON and not _PRIVATE.search(name)
+    }
+    # CI: test runners that would wait for changes run once instead.
+    return kept | {"CI": "1", "NO_COLOR": "1", "PYTHONIOENCODING": "utf-8"}

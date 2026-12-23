@@ -205,3 +205,12 @@ async def test_a_change_waits_for_the_key_and_for_the_same_file(bench: Bench) ->
     bench.gate.press(approve=True, at=LATER)
     await wait_until(lambda: call_id in bench.results)
     assert "open the door. Now." in file.read_text()
+
+
+async def test_traverse_is_offered_only_if_it_is_there(tmp_path: Path) -> None:
+    def names(command: list[str] | None) -> list[str]:
+        files = {"notes": tmp_path / "n.md", "projects": tmp_path / "p.txt"}
+        return Desk(tmp_path, FakePc(tmp_path), print, traverse=command, **files).tools().names()
+
+    assert "code_links" not in names(None)
+    assert set(names(["traverse"])) - set(names(None)) == {"code_links"}

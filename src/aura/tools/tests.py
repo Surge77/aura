@@ -21,6 +21,7 @@ from aura.platform import processes
 from aura.policy import PathDeniedError, Policy
 from aura.redact import redact
 from aura.tools.base import Capability, ToolError, ToolResult
+from aura.tools.environment import for_others
 from aura.tools.find_tests import may_exist
 
 TIMEOUT_S = 100.0  # the voice service hangs up on a conversation silent for 120 s
@@ -28,8 +29,6 @@ MAX_CHARS = 6_000  # about 2,000 tokens
 _START_CHARS = 1_000
 _OPTIONS = ("-q", "--tb=short", "--color=no")
 _NAME = re.compile(r"\w[\w ]{0,99}")  # part of a test's name, or several with "and", "or", "not"
-_PRIVATE = re.compile(r"key|token|secret|password|credential", re.IGNORECASE)
-_NOT_PASSED_ON = {"VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH"}  # AURA's, not the project's
 _NONE_FOUND = 5  # pytest's exit code
 _NO_MATCH = "No test has that in its name. Look in the test files for the right one."
 _NOTHING_RAN = "pytest found no tests there."
@@ -81,7 +80,7 @@ class RunTests:
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         plan = self._plan(args)
         try:
-            done = await processes.run(plan.command, plan.root, _environment(os.environ))
+            done = await processes.run(plan.command, plan.root, for_others(os.environ))
         except OSError as exc:
             raise ToolError(f"The tests could not be started: {exc.strerror}.") from exc
         if done.code == _NONE_FOUND and "pytest" in plan.command:
@@ -184,16 +183,6 @@ def _npm() -> tuple[str, ...]:
         if script.is_file():
             return (node, str(script), "test")
     raise ToolError("npm is not installed.")
-
-
-def _environment(ours: Mapping[str, str]) -> dict[str, str]:
-    kept = {
-        name: value
-        for name, value in ours.items()
-        if name.upper() not in _NOT_PASSED_ON and not _PRIVATE.search(name)
-    }
-    # CI: test runners that would wait for changes run once instead.
-    return kept | {"CI": "1", "NO_COLOR": "1", "PYTHONIOENCODING": "utf-8"}
 
 
 def _shortened(output: str) -> str:
