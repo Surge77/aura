@@ -27,7 +27,10 @@ def may_exist(words: Sequence[str], root: Path, target: Path | None) -> bool:
     if any(_OTHER_FILES.search(_text(root / name)) for name in _SETTINGS):
         return True
     files = _files(root, target)
-    if not files or _MADE_UP.search(_text(root / "conftest.py")):
+    if not files:
+        return True
+    folders = {folder for file in files for folder in file.parents if folder.is_relative_to(root)}
+    if any(_MADE_UP.search(_text(folder / "conftest.py")) for folder in folders):
         return True
     wanted = [word.lower() for word in words]
     for file in files:

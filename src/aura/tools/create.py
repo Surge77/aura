@@ -6,7 +6,6 @@ user finds it again.
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -70,7 +69,7 @@ class CreateFile:
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         file = self._file(args)
         try:
-            await asyncio.to_thread(_write, file)
+            _write(file)  # not on a thread: nothing can come between the key and the result
         except FileExistsError as exc:
             raise ToolError(f"{file.path.name} exists already.") from exc
         except OSError as exc:
