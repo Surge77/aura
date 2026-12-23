@@ -50,6 +50,9 @@ conversations are not an injection suite; that comes next.
   the program is started suspended and never wakes up without its job. An approval of an edit covered
   only the lines on the screen, not the rest of the file. A change that took too long was called
   stopped when it might still happen. "Already allowed" was also said about another project.
+- **Fewer states instead of more.** The first repair of the edit taught the dispatcher that a change can
+  be "unknown". The second review found the cases that left open. Writing the file in one step, without
+  a thread, removed the state and the cases.
 
 ## Not verified
 

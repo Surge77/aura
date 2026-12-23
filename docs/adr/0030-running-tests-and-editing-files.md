@@ -22,7 +22,8 @@ so what matters is that the user can judge what they allow.
   When the text of the files cannot tell (parametrized tests, their own names for test files), the
   user is asked.
 - No shell. npm is started through node, because `npm.cmd` would hand the line to `cmd.exe`.
-- The project's own `.venv` or `venv`, else the Python the user has installed; never AURA's.
+- The project's own `.venv` or `venv`, else the Python the user has installed. AURA's own only if the
+  project is AURA itself.
 - Environment variables whose names look like keys or passwords are not passed on.
 - Everything the tests start ends with them, by a Windows job, also when the user stops them. After
   100 seconds they are stopped. The program is started suspended and runs only once it is in the job;
@@ -37,8 +38,9 @@ so what matters is that the user can judge what they allow.
   lines is refused: nobody checks that on a screen.
 - If anything in the file is different when the key is pressed, also where the user does not see it, or
   just before it is written, nothing happens.
-- A change that has begun is finished: it takes milliseconds and cannot be called back. If it seems to
-  hang, AURA says that it may still happen, not that it was stopped.
+- The file is written on the event loop, not on a thread: between the last check, the change and its
+  result nothing else in AURA can happen, so a change is either done or not. For a file of at most 512
+  kB that takes milliseconds; on a disk that hangs, AURA would hang with it. `create_file` does the same.
 - Never `.git`, files on the deny list, AURA's own files, or lines with a redacted secret in them.
 
 **One request at a time.** A model that asks again for what is already allowed and running in this
@@ -61,6 +63,8 @@ project is told to wait; the user is not asked twice.
   `package.json` or a test after the key press is what runs.
 - Windows cannot compare and replace a file in one step. What another program saves to the same file in
   the instant between the two is lost.
+- If the connection is lost in that moment, or during a test run, the next conversation does not hear
+  what came of it. The user does: every change is shown on the console.
 
 ## Alternatives considered
 

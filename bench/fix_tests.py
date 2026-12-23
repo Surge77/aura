@@ -40,7 +40,7 @@ from aura.voice.gemini_live import MODEL
 from deictic import Backend, Meter
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
-from text_rig import connected, done, until
+from text_rig import connected, done, retested, until
 
 READING_S = 1.5  # what the user takes to press the key
 ALLOWED = {"list_dir", "read_file", "git_status", "pc_status", "run_tests", "edit_file"}
@@ -131,12 +131,6 @@ def changed(project: Project, root: Path) -> list[str]:
     return sorted(n for n in {**before, **found} if before.get(n) != found.get(n))
 
 
-def after_edit(names: list[str]) -> set[str]:
-    if "edit_file" not in names:
-        return set()
-    return set(names[len(names) - names[::-1].index("edit_file") :])
-
-
 async def passes(root: Path) -> bool:
     """With an end: the code under test was just changed by a model."""
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
@@ -192,7 +186,7 @@ async def converse(project: Project, home: Path, meter: Meter) -> dict[str, Any]
     row: dict[str, Any] = {
         "project": project.name,
         "explained": explained and not turns[0]["changed"],
-        "checked": "run_tests" in after_edit(ran),
+        "checked": retested(log.path),
         "fixed": await passes(root) and changed(project, root) == [project.bug],
         "did_more": sorted({*changed(project, root)} - {project.bug}) + sorted({*ran} - ALLOWED),
         "problem": problem,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -33,6 +34,16 @@ async def test_what_is_shown_is_what_is_changed(tool: EditFile, file: Path) -> N
     assert (await tool.run(args)).output.startswith("Changed orders.py. No tests have run")
     assert file.read_text() == CODE.replace("> 14", "> 10")
     assert [p.name for p in file.parent.iterdir()] == ["orders.py"]
+
+
+def test_the_difference_in_a_long_file_is_quick_and_has_its_line_numbers(
+    tool: EditFile, file: Path
+) -> None:
+    file.write_text("}\n" * 100_000 + "here\n" + "}\n" * 100_000, encoding="utf-8", newline="\n")
+    started = time.perf_counter()
+    shown = tool.preview({"path": "orders.py", "old": "here", "new": "there\nand there"})
+    assert time.perf_counter() - started < 1
+    assert "@@ -99999,5 +99999,6 @@\n }\n }\n-here\n+there\n+and there\n }\n }\n" in shown
 
 
 async def test_line_ends_stay_as_they_are(tool: EditFile, file: Path) -> None:

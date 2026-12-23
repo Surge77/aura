@@ -94,6 +94,7 @@ def test_a_name_is_looked_for_before_the_user_is_asked(tool: RunTests, project: 
     [
         ("tests/test_more.py", "@pytest.mark.parametrize('x', [1], ids=['evening'])\ndef test(x):"),
         ("test_evening.py", "def test_top(): ..."),
+        ("tests/conftest.py", "def pytest_generate_tests(metafunc): ..."),
         ("shop/basket/evening_test.py", "def test_nested(): ..."),
         ("pytest.ini", "[pytest]\npython_files = check_*.py"),
     ],
