@@ -20,7 +20,7 @@ preview without subprocesses, which AURA needs to run tests.
 - **Captions and the card are two windows.** The mouse goes through the captions. Neither ever takes
   the keyboard, so Enter in another program cannot say yes.
 - **A click on Allow counts only when the request could be read:** 0.7 s after it was drawn, and
-  after scrolling to its end if it is long. It also names the request it is for: a click on a request
+  after scrolling through it, without a gap, if it is long. It also names the request it is for: a click on a request
   that is over does nothing. After AURA has read a file or the screen, Allow is not highlighted.
 - **Words appear when they are spoken,** not when they arrive, which is seconds earlier. What was
   interrupted is never shown.

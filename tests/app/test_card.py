@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from typing import cast
 
 import pytest
 
@@ -90,14 +91,18 @@ def test_a_card_that_nobody_has_seen_is_never_ready(shown: Shown) -> None:
     assert not shown.card.ready
 
 
-def test_a_long_request_has_to_be_scrolled_to_its_end(shown: Shown) -> None:
+def test_a_long_request_has_to_be_scrolled_through(shown: Shown) -> None:
     shown.ask("Change a.py:", *(f"+line {n}" for n in range(60)))
     shown.wait(5)
     shown.click(shown.card.allow)
     assert shown.decided == []
     assert "Scroll" in shown.card.allow.text()
     bar = shown.card.body.verticalScrollBar()
-    bar.setValue(bar.maximum())
+    bar.setValue(bar.maximum())  # dragged past the middle
+    shown.click(shown.card.allow)
+    assert shown.decided == []
+    for row in range(0, bar.maximum() + 3, 3):  # with the wheel
+        bar.setValue(row)
     assert "Ctrl+Alt+Y" in shown.card.allow.text()
     bar.setValue(0)  # it was read: going back changes nothing
     shown.click(shown.card.allow)
@@ -111,6 +116,30 @@ def test_a_request_that_fits_needs_no_scrolling(shown: Shown, rows: int, line: s
     assert shown.card.body.verticalScrollBar().maximum() == 0
     shown.wait(1)
     assert shown.card.ready
+
+
+def test_a_button_held_down_while_the_request_changes_decides_nothing(shown: Shown) -> None:
+    for number, button in ((1, shown.card.allow), (3, shown.card.refuse)):
+        shown.ask("Open one", number=number)
+        shown.wait(1)
+        button.pressed.emit()
+        shown.ask("Delete everything", number=number + 1)
+        shown.wait(1)
+        button.clicked.emit()
+    assert shown.decided == []
+
+
+def test_other_scripts_do_not_change_the_order_of_a_command(shown: Shown) -> None:
+    line = 'copy "\u05d0" "\u0627" C:/out'
+    shown.ask(f"+{line}", "plain")
+    block = shown.card.body.document().firstBlock()
+    drawn = block.layout().lineAt(0)
+    text = block.text()
+    at = [cast(tuple[float, int], drawn.cursorToX(n))[0] for n in range(1, len(text) + 1)]
+    assert text[1:] == f"+{line}"
+    assert at == sorted(at)
+    assert len(set(at)) == len(at)
+    assert block.layout().formats()  # still coloured as a line that comes
 
 
 def test_nothing_in_a_request_is_markup(shown: Shown) -> None:

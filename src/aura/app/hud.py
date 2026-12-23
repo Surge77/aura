@@ -44,6 +44,9 @@ class Hud(QObject):
         self._frames = QTimer(self)
         self._frames.setInterval(_FRAME_MS)
         self._frames.timeout.connect(self.tick)
+        app = QGuiApplication.instance()
+        if isinstance(app, QGuiApplication):
+            app.screenRemoved.connect(self._arrange)
 
     def ready(self, controls: Controls) -> None:
         """AURA is running."""
@@ -56,8 +59,7 @@ class Hud(QObject):
         before, self.view = self.view, view
         self._changed_at = self._clock()
         if not (self.captions.isVisible() or self.card.isVisible()):
-            screen = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
-            self._screen = screen.availableGeometry()  # where the user is
+            self._screen = _where_the_user_is()
         if self.tray is not None and view.state is not before.state:
             self.tray.show_state(view.state)
         if view.asked is None:
@@ -97,6 +99,8 @@ class Hud(QObject):
 
     def _arrange(self) -> None:
         """The card at the bottom, where its buttons stay in place; the words above it."""
+        if self._screen not in [screen.availableGeometry() for screen in QGuiApplication.screens()]:
+            self._screen = _where_the_user_is()  # that one was unplugged, or changed
         bottom = self._screen.bottom() - _EDGE
         if self.view.asked is not None:
             self.card.move(self._left(self.card.width()), bottom - self.card.height())
@@ -105,3 +109,8 @@ class Hud(QObject):
 
     def _left(self, width: int) -> int:
         return self._screen.center().x() - width // 2
+
+
+def _where_the_user_is() -> QRect:
+    screen = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+    return screen.availableGeometry()

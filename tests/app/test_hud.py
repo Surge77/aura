@@ -82,6 +82,16 @@ def test_the_card_stays_in_place_while_the_words_above_it_grow(display: Display)
     assert QRect(hud.card.screen().availableGeometry()).contains(hud.captions.geometry())
 
 
+def test_it_comes_back_when_its_monitor_is_gone(display: Display) -> None:
+    hud = display.hud
+    hud.show_view(View(State.SPEAKING, asked=Asked(1, ("Open x",), False, 160)))
+    before = hud.card.geometry()
+    hud._screen = QRect(5000, 0, 1920, 1080)  # pyright: ignore[reportPrivateUsage]
+    hud.card.move(5600, 900)
+    hud.show_view(View(State.SPEAKING, user="Hello", asked=hud.view.asked))
+    assert hud.card.geometry() == before
+
+
 def test_an_open_request_does_not_go_away_by_itself(display: Display) -> None:
     display.hud.show_view(View(State.IDLE, asked=Asked(7, ("Open x",), False, 160)))
     display.now += LINGER_S + 5

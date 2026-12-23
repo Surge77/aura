@@ -8,6 +8,7 @@ is shared: views go to the display as signals, and the other way everything goes
 from __future__ import annotations
 
 import asyncio
+import os
 import signal
 import threading
 from collections.abc import Callable, Coroutine
@@ -20,6 +21,7 @@ from aura.app.hud import Hud
 from aura.app.look import DARK, LIGHT
 from aura.app.view import Watching
 
+_CTRL_C = 130
 _LISTEN_MS = 200  # Python handles Ctrl+C only between two steps of its own
 
 
@@ -38,7 +40,7 @@ class Core:
         self._main = main
         self._ended = ended
         self._lock = threading.Lock()
-        self._stopped = False
+        self.stopped = False
         self._cancel: Callable[[], object] | None = None
         self.failure: BaseException | None = None
         self.thread = threading.Thread(target=self._run, name="aura")
@@ -46,7 +48,7 @@ class Core:
     def stop(self) -> None:
         """From any thread, at any time. AURA then closes what it has open."""
         with self._lock:
-            self._stopped = True
+            self.stopped = True
             if self._cancel is not None:
                 self._cancel()
                 self._cancel = None
@@ -65,7 +67,7 @@ class Core:
         loop, task = asyncio.get_running_loop(), asyncio.current_task()
         assert task is not None  # noqa: S101 - asyncio.run makes one
         with self._lock:
-            if self._stopped:
+            if self.stopped:
                 return
             self._cancel = lambda: loop.call_soon_threadsafe(task.cancel)
         try:
@@ -89,6 +91,9 @@ def run(main: Callable[[Watching], Coroutine[Any, Any, None]], *, in_pictures: b
     core = Core(lambda: main(eyes), bridge.ended.emit)
 
     def interrupted(*_: object) -> None:
+        if core.stopped:  # it is taking too long, and its thread cannot be ended from here
+            print("Ended without tidying up.", flush=True)
+            os._exit(_CTRL_C)
         core.stop()
 
     before = signal.signal(signal.SIGINT, interrupted)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import signal
+import subprocess
+import sys
 import threading
 import time
 
@@ -63,6 +65,30 @@ def test_ctrl_c_ends_it_after_it_has_tidied_up(qt: object) -> None:
     assert tidied == [True]
     assert time.monotonic() - started < 10
     assert signal.getsignal(signal.SIGINT) is before
+
+
+_STUCK = """
+import asyncio, signal, time
+from aura.app import shell
+
+async def talking(_):
+    loop = asyncio.get_running_loop()
+    loop.call_later(0.1, signal.raise_signal, signal.SIGINT)
+    try:
+        await asyncio.sleep(30)
+    finally:
+        loop.call_later(0.5, signal.raise_signal, signal.SIGINT)
+        await asyncio.to_thread(time.sleep, 30)
+
+shell.run(talking, in_pictures=False)
+"""
+
+
+def test_a_second_ctrl_c_ends_it_even_if_something_hangs() -> None:
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", _STUCK], capture_output=True, text=True, timeout=20
+    )
+    assert (done.returncode, done.stdout.strip()) == (130, "Ended without tidying up.")
 
 
 def test_quit_in_the_tray_ends_it(qt: object, monkeypatch: pytest.MonkeyPatch) -> None:

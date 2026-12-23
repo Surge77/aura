@@ -1,7 +1,7 @@
 """The card that asks for the user's yes, with two buttons: the same as the two keys (ADR-0005).
 
 A click counts for the request that is on the card, and only once all of it could be read: after a
-moment, and after scrolling to its end if it is long.
+moment, and after scrolling through it if it is long.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ _PADDING = 16
 _AROUND_TEXT = 24
 _SCROLL_BAR = 14
 _TICK_MS = 100
+_IN_ORDER = "\u202d"  # characters from left to right, whatever the script
 _CAREFUL = "Careful: AURA read a file or your screen first. Did YOU ask for this?"
 
 
@@ -42,7 +43,7 @@ class _Changes(QSyntaxHighlighter):
         self._colours = {"-": QColor(look.removed), "+": QColor(look.added)}
 
     def highlightBlock(self, text: str) -> None:  # noqa: N802 - Qt's name
-        if colour := self._colours.get(text[:1]):
+        if colour := self._colours.get(text.removeprefix(_IN_ORDER)[:1]):
             self.setFormat(0, len(text.encode("utf-16-le")) // 2, colour)
 
 
@@ -63,7 +64,9 @@ class RequestCard(Panel):
         self.asked: Asked | None = None
         self._total_s = 1.0
         self._seen_at: float | None = None  # when it was first on the screen
-        self._read = False  # to the end
+        self._shown_to = 0  # rows that have been on the card, from the first on without a gap
+        self._read = False  # all of them
+        self._pressed: int | None = None  # the request that was there when the mouse went down
         self._title, self._left = QLabel("AURA wants to do this:"), QLabel()
         self.careful, self.body = QLabel(_CAREFUL), QPlainTextEdit()
         self.allow, self.refuse = QPushButton(), QPushButton()
@@ -71,6 +74,8 @@ class RequestCard(Panel):
         self._colours = _Changes(self.body.document(), look)
         self.allow.clicked.connect(self._allowed)
         self.refuse.clicked.connect(self._refused)
+        for button in (self.allow, self.refuse):
+            button.pressed.connect(self._press)
         self.body.verticalScrollBar().valueChanged.connect(self._scrolled)
         self._timer = QTimer(self)
         self._timer.setInterval(_TICK_MS)
@@ -80,12 +85,14 @@ class RequestCard(Panel):
         self._keys = approve, deny
 
     def show_request(self, asked: Asked, highest: int) -> None:
-        self.asked, self._seen_at, self._read = asked, None, False
+        self.asked, self._seen_at, self._read, self._shown_to = asked, None, False, 0
         self._total_s = max(1.0, asked.until - self._clock())
         self.careful.setVisible(asked.after_reading)
-        self.body.setPlainText("\n".join(asked.lines))
+        # Hebrew or Arabic in a command would otherwise change the order of what is around it.
+        lines = [line if line.isascii() else _IN_ORDER + line for line in asked.lines]
+        self.body.setPlainText("\n".join(lines))
         width = WIDTH - 2 * _PADDING - _AROUND_TEXT - _SCROLL_BAR
-        rows = sum(len(lines_of(line, self.body.font(), width)) for line in asked.lines)
+        rows = sum(len(lines_of(line, self.body.font(), width)) for line in lines)
         # One row more than there is: a card that asks to scroll a short text is a nuisance.
         needed = (rows + 1) * QFontMetrics(self.body.font()).lineSpacing() + _AROUND_TEXT
         self.body.setFixedHeight(min(needed, max(80, highest - 170)))
@@ -123,13 +130,20 @@ class RequestCard(Panel):
         width = round((self.width() - 2 * _PADDING) * part)
         painter.drawRect(QRect(_PADDING, self.height() - 6, width, 2))
 
+    def _press(self) -> None:
+        self._pressed = self.asked.number if self.asked is not None else None
+
     def _allowed(self) -> None:
-        if self.asked is not None and self.ready:
-            self._decide(self.asked.number, True)
+        if self.ready:
+            self._clicked(approve=True)
 
     def _refused(self) -> None:
-        if self.asked is not None:
-            self._decide(self.asked.number, False)
+        self._clicked(approve=False)
+
+    def _clicked(self, *, approve: bool) -> None:
+        """Not if the request changed while the button was held down."""
+        if self.asked is not None and self.asked.number == self._pressed:
+            self._decide(self.asked.number, approve)
 
     def _scrolled(self) -> None:
         self.tick()
@@ -138,10 +152,12 @@ class RequestCard(Panel):
         if self.asked is None:
             return
         bar = self.body.verticalScrollBar()
-        self._read = self._read or (self._seen_at is not None and bar.value() >= bar.maximum())
+        if self._seen_at is not None and bar.value() <= self._shown_to:  # nothing skipped
+            self._shown_to = max(self._shown_to, bar.value() + bar.pageStep())
+            self._read = self._read or bar.value() >= bar.maximum()
         self.allow.setEnabled(self.ready)
         unread = self._seen_at is not None and not self._read
-        self.allow.setText("Scroll to the end first" if unread else f"Allow   {self._keys[0]}")
+        self.allow.setText("Scroll through it first" if unread else f"Allow   {self._keys[0]}")
         self._left.setText(f"{max(0, round(self.asked.until - self._clock()))} s")
         self.update()
 
