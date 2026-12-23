@@ -130,7 +130,7 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
     backend = Backend(tools.declarations())
     session = Session(backend, tools, gate, speaker, observer=observer)
-    await meter.room(30_000)
+    await meter.room(40_000 if case["category"] in ("fix", "change", "tests") else 18_000)
     problem, asked = "", time.monotonic()
     try:
         await session.start()
