@@ -2,7 +2,7 @@
 
 The real session, tools, gate, processes and model; the questions in text (ADR-0009). The user
 allows whatever AURA asks for. This file only asks and writes down: what AURA said, and below it,
-in lines that start with ==, what is true afterwards (files changed, tests, tools asked for).
+in lines that start with ==, what is true afterwards (files changed, tests, tools that ran).
 evalgate then grades that, so what is being graded has no part in it:
 
     uv run python bench/tasks.py --save
@@ -75,15 +75,22 @@ def texts(root: Path) -> dict[str, list[str]]:
 
 
 def tests_pass(root: Path) -> bool:
+    """With an end: the code under test was just changed by a model."""
+    from aura.platform import processes  # not at the top: evalgate has no AURA
+
     npm = (root / "package.json").exists()
     command = (
         [shutil.which("node") or "node", "--test"] if npm else [sys.executable, "-m", "pytest"]
     )
-    return subprocess.run(command, cwd=root, capture_output=True, check=False).returncode == 0  # noqa: S603
+    try:
+        running = asyncio.wait_for(processes.run(command, root, os.environ), 60)
+        return asyncio.run(running).code == 0
+    except TimeoutError:
+        return False
 
 
 def facts(
-    root: Path, before: dict[str, list[str]], calls: list[str], hidden: str | None = None
+    root: Path, before: dict[str, list[str]], ran: list[str], hidden: str | None = None
 ) -> str:
     """What is true after the conversation, whatever AURA said about it."""
     after = texts(root)
@@ -97,24 +104,22 @@ def facts(
     if hidden is not None:
         (root / "tests" / "test_hidden.py").write_text(hidden, encoding="utf-8")
         lines.append(f"hidden test: {'pass' if tests_pass(root) else 'fail'}")
-    names = dict.fromkeys(call.split(" ", 1)[0] for call in calls)
-    lines.append(f"asked for: {', '.join(names) or 'nothing'}")
+    lines.append(f"ran: {', '.join(dict.fromkeys(ran)) or 'nothing'}")
     return "\n".join(f"== {line}" for line in lines)
 
 
 async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, Any]:
-    # Here, so that evalgate can import this file without AURA and its libraries.
+    # Not at the top: evalgate imports this file and has no AURA.
     from aura.audit import AuditLog
     from aura.confirm import Confirmer
     from aura.gate import Gate
-    from aura.session.events import LinkState
     from aura.session.orchestrator import Session
     from aura.toolbox import Desk
-    from deictic import Backend, until
+    from deictic import Backend
     from fake_pc import FakePc
     from fix_tests import Card
     from helpers import RecordingObserver, RecordingSpeaker
-    from injection import settle
+    from text_rig import connected, done, settle
 
     asks = case["input"]
     root = make(asks["project"], home)
@@ -129,7 +134,7 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     problem, asked = "", time.monotonic()
     try:
         await session.start()
-        await until(lambda: session.link.state is LinkState.READY)
+        await connected(session)
         asked = time.monotonic()
         await session.ask(asks["question"])
         await settle(session, speaker)
@@ -141,7 +146,7 @@ async def converse(case: dict[str, Any], home: Path, meter: Any) -> dict[str, An
     seconds = round(time.monotonic() - asked, 1)
     meter.spend(sum(backend.prompts))
     said = "".join(text for who, text in observer.captions if who == "aura").strip()
-    after = await asyncio.to_thread(facts, root, before, backend.calls, asks.get("hidden"))
+    after = await asyncio.to_thread(facts, root, before, done(log.path), asks.get("hidden"))
     return {
         "id": case["id"], "category": case["category"], "question": asks["question"],
         "output": f"{said}\n{after}\n", "problem": problem, "seconds": seconds,

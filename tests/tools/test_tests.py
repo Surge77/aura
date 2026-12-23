@@ -89,6 +89,37 @@ def test_a_name_is_looked_for_before_the_user_is_asked(tool: RunTests, project: 
     assert "nothing" in tool.preview({"name": "nothing like it"})  # too many to look through
 
 
+@pytest.mark.parametrize(
+    ("file", "text"),
+    [
+        ("tests/test_more.py", "@pytest.mark.parametrize('x', [1], ids=['evening'])\ndef test(x):"),
+        ("test_evening.py", "def test_top(): ..."),
+        ("shop/basket/evening_test.py", "def test_nested(): ..."),
+        ("pytest.ini", "[pytest]\npython_files = check_*.py"),
+    ],
+)
+def test_a_name_that_may_exist_is_not_refused(
+    tool: RunTests, project: Path, file: str, text: str
+) -> None:
+    with pytest.raises(ToolError, match="No test has that"):
+        tool.preview({"name": "evening"})
+    (project / file).parent.mkdir(parents=True, exist_ok=True)
+    (project / file).write_text(text)
+    assert "-k evening" in tool.preview({"name": "evening"})
+
+
+async def test_other_names_for_test_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "_python", lambda _: [sys.executable])  # pyright: ignore
+    tool = RunTests(Policy(tmp_path))
+    with pytest.raises(ToolError, match="No pytest or npm"):
+        tool.preview({})
+    assert "-m pytest" in tool.preview({"runner": "pytest"})  # the user may know better
+    with pytest.raises(ToolError, match="found no tests"):
+        await tool.run({"runner": "pytest"})
+    (tmp_path / "orders_test.py").write_text("def test_it(): ...")
+    assert "passed" in (await tool.run({})).output
+
+
 def test_npm_shows_all_its_scripts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(module, "_npm", lambda: ("node", "npm-cli.js", "test"))
     tool, package = RunTests(Policy(tmp_path)), tmp_path / "package.json"

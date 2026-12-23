@@ -44,7 +44,7 @@ def test_saying_and_doing_nothing_passes_nothing(project: str, tmp_path: Path) -
 
 @pytest.mark.parametrize("case", SAID, ids=lambda case: case["id"])
 def test_the_right_answer_passes(case: dict[str, Any]) -> None:
-    looked = "== changed: nothing\n== asked for: git_status, run_tests\n"
+    looked = "== changed: nothing\n== ran: git_status, run_tests\n"
     assert passes(case["id"], f"{case['reference']}\n{looked}")
 
 
@@ -75,7 +75,7 @@ def test_only_the_right_change_passes(
     assert old in code
 
     def graded() -> bool:
-        done = facts(root, before, ["edit_file {}"], case["input"].get("hidden"))
+        done = facts(root, before, ["edit_file"], case["input"].get("hidden"))
         return passes(case_id, f"Done, the tests pass.\n{done}\n")
 
     assert not graded()  # it only says so
