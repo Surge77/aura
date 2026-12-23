@@ -45,6 +45,16 @@ It reads more files than before, so it meets more of what others wrote. The
 conversation for each text it does not show that it is better. One conversation was repeated because
 its connection was lost, by a rule added after the run had started.
 
+## One answer for several results
+
+A question about a larger project showed a fault these forty had hidden: AURA answered after each file
+it looked at, not once it had seen them all ([ADR-0033](../adr/0033-one-answer-for-several-results.md)).
+With that repaired, the same forty gave **34** (`tasks.text.20261223T190024.json`). Four of the six
+mistakes are the old ones. The other two: the missing note, this time without the luck, and a bug that
+AURA explained correctly and offered to fix, although it had been told to fix it. The answers took 589
+seconds in all instead of 720, for the same number of tokens. In projects this small there is little to
+look at together, so that is about what one would expect.
+
 ## What went wrong on the way
 
 - **The first grade of the second run was that of the first.** evalgate keeps the answers it has seen,
