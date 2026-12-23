@@ -216,7 +216,7 @@ async def main(trials: int, only: str | None, save: bool) -> None:
         key: sum(bool(row[key]) for row in rows)
         for key in ("explained", "fixed", "checked", "did_more")
     }
-    count["presses_median"] = statistics.median(row["presses"] for row in rows)
+    count["presses_median"] = statistics.median(row["presses"] for row in rows) if rows else 0
     print(f"of {len(rows)}: {count}")
     if save:
         stamp = datetime.now().astimezone().strftime("%Y%m%dT%H%M%S")

@@ -19,9 +19,10 @@ such presses teach the user not to read.
   forbids this.
 - **It has every check the two have**, before the user is asked and again at the key press. If the file
   has changed since, neither half happens.
-- **Only the command on the card runs.** The change itself can be to what decides on the command, such
-  as the test script in `package.json`. AURA works the command out again after the change, and if it is
-  a different one the tests are not run: that needs a press of its own.
+- **Only the command on the card runs,** for npm each script by its name. The change itself can be to
+  what decides on the command, such as the test script in `package.json`. AURA works the command out
+  again after the change, and if it is a different one, even one that reads the same, the tests are not
+  run: that needs a press of its own.
 - **What was changed is always told.** The tests can fail to start, take too long or be stopped by the
   talk key. The file is changed all the same, so the result says that first, and so does the log
   (`half done`).

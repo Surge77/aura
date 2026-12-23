@@ -44,16 +44,17 @@ class EditAndTest:
 
     def snapshot(self, args: Mapping[str, Any]) -> tuple[str, str]:
         change, mark = self._edit.snapshot(_change(args))
-        return f"{change}\n\nand after that:\n{self._tests.preview(_which(args))}", mark
+        tests, plan = self._tests.snapshot(_which(args))
+        return f"{change}\n\nand after that:\n{tests}", f"{mark}\n{plan}"
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
-        shown = self._tests.preview(_which(args))  # what the user has allowed
+        allowed = self._tests.snapshot(_which(args))  # what the user has allowed
         await self._edit.run(_change(args))
 
         async def test() -> ToolResult:
             """The change may be to what decides on the command: package.json, or a new venv."""
             try:
-                same = self._tests.preview(_which(args)) == shown
+                same = self._tests.snapshot(_which(args)) == allowed
             except ToolError as exc:
                 raise ToolError(f"The tests were not run: {exc}") from exc
             if not same:

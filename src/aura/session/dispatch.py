@@ -262,7 +262,7 @@ class ToolDispatcher:
                 result = await tool.run(call.args)
                 if result.then is not None:
                     self._gate.finished(call, "half done")
-                    run.half = result.output
+                    run.half = redact(result.output).text
                     result = await result.then()
             outcome = "failed" if result.error else "done"
         except TimeoutError:

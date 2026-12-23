@@ -42,8 +42,8 @@ class Desk:
     async def shown(self, count: int = 1) -> None:
         await wait_until(lambda: len(self.card.requests) == count)
 
-    async def result(self, call_id: str) -> tuple[Mapping[str, Any], bool]:
-        await wait_until(lambda: call_id in self.results)
+    async def result(self, call_id: str, within_s: float = 2.0) -> tuple[Mapping[str, Any], bool]:
+        await wait_until(lambda: call_id in self.results, within_s)
         return self.results[call_id]
 
     def events(self) -> list[str]:
