@@ -28,7 +28,8 @@ such presses teach the user not to read.
 
 ## Consequences
 
-- A fix takes two presses.
+- A fix takes two presses: so it was for all 7 fixes in 8 conversations with the real model
+  (`bench/results/fix_tests.text.20261223T194549.json`).
 - The changed code runs without a second question. What it is, the user has just read; what else the
   tests read may have changed, as with `run_tests`.
 - One more tool in every conversation, about 200 tokens a turn.
