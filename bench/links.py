@@ -31,7 +31,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
 from aura.tools.structure import VARIABLE, traverse
 from aura.voice.gemini_live import MODEL
 from deictic import Meter
-from tasks import converse
+from tasks import NO_END, converse
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+")  # not after the dot of "cart.ts"
 _DENIED = re.compile(r"\b(?:not|no|nothing|never|unaffected|without|except)\b|n't\b", re.IGNORECASE)
@@ -46,12 +46,13 @@ def right(case: Mapping[str, Any], said: str) -> bool:
 
 def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """What was cut off says nothing about AURA, and is left out."""
-    ended = [row for row in rows if not row["problem"]]
+    ended = [row for row in rows if row["problem"] in ("", NO_END)]
     if not ended:
         return {"asked": 0}
     return {
         "asked": len(ended),
         "right": sum(row["ok"] for row in ended),
+        "no_end": sum(row["problem"] == NO_END for row in ended),
         "used_code_links": sum(any(c.startswith("code_links") for c in r["calls"]) for r in ended),
         "median_seconds": round(statistics.median(row["seconds"] for row in ended), 1),
         "median_calls": statistics.median(len(row["calls"]) for row in ended),
@@ -64,7 +65,7 @@ async def main(trials: int, only: str | None, save: bool, earlier: list[dict[str
     if command is None:
         sys.exit(f"{VARIABLE} is not set")
     lines = (HERE / "links.jsonl").read_text(encoding="utf-8").splitlines()
-    rows = [row for row in earlier if not row["problem"]]
+    rows = [row for row in earlier if row["problem"] in ("", NO_END)]
     done = {(row["trial"], row["id"], row["traverse"]) for row in rows}
     meter = Meter()
     for trial in range(trials):
@@ -75,7 +76,8 @@ async def main(trials: int, only: str | None, save: bool, earlier: list[dict[str
                 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
                     row = await converse(case, Path(home), meter, command if used else None)
                 said = row.pop("output").split("\n== ")[0]
-                rows.append({"trial": trial, "traverse": used, "ok": right(case, said)})
+                ok = right(case, said) and not row["problem"]
+                rows.append({"trial": trial, "traverse": used, "ok": ok})
                 rows[-1] |= {**row, "said": said}
                 print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
     count = {
