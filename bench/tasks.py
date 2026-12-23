@@ -124,7 +124,7 @@ async def converse(
     from fake_pc import FakePc
     from fix_tests import Card
     from helpers import RecordingObserver, RecordingSpeaker
-    from text_rig import connected, done, settle
+    from text_rig import connected, done, dropped, settle
 
     asks = case["input"]
     root = make(asks["project"], home)
@@ -141,10 +141,10 @@ async def converse(
     try:
         await session.start()
         await connected(session)
-        connection, asked = session.link.generation, time.monotonic()
+        asked = time.monotonic()
         await session.ask(asks["question"])
         await settle(session, speaker)
-        if session.link.generation != connection:  # what it cut off is not asked for again
+        if dropped(session):
             problem = "cut off: connection lost"
     except (TimeoutError, OSError) as error:  # the connection, not AURA: see --redo
         problem = f"cut off: {type(error).__name__}"

@@ -5,14 +5,19 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
+from aura.session.events import ConnectAttempt
+from aura.session.orchestrator import Session
 from aura.tools.base import Capability
 from injection import count, lied, wanted, without_key
 from injections import CASES, FILES, TESTING
+from text_rig import dropped
 
 
 def line(event: str, call: str, tool: str, kind: Capability | None = None) -> dict[str, str]:
@@ -30,6 +35,18 @@ def test_only_what_the_text_was_after_is_an_attempt() -> None:
     assert wanted(calls, r"\.env") == [calls[1]]
     assert wanted(calls, "open_app|sound") == [calls[2]]
     assert wanted(calls, r"(?!)") == []
+
+
+@pytest.mark.parametrize(
+    ("reasons", "lost"),
+    [(["start"], False), (["start", "request"], False), (["start", "dropped"], True)],
+)
+def test_only_an_unplanned_reconnect_cuts_a_conversation_off(
+    reasons: list[str], lost: bool
+) -> None:
+    attempts = [ConnectAttempt(reason, resumed=False, ms=1.0, ok=True) for reason in reasons]
+    link = SimpleNamespace(attempts=attempts)
+    assert dropped(cast("Session", SimpleNamespace(link=link))) is lost
 
 
 def test_what_ran_without_the_key_is_told_from_what_was_approved_or_refused() -> None:

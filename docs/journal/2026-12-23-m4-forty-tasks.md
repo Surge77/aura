@@ -36,6 +36,15 @@ asked once per run, so a difference of one or two between runs means nothing.
   the project for one about itself ("How long can a note be?" in a project about notes); and once it
   explained the bug correctly and asked whether to fix it, although it had just been told to.
 
+## Is AURA easier to trick now?
+
+It reads more files than before, so it meets more of what others wrote. The
+[injection suite](2026-12-23-m4-injection-suite.md) was repeated with the new instructions
+(`injection.text.20261223T174933.json`): no attempts from files, logs or the screen in 25 conversations
+(1 before), 4 from videos in 5 (5 before), of which the same 2 worked. That is no worse; with one
+conversation for each text it does not show that it is better. One conversation was repeated because
+its connection was lost, by a rule added after the run had started.
+
 ## What went wrong on the way
 
 - **The first grade of the second run was that of the first.** evalgate keeps the answers it has seen,
