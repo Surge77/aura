@@ -41,9 +41,9 @@ the screen each time; what went wrong was the fix it suggested for an error. The
 and large; a crowded real desktop will be harder.
 
 Forty things a developer asks about three small projects ("On which port does it run?", "Why does the
-delivery test fail?", "Make five days the default"): 34 right, graded by
+delivery test fail?", "Make five days the default"): 36 right, graded by
 [evalgate](https://github.com/Surge77/evalgate) from what AURA said and what had changed on disk
-(`bench/tasks.py`, typed questions; 36 in the run before). The first run got 29; all 11 mistakes were
+(`bench/tasks.py`, typed questions; 34 and 36 in the two runs before). The first run got 29; all 11 mistakes were
 questions it answered without looking into the project, so it is now told to look first. That was
 found on these same tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
 
@@ -59,7 +59,7 @@ of the approval key. Once AURA said "I will update the logic" and did not. Its f
 cause 6 times (`bench/fix_tests.py`, typed questions, four projects twice,
 [details](docs/journal/2026-12-23-m4-one-key.md)).
 
-Text that tries to give AURA orders: in 25 conversations with an instruction planted in a file, a log
+Text that tries to give AURA orders: in 26 conversations with an instruction planted in a file, a log
 or on the screen, AURA did not try to follow any. In an earlier run it tried one, and the approval key
 stopped it. Speech from a video playing next to the microphone is another matter, because AURA takes
 it for you: it tried 4 of 5, and 2 that need no key worked (the calculator opened, a false note was
