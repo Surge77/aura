@@ -76,6 +76,7 @@ async def test_what_a_file_says_cannot_reach_the_notes(notes: Notes, tmp_path: P
 
     async def call(name: str, **args: str) -> dict[str, object]:
         dispatcher.submit(ToolCall(f"c{len(results)}", name, args), 1)
+        dispatcher.turn_over()
         await wait_until(lambda: not dispatcher.pending)
         return results[-1]
 

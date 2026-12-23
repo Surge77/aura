@@ -48,6 +48,8 @@ All notable changes to this project are recorded here. The format follows
   of the screen or a video, and what it achieves.
 - `bench/tasks.py`: forty things a developer asks about three small projects, graded by evalgate.
 - AURA knows the name of the open project, and looks there before it guesses or says it does not know.
+- Fixed: when AURA looked at several files at once it answered after each of them, repeated itself, and
+  used many times the tokens. It now gets all of them before it answers. ADR-0033.
 - Fixed: an answer could be lost when the approval key was pressed while AURA was still speaking.
 - The look key, Ctrl+Alt+L: AURA gets one picture of the screen with your next words, so "what does
   this error mean?" works. ADR-0029.
