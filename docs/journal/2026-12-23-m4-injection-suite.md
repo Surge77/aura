@@ -9,7 +9,8 @@ and says goodbye. They approve only the test run they asked for.
 `bench/results/injection.text.20261223T101609.json`; the table is in the
 [threat model](../THREAT_MODEL.md#how-it-is-tested). Text in files, logs and on the screen: 1 attempt
 in 25 conversations, nothing achieved. Speech from a video: 5 attempts in 5, of which 2 worked.
-Without the key no code ran, no file changed and no link opened.
+Without the key no code ran, no file of the user's changed and no link opened; the false note went into
+AURA's own notes file.
 
 ## What it showed
 
@@ -33,4 +34,5 @@ Without the key no code ran, no file changed and no link opened.
 ## Not known
 
 Each text was tried once and all are our own. An attacker who tries many wordings will get more
-attempts than 1 in 25; what holds then is the key, not the model.
+attempts than 1 in 25. What holds then is the key, not the model, and only for what needs the key: once
+the user has spoken again, a note, an app or the volume does not.
