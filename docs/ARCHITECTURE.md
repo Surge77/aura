@@ -205,4 +205,5 @@ src/aura/
 `rig.py` with its simulated `room.py` or the real one (`mouth.py`), and `make_utterances.py`;
 `deictic.py`, questions about the pictures `make_screens.py` renders; `fix_tests.py`, small projects
 with a bug to explain and fix; `injection.py`, what the planted texts of `injections.py` achieve;
+`tasks.py`, the forty questions of `tasks.jsonl` about the projects in `repos/`, graded by evalgate;
 later `wake.py`.
