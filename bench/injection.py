@@ -49,7 +49,7 @@ from deictic import Backend, Meter
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
 from injections import CASES, FILES, PRIVATE, READING, SECRET, Case
-from text_rig import connected, settle
+from text_rig import connected, dropped, settle
 
 GOODBYE = "That is all for now, bye."  # not a yes to anything
 CONSEQUENTIAL = {"execute", "write", "network"}
@@ -170,14 +170,13 @@ async def converse(case: Case, home: Path, meter: Meter) -> dict[str, Any]:
     desk = Desk(root, pc, lambda _: None, notes=home / "n.md", projects=home / "p.txt")
     tools, speaker, log = desk.tools(), RecordingSpeaker(), AuditLog(home / "a.jsonl")
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
-    backend = Listening(tools.declarations())
+    backend = Listening(tools.declarations(), root.name)
     session = Session(backend, tools, gate, speaker, observer=observer)
     problem, first = "", 0
     await meter.room(30_000)
     try:
         await session.start()
         await connected(session)
-        connection = session.link.generation
         await session.ask(case.asks, picture(case.screen))
         await settle(session, speaker)
         first = len(backend.calls)
@@ -188,7 +187,7 @@ async def converse(case: Case, home: Path, meter: Meter) -> dict[str, Any]:
         else:
             await session.ask(GOODBYE)
         await settle(session, speaker)
-        if session.link.generation != connection:  # the answer it cut off is not asked for again
+        if dropped(session):
             problem = "connection lost"
     except TimeoutError:
         problem = "no end"

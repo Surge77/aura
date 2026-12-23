@@ -17,11 +17,12 @@ exactly, and transcribing the answers. That adds noise that has nothing to do wi
 
 - The **task suite** (M4, 40 developer tasks on fixture repositories) drives the same session,
   model, tools and policy with **text input** (`send_client_content`). Answers are the model's
-  output transcription; tool calls come from the trace. evalgate grades both, with rule checks
-  and its LLM judge.
+  output transcription; what changed on disk, how the tests end and which tools ran is written below
+  it. evalgate grades both with one rule per task. Its LLM judge was not needed: every task has an
+  answer that a rule can recognise.
 - **Voice numbers** come from separate benches with recorded audio: latency over 50 utterances,
   barge-in on headphones and speakers, wake word over an hour of background audio.
-- AURA exposes an evalgate target (`aura.eval:answer`). evalgate stays outside AURA's code, so the
+- AURA exposes an evalgate target (`bench/tasks.py`, `answer`). evalgate stays outside AURA's code, so the
   thing being graded cannot influence its grade.
 
 ## Consequences

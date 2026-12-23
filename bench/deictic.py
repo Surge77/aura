@@ -124,8 +124,8 @@ BLIND = (  # no picture: the last one is about the project, and needs none
 class Backend(GeminiLiveBackend):
     """Notes what each answer cost and called."""
 
-    def __init__(self, declarations: list[dict[str, Any]]) -> None:
-        live = LiveSettings(system_instruction=lambda: system_instruction({}))
+    def __init__(self, declarations: list[dict[str, Any]], project: str) -> None:
+        live = LiveSettings(system_instruction=lambda: system_instruction({}, project))
         super().__init__(declarations, live)
         self.prompts: list[int] = []
         self.calls: list[str] = []
@@ -180,9 +180,10 @@ def right(case: Case, said: str) -> bool:
 
 async def ask(case: Case, home: Path) -> dict[str, Any]:
     pc, observer = FakePc(home), RecordingObserver()
-    desk = Desk(project(home), pc, print, notes=home / "n.md", projects=home / "p.txt")
+    root = project(home)
+    desk = Desk(root, pc, print, notes=home / "n.md", projects=home / "p.txt")
     tools = desk.tools()
-    backend = Backend(tools.declarations())
+    backend = Backend(tools.declarations(), root.name)
     speaker = RecordingSpeaker()
     session = Session(backend, tools, Gate(desk.policy), speaker, observer=observer)
     said = ""

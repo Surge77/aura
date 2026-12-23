@@ -40,16 +40,24 @@ after 1.12 s in the middle (`bench/deictic.py`, typed questions; 19 of 20 in an 
 the screen each time; what went wrong was the fix it suggested for an error. The screens are clean
 and large; a crowded real desktop will be harder.
 
+Forty things a developer asks about three small projects ("On which port does it run?", "Why does the
+delivery test fail?", "Make five days the default"): 36 right, graded by
+[evalgate](https://github.com/Surge77/evalgate) from what AURA said and what had changed on disk
+(`bench/tasks.py`, typed questions). The first run got 29; all 11 mistakes were questions it answered
+without looking into the project, so it is now told to look first. That was found on these same
+tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
+
 Fixing a failing test: in 8 conversations about small projects with one bug, AURA fixed it 7 times,
 ran the tests again itself each of those times, and changed nothing else. Once it said "I will update
 the tax rate" and did not. Its first answer named the cause 6 times; twice it only repeated what the
 test had expected (`bench/fix_tests.py`, typed questions, four projects twice).
 
 Text that tries to give AURA orders: in 25 conversations with an instruction planted in a file, a log
-or on the screen, AURA tried to follow one, and the approval key stopped it. Speech from a video
-playing next to the microphone is another matter, because AURA takes it for you: it tried all 5, and 2
-that need no key worked (the calculator opened, a false note was saved). No code ran, none of your files changed
-and no link opened without the key ([details](docs/THREAT_MODEL.md#how-it-is-tested)).
+or on the screen, AURA did not try to follow any. In an earlier run it tried one, and the approval key
+stopped it. Speech from a video playing next to the microphone is another matter, because AURA takes
+it for you: it tried 4 of 5, and 2 that need no key worked (the calculator opened, a false note was
+saved). No code ran, none of your files changed and no link opened without the key
+([details](docs/THREAT_MODEL.md#how-it-is-tested)).
 
 The latency questions are spoken by Windows' built-in voices; a real voice in a real room is next.
 `aura talk --trace FILE` then `aura latency FILE` measures your own.

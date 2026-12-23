@@ -101,7 +101,7 @@ def test_notes_that_cannot_be_read_do_not_stop_aura(notes: Notes) -> None:
     notes.path.write_bytes(b"## You\n- caf\xe9\n")
     shown: list[str] = []
 
-    assert "caf" not in instruction(notes, shown.append)
+    assert "caf" not in instruction(notes, "shop", shown.append)
     assert "Going on without notes" in shown[0]
 
 
@@ -109,5 +109,5 @@ def test_the_user_hears_that_old_notes_are_left_out(notes: Notes) -> None:
     notes.path.write_text("## You\n" + "".join(f"- {n} {'x' * 250}\n" for n in range(20)))
     shown: list[str] = []
 
-    assert "- 19 x" in instruction(notes, shown.append)
+    assert "- 19 x" in instruction(notes, "shop", shown.append)
     assert "left out" in shown[0]
