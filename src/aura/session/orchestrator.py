@@ -4,13 +4,12 @@
       ▲                                         │ tool calls pending        │
       └───────────── turn complete, nothing pending ◀──────────────────────┘
 
-The hotkey and the audio layer call `begin_turn`, `send_audio`, `voice_onset` and `end_turn`; the
-task suite calls `ask`. Server events arrive through the `Link`.
+The hotkey and the audio layer call it, the task suite uses `ask`, and the `Link` brings events.
 
 Barge-in is two-stage (ADR-0015, ADR-0022): a local voice onset over playback only ducks it, and
-playback is flushed once the voice detector confirms the speech is the user's, not AURA's echo.
-A dismissed onset, or none confirmed within `duck_hold_s`, brings the volume back. What the user
-said goes to the server whole, once they have finished (ADR-0023).
+playback is flushed once the voice detector confirms it was the user, not AURA's echo. A dismissed
+onset, or none confirmed within `duck_hold_s`, brings the volume back. What the user said goes to
+the server whole, once they have finished (ADR-0023).
 """
 
 from __future__ import annotations
@@ -229,6 +228,7 @@ class Session:
                 self._muted = False
                 self._yield_floor()
             case TurnComplete():
+                self.dispatcher.turn_over()
                 self._muted = False
                 if self.state is not State.LISTENING:
                     self._set(self._at_rest())

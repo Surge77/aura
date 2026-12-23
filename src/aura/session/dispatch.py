@@ -9,6 +9,9 @@ A CONTROL call that has started is not cut off, because its effect cannot be: "o
 please" once opened two, when the pause made "please" a turn of its own (ADR-0028). A WRITE call is
 over in the moment it starts, so there is nothing to cut off.
 
+When the model asks for several things in one turn, it gets the results as one thing to answer: all
+but the last are SILENT (ADR-0033). Else it answers each, without knowing the others.
+
 A call that needs the user's key outlives what they say (ADR-0027): "yes" to a request on the
 screen must not withdraw it. The talk key, a lost connection or a newer request does.
 """
@@ -25,6 +28,7 @@ from typing import Any
 from aura.gate import Gate
 from aura.policy import Decision
 from aura.redact import redact
+from aura.session.batch import Batch
 from aura.session.untrusted import label
 from aura.tools.base import Capability, Slow, Tool, ToolError, ToolRegistry
 from aura.voice.base import Reply, ToolCall
@@ -53,6 +57,7 @@ RUNNING = {"error": "The user has allowed this already. Its result is on its way
 class _Run:
     call: ToolCall
     generation: int
+    batch: Batch
     turn: int = 0  # the user's turn it belongs to
     task: asyncio.Task[None] | None = None
     started: bool = False  # cancelling a task before its first step skips its cleanup
@@ -63,8 +68,10 @@ class _Run:
     refusal: str | None = None  # why it was not done; the model may not have it yet
     project: Path | None = None  # the one that was open when it was asked for
     told: asyncio.Task[bool] | None = None  # telling the model that it waits
-    sending: bool = False  # the result is on its way; cancelling now could cut a frame
     half: str = ""  # what the first half of the call has done, for good
+    known: bool = False  # it has a result: cancelling now would only hide what was done
+    untrusted: bool = False  # and that is data from outside
+    sending: bool = False  # the result is on its way
     acting: bool = False  # a CONTROL tool is at it: Windows cannot be told to stop
 
     def drop(self) -> None:
@@ -72,9 +79,12 @@ class _Run:
         if not self.acting:  # else the model quietly learns what was done, and does not repeat it
             self.stop()
 
+    def cut_short(self) -> Mapping[str, Any]:
+        return {"error": f"{self.half} {STOPPED}"} if self.half else CANCELLED
+
     def stop(self) -> None:
         """Cancel the work in progress. A run that has not started sees its flags instead."""
-        if self.started and not self.sending and self.task is not None:
+        if self.started and not self.known and self.task is not None:
             self.task.cancel()
 
 
@@ -96,6 +106,7 @@ class ToolDispatcher:
         self._runs: dict[str, _Run] = {}
         self._closing = False
         self._turn = 0
+        self._batch = Batch()
         self._tainted = False  # untrusted output came back since the user last spoke
         self.sent: list[tuple[str, bool]] = []  # (call id, silent), in delivery order, for traces
 
@@ -110,9 +121,15 @@ class ToolDispatcher:
         if call.call_id in self._runs:
             log.warning("ignoring a repeated tool call id %s", call.call_id)
             return
-        run = _Run(call, generation, self._turn, abandoned=abandoned)
+        run = _Run(call, generation, self._batch, self._turn, abandoned=abandoned)
+        run.batch.add(call.call_id)
         self._runs[call.call_id] = run
         run.task = asyncio.create_task(self._lifecycle(run), name=f"tool:{call.name}")
+
+    def turn_over(self) -> None:
+        """The model has asked for all it wants to know for now."""
+        self._batch.close()
+        self._batch = Batch()
 
     def abandon_all(self) -> int:
         """Stop every pending run. Returns how many were pending."""
@@ -125,6 +142,7 @@ class ToolDispatcher:
     def _abandon(self, runs: list[_Run]) -> int:
         self._tainted = False
         self._turn += 1
+        self.turn_over()
         for run in runs:
             run.drop()
         return len(runs)
@@ -153,19 +171,24 @@ class ToolDispatcher:
                 return
             try:
                 result = CANCELLED if run.abandoned else await self._execute(run)
+                run.known = True
+                if not run.abandoned:
+                    await run.batch.complete()
+                if run.abandoned and run.untrusted:  # the new turn has not read anything yet
+                    result = run.cut_short()
             except asyncio.CancelledError:
                 if self._closing or run.withdrawn or not run.abandoned:
                     raise
                 task = asyncio.current_task()
                 if task is not None:
                     task.uncancel()  # our own cancel, handled: later awaits must not see it
-                result = {"error": f"{run.half} {STOPPED}"} if run.half else CANCELLED
+                result = run.cut_short()
             if run.withdrawn:
                 return
-            silent = run.abandoned
             run.sending = True
             if run.told is not None:
                 await asyncio.wait([run.told])  # in this order
+            silent = run.abandoned or not (run.asked or run.batch.is_last(call.call_id))
             how = Reply.SILENT if silent else Reply.FINAL
             delivered = await self._send(run.generation, call.call_id, call.name, result, how)
             if delivered:
@@ -174,6 +197,7 @@ class ToolDispatcher:
                 log.info("result for %s dropped: its connection is gone", call.call_id)
         finally:
             self._runs.pop(call.call_id, None)
+            run.batch.leave(call.call_id)
             if run.told is not None:
                 run.told.cancel()  # does nothing once it is done
 
@@ -197,6 +221,7 @@ class ToolDispatcher:
                 return WAITING if same.waiting else RUNNING
             others = [r for r in asked if r.waiting]
             run.asked = run.waiting = True
+            run.batch.leave(call.call_id)  # the user may take a minute: the others do not wait
             for other in others:
                 if other.turn < run.turn:  # what they said since replaces it
                     other.drop()
@@ -259,6 +284,7 @@ class ToolDispatcher:
             self._gate.finished(call, outcome)
         # Tools redact their own output; this is the last line before it leaves the machine.
         text = redact(result.output).text
+        run.untrusted = result.untrusted
         self._tainted = self._tainted or result.untrusted
         answer = label(tool.name, text) if result.untrusted else {"output": text}
         if result.error:  # an error message can quote a file or a program just as output can

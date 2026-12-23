@@ -174,3 +174,14 @@ async def test_the_talk_key_stops_the_tests_and_the_model_hears_of_the_change(
     assert silent
     assert result["error"].startswith("Changed orders.py. The rest was stopped")
     assert desk.events() == ["approved", "half done", "stopped"]
+
+
+async def test_a_change_is_told_even_if_its_tests_ended_as_the_user_moved_on(project: Path) -> None:
+    desk = with_both(project)
+    await ask(desk, **FIX)
+    run = desk.dispatcher._runs["c1"]  # pyright: ignore[reportPrivateUsage]
+    desk.gate.press(approve=True, at=LATER)
+    await wait_until(lambda: run.known or "done" in desk.events())
+    desk.dispatcher.abandon_all()  # as good as at the same moment
+    result, _ = await desk.result("c1")
+    assert "Changed orders.py." in str(result)
