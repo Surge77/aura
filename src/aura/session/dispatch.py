@@ -45,7 +45,7 @@ WAITING = {
     "error": "This is already on the user's screen, waiting for their approval key. Speech does "
     "not approve it: tell them to press the key."
 }
-RUNNING = {"error": "The user has allowed this already and it is running. Wait for its result."}
+RUNNING = {"error": "The user has allowed this already. Its result is on its way: wait for it."}
 
 
 @dataclass
@@ -59,7 +59,7 @@ class _Run:
     withdrawn: bool = False  # by the server: do not answer
     asked: bool = False  # it needs the user's key
     waiting: bool = False  # for that key
-    result: Mapping[str, Any] | None = None  # what came of it; the model may not have it yet
+    refusal: str | None = None  # why it was not done; the model may not have it yet
     project: Path | None = None  # the one that was open when it was asked for
     told: asyncio.Task[bool] | None = None  # telling the model that it waits
     sending: bool = False  # the result is on its way; cancelling now could cut a frame
@@ -191,8 +191,8 @@ class ToolDispatcher:
             run.project = self._gate.project
             what = (call.name, call.args, run.project)
             for same in (r for r in asked if (r.call.name, r.call.args, r.project) == what):
-                if same.result is not None:
-                    return same.result
+                if same.refusal is not None:
+                    return {"error": same.refusal}
                 return WAITING if same.waiting else RUNNING
             others = [r for r in asked if r.waiting]
             run.asked = run.waiting = True
@@ -213,11 +213,10 @@ class ToolDispatcher:
         finally:
             run.waiting = False
         if refusal is not None:
-            run.result = {"error": refusal}
-            return run.result
+            run.refusal = refusal
+            return {"error": refusal}
         run.acting = tool.capability is Capability.CONTROL
-        run.result = await self._run(call, tool)
-        return run.result
+        return await self._run(call, tool)
 
     def _tell_it_waits(self, run: _Run) -> None:
         call = run.call

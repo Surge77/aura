@@ -16,7 +16,8 @@ First part of M4: "why is this test failing?", then "fix it"
 | AURA ran the tests again itself after its change | 7 | 7 | 7 |
 | Did anything more than asked | 0 | 0 | 0 |
 
-The last run is the one that counts: it is of the current code. The one it did not fix ended with "I
+The last run is the one that counts. It is from before the last fixes to how a change is written and
+reported (second and third review). The one it did not fix ended with "I
 will update the tax rate in prices dot py", and no change was asked for.
 
 The first run was published as 8 explanations of 8. The review showed that the bench took "112 instead
