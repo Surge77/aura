@@ -30,7 +30,16 @@ from jarvis.session.events import (
     LinkState,
     Stop,
 )
-from jarvis.voice.base import GoAway, Picture, Reply, ResumptionHandle, VoiceBackend, VoiceEvent
+from jarvis.session.recap import Recap
+from jarvis.voice.base import (
+    GoAway,
+    Picture,
+    Reply,
+    ResumeRefusedError,
+    ResumptionHandle,
+    VoiceBackend,
+    VoiceEvent,
+)
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +65,7 @@ class Link:
         self.attempts: list[ConnectAttempt] = []
         self.cold = False  # some input waited for a connection; the session resets it per turn
         self.activity = TurnActivity(clock, self._settings.answer_wait_s)
+        self._recap = Recap()  # for a connection that cannot have the history
         self._fresh = False  # the next connection starts a new conversation
         self._last_input = 0.0
         self._plan: tuple[str, float] | None = None  # (reason, deadline) of a wanted reconnect
@@ -159,6 +169,8 @@ class Link:
             # Before the await: the reply can arrive while the send is still finishing.
             self.activity.expect_answer()
         await item.send_to(self._backend)
+        if item.kind == "text":  # what is spoken comes back as HeardText
+            self._recap.add("User", item.text)
         self._last_input = self._clock()
 
     def _broken(self) -> None:
@@ -195,24 +207,27 @@ class Link:
 
     async def _connect(self, reason: str) -> bool:
         self.state = LinkState.CONNECTING
-        delays = self._settings.backoff_s
+        delays, refused = self._settings.backoff_s, 0
         for attempt in range(len(delays) + 1):
             # The last try starts fresh: a handle the server rejects must not keep Jarvis offline.
             last_try = attempt == len(delays) and attempt > 0
-            handle = None if last_try or self._fresh else self.handle
+            handle = None if last_try or self._fresh or refused > 1 else self.handle
             started, ok = self._clock(), False
             try:
                 await self._backend.connect(handle)
                 if handle is None:
-                    self.handle = None  # a new conversation; the old handle is not ours any more
+                    self.handle = None  # the server knows nothing of what was said
+                    await self._recap.tell(self._backend, wanted=not self._fresh)
                     self._fresh = False
                 self.generation += 1
                 self.activity.connection_lost()  # nothing from the old connection carries over
                 self._last_input = self._clock()
                 self._queue.put_nowait(Connected(self.generation, handle is not None, reason))
-                await self._flush()
+                await self.buffer.replay(self._deliver)
+                self.state = LinkState.READY
                 ok = True
-            except Exception:
+            except Exception as exc:
+                refused += isinstance(exc, ResumeRefusedError)
                 log.warning("connect failed (%s, try %d)", reason, attempt + 1, exc_info=True)
             took_ms = round((self._clock() - started) * 1000, 1)
             self.attempts.append(ConnectAttempt(reason, handle is not None, took_ms, ok))
@@ -222,17 +237,6 @@ class Link:
             if attempt < len(delays):
                 await asyncio.sleep(delays[attempt])
         return False
-
-    async def _flush(self) -> None:
-        """Replay buffered input in order. Input arriving meanwhile joins the buffer's end."""
-        while len(self.buffer):
-            item = self.buffer.pop()
-            try:
-                await self._deliver(item)
-            except BaseException:
-                self.buffer.push_back(item)
-                raise
-        self.state = LinkState.READY
 
     async def _serve(self) -> str:
         """Run one connection until something wants a reconnect; return what did."""
@@ -274,6 +278,7 @@ class Link:
             self._request("go_away", self._clock() + event.seconds_left)
             return
         self.activity.observe(event)
+        self._recap.observe(event)
         self._queue.put_nowait(event)
 
     async def _planned(self) -> str:

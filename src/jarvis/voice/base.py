@@ -132,11 +132,16 @@ class NotConnectedError(RuntimeError):
     """A send outside connect()..close(), or on a connection the server already closed."""
 
 
+class ResumeRefusedError(RuntimeError):
+    """The server answered, and will not give the earlier conversation back."""
+
+
 class VoiceBackend(Protocol):
     """A live, bidirectional voice session."""
 
     async def connect(self, resume_handle: str | None = None) -> None:
-        """Open the session, resuming an earlier one when a handle is given."""
+        """Open the session, resuming an earlier one when a handle is given. ResumeRefusedError if
+        the server does not want to resume it."""
         ...
 
     async def send_audio(self, pcm: bytes) -> None:
@@ -160,8 +165,9 @@ class VoiceBackend(Protocol):
         read (ADR-0029)."""
         ...
 
-    async def send_text(self, text: str) -> None:
-        """A complete user turn as text (used by the task suite, ADR-0009)."""
+    async def send_text(self, text: str, *, answer: bool = True) -> None:
+        """A complete user turn as text (used by the task suite, ADR-0009). Without `answer`,
+        something for the model to know before the next one."""
         ...
 
     async def send_tool_result(

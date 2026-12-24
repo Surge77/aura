@@ -35,3 +35,16 @@ An assistant that forgets the conversation every ten minutes is not much of one.
   v1 and will show up in the task suite if it matters.
 - Reconnect logic is tested against the scripted fake backend (`goAway`, abrupt close,
   non-resumable handle), not against the live service.
+
+## Update, 24 December 2026: when the service refuses to resume
+
+After a network failure the service may think for a while that the old connection is alive, and it refuses
+the handle: "session is already connected to an existing client". In `bench/long_session.py` five tries in
+40 s were refused; then Jarvis began anew, without a word of what had been said, and without saying so.
+
+So after two refusals it begins anew at once. The new conversation first gets a record of the last 6,000
+characters that were said, as something to know, not to answer. Jarvis keeps that in memory only, and
+forgets it when a new conversation is wanted. A line that is down is no refusal: then the handle is tried
+to the last round, as before. What is lost is what the tools had returned.
+If Jarvis had read a planted text out loud, that comes back in the record, marked as one, and no longer
+as untrusted data; the gate decides about actions as always.

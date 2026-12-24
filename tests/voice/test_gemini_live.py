@@ -11,7 +11,15 @@ from google.genai import errors, types
 from websockets.exceptions import ConnectionClosed
 
 from gemini_messages import audio_part, server
-from jarvis.voice.base import AudioOut, NotConnectedError, OverQuota, Picture, Reply, TurnComplete
+from jarvis.voice.base import (
+    AudioOut,
+    NotConnectedError,
+    OverQuota,
+    Picture,
+    Reply,
+    ResumeRefusedError,
+    TurnComplete,
+)
 from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 
 DECLARATION = {
@@ -256,3 +264,19 @@ async def test_a_picture_joins_the_turn_without_ending_it() -> None:
     assert turns.parts[0].inline_data == types.Blob(data=b"jpeg", mime_type="image/jpeg")
     assert turns.parts[1].text == "[the screen]"
     assert complete is False
+
+
+async def test_a_refused_resume_is_told_from_a_line_that_is_down() -> None:
+    def failing(error: Exception) -> GeminiLiveBackend:
+        def connect(model: str, config: types.LiveConnectConfig) -> Any:
+            raise error
+
+        return GeminiLiveBackend([], connector=connect)
+
+    refused = errors.APIError(1008, "session is already connected to an existing client")
+    with pytest.raises(ResumeRefusedError, match="already connected"):
+        await failing(refused).connect("h1")
+    with pytest.raises(errors.APIError):
+        await failing(refused).connect()
+    with pytest.raises(TimeoutError):
+        await failing(TimeoutError()).connect("h1")

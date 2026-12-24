@@ -8,6 +8,7 @@ turns are never dropped, because losing one would leave the model waiting foreve
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import Literal
 
@@ -88,6 +89,16 @@ class InputBuffer:
         rest = self._items[i]
         if rest.kind == "audio" and rest.picture is None:
             self._items[i] = replace(rest, picture=dropped.picture, batch=dropped.batch)
+
+    async def replay(self, deliver: Callable[[Pending], Awaitable[None]]) -> None:
+        """Send everything in order. Input arriving meanwhile joins the end."""
+        while len(self):
+            item = self.pop()
+            try:
+                await deliver(item)
+            except BaseException:
+                self.push_back(item)
+                raise
 
     def pop(self) -> Pending:
         item = self._items.popleft()

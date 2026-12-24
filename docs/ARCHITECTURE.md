@@ -149,6 +149,7 @@ src/jarvis/
     ducking.py          volume down on a possible barge-in, back up if it was nothing
     interruption.py     what was said over Jarvis, sent whole with a note on what was heard
     second_try.py       a turn the server made nothing of, sent once more, whole
+    recap.py            what was said lately, for a connection that cannot have the history
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready

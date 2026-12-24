@@ -1,0 +1,111 @@
+{
+ "model": "gemini-4-live",
+ "ended_after_s": null,
+ "connections": [
+  {
+   "why": "start",
+   "resumed": false,
+   "ms": 1375.0,
+   "ok": true
+  }
+ ],
+ "remembered": false,
+ "notices": [],
+ "turns": [
+  {
+   "asked": "The word for today is marigold. Just say okay.",
+   "first_sound_s": 0.7,
+   "said": "Okay."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.5,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.42,
+   "said": "April comes after March."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.86,
+   "said": "There are two files in the main folder: conftest pi"
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.53,
+   "said": "The opposite of cold is hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.51,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.61,
+   "said": "April comes after March, just as before."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 1.83,
+   "said": "There are two files in the main folder: conftest py and README md"
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 1.59,
+   "said": "The opposite of cold is hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.48,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.45,
+   "said": "April comes after March."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 3.83,
+   "said": "There are two files in the main folder: conftest py and README md"
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.72,
+   "said": "The opposite of cold is hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.5,
+   "said": "Fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.5,
+   "said": "April comes after March."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.55,
+   "said": "There are still just two files in the main folder: conftest py and README md"
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.5,
+   "said": "The opposite of cold is hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.78,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.48,
+   "said": "April comes after March."
+  }
+ ]
+}

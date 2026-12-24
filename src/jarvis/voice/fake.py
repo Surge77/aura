@@ -12,7 +12,13 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from jarvis.voice.base import NotConnectedError, Picture, Reply, VoiceEvent
+from jarvis.voice.base import (
+    NotConnectedError,
+    Picture,
+    Reply,
+    ResumeRefusedError,
+    VoiceEvent,
+)
 
 __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 
@@ -21,7 +27,7 @@ __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 class Sent:
     """One thing the client sent, in order."""
 
-    kind: str  # "audio" | "end_turn" | "turn" | "picture" | "text" | "tool_result"
+    kind: str  # "audio" | "end_turn" | "turn" | "picture" | "text" | "context" | "tool_result"
     payload: Any = None
 
 
@@ -38,6 +44,7 @@ class FakeBackend:
         self.connects: list[str | None] = []
         self.compression_triggers: list[int] = []
         self.fail_connects = 0  # the next N connect() calls raise ConnectionError
+        self.refuse_handles = False  # like a server that thinks the old connection still lives
         self._queue: asyncio.Queue[object] = asyncio.Queue()
         self._open = False
         self._connection = 0  # bumped on every connect
@@ -64,6 +71,8 @@ class FakeBackend:
         if self.fail_connects > 0:
             self.fail_connects -= 1
             raise ConnectionError("scripted connect failure")
+        if self.refuse_handles and resume_handle is not None:
+            raise ResumeRefusedError("already connected to an existing client")
         self._connection += 1
         self._open = True
 
@@ -87,9 +96,9 @@ class FakeBackend:
         self._require_open()
         self.sent.append(Sent("picture", picture))
 
-    async def send_text(self, text: str) -> None:
+    async def send_text(self, text: str, *, answer: bool = True) -> None:
         self._require_open()
-        self.sent.append(Sent("text", text))
+        self.sent.append(Sent("text" if answer else "context", text))
 
     async def send_tool_result(
         self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL

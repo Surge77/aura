@@ -189,10 +189,10 @@ async def test_a_picture_is_sent_again_if_its_question_was_lost(tmp_path: Path) 
     rig = await make_rig(tmp_path)
     send_text, broken = rig.fake.send_text, [True]
 
-    async def once_broken(text: str) -> None:
+    async def once_broken(text: str, *, answer: bool = True) -> None:
         if broken.pop() if broken else False:
             raise ConnectionError
-        await send_text(text)
+        await send_text(text, answer=answer)
 
     rig.fake.send_text = once_broken
     assert await rig.session.ask("what is this?", PICTURE)
