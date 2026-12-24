@@ -16,8 +16,8 @@ Jarvis, what time is it?", slowly, normally and fast, in the simulated rooms:
 | Indian English (2) | 11 of 12 | 11 of 12 | 8 of 12 |
 | Hindi voices speaking English (2) | 11 of 12 | 6 of 12 | 2 of 12 |
 
-- **Accents matter,** as soon as the room is not quiet. The model was trained on American and British
-  voices.
+- **Accents matter,** as soon as the room is not quiet. The model was trained on
+  synthetic voices made from mostly American and British speakers.
 - **False alarms:** none in 1.46 hours of our own documents read aloud. Of 105 sentences made to sound
   like it, 12 woke it: "Hey Charles" with 5 of 7 voices, "Hey Travis" with 2, and "Jarvis is the name
   of the assistant" with 3.
