@@ -13,6 +13,7 @@ from jarvis.audio.devices import AudioDeviceError
 from jarvis.audio.ears import Ears
 from jarvis.audio.echo import MIC_FRAME_BYTES, Trusting
 from jarvis.audio.playback import Playback
+from jarvis.audio.standby import Standby
 from jarvis.conversation import Conversation
 from jarvis.gate import Gate
 from jarvis.policy import Policy
@@ -34,23 +35,37 @@ class LoudnessModel:
         pass
 
 
+class CountingCleaner(Trusting):
+    def __init__(self) -> None:
+        self.starts = 0
+
+    def start_over(self) -> None:
+        self.starts += 1
+
+
 class FakeStreams:
     def __init__(self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> None:
         self.on_frame = on_frame
         self.on_lost = on_lost
         self.opens = 0
-        self.live = False
+        self.live = False  # microphone and speaker
+        self.waiting = False  # the microphone alone
         self.error: str | None = None
 
     def open(self) -> float:
         if self.error:
             raise AudioDeviceError(self.error)
         self.opens += 1
-        self.live = True
+        self.live, self.waiting = True, False
         return 0.0
 
+    def listen(self) -> None:
+        if self.error:
+            raise AudioDeviceError(self.error)
+        self.live, self.waiting = False, True
+
     def close(self) -> None:
-        self.live = False
+        self.live = self.waiting = False
 
 
 @dataclass
@@ -59,6 +74,7 @@ class Rig:
     fake: FakeBackend
     playback: Playback
     observer: RecordingObserver
+    cleaner: CountingCleaner
     now: list[float] = field(default_factory=lambda: [1000.0])
     streams: FakeStreams = field(init=False)
     conversation: Conversation = field(init=False)
@@ -91,7 +107,7 @@ async def settle() -> None:
 
 
 @asynccontextmanager
-async def open_rig(tmp_path: Path) -> AsyncGenerator[Rig]:
+async def open_rig(tmp_path: Path, standby: Standby | None = None) -> AsyncGenerator[Rig]:
     fake, observer, playback = FakeBackend(), RecordingObserver(), Playback()
     session = Session(
         fake,
@@ -101,10 +117,16 @@ async def open_rig(tmp_path: Path) -> AsyncGenerator[Rig]:
         observer=observer,
         link_settings=LinkSettings(backoff_s=(0.01,), poll_s=0.005, answer_wait_s=0.05),
     )
-    made = Rig(session, fake, playback, observer)
-    ears = Ears(session, Trusting(), LoudnessModel())
+    made = Rig(session, fake, playback, observer, CountingCleaner())
+    ears = Ears(session, made.cleaner, LoudnessModel())
     made.conversation = Conversation(
-        session, playback, ears, observer, made.make_streams, clock=lambda: made.now[0]
+        session,
+        playback,
+        ears,
+        observer,
+        made.make_streams,
+        standby=standby,
+        clock=lambda: made.now[0],
     )
     await session.start()
     await wait_until(lambda: session.link.state is LinkState.READY)
@@ -112,5 +134,7 @@ async def open_rig(tmp_path: Path) -> AsyncGenerator[Rig]:
     yield made
     task.cancel()
     await asyncio.gather(task, return_exceptions=True)
-    assert not made.streams.live  # whatever happened, the microphone ends up closed
+    assert (
+        not made.streams.live and not made.streams.waiting
+    )  # whatever happened, the microphone ends up closed
     await session.close()

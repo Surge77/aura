@@ -49,6 +49,12 @@ delivery test fail?", "Make five days the default"): 36 right, graded by
 questions it answered without looking into the project, so it is now told to look first. That was
 found on these same tasks: expect less on yours ([details](docs/journal/2026-12-23-m4-forty-tasks.md)).
 
+"Hey Jarvis" (`bench/wake.py`, seven of Windows' voices, three American and four Indian): at normal
+and unusual speeds, heard 40 of 42 times on a headset, 35 of 42 on a laptop across the desk and 27 of
+42 with people talking nearby. In 1.26 hours of other speech, nothing was taken for it; "Hey Charles"
+was, by 5 of 7 voices. No real person has been measured yet
+([details](docs/journal/2026-12-24-m5-hey-jarvis.md)).
+
 What uses what ("If I change money.ts, which tests could break?"), in a TypeScript project of 26 files:
 7 of 8 right since Jarvis can search all files of a project at once, and 1 of 8 before. With Traverse, a
 separate program that indexes a project's imports, it is 7 of 8 as well, though not the same seven. Four
@@ -92,6 +98,17 @@ Press **Ctrl+Alt+A** and talk. Press it again to interrupt Jarvis, or to close t
 nothing is going on; it also closes by itself after 20 seconds of silence. `uv run jarvis devices`
 lists microphones and speakers, and `jarvis talk --help` shows how to choose them.
 
+Or say **"Hey Jarvis"**, with your question in the same breath. Fetch the models for that once, and
+turn it on:
+
+```powershell
+uv run jarvis wake
+uv run --extra hud jarvis talk --wake C:\path\to\your\project
+```
+
+The microphone then stays open, but what it hears stays on your PC until you say the words. The models
+are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only.
+
 Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
 *"Which of these is the cheapest?"* Jarvis takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.
@@ -115,7 +132,8 @@ What you cannot simply undo needs your key: opening a web page, closing an app, 
 Jarvis shows exactly what it would do, and a click or **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses it. Saying "yes" does nothing, because a video could say it too. `uv run jarvis
 audit` shows a log of everything Jarvis did.
 
-**What leaves your machine:** your speech while the microphone is open, Jarvis's notes about you and
+**What leaves your machine:** your speech during a conversation (with `--wake`, also the 1.5
+seconds before it), Jarvis's notes about you and
 the project, and what it reads in your project to answer you (files, folder listings, `git status`),
 with secrets it recognises removed. For PC control also the names of apps you ask for and similar
 ones, your battery and volume, your timers, and the names of your allowed projects. With the look

@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 
@@ -16,6 +17,7 @@ from PySide6.QtCore import QRect, Qt
 from jarvis.app.hud import LINGER_S, Hud
 from jarvis.app.look import DARK
 from jarvis.app.panel import font, lines_of
+from jarvis.app.tray import Tray
 from jarvis.app.view import Asked, Controls, Said, View
 from jarvis.session.ports import State
 
@@ -25,17 +27,16 @@ class Display:
         self.now = 100.0
         self.decided: list[tuple[int, bool]] = []
         self.hud = Hud(DARK, clock=lambda: self.now)
-        self.hud.ready(
-            Controls(
-                talk=lambda: None,
-                decide=lambda number, yes: self.decided.append((number, yes)),
-                quit=lambda: None,
-                level_db=lambda: 50.0,
-                talk_key="Ctrl+Alt+A",
-                approve_key="Ctrl+Alt+Y",
-                deny_key="Ctrl+Alt+N",
-            )
+        self.controls = Controls(
+            talk=lambda: None,
+            decide=lambda number, yes: self.decided.append((number, yes)),
+            quit=lambda: None,
+            level_db=lambda: 50.0,
+            talk_key="Ctrl+Alt+A",
+            approve_key="Ctrl+Alt+Y",
+            deny_key="Ctrl+Alt+N",
         )
+        self.hud.ready(self.controls)
 
 
 @pytest.fixture
@@ -101,6 +102,30 @@ def test_an_open_request_does_not_go_away_by_itself(display: Display) -> None:
     assert display.decided == [(7, False)]
     display.hud.show_view(View(State.IDLE, notice="Refused."))
     assert not display.hud.card.isVisible()
+
+
+def test_the_tray_says_whether_the_microphone_is_open(qt: object) -> None:
+    def said(*, by_voice: bool) -> list[str]:
+        tray = Tray(DARK, lambda: None, lambda: None, "Ctrl+Alt+A", by_voice=lambda: by_voice)
+        tips = [tray.toolTip()]
+        for state in (State.LISTENING, State.IDLE):
+            tray.show_state(state)
+            tips.append(tray.toolTip())
+        return tips
+
+    off, waiting = "Jarvis: not listening", 'Jarvis: waiting for "hey Jarvis"'
+    assert said(by_voice=False) == [off, "Jarvis: listening", off]
+    assert said(by_voice=True) == [waiting, "Jarvis: listening", waiting]
+
+
+def test_the_tray_notices_when_the_microphone_is_gone(display: Display) -> None:
+    there = [True]
+    display.hud.ready(replace(display.controls, by_voice=lambda: there[0]))
+    assert display.hud.tray is not None
+    assert "waiting" in display.hud.tray.toolTip()
+    there[0] = False
+    display.hud.show_view(View(State.IDLE, notice="The audio device went away."))
+    assert display.hud.tray.toolTip() == "Jarvis: not listening"
 
 
 def test_the_mouse_goes_through_the_words(display: Display) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 
@@ -73,15 +74,30 @@ def test_a_raw_stream_asks_portaudio_to_skip_the_devices_effects() -> None:
 
 
 class FakeStream:
-    def __init__(self, *, extra_settings: Any, refuse_raw: bool, **_: Any) -> None:
+    def __init__(
+        self,
+        *,
+        extra_settings: Any,
+        finished_callback: Callable[[], None],
+        refuse_raw: bool = False,
+        **_: Any,
+    ) -> None:
         self.raw = extra_settings._streaminfo.streamOption == 1
         if self.raw and refuse_raw:
             raise sounddevice.PortAudioError("Incompatible host API specific stream info")
         self.latency = 0.02
 
+        self.open = True
+        self._finished = finished_callback
+
     def start(self) -> None: ...
 
-    def close(self) -> None: ...
+    def close(self) -> None:
+        self.open = False
+        self._finished()  # as PortAudio does
+
+    def unplug(self) -> None:
+        self._finished()
 
 
 @pytest.mark.parametrize("refuse_raw", [False, True])
@@ -112,3 +128,82 @@ def test_a_microphone_that_will_not_open_raw_opens_with_its_effects(
 
     assert streams.open() == 0.02
     assert [s.raw for s in opened] == [False, not refuse_raw]
+
+
+def test_the_microphone_goes_on_while_the_speaker_comes_and_goes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """What the user says right after "hey jarvis" must not fall between two microphones."""
+    speakers: list[FakeStream] = []
+    microphones: list[FakeStream] = []
+    lost: list[bool] = []
+
+    def speaker(**kwargs: Any) -> FakeStream:
+        speakers.append(FakeStream(**kwargs))
+        return speakers[-1]
+
+    def microphone(**kwargs: Any) -> FakeStream:
+        microphones.append(FakeStream(**kwargs))
+        return microphones[-1]
+
+    fake = SimpleNamespace(
+        RawOutputStream=speaker,
+        RawInputStream=microphone,
+        PortAudioError=sounddevice.PortAudioError,
+        WasapiSettings=sounddevice.WasapiSettings,
+    )
+    monkeypatch.setattr(devices, "_sd", fake)
+    streams = AudioStreams(
+        ARRAY,
+        SPEAKER,
+        render=bytes,
+        on_frame=lambda _: None,
+        on_lost=lambda: lost.append(True),
+    )
+    streams.listen()
+    assert (len(speakers), len(microphones)) == (0, 1)
+    streams.open()
+    streams.listen()
+    streams.open()
+    assert [s.open for s in speakers] == [False, True]
+    assert [m.open for m in microphones] == [True]
+    assert lost == []  # Jarvis closed that speaker itself
+
+    microphones[0].unplug()
+    assert lost == [True]
+    streams.close()
+    assert not speakers[-1].open
+    assert not microphones[0].open
+    assert lost == [True]
+
+
+def test_a_stream_that_does_not_start_is_closed_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[FakeStream] = []
+
+    class Stubborn(FakeStream):
+        def start(self) -> None:
+            if self.raw:
+                raise sounddevice.PortAudioError("Unanticipated host error")
+
+    def stream(**kwargs: Any) -> FakeStream:
+        opened.append(Stubborn(**kwargs))
+        return opened[-1]
+
+    fake = SimpleNamespace(
+        RawInputStream=stream,
+        PortAudioError=sounddevice.PortAudioError,
+        WasapiSettings=sounddevice.WasapiSettings,
+    )
+    monkeypatch.setattr(devices, "_sd", fake)
+    streams = AudioStreams(
+        ARRAY,
+        SPEAKER,
+        render=bytes,
+        on_frame=lambda _: None,
+        on_lost=lambda: None,
+        raw_microphone=True,
+    )
+    streams.listen()
+    assert [(s.raw, s.open) for s in opened] == [(True, False), (False, True)]
+    streams.close()
+    assert not opened[-1].open

@@ -122,6 +122,9 @@ class Room:
         self._thread.start()
         return 0.02
 
+    def listen(self) -> None:
+        """Only for the wake word, which bench/wake.py measures by itself."""
+
     def close(self) -> None:
         self._stop.set()
         if self._thread is not None and self._thread is not threading.current_thread():

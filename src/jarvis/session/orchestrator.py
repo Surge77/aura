@@ -73,7 +73,7 @@ class Session:
         )
         self.budget = Budget(self.link, self._observer, self.settings, clock)
         self._interruption = Interruption(self.link, self._mute_old_answer, self.sight)
-        self._second_try = SecondTry(self.link, self.budget.admit, lambda: self._user_talking)
+        self.second_try = SecondTry(self.link, self.budget.admit, lambda: self._user_talking)
         self.state = State.IDLE
         self._muted = False  # drop the rest of an answer the user cut off
         self._user_talking = False  # between the local detector's onset and end of speech
@@ -88,7 +88,7 @@ class Session:
     async def close(self) -> None:
         self._ducker.cancel()
         await self._interruption.aclose()
-        await self._second_try.aclose()
+        await self.second_try.aclose()
         await self.dispatcher.aclose()
         await self.link.close()  # ends the event stream, so the consumer returns
         if self._consumer is not None:
@@ -108,7 +108,7 @@ class Session:
 
     async def send_audio(self, pcm: bytes) -> None:
         if not self.budget.refused:
-            self._second_try.record(pcm)
+            self.second_try.record(pcm)
             await self.link.send_audio(pcm, self.sight.goes_out(self.sight.take()))
 
     async def end_turn(self) -> None:
@@ -120,7 +120,7 @@ class Session:
         if self.state is State.LISTENING:
             self._set(State.THINKING)
         await self.link.end_turn()
-        self._second_try.turn_ended()
+        self.second_try.turn_ended()
 
     def finish_barge_in(self, pcm: bytes) -> None:
         """The user finished what they said over Jarvis: all of it, as one turn."""
@@ -179,7 +179,7 @@ class Session:
     def confirm_barge_in(self) -> None:
         """The user's: they take the floor, and the answer still streaming in is dropped."""
         self.sight.next_turn()
-        self._second_try.drop()
+        self.second_try.drop()
         self._interruption.begin(self._speaker.unplayed)
         self._yield_floor()
         self.budget.refused = False
@@ -200,7 +200,7 @@ class Session:
 
     def _handle(self, event: LinkEvent) -> None:
         cut_off = self._muted or self._interruption.open  # the rest of an answer nobody wants
-        self._second_try.observe(event, cut_off=cut_off)
+        self.second_try.observe(event, cut_off=cut_off)
         match event:
             case AudioOut() | SaidText() | ToolCall() if cut_off:
                 if isinstance(event, ToolCall):
@@ -258,7 +258,7 @@ class Session:
             self._observer.on_notice("Cannot reach the voice service. Press the talk key to retry.")
         self.dispatcher.abandon_all()  # results bound to the old connection cannot be delivered
         if self.state in (State.THINKING, State.SPEAKING):
-            self._second_try.drop()
+            self.second_try.drop()
             self._set(State.IDLE)
 
     # --- helpers ---------------------------------------------------------------------------
@@ -276,7 +276,7 @@ class Session:
         self._user_talking = False
         self.sight.drop()
         self._interruption.drop()
-        self._second_try.drop()
+        self.second_try.drop()
         self._mute_old_answer()  # even with nothing queued yet: more may be coming
         self.dispatcher.abandon_all()
 

@@ -73,6 +73,7 @@ class VadSettings:
     stop_probability: float = 0.35  # lower than start, so a soft syllable does not end the turn
     onset_s: float = 0.09  # this much speech in a row; a key press is shorter
     end_silence_s: float = 0.4  # ending too early is cheap: see ADR-0019
+    patient_s: float = 1.0  # the same after "hey jarvis", where people wait before they go on
 
 
 class Endpointer:
@@ -81,10 +82,13 @@ class Endpointer:
         self._settings = settings
         self._onset_windows = max(1, round(settings.onset_s / WINDOW_S))
         self._end_windows = max(1, round(settings.end_silence_s / WINDOW_S))
+        self._patient_windows = max(1, round(settings.patient_s / WINDOW_S))
+        self.patient = False
         self.reset()
 
     def reset(self) -> None:
         self.talking = False
+        self.patient = False
         self._run = 0  # windows in a row that argue for changing state
 
     def feed(self, probability: float) -> Edge | None:
@@ -96,8 +100,10 @@ class Endpointer:
             self._run = 0
             return None
         self._run += 1
-        if self._run < (self._end_windows if self.talking else self._onset_windows):
+        end = self._patient_windows if self.patient else self._end_windows
+        if self._run < (end if self.talking else self._onset_windows):
             return None
         self._run = 0
         self.talking = not self.talking
+        self.patient = self.patient and self.talking  # for one turn only
         return Edge.ONSET if self.talking else Edge.END

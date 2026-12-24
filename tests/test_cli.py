@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from jarvis import cli, talk
 from jarvis.audio.echo import EchoMode
+from jarvis.audio.wake_files import WakeFilesError
 from jarvis.audit import AuditLog
 from jarvis.cli import build_parser, main
+from jarvis.talk import SetupError
 
 
 def test_talk_defaults_to_this_folder_and_key() -> None:
@@ -144,3 +148,30 @@ def test_audit_shows_the_log_and_checks_it(
     log.path.write_text(log.path.read_text().replace("example.com", "example.org"))
     assert main(["audit", "verify"]) == 1
     assert "PROBLEM: line 1 was changed" in capsys.readouterr().out
+
+
+def test_the_wake_word_is_fetched_only_when_asked_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    asked: list[Path] = []
+
+    def fetch(folder: Path, tell: Callable[[str], None]) -> None:
+        assert "not commercial use" in capsys.readouterr().out  # the licence comes first
+        asked.append(folder)
+        if len(asked) == 2:
+            raise WakeFilesError("no connection")
+
+    monkeypatch.setattr(cli, "fetch", fetch)
+    assert main(["wake"]) == 0
+    assert asked == [tmp_path / "jarvis" / "models"]
+    assert main(["wake"]) == 1
+    assert "no connection" in capsys.readouterr().err
+
+
+def test_without_it_talk_says_how_to_get_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    with pytest.raises(SetupError, match="jarvis wake"):
+        talk.waiting_for_name()

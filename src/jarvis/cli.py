@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import io
 import logging
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -13,6 +14,7 @@ from jarvis import projects
 from jarvis.app.start import start
 from jarvis.audio.devices import list_devices
 from jarvis.audio.echo import EchoMode
+from jarvis.audio.wake_files import LICENCE, WakeFilesError, default_folder, fetch
 from jarvis.audit import AuditError, entries, verify
 from jarvis.audit import default_path as default_log
 from jarvis.console import visible
@@ -86,6 +88,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--trace", type=Path, help="write a latency trace (timings only, no words) to this file"
     )
     talk_parser.add_argument(
+        "--wake", action="store_true", help='also start when you say "hey Jarvis" (see jarvis wake)'
+    )
+    talk_parser.add_argument(
         "--no-display", action="store_true", help="show everything in this window only"
     )
     talk_parser.add_argument(
@@ -108,6 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser.add_argument(
         "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
     )
+    commands.add_parser("wake", help='fetch the models that hear "hey Jarvis" (3.7 MB)')
     commands.add_parser("devices", help="list microphones and speakers")
     latency_parser = commands.add_parser("latency", help="latency numbers from a trace")
     latency_parser.add_argument("trace", type=Path, help="a file written by jarvis talk --trace")
@@ -178,6 +184,17 @@ def _print_audit(path: Path, *, check: bool) -> int:
     return 1 if report.problems else 0
 
 
+def _fetch_wake_word(folder: Path) -> int:
+    print(LICENCE)
+    try:
+        fetch(folder, print)
+    except WakeFilesError as exc:
+        print(f"jarvis: {exc}", file=sys.stderr)
+        return 1
+    print(f"They are in {folder}. Now: jarvis talk --wake")
+    return 0
+
+
 def _print_latency(path: Path) -> int:
     try:
         records = read_trace(path)
@@ -204,6 +221,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _projects(projects.default_path(), args.change, args.folder)
     if args.command == "audit":
         return _print_audit(default_log(), check=args.check == "verify")
+    if args.command == "wake":
+        return _fetch_wake_word(default_folder(os.environ))
     if args.command == "latency":
         return _print_latency(args.trace)
     keys = [args.key, args.approve_key, args.deny_key]
@@ -220,6 +239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         speaker=args.speaker,
         echo=args.echo,
         trace=args.trace,
+        wake=args.wake,
         display=not args.no_display,
         in_pictures=args.recordable,
     )

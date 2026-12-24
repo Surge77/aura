@@ -20,6 +20,7 @@ from jarvis.voice.base import IN_RATE, OUT_RATE
 log = logging.getLogger(__name__)
 
 _sd: Any = sounddevice
+_IN, _OUT = "in", "out"
 _RAW = 1  # PortAudio's eStreamOptionRaw: no Windows or driver effects on the stream
 _ON_EARS = re.compile(r"head(?:phone|set)|ear(?:phone|bud|pod)|air ?pod|\bbuds\d*\b", re.IGNORECASE)
 
@@ -93,6 +94,9 @@ def echo_mode(speaker: Device) -> EchoMode:
 class AudioStreams:
     """The microphone and the speaker, open only while a conversation is.
 
+    `listen` opens the microphone alone, to wait for the wake word; `open` then adds the speaker and
+    leaves the microphone running, so that nothing said in between is lost.
+
     All three callbacks run on audio threads and must return quickly.
     """
 
@@ -112,15 +116,16 @@ class AudioStreams:
         self._render = render
         self._on_frame = on_frame
         self._on_lost = on_lost
-        self._streams: list[Any] = []
+        self._streams: dict[str, Any] = {}
 
     def open(self) -> float:
-        """Start both streams; returns the output latency in seconds."""
-        if self._streams:
+        """Start what is not running yet; returns the output latency in seconds."""
+        if _OUT in self._streams:
             raise RuntimeError("the audio streams are already open")
         try:
-            output = self._start(_sd.RawOutputStream, self._speaker, OUT_RATE, self._write)
-            self._open_microphone()
+            output = self._start(_OUT, _sd.RawOutputStream, self._speaker, OUT_RATE, self._write)
+            if _IN not in self._streams:
+                self._open_microphone()
         except _sd.PortAudioError as exc:
             self.close()
             raise AudioDeviceError(
@@ -129,22 +134,44 @@ class AudioStreams:
             ) from exc
         return float(output.latency)
 
+    def listen(self) -> None:
+        """The microphone alone."""
+        self._stop(_OUT)
+        if _IN in self._streams:
+            return
+        try:
+            self._open_microphone()
+        except _sd.PortAudioError as exc:
+            self.close()
+            raise AudioDeviceError(f"could not open {self._microphone.name}: {exc}.") from exc
+
     def _open_microphone(self) -> None:
+        kind, device = _sd.RawInputStream, self._microphone
         if self._raw_microphone:
             try:
-                self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read, raw=True)
+                self._start(_IN, kind, device, IN_RATE, self._read, raw=True)
                 return
             except _sd.PortAudioError:
                 log.warning("%s does not open raw; using its own effects", self._microphone.name)
-        self._start(_sd.RawInputStream, self._microphone, IN_RATE, self._read)
+        self._start(_IN, kind, device, IN_RATE, self._read)
 
     def close(self) -> None:
-        streams, self._streams = self._streams, []  # cleared first: these ends are ours
-        for stream in streams:
+        self._stop(_OUT)
+        self._stop(_IN)
+
+    def _stop(self, which: str) -> None:
+        stream = self._streams.pop(which, None)  # taken out first: this end is ours
+        if stream is not None:
             stream.close()
 
     def _start(
-        self, kind: Any, device: Device, rate: int, callback: Callable[..., None], raw: bool = False
+        self,
+        which: str,
+        kind: Any,
+        device: Device,
+        rate: int,
+        callback: Callable[..., None],
+        raw: bool = False,
     ) -> Any:
         stream = kind(
             device=device.index,
@@ -154,11 +181,15 @@ class AudioStreams:
             blocksize=int(rate * FRAME_S),
             latency="low",
             callback=callback,
-            finished_callback=self._finished,
+            finished_callback=lambda: self._finished(which),
             extra_settings=wasapi_settings(raw=raw),
         )
-        self._streams.append(stream)
-        stream.start()
+        try:
+            stream.start()
+        except _sd.PortAudioError:
+            stream.close()
+            raise
+        self._streams[which] = stream
         return stream
 
     def _write(self, out: Any, frames: int, time: Any, status: Any) -> None:
@@ -167,6 +198,6 @@ class AudioStreams:
     def _read(self, data: Any, frames: int, time: Any, status: Any) -> None:
         self._on_frame(bytes(data))
 
-    def _finished(self) -> None:
-        if self._streams:  # not closed by us: the device went away
+    def _finished(self, which: str) -> None:
+        if which in self._streams:  # not closed by us: the device went away
             self._on_lost()

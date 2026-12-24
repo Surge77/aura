@@ -71,6 +71,9 @@ class Mouth:
         self._stream.start()
         return latency
 
+    def listen(self) -> None:
+        """Only for the wake word, which bench/wake.py measures by itself."""
+
     def close(self) -> None:
         stream, self._stream = self._stream, None
         if stream is not None:

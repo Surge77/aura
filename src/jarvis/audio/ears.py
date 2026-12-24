@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -25,6 +26,7 @@ from jarvis.session.ports import Onset
 
 PRE_ROLL_S = 0.3
 LEAD_OVER_JARVIS_S = 1.0  # the canceller garbles first words, so the detector fires late
+AFTER_NAME_S = 0.25  # more speech than the end of the name itself
 MAX_HELD_S = 30.0  # a room that never goes quiet: keep the latest speech
 _LOOK_BACK_FRAMES = 10  # 100 ms of energy before the onset counts towards the barge-in
 
@@ -56,7 +58,7 @@ class BargeInRule:
     kept -10 to -23 dB of the microphone's energy and lasted under 0.5 s; spoken interruptions
     kept -1 to -6 dB."""
 
-    short_s: float = 0.25  # enough for "stop", if the canceller left most of it
+    short_s: float = 0.25  # enough for "stop", if a settled canceller left most of it
     kept_db: float = -8.0
     long_s: float = 0.6  # this much speech is not echo, whatever the canceller did
 
@@ -86,6 +88,7 @@ class Ears:
         self._confirmed = False  # over Jarvis, and the user's
         self._understood = turns.understood
         self._spoken_s = 0.0
+        self._after_name_s = 0.0  # speech since the wake word
         self._mic = self._kept = 0.0  # energy since the onset over Jarvis: heard, and left by echo
 
     @property
@@ -128,6 +131,20 @@ class Ears:
             await self._end_turn()
         self.forget()
 
+    def start_over(self) -> None:
+        """A new conversation."""
+        self.forget()
+        self._cleaner.start_over()
+
+    async def called(self, frames: Sequence[bytes]) -> None:
+        """It begins with the wake word, which is in these frames. The question may come after a
+        pause: until there is more than the name, the turn is not over so soon."""
+        self._endpointer.patient = True
+        self._after_name_s = -math.inf  # what is handed over here is not counted
+        for frame in frames:
+            await self.hear(frame)
+        self._after_name_s = 0.0
+
     def forget(self) -> None:
         """Drop everything heard so far."""
         self._endpointer.reset()
@@ -154,6 +171,9 @@ class Ears:
             heard = [window]
             if probability >= self._vad.start_probability:
                 self._spoken_s += WINDOW_S
+                self._after_name_s += WINDOW_S
+                if self._after_name_s >= AFTER_NAME_S:
+                    self._endpointer.patient = False
         else:
             return
         self._recent.clear()
@@ -193,7 +213,11 @@ class Ears:
 
     def _is_user(self) -> bool:
         rule = self._rule
-        clear = self._spoken_s >= rule.short_s and _db(self._kept, self._mic) >= rule.kept_db
+        clear = (
+            self._cleaner.settled
+            and self._spoken_s >= rule.short_s
+            and _db(self._kept, self._mic) >= rule.kept_db
+        )
         return (clear or self._spoken_s >= rule.long_s) and self._loudness.like_user()
 
     def _let_go(self) -> None:

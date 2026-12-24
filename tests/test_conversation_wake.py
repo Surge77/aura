@@ -1,0 +1,152 @@
+"""Starting a conversation with "hey jarvis" instead of the key (ADR-0037)."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from pathlib import Path
+
+import pytest
+
+from conversation_rig import QUIET, SPEECH, LoudnessModel, Rig, open_rig, settle
+from helpers import wait_until
+from jarvis.audio.standby import Standby
+from jarvis.conversation import IDLE_CLOSE_S, WOKEN_CLOSE_S
+from jarvis.session.ports import State
+from jarvis.session.second_try import CALLED
+
+
+class Word:
+    """Takes any 300 ms of speech for its name."""
+
+    def __init__(self) -> None:
+        self.speech = 0
+
+    def hear(self, pcm: bytes) -> bool:
+        self.speech += pcm.count(SPEECH)
+        return self.speech >= 30
+
+    def reset(self) -> None:
+        self.speech = 0
+
+
+@pytest.fixture
+async def rig(tmp_path: Path) -> AsyncIterator[Rig]:
+    async with open_rig(tmp_path, Standby(Word(), LoudnessModel())) as rig:
+        await settle()
+        yield rig
+
+
+async def test_nothing_is_sent_before_the_words(rig: Rig) -> None:
+    before = rig.fake.sent_kinds()
+    assert rig.streams.waiting
+    assert not rig.streams.live
+    await rig.hear(QUIET, 3)
+    await rig.hear(SPEECH, 0.2)
+    await rig.hear(QUIET, 3)
+    assert rig.fake.sent_kinds() == before
+    assert rig.session.state is State.IDLE
+
+
+async def test_the_words_open_a_conversation_and_go_with_what_follows(rig: Rig) -> None:
+    await rig.hear(QUIET, 2)
+    await rig.hear(SPEECH, 1.0)  # the name, and a question in the same breath
+    assert rig.streams.live
+    await rig.hear(QUIET, 0.5)
+    assert rig.session.state is State.THINKING
+    kinds = rig.fake.sent_kinds()
+    assert kinds[-1] == "end_turn"
+    sent = kinds.count("audio") * 0.032
+    assert 1.0 <= sent <= 1.9  # all of it, and little around it
+
+    await rig.answer()
+    assert rig.session.state is State.SPEAKING
+
+
+async def test_the_name_alone_is_a_turn_too(rig: Rig) -> None:
+    """It was over before the conversation began, so it has to be handed on."""
+    await rig.hear(QUIET, 2)
+    await rig.hear(SPEECH, 0.32)
+    assert rig.streams.live
+    await rig.hear(QUIET, 1.1)
+    assert rig.fake.sent_kinds()[-1] == "end_turn"
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn", within_s=3)  # nothing came back
+    assert rig.fake.sent[-1].payload[1] == CALLED
+
+
+async def test_a_pause_after_the_name_does_not_cost_the_question(rig: Rig) -> None:
+    """ "Hey Jarvis ... what time is it?" is one turn, and ends as soon as any other."""
+    await rig.hear(QUIET, 2)
+    await rig.hear(SPEECH, 0.32)
+    await rig.hear(QUIET, 0.8)
+    assert "end_turn" not in rig.fake.sent_kinds()
+    await rig.hear(SPEECH, 0.6)
+    await rig.hear(QUIET, 0.45)
+    assert rig.fake.sent_kinds().count("end_turn") == 1
+
+    await rig.answer()
+    rig.playback.flush()
+    rig.session.hush()
+    await rig.hear(SPEECH, 0.32)
+    await rig.hear(QUIET, 0.45)  # only the first turn is given more time
+    assert rig.fake.sent_kinds().count("end_turn") == 2
+
+
+async def test_a_backlog_does_not_cost_the_end_of_the_question(rig: Rig) -> None:
+    """The loop was busy: the queue is nearly full, and what was kept before it comes on top."""
+    await rig.hear(QUIET, 2)
+    before = rig.fake.sent_kinds().count("audio")
+    for frame, seconds in ((SPEECH, 0.32), (QUIET, 0.1), (SPEECH, 4.4)):
+        for _ in range(round(seconds * 100)):
+            rig.streams.on_frame(frame)
+    await settle()
+    sent = (rig.fake.sent_kinds().count("audio") - before) * 0.032
+    assert sent > 4.6
+    assert rig.conversation.dropped_frames == 0
+
+
+async def test_it_closes_sooner_and_then_waits_again(rig: Rig) -> None:
+    await rig.hear(SPEECH, 0.4)
+    await rig.hear(QUIET, 1.1)
+    rig.session.hush()
+    await rig.hear(QUIET, WOKEN_CLOSE_S + 0.5)
+    assert rig.streams.waiting
+    assert not rig.streams.live
+
+    await rig.press()  # by key it is as patient as ever
+    await rig.hear(QUIET, WOKEN_CLOSE_S + 0.5)
+    assert rig.streams.live
+    await rig.hear(QUIET, IDLE_CLOSE_S - WOKEN_CLOSE_S)
+    assert rig.streams.waiting
+
+    await rig.hear(SPEECH, 0.4)
+    assert rig.streams.live
+
+
+async def test_the_key_still_opens_and_closes(rig: Rig) -> None:
+    await rig.press()
+    assert rig.streams.live
+    await rig.press()
+    assert rig.streams.waiting
+
+
+async def test_the_echo_canceller_starts_over_each_time(rig: Rig) -> None:
+    await rig.press()
+    await rig.press()
+    assert rig.cleaner.starts == 1
+    await rig.hear(SPEECH, 0.4)
+    assert rig.cleaner.starts == 2
+
+
+async def test_a_lost_microphone_is_said_and_not_tried_again(rig: Rig) -> None:
+    rig.streams.on_lost()
+    await settle()
+    assert not rig.streams.waiting
+    assert "went away" in rig.observer.notices[-1]
+
+
+async def test_a_speaker_that_fails_leaves_it_waiting(rig: Rig) -> None:
+    rig.streams.error = "no speaker"
+    rig.conversation.press()
+    await settle()
+    assert rig.observer.notices[-2] == "no speaker"
+    assert 'Hey Jarvis" is off' in rig.observer.notices[-1]

@@ -1,8 +1,10 @@
 """What the talk key means: open the microphone, finish, interrupt, or close it again (ADR-0020).
 
-The microphone is open only during a conversation. Audio threads and the hotkey thread leave their
-input here and one task works through it, so a key press can never interleave with a frame that is
-half processed.
+The microphone is open only during a conversation, unless the user wants to start one by voice: then
+it also waits for the wake word, and what it hears stays on this machine (ADR-0037).
+
+Audio threads and the hotkey thread leave their input here and one task works through it, so a key
+press can never interleave with a frame that is half processed.
 """
 
 from __future__ import annotations
@@ -17,17 +19,23 @@ from typing import Protocol
 from jarvis.audio.devices import AudioDeviceError
 from jarvis.audio.ears import Ears
 from jarvis.audio.playback import Playback
+from jarvis.audio.standby import Standby
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import Observer, State
 from jarvis.voice.base import Picture
 
 IDLE_CLOSE_S = 20.0
+WOKEN_CLOSE_S = 8.0  # if it was by voice: the next one is as easy, and the word may be a mistake
 _MAX_FRAMES = 500  # 5 s: past this the event loop is badly stuck, and old audio is useless
 
 
 class Streams(Protocol):
     def open(self) -> float:
         """Start the microphone and the speaker; returns the output latency in seconds."""
+        ...
+
+    def listen(self) -> None:
+        """Only the microphone."""
         ...
 
     def close(self) -> None: ...
@@ -46,6 +54,7 @@ class Conversation:
         observer: Observer,
         make_streams: StreamFactory,
         *,
+        standby: Standby | None = None,
         idle_close_s: float = IDLE_CLOSE_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -53,18 +62,24 @@ class Conversation:
         self._playback = playback
         self._ears = ears
         self._observer = observer
-        self._idle_close_s = idle_close_s
+        self._standby = standby
+        self._idle_close_s = self._patience_s = idle_close_s
         self._clock = clock
         self._loop = asyncio.get_running_loop()
         self._streams = make_streams(self._frame_arrived, self._device_lost)
         self._signals: deque[Callable[[], Awaitable[None]]] = deque()
         self._frames: deque[bytes] = deque(maxlen=_MAX_FRAMES)
-        self._wake = asyncio.Event()
+        self._news = asyncio.Event()
         self._active_at = 0.0
         self.open = False
         self.dropped_frames = 0
 
     # --- called from any thread ----------------------------------------------------------------
+
+    @property
+    def by_voice(self) -> bool:
+        """Whether the wake word would start one."""
+        return self._standby is not None
 
     def press(self) -> None:
         """The talk key."""
@@ -86,30 +101,57 @@ class Conversation:
 
     def _signal(self, handler: Callable[[], Awaitable[None]]) -> None:
         self._signals.append(handler)
-        self._wake.set()
+        self._news.set()
 
     def _enqueue(self, frame: bytes) -> None:
         if len(self._frames) == self._frames.maxlen:
             self.dropped_frames += 1  # the oldest goes; the count makes overload visible
         self._frames.append(frame)
-        self._wake.set()
+        self._news.set()
 
     async def run(self) -> None:
         """Handle keys and frames until cancelled."""
+        self._rest()
         try:
             while True:
-                await self._wake.wait()
-                self._wake.clear()
+                await self._news.wait()
+                self._news.clear()
                 while self._signals or self._frames:
                     if self._signals:
                         await self._signals.popleft()()
                     elif self.open:
                         await self._ears.hear(self._frames.popleft())
                         self._watch_for_silence()
+                    elif self._standby is not None:
+                        await self._wait_for_word(self._standby, self._frames.popleft())
                     else:
                         self._frames.clear()  # arrived while the microphone was closing
         finally:
+            self._standby = None
             self._close()
+            self._streams.close()
+
+    async def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
+        if said := standby.hear(frame):
+            self._start(WOKEN_CLOSE_S)
+            if self.open:
+                self._session.second_try.called()
+                await self._ears.called(said)  # not by the queue: a full one drops the newest
+
+    def _rest(self) -> None:
+        """Between two conversations."""
+        self._streams.close() if self._standby is None else self._listen(self._standby)
+
+    def _listen(self, standby: Standby) -> None:
+        standby.reset()
+        try:
+            self._streams.listen()
+        except AudioDeviceError as exc:
+            self._deaf(str(exc))
+
+    def _deaf(self, reason: str) -> None:
+        self._standby = None
+        self._observer.on_notice(f'{reason} "Hey Jarvis" is off; the talk key may still work.')
 
     async def _on_press(self) -> None:
         if not self.open:
@@ -136,16 +178,21 @@ class Conversation:
             self._session.sight.show(picture)
 
     async def _on_lost(self) -> None:
-        if self.open:
+        if self.open or self._standby is not None:
+            self._standby = None  # not again on a device that is gone
             self._close()
+            self._streams.close()
             self._observer.on_notice("The audio device went away. Restart Jarvis to pick another.")
 
-    def _start(self) -> None:
+    def _start(self, patience_s: float | None = None) -> None:
         try:
             self._playback.connect(self._streams.open())
         except AudioDeviceError as exc:
             self._observer.on_notice(str(exc))
+            self._rest()
             return
+        self._ears.start_over()
+        self._patience_s = patience_s or self._idle_close_s
         self.open = True
         self._active_at = self._clock()
         if not self._session.begin_turn():  # after opening: "listening" means it really is
@@ -155,7 +202,7 @@ class Conversation:
         if not self.open:
             return
         self.open = False
-        self._streams.close()
+        self._rest()
         self._playback.disconnect()
         self._frames.clear()
         self._ears.forget()
@@ -168,6 +215,6 @@ class Conversation:
             self._active_at = now
         elif self._session.state is State.THINKING:
             self._session.hush()  # it was noise, and noise is never answered
-        elif now - self._active_at >= self._idle_close_s:
+        elif now - self._active_at >= self._patience_s:
             self._close()
             self._observer.on_notice("Stopped listening: nobody has spoken for a while.")

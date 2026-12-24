@@ -14,7 +14,10 @@ from jarvis.audio.devices import AudioDeviceError, AudioStreams, choose, echo_mo
 from jarvis.audio.ears import Ears, Turns
 from jarvis.audio.echo import EchoMode, make_cleaner
 from jarvis.audio.playback import Playback
+from jarvis.audio.standby import Standby
 from jarvis.audio.vad import Silero
+from jarvis.audio.wake import WakeWord
+from jarvis.audio.wake_files import default_folder, missing
 from jarvis.audit import AuditError, AuditLog
 from jarvis.audit import default_path as default_log
 from jarvis.confirm import Confirmer
@@ -53,7 +56,15 @@ class TalkOptions:
     echo: EchoMode | None = None  # None: decide from the speaker
     trace: Path | None = None  # write a latency trace here (jarvis.trace)
     display: bool = True  # if its library is installed
+    wake: bool = False  # "hey jarvis" starts a conversation, like the talk key
     in_pictures: bool = False  # whether pictures and recordings of the screen show the display
+
+
+def waiting_for_name() -> Standby:
+    folder = default_folder(os.environ)
+    if missing(folder):
+        raise SetupError('Run "jarvis wake" first: it fetches what hears "hey jarvis".')
+    return Standby(WakeWord(folder), Silero())
 
 
 def instruction(notes: Notes, project: str, announce: Callable[[str], None]) -> str:
@@ -79,6 +90,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
     except AudioDeviceError as exc:
         raise SetupError(str(exc)) from exc
     echo = options.echo or echo_mode(speaker)
+    standby = waiting_for_name() if options.wake else None
 
     loop = asyncio.get_running_loop()
     trace = Trace(options.trace) if options.trace else None
@@ -136,6 +148,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
             # canceller and noise gate in front of it made Jarvis hear itself (ADR-0022).
             raw_microphone=echo is EchoMode.CANCEL,
         ),
+        standby=standby,
     )
 
     def decided(approve: bool) -> None:  # on a hotkey thread
@@ -170,7 +183,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
             Hotkey(options.approve, lambda: decided(True), "--approve-key"),
             Hotkey(options.deny, lambda: decided(False), "--deny-key"),
             if_free=Hotkey(options.look, look, "--look-key"),
-        ) as missing:
+        ) as no_look:
             try:
                 audit.append("start", project=str(options.root))
             except AuditError as exc:
@@ -187,8 +200,11 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
                 "On the free tier, Google may use them."
             )
             print(f"\n{options.key} to talk, and again to interrupt or stop. Ctrl+C quits.")
-            if missing:
-                announce(f"No look key: {missing}")
+            if standby is not None:
+                print('Or say "hey Jarvis": the microphone is always open for that. What it hears')
+                print("stays on this PC until you say it; the 1.5 seconds before then go along.")
+            if no_look:
+                announce(f"No look key: {no_look}")
             else:
                 print(f"{options.look} to talk about what is on the screen: it sends one picture.")
             print(
@@ -205,6 +221,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
                         talk_key=str(options.key),
                         approve_key=str(options.approve),
                         deny_key=str(options.deny),
+                        by_voice=lambda: conversation.by_voice,
                     )
                 )
             await conversation.run()

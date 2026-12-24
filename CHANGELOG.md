@@ -42,6 +42,9 @@ All notable changes to this project are recorded here. The format follows
 - `run_tests` and `edit_file`: Jarvis runs the project's pytest or npm tests and changes its files,
   each with your approval key and after showing the command or the difference. ADR-0030.
 - `edit_and_test`: a change and the tests after it, for one press of the key instead of two. ADR-0032.
+- "Hey Jarvis" starts a conversation, with `jarvis talk --wake`; `jarvis wake` fetches the models for
+  it. Said alone, Jarvis answers "Yes?". ADR-0037.
+- `bench/wake.py`: how often it is heard, and what else is taken for it.
 - A display: captions as Jarvis speaks them, a card with Allow and Refuse, and a tray icon. Optional
   (`uv sync --extra hud`), off with `--no-display`. ADR-0035.
 - `search_project`: every place in the project that has a text, from all files at once. ADR-0034.
@@ -72,6 +75,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- At the start of a conversation, Jarvis could take its own first words for the user. ADR-0037.
 - Interruptions are understood, not just obeyed: what is said over Jarvis is sent whole, and Jarvis picks
   its answer up again if it was somebody else talking. Voices much quieter than the user's no
   longer interrupt it or keep the user's turn open; ones nearly as loud still do. ADR-0023.
