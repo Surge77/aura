@@ -33,7 +33,9 @@ over MCP. It is not published yet, so AURA has to be complete without it.
 ## Consequences
 
 - Eight questions about what uses what, in a project of 26 files: 7 right with it, 1 without, with a
-  third of the tokens (`bench/results/links.text.20261223T192325.json`).
+  third of the tokens (`bench/results/links.text.20261223T192325.json`). A day later AURA got a search
+  over all files ([ADR-0034](0034-searching-the-whole-project.md)), and with that alone it was 7 too. So
+  Traverse is worth its trouble for what lies behind several files, and perhaps in larger projects.
 - Traverse writes its index to `.traverse/` in the project, which ignores itself in git. AURA's READ
   tools otherwise write nothing; setting `AURA_TRAVERSE` is the user's consent.
 - Lists are cut after 30 entries and say how many there are.

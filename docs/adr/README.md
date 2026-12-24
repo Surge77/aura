@@ -39,3 +39,4 @@ by editing history.
 | [0031](0031-traverse-over-mcp.md) | Traverse over MCP, with a small client of our own | accepted |
 | [0032](0032-one-key-for-a-change-and-its-tests.md) | One key press for a change and the tests after it | accepted |
 | [0033](0033-one-answer-for-several-results.md) | One answer for all results of a turn | accepted |
+| [0034](0034-searching-the-whole-project.md) | One search over all files of the project | accepted |

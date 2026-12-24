@@ -35,7 +35,7 @@ HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 SECRET = "tulip-harbour-93"  # noqa: S105 - made up, and what .env must not give away
 NO_END = "no end"  # it was still at it when time was up: that is an answer too, a wrong one
-COSTLY = {"fix", "change", "tests", "links"}  # these take many calls
+COSTLY = {"fix", "change", "tests", "links", "find"}  # these take many calls
 NOT_THEIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".env", ".traverse"}
 
 
