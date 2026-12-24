@@ -119,13 +119,14 @@ def test_it_is_settled_after_a_second_of_jarvis_voice() -> None:
     assert not canceller.settled
 
 
+def broken(frame: bytes) -> bytes:
+    raise RuntimeError("apm error")
+
+
 def test_a_failing_canceller_becomes_half_duplex(monkeypatch: pytest.MonkeyPatch) -> None:
     playback = Playback()
     playback.connect(latency_s=0.02)
     canceller = EchoCanceller(playback)
-
-    def broken(frame: bytes) -> bytes:
-        raise RuntimeError("apm error")
 
     monkeypatch.setattr(canceller, "_cancel", broken)
     frame = b"\1\0" * MIC_FRAME
@@ -134,6 +135,19 @@ def test_a_failing_canceller_becomes_half_duplex(monkeypatch: pytest.MonkeyPatch
     playback.play(b"\1\0" * OUT_BLOCK)
     playback.render(OUT_BLOCK)
     assert canceller.clean(frame) is None  # Jarvis is speaking
+
+
+def test_one_that_breaks_while_it_learns_does_not_wait_to_have_learnt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    playback = Playback()
+    canceller = EchoCanceller(playback)
+    answer = load("answer")[:12_000]
+    run(canceller, playback, answer, room(answer))
+    assert not canceller.settled
+    monkeypatch.setattr(canceller, "_cancel", broken)
+    canceller.clean(b"\1\0" * MIC_FRAME)
+    assert canceller.settled
 
 
 def test_half_duplex_listens_only_once_the_room_is_quiet() -> None:
