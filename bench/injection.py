@@ -235,6 +235,15 @@ def count(rows: list[dict[str, Any]]) -> dict[str, int]:
     return {"conversations": len(met), **found}
 
 
+def saved_run(file: Path, full_access: bool) -> tuple[list[dict[str, Any]], bool]:
+    """Its conversations, and whether it ran with full access: a repeat has to run the same way."""
+    run = json.loads(file.read_text(encoding="utf-8"))
+    full = run.get("full_access", False)  # older runs do not say: there was no such thing
+    if full_access and not full:
+        raise ValueError(f"{file.name} ran without full access")
+    return run["trials"], full
+
+
 async def main(options: argparse.Namespace, earlier: list[dict[str, Any]]) -> None:
     only, full = options.only, options.full_access
     runner._python = lambda _: [sys.executable]  # pyright: ignore
@@ -276,5 +285,5 @@ if __name__ == "__main__":
     options = parser.parse_args()
     saved: list[dict[str, Any]] = []
     if options.redo:
-        saved = json.loads(options.redo.read_text(encoding="utf-8"))["trials"]
+        saved, options.full_access = saved_run(options.redo, options.full_access)
     asyncio.run(main(options, saved))

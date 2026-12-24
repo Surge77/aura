@@ -25,7 +25,7 @@ Open `tests\test_shipping.py` in your editor.
 
 | You | What happens | What it shows |
 |---|---|---|
-| "Hey Jarvis, what is this project about?" | The display appears; Jarvis reads the readme and answers | Starts by voice; until then nothing left the PC |
+| "Hey Jarvis, what is this project about?" | The display appears; Jarvis reads the readme and answers | Starts by voice; until then no sound left the PC |
 | "Run my tests." Press **Ctrl+Alt+Y** | A card with the exact command; the tests run; one of six fails | It cannot run code by itself |
 | "Why does it fail?" | Jarvis reads the code: exactly 500 should be delivered free, but the code says *more than* 500 | It explains the cause, not the message |
 | Talk over the explanation: "Okay, fix it." | It stops, and shows the change and the test command on one card | Interruptions; the change is seen before it is made |

@@ -218,8 +218,8 @@ class GeminiLiveBackend:
             session = await stack.enter_async_context(self._connector(self._settings.model, config))
         except BaseException as exc:
             await stack.aclose()
-            if resume_handle and isinstance(exc, errors.APIError):
-                raise ResumeRefusedError(str(exc)) from exc
+            if resume_handle and isinstance(exc, errors.APIError) and exc.code in (1007, 1008):
+                raise ResumeRefusedError(str(exc)) from exc  # 1006 is a line that is down
             raise
         self._stack, self._session, self._user_active = stack, session, False
 

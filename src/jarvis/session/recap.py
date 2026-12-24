@@ -31,9 +31,10 @@ class Recap:
             self.add("Jarvis", event.text)
 
     def add(self, who: str, text: str) -> None:
+        text = text[-self._max :]
         self._said.append((who, text))
         self._size += len(text)
-        while self._size > self._max and len(self._said) > 1:
+        while self._size > self._max:
             self._size -= len(self._said.popleft()[1])
 
     def clear(self) -> None:

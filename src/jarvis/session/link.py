@@ -217,8 +217,8 @@ class Link:
                 await self._backend.connect(handle)
                 if handle is None:
                     self.handle = None  # the server knows nothing of what was said
-                    await self._recap.tell(self._backend, wanted=not self._fresh)
-                    self._fresh = False
+                    fresh, self._fresh = self._fresh, False  # first: it can be asked for again
+                    await self._recap.tell(self._backend, wanted=not fresh)
                 self.generation += 1
                 self.activity.connection_lost()  # nothing from the old connection carries over
                 self._last_input = self._clock()

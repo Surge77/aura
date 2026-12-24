@@ -71,6 +71,23 @@ async def test_a_new_conversation_on_purpose_starts_empty() -> None:
     await link.close()
 
 
+async def test_a_new_conversation_asked_for_during_the_record_is_not_forgotten() -> None:
+    link, fake = await talked()
+    fake.refuse_handles = True
+    send_text = fake.send_text
+
+    async def asked_meanwhile(text: str, *, answer: bool = True) -> None:
+        await send_text(text, answer=answer)
+        fake.send_text = send_text
+        link.recycle(fresh=True)
+
+    fake.send_text = asked_meanwhile
+    fake.drop_connection()
+    await wait_until(lambda: link.generation == 3 and link.state is LinkState.READY)
+    assert fake.sent_kinds() == ["context"]  # and none for the new conversation
+    await link.close()
+
+
 def test_only_the_end_is_kept() -> None:
     recap = Recap(max_chars=10)
     assert recap.text == ""
@@ -78,4 +95,6 @@ def test_only_the_end_is_kept() -> None:
         recap.add("User", text)
     assert recap.text.endswith("User: threefour")
     recap.add("Jarvis", "a very long answer")
-    assert "Jarvis: a very long answer" in recap.text and "four" not in recap.text
+    assert recap.text.endswith("\n\nJarvis: ong answer")
+    recap.add("User", "yes")
+    assert recap.text.endswith("\n\nUser: yes")

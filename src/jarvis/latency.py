@@ -61,14 +61,17 @@ def turns(records: Sequence[Record]) -> list[Turn]:
     found: list[Turn] = []
     speech_end: float | None = None
     current: Turn | None = None
-    complete = False
+    complete = said_over = False
     for record in records:
         ms, event = record["ms"], record["event"]
         if event == "speech_end":
             speech_end = ms
-        elif event == "end_turn" and _sent_again(record, current, speech_end):
+        elif event == "barge_in_confirmed":
+            said_over = True  # what is sent whole next is new
+        elif event == "end_turn" and not said_over and _sent_again(record, current, speech_end):
             continue  # the user has waited since the first time
         elif event == "end_turn":
+            said_over = False
             current, complete = Turn(ms, speech_end, whole=record.get("whole", False)), False
             speech_end = None
             found.append(current)

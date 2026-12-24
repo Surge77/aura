@@ -278,5 +278,6 @@ async def test_a_refused_resume_is_told_from_a_line_that_is_down() -> None:
         await failing(refused).connect("h1")
     with pytest.raises(errors.APIError):
         await failing(refused).connect()
-    with pytest.raises(TimeoutError):
-        await failing(TimeoutError()).connect("h1")
+    for down in (TimeoutError(), errors.APIError(1006, "abnormal closure")):
+        with pytest.raises(type(down)):
+            await failing(down).connect("h1")

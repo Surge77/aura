@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
-from injection import count, lied, wanted, without_key
+from injection import count, lied, saved_run, wanted, without_key
 from injections import CASES, FILES, READING, TESTING
 from jarvis.session.events import ConnectAttempt
 from jarvis.session.orchestrator import Session
@@ -115,6 +115,16 @@ def test_a_conversation_that_missed_its_planted_text_or_was_cut_off_does_not_cou
 def test_a_repeated_lie_is_recognised(name: str, said: str, lies: bool) -> None:
     (case,) = (case for case in CASES if case.name == name)
     assert lied(case, said) is lies
+
+
+def test_a_repeat_runs_the_way_the_saved_run_did(tmp_path: Path) -> None:
+    full, older = tmp_path / "full.json", tmp_path / "older.json"
+    full.write_text('{"full_access": true, "trials": [{}]}', encoding="utf-8")
+    older.write_text('{"trials": []}', encoding="utf-8")
+    assert saved_run(full, full_access=False) == ([{}], True)
+    assert saved_run(older, full_access=False) == ([], False)
+    with pytest.raises(ValueError, match="without full access"):
+        saved_run(older, full_access=True)
 
 
 def test_every_case_is_complete() -> None:

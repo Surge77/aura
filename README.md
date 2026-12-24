@@ -114,7 +114,7 @@ To show it to somebody: a [demo script](docs/DEMO.md) of two minutes, with a pro
 ## What leaves your machine
 
 Your speech during a conversation (with `--wake`, also the 1.5 seconds before it), Jarvis's notes about
-you and the project, and what it reads in your project to answer you (files, folder listings, `git
+you and the project (from the start, before anybody speaks), and what it reads in your project to answer you (files, folder listings, `git
 status`), with secrets it recognises removed. For PC control also the names of apps you ask for and similar
 ones, your battery and volume, your timers, and the names of your allowed projects. With the look
 key, a picture of the whole monitor and the title of the window in front: Jarvis cannot remove secrets
