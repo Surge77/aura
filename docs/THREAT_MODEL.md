@@ -89,6 +89,9 @@ Out of scope: an attacker who already runs code as the user. They do not need Ja
 - **A video that says "hey Jarvis".** With `--wake` it starts a conversation, and what the video says next
   counts as the user's words. The key still stands before everything that matters, not before what
   can be undone, such as opening an app.
+- **`--full-access` takes the key away.** Then every row above that relies on it falls: injected text, or
+  a voice in the room, can change files, run tests, close apps and open addresses. What stays is the
+  deny list, the project folder and the log ([ADR-0038](adr/0038-full-access-if-the-user-wants-it.md)).
 
 ## How it is tested
 

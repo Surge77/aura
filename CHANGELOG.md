@@ -63,6 +63,7 @@ All notable changes to this project are recorded here. The format follows
   this error mean?" works. ADR-0029.
 - `bench/deictic.py`: twenty questions about what is on a screen.
 - A tamper-evident log of every tool call; `jarvis audit` shows it, `jarvis audit verify` checks it.
+- `jarvis talk --full-access`: Jarvis acts without asking for the approval key. ADR-0038.
 
 ### Changed
 
@@ -75,6 +76,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- An app or page the model asks for twice in a row is opened once.
 - Jarvis no longer says that the free limit is reached while the service still answers. ADR-0017.
 - At the start of a conversation, Jarvis could take its own first words for the user. ADR-0037.
 - Interruptions are understood, not just obeyed: what is said over Jarvis is sent whole, and Jarvis picks

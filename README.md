@@ -15,7 +15,7 @@ The interesting part is not the voice. It is three things that can each be measu
   talking when you interrupt.
 - **Grounding.** Knowing what "this" means on a multi-monitor, mixed-DPI desktop.
 - **Safety.** Screen text, files and logs are untrusted input. Nothing that runs code or changes a
-  file happens without a physical confirmation from you.
+  file happens without a physical confirmation from you, unless you turn that off.
 
 ## Numbers so far
 
@@ -131,6 +131,10 @@ with `uv run jarvis projects add C:\path\to\shop`. Timers end when Jarvis does.
 What you cannot simply undo needs your key: opening a web page, closing an app, creating a file.
 Jarvis shows exactly what it would do, and a click or **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses it. Saying "yes" does nothing, because a video could say it too. `uv run jarvis
 audit` shows a log of everything Jarvis did.
+
+If you never want to be asked, start it with `--full-access`. The price: a video, or a line in a file
+Jarvis reads, can then make it change files, run tests, close apps or open pages. Secret files and
+folders outside your projects stay closed, and the log goes on.
 
 **What leaves your machine:** your speech during a conversation (with `--wake`, also the 1.5
 seconds before it), Jarvis's notes about you and

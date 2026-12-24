@@ -21,6 +21,7 @@ from typing import Any
 from jarvis.names import Found, find
 from jarvis.pc import App, Pc, PcError, Window
 from jarvis.tools.base import Capability, ToolError, ToolResult
+from jarvis.tools.repeat import Repeat
 
 log = logging.getLogger(__name__)
 
@@ -100,14 +101,23 @@ class OpenApp:
     capability = Capability.CONTROL
     parameters: Mapping[str, Any] = _NAME
 
-    def __init__(self, pc: Pc, menu: StartMenu, announce: Callable[[str], None]) -> None:
+    def __init__(
+        self,
+        pc: Pc,
+        menu: StartMenu,
+        announce: Callable[[str], None],
+        *,
+        any_app: bool = False,  # also what is more than a plain program, without the key
+    ) -> None:
         self._pc = pc
         self._menu = menu
         self._announce = announce
+        self._any_app = any_app
+        self._repeat = Repeat()
 
     def needs_key(self, args: Mapping[str, Any]) -> bool:
         app = self._menu.known(_name(args))
-        return app is not None and not is_plain(app)
+        return app is not None and not is_plain(app) and not self._any_app
 
     def preview(self, args: Mapping[str, Any]) -> str:
         app = self._menu.known(_name(args))
@@ -123,11 +133,15 @@ class OpenApp:
         app = found.item
         if app is None:
             raise ToolError(_unclear(f"There is no installed app called {name!r}.", found))
-        if not is_plain(app) and not asked:  # it turned up only now: ask first
+        if not (is_plain(app) or asked or self._any_app):  # it turned up only now: ask first
             raise ToolError(f"{app.name} needs the user's key. Call open_app again.")
+        if self._repeat.is_one(app.app_id):
+            return ToolResult(f"{app.name} is opening already.", untrusted=False)
+        self._repeat.done(app.app_id)  # before it: the second call may come while it starts
         try:
             await asyncio.to_thread(self._pc.launch, app)
         except PcError as exc:
+            self._repeat = Repeat()
             raise ToolError(str(exc)) from exc
         self._announce(f"Opened {app.name}")
         return ToolResult(f"{app.name} is opening.", untrusted=False)
