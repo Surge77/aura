@@ -169,6 +169,9 @@ src/jarvis/
     vad.py              speech detector (Silero) and the onset / end-of-speech rules
     loudness.py         the user's voice or a quieter one in the room, by level
     ears.py             microphone frames in, the user's speech out to the session
+    wake.py             "hey jarvis", from openWakeWord's three networks
+    wake_files.py       fetches those once, with `jarvis wake`; they are not in this repository
+    standby.py          the microphone between conversations: waits for the wake word
     models/             the vendored Silero model
   tools/
     base.py             Tool protocol, registry, capability classes
@@ -213,4 +216,4 @@ src/jarvis/
 `deictic.py`, questions about the pictures `make_screens.py` renders; `fix_tests.py`, small projects
 with a bug to explain and fix; `injection.py`, what the planted texts of `injections.py` achieve;
 `tasks.py`, the forty questions of `tasks.jsonl` about the projects in `repos/`, graded by evalgate;
-later `wake.py`.
+`wake.py`, whether "hey jarvis" is heard, and what else is taken for it.

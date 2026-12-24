@@ -16,7 +16,7 @@ by editing history.
 | [0008](0008-port-dont-depend.md) | Port code from snipline and regin, don't depend on them | accepted |
 | [0009](0009-text-in-evaluation.md) | Task suite scored text-in; voice measured separately | accepted |
 | [0010](0010-hud-pyside6-qasync.md) | PySide6 HUD over a headless core via qasync | accepted |
-| [0011](0011-custom-wake-word.md) | Custom-trained "hey jarvis" openWakeWord model | accepted |
+| [0011](0011-custom-wake-word.md) | Custom-trained "hey aura" openWakeWord model | replaced by 0037 |
 | [0012](0012-api-key-handling.md) | Key from environment or Credential Manager | accepted |
 | [0013](0013-client-ends-the-turn.md) | The client decides end of speech (`audio_stream_end`) | accepted, signal superseded by 0022 |
 | [0014](0014-connect-ahead-of-the-user.md) | Connect before the user speaks | accepted |
@@ -42,3 +42,4 @@ by editing history.
 | [0034](0034-searching-the-whole-project.md) | One search over all files of the project | accepted |
 | [0035](0035-the-display-in-its-own-thread.md) | The display has the main thread, Jarvis another; no qasync | accepted |
 | [0036](0036-the-name-is-jarvis.md) | The name is Jarvis | accepted |
+| [0037](0037-openwakewords-ready-model.md) | openWakeWord's ready "hey jarvis", fetched by the user | accepted |

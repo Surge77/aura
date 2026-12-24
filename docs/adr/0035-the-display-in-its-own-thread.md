@@ -26,8 +26,8 @@ preview without subprocesses, which Jarvis needs to run tests.
   interrupted is never shown.
 - **Windows leaves both windows out of pictures and shared screens.** So the look key does not send
   Jarvis its own captions. `--recordable` turns this off, for a demo.
-- **Look:** Windows 11's own flyouts, light or dark as set in Windows, above the taskbar. This is a
-  first proposal; ADR-0010 leaves the choice to the user.
+- **Look:** Windows 11's own flyouts, light or dark as set in Windows, above the taskbar. The
+  user chose it on 2026-12-24 over a pill at the top of the screen and a stack in the corner.
 
 ## Consequences
 

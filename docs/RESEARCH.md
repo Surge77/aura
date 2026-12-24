@@ -88,7 +88,7 @@ tests run against a scripted fake backend, so a breaking change shows up in one 
 - Custom models can be trained with the openWakeWord Colab notebook (under an hour) or the
   community `openwakeword-train` pipeline (TTS-generated positives, real-mic negatives, ONNX export).
 - `livekit-wakeword` is built on openWakeWord with a YAML-driven trainer; Windows support for
-  training is not confirmed. Plan: train "hey jarvis" in Colab, run it locally.
+  training is not confirmed. Plan: train "hey aura" in Colab, run it locally (replaced by ADR-0037).
 
 ## 4. Knowing what "this" means
 

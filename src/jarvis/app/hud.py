@@ -52,7 +52,13 @@ class Hud(QObject):
         """Jarvis is running."""
         self._controls = controls
         self.card.set_keys(controls.approve_key, controls.deny_key)
-        self.tray = Tray(self._look, controls.talk, controls.quit, controls.talk_key)
+        self.tray = Tray(
+            self._look,
+            controls.talk,
+            controls.quit,
+            controls.talk_key,
+            by_voice=controls.by_voice,
+        )
         self.tray.show()
 
     def show_view(self, view: View) -> None:

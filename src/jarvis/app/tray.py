@@ -22,9 +22,16 @@ _SAYS = {
 
 class Tray(QSystemTrayIcon):
     def __init__(
-        self, look: Look, talk: Callable[[], None], end: Callable[[], None], talk_key: str
+        self,
+        look: Look,
+        talk: Callable[[], None],
+        end: Callable[[], None],
+        talk_key: str,
+        *,
+        by_voice: bool = False,
     ) -> None:
         super().__init__()
+        self._idle = 'Jarvis: waiting for "hey Jarvis"' if by_voice else _SAYS[State.IDLE]
         self._icons = {state: _icon(look, state) for state in State}
         self.menu = QMenu()
         self.menu.addAction(f"Talk   {talk_key}").triggered.connect(talk)
@@ -35,11 +42,11 @@ class Tray(QSystemTrayIcon):
 
     def show_state(self, state: State) -> None:
         self.setIcon(self._icons[state])
-        self.setToolTip(_SAYS[state])
+        self.setToolTip(self._idle if state is State.IDLE else _SAYS[state])
 
 
 def _icon(look: Look, state: State) -> QIcon:
-    """A ring, filled while the microphone is open: that has to be plain at a glance."""
+    """A ring, filled during a conversation: that has to be plain at a glance."""
     picture = QPixmap(_SIZE, _SIZE)
     picture.fill(Qt.GlobalColor.transparent)
     painter = QPainter(picture)

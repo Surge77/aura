@@ -61,6 +61,7 @@ class Controls:
     talk_key: str
     approve_key: str
     deny_key: str
+    by_voice: bool = False  # "hey jarvis" starts a conversation too
 
 
 class Watching:

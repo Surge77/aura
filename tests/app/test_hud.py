@@ -16,6 +16,7 @@ from PySide6.QtCore import QRect, Qt
 from jarvis.app.hud import LINGER_S, Hud
 from jarvis.app.look import DARK
 from jarvis.app.panel import font, lines_of
+from jarvis.app.tray import Tray
 from jarvis.app.view import Asked, Controls, Said, View
 from jarvis.session.ports import State
 
@@ -101,6 +102,20 @@ def test_an_open_request_does_not_go_away_by_itself(display: Display) -> None:
     assert display.decided == [(7, False)]
     display.hud.show_view(View(State.IDLE, notice="Refused."))
     assert not display.hud.card.isVisible()
+
+
+def test_the_tray_says_whether_the_microphone_is_open(qt: object) -> None:
+    def said(*, by_voice: bool) -> list[str]:
+        tray = Tray(DARK, lambda: None, lambda: None, "Ctrl+Alt+A", by_voice=by_voice)
+        tips = [tray.toolTip()]
+        for state in (State.LISTENING, State.IDLE):
+            tray.show_state(state)
+            tips.append(tray.toolTip())
+        return tips
+
+    off, waiting = "Jarvis: not listening", 'Jarvis: waiting for "hey Jarvis"'
+    assert said(by_voice=False) == [off, "Jarvis: listening", off]
+    assert said(by_voice=True) == [waiting, "Jarvis: listening", waiting]
 
 
 def test_the_mouse_goes_through_the_words(display: Display) -> None:
