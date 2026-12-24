@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from aura.audio.loudness import SILENCE_DB, Loudness, level_db
+from jarvis.audio.loudness import SILENCE_DB, Loudness, level_db
 
 
 def turn(loudness: Loudness, level: float, windows: int = 20) -> None:

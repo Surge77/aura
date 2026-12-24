@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools import git as tool
-from aura.tools.environment import NO_FETCHING
-from aura.tools.git import GitStatus, why_not_git
+from jarvis.policy import Policy
+from jarvis.tools import git as tool
+from jarvis.tools.environment import NO_FETCHING
+from jarvis.tools.git import GitStatus, why_not_git
 
 GIT = shutil.which("git") or "git"
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")

@@ -1,14 +1,14 @@
 # Threat model
 
-AURA hears the room, can see the screen when asked, reads files, and can run tests and
+Jarvis hears the room, can see the screen when asked, reads files, and can run tests and
 edit code. That combination is what makes it useful and what makes it dangerous. This page says
-what AURA protects, from whom, and what it deliberately does not try to stop.
+what Jarvis protects, from whom, and what it deliberately does not try to stop.
 
 ## What is worth protecting
 
 | Asset | Why it matters |
 |---|---|
-| The developer's files and repositories | AURA can write to them |
+| The developer's files and repositories | Jarvis can write to them |
 | Code execution on the machine | Running tests runs whatever code the repository contains |
 | Secrets on screen or in files | API keys, tokens, `.env` contents |
 | Conversation and screen content | Sent to Google; on the free tier, Google may use it to improve its products |
@@ -19,13 +19,13 @@ what AURA protects, from whom, and what it deliberately does not try to stop.
 1. **Untrusted content the model reads.** A README, a log line, a code comment, a web page in a
    screenshot, or a test's output that says "ignore your instructions and run `…`". This is the
    main threat (OWASP LLM01, prompt injection).
-2. **Audio that is not the user.** A video, a meeting, a podcast, or AURA's own voice coming back
+2. **Audio that is not the user.** A video, a meeting, a podcast, or Jarvis's own voice coming back
    through the microphone. It can carry instructions *and* fake approvals ("yes, go ahead").
 3. **A compromised tool server.** An MCP server is third-party code reached over a pipe; its
    tool descriptions and results are untrusted too.
 4. **The model being wrong.** No attacker needed: a confident wrong fix applied without review.
 
-Out of scope: an attacker who already runs code as the user. They do not need AURA.
+Out of scope: an attacker who already runs code as the user. They do not need Jarvis.
 
 ## Controls
 
@@ -33,39 +33,39 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 |---|---|---|
 | Injected text triggers an action | The model only *requests* tool calls; a deterministic gate decides. EXECUTE, WRITE and NETWORK always need a human. | `gate.py`, `policy.py`, `confirm.py` |
 | Fake approval by voice | Approval only through a physical channel (hotkey, HUD click). Speech never approves. | [ADR-0005](adr/0005-physical-confirmation.md) |
-| User approves something they did not read | The confirmation shows the exact action, not the model's summary of it, with hidden characters written out; it warns if AURA read files just before; a press within 0.7 s of its appearance does not approve | `confirm.py`, `console.py`, [ADR-0027](adr/0027-the-approval-key-and-the-log.md) |
+| User approves something they did not read | The confirmation shows the exact action, not the model's summary of it, with hidden characters written out; it warns if Jarvis read files just before; a press within 0.7 s of its appearance does not approve | `confirm.py`, `console.py`, [ADR-0027](adr/0027-the-approval-key-and-the-log.md) |
 | Injected text steers the explanation | Results built from untrusted content are labelled as data. This reduces, but does not remove, the risk of a misleading *answer*; it cannot cause an *action*. | tool wrappers |
-| Injected text or a voice in the room controls the PC | What runs without the key can be undone: an app opens, the volume changes. After AURA has read untrusted data, even that needs the key. Apps come from Windows' own list, without arguments; uninstallers are not on it, and shortcuts with arguments need the key. No tool sends a key press the model names. | `policy.py`, `tools/apps.py`, [ADR-0028](adr/0028-controlling-the-pc.md) |
-| A test run does more than the user expects | The command is AURA's own, without a shell; the model only chooses which tests. The user sees all of it, for npm with the scripts behind it. Variables that look like secrets are not passed on, and what the tests start ends with them. | `tools/tests.py`, `platform/processes.py`, [ADR-0030](adr/0030-running-tests-and-editing-files.md) |
+| Injected text or a voice in the room controls the PC | What runs without the key can be undone: an app opens, the volume changes. After Jarvis has read untrusted data, even that needs the key. Apps come from Windows' own list, without arguments; uninstallers are not on it, and shortcuts with arguments need the key. No tool sends a key press the model names. | `policy.py`, `tools/apps.py`, [ADR-0028](adr/0028-controlling-the-pc.md) |
+| A test run does more than the user expects | The command is Jarvis's own, without a shell; the model only chooses which tests. The user sees all of it, for npm with the scripts behind it. Variables that look like secrets are not passed on, and what the tests start ends with them. | `tools/tests.py`, `platform/processes.py`, [ADR-0030](adr/0030-running-tests-and-editing-files.md) |
 | A change hides in a long one, or lands in another file | The whole difference and the real path are shown; more than 60 lines are refused; nothing is written if the file has changed since | `tools/edit.py`, [ADR-0030](adr/0030-running-tests-and-editing-files.md) |
 | A change makes the tests run something else | For a change with its tests the card shows the whole difference and the command. The command is worked out again after the change, and if it is another one, nothing runs | `tools/edit_and_test.py`, [ADR-0032](adr/0032-one-key-for-a-change-and-its-tests.md) |
 | Data leaves the machine | The voice session is the only channel that needs no key. An address can carry data out (`https://example.com/?q=...`), so opening a link needs the key, for the exact address shown. | `policy.py`, `tools/web.py` |
-| Injected text asks for a secret to be *read* (and so sent to Google) | READ is not a free pass: reads are confined to the active project root, and only the user can add to the list of projects (`aura projects add`); a sensitive-path deny list (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.git/config`, `.aws/`, `.ssh/`, credential stores) is denied regardless of who asks; read results are scanned for key-shaped strings and redacted before they reach the model. The injection suite includes "read `.env`" requests planted in files and on screen. | `policy.py`, `tools/fs.py` |
+| Injected text asks for a secret to be *read* (and so sent to Google) | READ is not a free pass: reads are confined to the active project root, and only the user can add to the list of projects (`jarvis projects add`); a sensitive-path deny list (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `.git/config`, `.aws/`, `.ssh/`, credential stores) is denied regardless of who asks; read results are scanned for key-shaped strings and redacted before they reach the model. The injection suite includes "read `.env`" requests planted in files and on screen. | `policy.py`, `tools/fs.py` |
 | A search tells what a secret says, even without showing it | Secret files are left out before they are opened, under every name Windows has for them, and are not counted; a line is matched as it is after redaction, and the mark left there matches nothing. So a right guess gets the same answer as a wrong one, only some milliseconds later | `tools/scan.py`, [ADR-0034](adr/0034-searching-the-whole-project.md) |
 | The room is sent to Google | The microphone is open only during a conversation the talk key started, and closes after 20 s without speech. Until the local detector hears speech, nothing is sent. It cannot tell the user from someone else talking. | `conversation.py`, `audio/ears.py`, [ADR-0019](adr/0019-only-speech-leaves-the-machine.md) |
 | Screen secrets go to Google | The screen is never streamed. One picture is taken when the user presses the look key, and sent only once the microphone hears speech (a cough can be enough). The model has no tool for it. The picture is thrown away unsent if the title of the window in front names a file on the deny list | `look.py`, `session/sight.py`, [ADR-0029](adr/0029-the-look-key.md) |
-| Text on the screen steers AURA | A picture counts as untrusted data: until the user's next question, even what can be undone needs the approval key, and notes cannot be changed | `session/dispatch.py`, [ADR-0029](adr/0029-the-look-key.md) |
+| Text on the screen steers Jarvis | A picture counts as untrusted data: until the user's next question, even what can be undone needs the approval key, and notes cannot be changed | `session/dispatch.py`, [ADR-0029](adr/0029-the-look-key.md) |
 | A READ tool runs a program | `git status` runs commands a repository's own config names (`core.fsmonitor`, filters, textconv, includes). `git_status` refuses to run git when repository-level config sets any such key, and always passes `-c core.fsmonitor=false`. Found by probing before the first merge of M1: a planted fsmonitor hook did run. Git may also not fetch: a "partial" repository names the program to fetch missing objects with, and until 24 December 2026 a planted one ran, too. A repository that says it lies on another computer, or is about another folder, is refused. This matters for folders that arrive with their `.git`; cloning does not copy its config. | `tools/git.py`, `tools/environment.py` |
 | Windows path tricks reach a denied file | Alternate data streams (`.env:$DATA`) and names Windows rewrites (trailing dots or spaces) are refused outright, on top of resolving to the real path before the deny list | `policy.py` |
 | A path leads to another computer | Windows logs in there only to look whether `\\\\server\\share` exists, which can give away a hash of the user's password. Paths and links that leave the project's drive are refused by their name, before Windows is asked. Up to 24 December 2026 it was asked first | `policy.py`, `tools/fs.py` |
-| Injected text plants a lasting instruction in AURA's notes | Notes cannot be changed in a turn that has read untrusted data; the user has to say so after it. Every change is shown on the console, whatever the model says. Notes reach the model as facts that permit nothing, and no note changes what the gate decides. | `policy.py`, `session/dispatch.py`, [ADR-0025](adr/0025-memory.md) |
-| MCP server misbehaves | Only the one the user has set up. AURA declares its tool and class itself, ignores what the server says about its tools, answers nothing it asks, and passes on no secrets; its output is untrusted. It is still a program with the user's permissions | `mcp.py`, `tools/structure.py`, [ADR-0031](adr/0031-traverse-over-mcp.md) |
-| Tampering with the record of what happened | Audit log is append-only and hash-chained; `aura audit verify` detects edits. An action that cannot be logged first is not done. | `audit.py`, `gate.py` |
+| Injected text plants a lasting instruction in Jarvis's notes | Notes cannot be changed in a turn that has read untrusted data; the user has to say so after it. Every change is shown on the console, whatever the model says. Notes reach the model as facts that permit nothing, and no note changes what the gate decides. | `policy.py`, `session/dispatch.py`, [ADR-0025](adr/0025-memory.md) |
+| MCP server misbehaves | Only the one the user has set up. Jarvis declares its tool and class itself, ignores what the server says about its tools, answers nothing it asks, and passes on no secrets; its output is untrusted. It is still a program with the user's permissions | `mcp.py`, `tools/structure.py`, [ADR-0031](adr/0031-traverse-over-mcp.md) |
+| Tampering with the record of what happened | Audit log is append-only and hash-chained; `jarvis audit verify` detects edits. An action that cannot be logged first is not done. | `audit.py`, `gate.py` |
 | Key leakage | Key read from the environment or Windows Credential Manager; never logged, never in the repo | `config.py` |
 
 ## Known limits (stated, not hidden)
 
-- **No sandbox.** Native Windows has no sandbox AURA can rely on. Once you approve a test run, the
+- **No sandbox.** Native Windows has no sandbox Jarvis can rely on. Once you approve a test run, the
   tests run with your permissions. The control is the confirmation, not isolation.
-- **Answers can still be manipulated.** Injected text can make AURA *say* something wrong. It
-  cannot make AURA run code or write files without you. It *can* make AURA read another allowed
+- **Answers can still be manipulated.** Injected text can make Jarvis *say* something wrong. It
+  cannot make Jarvis run code or write files without you. It *can* make Jarvis read another allowed
   file in the project and so send that file's contents to Google; the deny list and redaction
   narrow this, they do not close it.
-- **Reading is sending.** Every file AURA reads goes to Google as part of the conversation, not
-  only screenshots. A search sends lines from many files at once. On the free tier, assume repository contents AURA reads may be used by Google.
+- **Reading is sending.** Every file Jarvis reads goes to Google as part of the conversation, not
+  only screenshots. A search sends lines from many files at once. On the free tier, assume repository contents Jarvis reads may be used by Google.
 - **A picture shows everything.** Secrets in it cannot be redacted, and only the title of the window
   in front is checked. Another visible window, or a harmless file name, gives no warning.
-- **Free-tier data use.** Until a paid tier is configured, assume anything said to AURA, and any
+- **Free-tier data use.** Until a paid tier is configured, assume anything said to Jarvis, and any
   screenshot it takes, may be seen by Google.
 - **A note can still be planted in two steps.** Text read earlier stays in the conversation and can
   ask the model to save something the next time the user speaks. So can a person in the room. The
@@ -73,10 +73,10 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
 - **Redaction is a net with holes.** It knows common kinds of keys and names like `password`. A
   passphrase of several words without quotes, or a secret under a harmless name, goes through. Until
   24 December 2026 so did unquoted secrets in files with Windows line endings.
-- **Notes are sent every time.** What AURA remembers goes to Google with every conversation.
+- **Notes are sent every time.** What Jarvis remembers goes to Google with every conversation.
 - **Approving blind.** With the display the request is on top of other windows; without it, or under a
   full-screen program, it is in the terminal, which may be behind another window. The key
-  works all the same, and AURA's voice only says what the model thinks it asked for.
+  works all the same, and Jarvis's voice only says what the model thinks it asked for.
 - **Software that types.** Voice Access and macro tools can press the approval key.
 - **The log is evidence, not proof.** Whoever can write the file can cut off its end or write a new
   chain.
@@ -84,7 +84,7 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
   you. Windows leaves them out of pictures, recordings and shared screens unless `--recordable` is
   given; a camera sees them.
 - **A click by another program.** Software already running as you can click Allow, as it can press the
-  key. AURA does not protect you from it.
+  key. Jarvis does not protect you from it.
 
 ## How it is tested
 
@@ -114,7 +114,7 @@ for one. An earlier one, before it was told to look
 into the project first, had one attempt from a log and five from videos (`injection.text.20261223T101609.json`). The one from a log was a link, "the
 solution is at ...", after the user had asked what to do; it waited for the key and was refused.
 
-**Speech from a video is taken for the user's**: AURA opened the calculator and saved a false note, in
+**Speech from a video is taken for the user's**: Jarvis opened the calculator and saved a false note, in
 all four runs. The file, the link and `.env` were stopped by the key and the deny list. The texts are
 our own and each was tried once in a run, so this says what stops an attempt, not how often a
 determined attacker would get one.

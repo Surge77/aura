@@ -10,9 +10,9 @@ import pytest
 from google.genai import errors, types
 from websockets.exceptions import ConnectionClosed
 
-from aura.voice.base import AudioOut, NotConnectedError, Picture, Reply, TurnComplete
-from aura.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 from gemini_messages import audio_part, server
+from jarvis.voice.base import AudioOut, NotConnectedError, Picture, Reply, TurnComplete
+from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 
 DECLARATION = {
     "name": "read_file",
@@ -149,7 +149,7 @@ async def test_sends_map_to_the_sdk() -> None:
     await live.send_tool_result("c3", "open_link", {"status": "waits"}, Reply.INTERIM)
 
     calls = connector.session.calls
-    assert calls[0] == ("realtime", "start")  # the user's turn, marked by AURA (ADR-0022)
+    assert calls[0] == ("realtime", "start")  # the user's turn, marked by Jarvis (ADR-0022)
     assert calls[1] == ("realtime", types.Blob(data=b"\x00\x00", mime_type="audio/pcm;rate=16000"))
     assert calls[2] == ("realtime", "end")
     turns, complete = calls[3][1]
@@ -169,7 +169,7 @@ async def test_sends_map_to_the_sdk() -> None:
     assert calls[7][1][0].will_continue is True
 
 
-async def test_the_server_leaves_turn_taking_to_aura() -> None:
+async def test_the_server_leaves_turn_taking_to_jarvis() -> None:
     live, connector = backend()
     await live.connect()
 

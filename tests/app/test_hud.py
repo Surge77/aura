@@ -13,11 +13,11 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QRect, Qt
 
-from aura.app.hud import LINGER_S, Hud
-from aura.app.look import DARK
-from aura.app.panel import font, lines_of
-from aura.app.view import Asked, Controls, Said, View
-from aura.session.ports import State
+from jarvis.app.hud import LINGER_S, Hud
+from jarvis.app.look import DARK
+from jarvis.app.panel import font, lines_of
+from jarvis.app.view import Asked, Controls, Said, View
+from jarvis.session.ports import State
 
 
 class Display:
@@ -54,7 +54,7 @@ def test_nothing_is_shown_until_something_happens_and_not_for_ever(display: Disp
     display.now += 60
     hud.tick()
     assert hud.captions.isVisible()  # the microphone is open: that must stay plain to see
-    hud.show_view(View(State.IDLE, aura=(Said("Done.", 0),)))
+    hud.show_view(View(State.IDLE, jarvis=(Said("Done.", 0),)))
     display.now += LINGER_S - 1
     hud.tick()
     assert hud.captions.isVisible()
@@ -65,7 +65,7 @@ def test_nothing_is_shown_until_something_happens_and_not_for_ever(display: Disp
 
 def test_words_come_with_the_voice(display: Display) -> None:
     said = (Said("One.", 0), Said(" Two.", 105))
-    display.hud.show_view(View(State.SPEAKING, aura=said))
+    display.hud.show_view(View(State.SPEAKING, jarvis=said))
     assert display.hud.captions.lines == ["One."]
     display.now = 106
     display.hud.tick()
@@ -76,7 +76,7 @@ def test_the_card_stays_in_place_while_the_words_above_it_grow(display: Display)
     hud, asked = display.hud, Asked(1, ("Open x",), False, 160)
     hud.show_view(View(State.SPEAKING, asked=asked))
     before = hud.card.geometry()
-    hud.show_view(View(State.SPEAKING, aura=(Said("word " * 60, 0),), asked=asked))
+    hud.show_view(View(State.SPEAKING, jarvis=(Said("word " * 60, 0),), asked=asked))
     assert hud.card.geometry() == before
     assert not hud.card.geometry().intersects(hud.captions.geometry())
     assert QRect(hud.card.screen().availableGeometry()).contains(hud.captions.geometry())
@@ -118,9 +118,9 @@ def test_breaking_lines_loses_nothing(qt: object, text: str) -> None:
 _REAL = """
 import ctypes, sys
 from PySide6.QtWidgets import QApplication
-from aura.app.captions import Captions
-from aura.app.card import RequestCard
-from aura.app.look import DARK
+from jarvis.app.captions import Captions
+from jarvis.app.card import RequestCard
+from jarvis.app.look import DARK
 app = QApplication([])
 get = ctypes.windll.user32.GetWindowLongW
 for window in (Captions(DARK), RequestCard(DARK, print)):

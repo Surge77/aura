@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.dispatch import CANCELLED, ToolDispatcher
-from aura.tools.base import Capability, ToolError, ToolRegistry
-from aura.voice.base import Reply, ToolCall
 from helpers import ScriptedTool, wait_until
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.session.dispatch import CANCELLED, ToolDispatcher
+from jarvis.tools.base import Capability, ToolError, ToolRegistry
+from jarvis.voice.base import Reply, ToolCall
 
 
 class Sender:

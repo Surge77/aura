@@ -37,7 +37,7 @@ wheels = [
 ]
 
 [[package]]
-name = "aura"
+name = "jarvis"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [

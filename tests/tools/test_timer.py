@@ -4,9 +4,9 @@ from datetime import datetime
 
 import pytest
 
-from aura.timers import Timers
-from aura.tools.base import ToolError
-from aura.tools.timer import CancelTimer, SetTimer
+from jarvis.timers import Timers
+from jarvis.tools.base import ToolError
+from jarvis.tools.timer import CancelTimer, SetTimer
 
 NOW = datetime(2026, 12, 22, 17, 40).astimezone()
 

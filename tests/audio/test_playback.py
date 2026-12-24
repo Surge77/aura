@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from aura.audio.playback import DUCKED_GAIN, Playback
+from jarvis.audio.playback import DUCKED_GAIN, Playback
 
 BLOCK = 240  # 10 ms at 24 kHz
 

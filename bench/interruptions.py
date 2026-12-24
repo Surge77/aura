@@ -1,13 +1,13 @@
-"""Interrupting AURA by voice: is what the user said answered, and who else stops it?
+"""Interrupting Jarvis by voice: is what the user said answered, and who else stops it?
 
-AURA answers a question; one second in, the user talks over it with another. The new question
+Jarvis answers a question; one second in, the user talks over it with another. The new question
 counts as understood if the answer that follows contains a word only an answer to it would. With
 `--people`, others hold a conversation in the room throughout, that many dB quieter than the user;
-every time they stop AURA is counted, and whether it picked its answer up again.
+every time they stop Jarvis is counted, and whether it picked its answer up again.
 
 Rebuild the recordings first: uv run python bench/make_utterances.py
 Run: uv run python bench/interruptions.py [--room laptop] [--people 12] [--count 10]
-`--room real-speakers` does it out loud; then AURA's words are not written to the results.
+`--room real-speakers` does it out loud; then Jarvis's words are not written to the results.
 
 Writes bench/results/interruptions.<room>.<time>.json and the trace next to it (timings only).
 """
@@ -22,10 +22,10 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any
 
-from aura.latency import stats
-from aura.session.ports import State
-from aura.trace import Record, Trace
-from aura.voice.gemini_live import MODEL
+from jarvis.latency import stats
+from jarvis.session.ports import State
+from jarvis.trace import Record, Trace
+from jarvis.voice.gemini_live import MODEL
 from rig import ANSWER_TIMEOUT_S, RESULTS, ROOMS, Bench, recordings, until
 
 # Lines of utterances.txt: a question with a long answer, the one that cuts it off, and words that
@@ -42,12 +42,12 @@ TRIALS: tuple[tuple[int, int, tuple[str, ...]], ...] = (
     (41, 29, ("reset", "soft")),
     (39, 45, ("delay", "latency")),
 )
-USER_TAIL_MS = 1000  # AURA may still be deciding this long after the user's last word
+USER_TAIL_MS = 1000  # Jarvis may still be deciding this long after the user's last word
 
 
 async def interrupt(bench: Bench, question: Any, cut: Any, words: Sequence[str]) -> dict[str, Any]:
     records, start = bench.trace.records, len(bench.trace.records)
-    bench.captions.aura.clear()
+    bench.captions.jarvis.clear()
     bench.room.say(question)
     if not await until(lambda: bench.seen("first_sound", start), 30):
         return {"skipped": "no answer to interrupt"}
@@ -59,10 +59,10 @@ async def interrupt(bench: Bench, question: Any, cut: Any, words: Sequence[str])
     bench.room.say(cut)
     await until(lambda: bench.seen("speech_end", began), 15)
     ended = len(records)
-    bench.captions.aura.clear()
+    bench.captions.jarvis.clear()
     await until(lambda: bench.seen("first_sound", ended), 8)
     await until(bench.at_rest, ANSWER_TIMEOUT_S)
-    said = "".join(bench.captions.aura)
+    said = "".join(bench.captions.jarvis)
     return {
         "stopped": any(r["event"] == "barge_in_confirmed" for r in records[began:]),
         "understood": any(word in said.lower() for word in words),
@@ -81,7 +81,7 @@ def _between(records: Sequence[Record], first: str, then: str) -> float | None:
 
 
 def stops_by_others(records: Sequence[Record]) -> dict[str, int]:
-    """Confirmed barge-ins while the user was silent, and those AURA spoke again after."""
+    """Confirmed barge-ins while the user was silent, and those Jarvis spoke again after."""
     stops = resumed = 0
     user_until = float("-inf")
     waiting = False

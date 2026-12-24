@@ -5,7 +5,7 @@
 
 ## Context
 
-Everything AURA reuses is Python: snipline (capture, DPI, hotkey), regin (permissions, tools, MCP),
+Everything Jarvis reuses is Python: snipline (capture, DPI, hotkey), regin (permissions, tools, MCP),
 and evalgate (scoring). The Live API's Python SDK is first-party. The machine's system interpreter
 is Python 3.11; uv can install and pin a newer one per project.
 

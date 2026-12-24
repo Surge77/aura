@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from aura.session.ports import State
-from aura.voice.base import Picture
 from conversation_rig import SPEECH, Rig, open_rig, settle
+from jarvis.session.ports import State
+from jarvis.voice.base import Picture
 
 PICTURE = Picture(b"jpeg", "[the screen]")
 
@@ -54,7 +54,7 @@ async def test_the_look_key_in_mid_sentence_does_not_end_it(rig: Rig) -> None:
     assert 0 < kinds.index("picture") < len(kinds) - 1
 
 
-async def test_the_look_key_interrupts_aura(rig: Rig) -> None:
+async def test_the_look_key_interrupts_jarvis(rig: Rig) -> None:
     await rig.press()
     await rig.hear(SPEECH, 0.5)
     await rig.press()

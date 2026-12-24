@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from aura.audit import verify
-from aura.confirm import Verdict
-from aura.session.dispatch import CANCELLED, RUNNING, WAITING
-from aura.tools.base import ToolError
 from gate_rig import LATER, Desk, make
 from helpers import wait_until
+from jarvis.audit import verify
+from jarvis.confirm import Verdict
+from jarvis.session.dispatch import CANCELLED, RUNNING, WAITING
+from jarvis.tools.base import ToolError
 
 
 @pytest.fixture

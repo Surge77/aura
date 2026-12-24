@@ -1,10 +1,10 @@
-"""The quota meter decides when AURA refuses a turn, so its arithmetic has to be exact."""
+"""The quota meter decides when Jarvis refuses a turn, so its arithmetic has to be exact."""
 
 import math
 
 import pytest
 
-from aura.session.quota import QuotaMeter
+from jarvis.session.quota import QuotaMeter
 
 
 class Clock:

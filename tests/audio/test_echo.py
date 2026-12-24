@@ -8,7 +8,7 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
-from aura.audio.echo import (
+from jarvis.audio.echo import (
     MIC_FRAME_BYTES,
     EchoCanceller,
     EchoMode,
@@ -16,8 +16,8 @@ from aura.audio.echo import (
     Trusting,
     make_cleaner,
 )
-from aura.audio.playback import Playback
-from aura.audio.vad import WINDOW, Silero
+from jarvis.audio.playback import Playback
+from jarvis.audio.vad import WINDOW, Silero
 from speech import Samples, at_microphone_rate, frames, load, silence
 
 MIC_FRAME = MIC_FRAME_BYTES // 2
@@ -54,7 +54,7 @@ def speech_windows(samples: Samples) -> int:
 
 
 @pytest.mark.parametrize("delay_s", [0.02, 0.2])
-def test_the_canceller_removes_auras_own_voice(delay_s: float) -> None:
+def test_the_canceller_removes_jarvis_own_voice(delay_s: float) -> None:
     played, playback = load("answer"), Playback()
     heard = room(played, delay_s=delay_s)
 
@@ -65,10 +65,10 @@ def test_the_canceller_removes_auras_own_voice(delay_s: float) -> None:
     after = float(np.mean(cleaned[settled].astype(np.float64) ** 2))
     assert 10 * np.log10(before / after) > 15  # ADR-0004's bar; measured 24 dB
     assert speech_windows(heard.astype(np.int16)) > 100
-    assert speech_windows(cleaned) == 0  # so AURA never interrupts itself
+    assert speech_windows(cleaned) == 0  # so Jarvis never interrupts itself
 
 
-def test_the_canceller_keeps_the_user_talking_over_aura() -> None:
+def test_the_canceller_keeps_the_user_talking_over_jarvis() -> None:
     played, playback = load("answer"), Playback()
     heard = room(played)
     question = at_microphone_rate(load("question"))
@@ -94,7 +94,7 @@ def test_a_failing_canceller_becomes_half_duplex(monkeypatch: pytest.MonkeyPatch
     assert canceller.clean(frame) == frame
     playback.play(b"\1\0" * OUT_BLOCK)
     playback.render(OUT_BLOCK)
-    assert canceller.clean(frame) is None  # AURA is speaking
+    assert canceller.clean(frame) is None  # Jarvis is speaking
 
 
 def test_half_duplex_listens_only_once_the_room_is_quiet() -> None:

@@ -8,7 +8,7 @@ from importlib import resources
 import numpy as np
 import pytest
 
-from aura.audio.vad import MODEL_FILE, WINDOW, WINDOW_S, Edge, Endpointer, Silero, VadSettings
+from jarvis.audio.vad import MODEL_FILE, WINDOW, WINDOW_S, Edge, Endpointer, Silero, VadSettings
 from speech import at_microphone_rate, frames, load, silence
 
 
@@ -71,7 +71,7 @@ def test_the_model_refuses_a_window_of_the_wrong_size() -> None:
 
 
 def test_the_vendored_model_is_the_published_one() -> None:
-    data = resources.files("aura.audio").joinpath("models", MODEL_FILE).read_bytes()
-    readme = resources.files("aura.audio").joinpath("models", "README.md").read_text("utf-8")
+    data = resources.files("jarvis.audio").joinpath("models", MODEL_FILE).read_bytes()
+    readme = resources.files("jarvis.audio").joinpath("models", "README.md").read_text("utf-8")
 
     assert hashlib.sha256(data).hexdigest() in readme

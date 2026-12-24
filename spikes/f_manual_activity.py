@@ -79,7 +79,7 @@ class Listener:
 
 
 async def speak(session: Any, audio: bytes, burst_s: float = 0.0) -> None:
-    """Real time, as a microphone would; `burst_s` of it at once, as AURA sends held speech."""
+    """Real time, as a microphone would; `burst_s` of it at once, as Jarvis sends held speech."""
     await session.send_realtime_input(activity_start=types.ActivityStart())
     burst = int(burst_s * 16_000) * 2
     for i in range(0, len(audio), CHUNK):

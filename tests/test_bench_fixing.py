@@ -10,8 +10,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
-from aura.audit import AuditLog
 from fix_tests import ALLOWED, PROJECTS
+from jarvis.audit import AuditLog
 from text_rig import done, retested
 
 

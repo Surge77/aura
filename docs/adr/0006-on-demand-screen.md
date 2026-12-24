@@ -8,7 +8,7 @@
 The Live API accepts video as individual JPEG/PNG frames, at most one per second. Streaming the
 screen continuously would make "what's this?" instant, but:
 
-- AURA runs on the Gemini **free tier**, where Google may use submitted content to improve its
+- Jarvis runs on the Gemini **free tier**, where Google may use submitted content to improve its
   products. A continuous stream would send everything on screen: code, chats, secrets.
 - Sessions with video are capped at **2 minutes** without context-window compression (15 minutes
   for audio only), and every frame costs tokens against a 65k tokens-per-minute free quota.

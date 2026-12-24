@@ -8,8 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from aura.session.ports import Onset, State
-from aura.trace import (
+from helpers import RecordingObserver
+from jarvis.session.ports import Onset, State
+from jarvis.trace import (
     SoundWatch,
     Trace,
     TracedBackend,
@@ -17,7 +18,7 @@ from aura.trace import (
     TracedTurns,
     read_trace,
 )
-from aura.voice.base import (
+from jarvis.voice.base import (
     AudioOut,
     GoAway,
     HeardText,
@@ -28,8 +29,7 @@ from aura.voice.base import (
     TurnComplete,
     Usage,
 )
-from aura.voice.fake import FakeBackend
-from helpers import RecordingObserver
+from jarvis.voice.fake import FakeBackend
 
 
 class Clock:
@@ -240,7 +240,7 @@ def test_marking_does_not_wait_for_the_disk(
         assert disk.wait(5)
         return "{}"
 
-    monkeypatch.setattr("aura.trace.json.dumps", slow_dumps)
+    monkeypatch.setattr("jarvis.trace.json.dumps", slow_dumps)
     trace = Trace(tmp_path / "t.jsonl")
     trace.mark("first_sound")  # on the audio thread: returns although nothing can be written
     assert events(trace) == ["first_sound"]
@@ -267,7 +267,7 @@ def test_a_full_disk_is_reported_and_does_not_stop_the_conversation(
     def full(record: object) -> str:
         raise OSError("No space left on device")
 
-    monkeypatch.setattr("aura.trace.json.dumps", full)
+    monkeypatch.setattr("jarvis.trace.json.dumps", full)
     trace = Trace(tmp_path / "t.jsonl")
     trace.mark("x")
     trace.mark("y")

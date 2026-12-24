@@ -23,8 +23,8 @@ from common import MODEL, base_config, client, save
 from h_second_opinion import Listener
 
 import room
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.session.second_try import NOTE
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.session.second_try import NOTE
 from rig import recordings
 
 QUESTIONS = {  # line of utterances.txt -> a word only the right answer has

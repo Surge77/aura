@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import numpy.typing as npt
 
-from aura.voice.base import IN_RATE, OUT_RATE
+from jarvis.voice.base import IN_RATE, OUT_RATE
 
 Samples = npt.NDArray[np.int16]
 FIXTURES = Path(__file__).parent / "fixtures"

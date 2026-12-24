@@ -1,4 +1,4 @@
-# ADR-0035: The display has the main thread, AURA another; no qasync
+# ADR-0035: The display has the main thread, Jarvis another; no qasync
 
 - **Status:** accepted; replaces the qasync part of [ADR-0010](0010-hud-pyside6-qasync.md)
 - **Date:** 2026-12-24
@@ -8,7 +8,7 @@
 ADR-0010 chose PySide6 and qasync, which runs asyncio on Qt's own loop. Before adding either we
 looked at them again. qasync asks for sockets every 10 ms, costs CPU while nothing happens, and has
 one maintainer. Above all, with one loop a slow redraw delays the audio. Qt's own QtAsyncio is a
-preview without subprocesses, which AURA needs to run tests.
+preview without subprocesses, which Jarvis needs to run tests.
 
 ## Decision
 
@@ -16,16 +16,16 @@ preview without subprocesses, which AURA needs to run tests.
   What is shown is one immutable `View`, sent across as a Qt signal; what the user clicks comes back
   through `Controls`, with `call_soon_threadsafe`. Nothing else is shared.
 - **PySide6-Essentials 6.12.1, as the extra `hud`** (LGPL-3.0, no known vulnerabilities, one
-  dependency, 224 MB). Without it AURA prints everything in the terminal, as before.
+  dependency, 224 MB). Without it Jarvis prints everything in the terminal, as before.
 - **Captions and the card are two windows.** The mouse goes through the captions. Neither ever takes
   the keyboard, so Enter in another program cannot say yes.
 - **A click on Allow counts only when the request could be read:** 0.7 s after it was drawn, and
   after scrolling through it, without a gap, if it is long. It also names the request it is for: a click on a request
-  that is over does nothing. After AURA has read a file or the screen, Allow is not highlighted.
+  that is over does nothing. After Jarvis has read a file or the screen, Allow is not highlighted.
 - **Words appear when they are spoken,** not when they arrive, which is seconds earlier. What was
   interrupted is never shown.
 - **Windows leaves both windows out of pictures and shared screens.** So the look key does not send
-  AURA its own captions. `--recordable` turns this off, for a demo.
+  Jarvis its own captions. `--recordable` turns this off, for a demo.
 - **Look:** Windows 11's own flyouts, light or dark as set in Windows, above the taskbar. This is a
   first proposal; ADR-0010 leaves the choice to the user.
 

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from aura.pc import App, PcError, Window
-from aura.tools.apps import CloseApp, OpenApp, StartMenu, is_offered
-from aura.tools.base import ToolError
 from fake_pc import APPS, SHORTCUT, FakePc
+from jarvis.pc import App, PcError, Window
+from jarvis.tools.apps import CloseApp, OpenApp, StartMenu, is_offered
+from jarvis.tools.base import ToolError
 
 CHROME = [Window(1, "Google Chrome", "chrome"), Window(2, "Google Chrome", "chrome")]
 NOTEPAD = Window(3, "Notepad", "Notepad")

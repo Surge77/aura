@@ -1,10 +1,10 @@
 """A room without devices: `AudioStreams` for the bench, after spike E.
 
 A thread stands in for both audio callbacks. Every 10 ms it takes a block from playback and hands
-over a microphone frame: room tone, the recorded user when one is speaking, AURA's own voice as
+over a microphone frame: room tone, the recorded user when one is speaking, Jarvis's own voice as
 the microphone hears it, and other people if there are any. What reaches the microphone depends
-on the `Acoustics`: on headphones, none of AURA; on `LAPTOP`, the levels, echo and reverberation
-measured out loud on 2026-12-22, where AURA is as loud at the microphone as the user.
+on the `Acoustics`: on headphones, none of Jarvis; on `LAPTOP`, the levels, echo and reverberation
+measured out loud on 2026-12-22, where Jarvis is as loud at the microphone as the user.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class Acoustics:
     """Gains from full scale to the microphone."""
 
     user: float = 1.0
-    echo: float = 0.0  # AURA's own voice
+    echo: float = 0.0  # Jarvis's own voice
     people: float = 0.0  # other people talking to each other
     noise: float = 30.0  # RMS of a hiss
     hum: float = 0.0  # RMS of a low rumble: fans, traffic

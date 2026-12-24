@@ -17,7 +17,7 @@ preferences and cache files", which does what it says by being opened.
 ## Decision
 
 **A new class, CONTROL**, for what the user can undo: opening an app, sound, timers, switching
-projects. It runs at once, unless AURA has read untrusted data since the user last spoke. Then it
+projects. It runs at once, unless Jarvis has read untrusted data since the user last spoke. Then it
 needs the key. A file can therefore not turn the volume up or open anything by itself.
 
 **What has started is finished, and reported.** Speech cancels a pending call (ADR-0016), but Windows
@@ -50,7 +50,7 @@ gate works the request out again after the key and refuses if it changed.
 - Windows does not say whether anything is playing, so "pause" with nothing playing starts it.
 
 **Timers** (`set_timer`, `cancel_timer`)
-- They ring with a chime and a Windows notification, and live only as long as AURA runs. On quitting
+- They ring with a chime and a Windows notification, and live only as long as Jarvis runs. On quitting
   it says which ones are lost.
 - They follow the clock: a laptop that slept through one rings when it wakes.
 
@@ -61,9 +61,9 @@ gate works the request out again after the key and refuses if it changed.
   keys, where a long text cannot push it out of sight.
 
 **Projects** (`switch_project`)
-- Only the folder AURA was started in and those the user listed with `aura projects add`. No tool can
-  add to that list, because being on it means AURA may read the folder. `create_file` refuses to
-  create the list itself, or AURA's notes.
+- Only the folder Jarvis was started in and those the user listed with `jarvis projects add`. No tool can
+  add to that list, because being on it means Jarvis may read the folder. `create_file` refuses to
+  create the list itself, or Jarvis's notes.
 - The file tools and the project's notes switch along. What was said about the old project stays in
   the conversation.
 
@@ -85,7 +85,7 @@ The eight new tools add 1,414 tokens to the prompt of every question (4,227 to 5
 The free tier's 65,000 tokens per minute are enough for about four questions a minute that use a tool.
 
 Opening an app takes 0.5 to 1.3 s until its window is there. Listing the Start menu takes about 2 s;
-AURA does it once at the start, and again when a name is unknown. Its voice detector never took the
+Jarvis does it once at the start, and again when a name is unknown. Its voice detector never took the
 chime for speech (probability at most 0.1).
 
 ## Rejected
@@ -93,12 +93,12 @@ chime for speech (probability at most 0.1).
 - **pycaw and comtypes** for the volume: two dependencies for four calls. It is about 60 lines.
 - **Running programs by path or with arguments.** That is running code, and comes with M4.
 - **Ending a process** that does not close. It loses work; the user can do it in Task Manager.
-- **Saying out loud which timer is up.** AURA's voice only exists while the microphone is open, and
+- **Saying out loud which timer is up.** Jarvis's voice only exists while the microphone is open, and
   opening it without the user is out of the question ([ADR-0020](0020-what-the-talk-key-does.md)).
 
 ## Consequences
 
-- Somebody else in the room, or a video, can have AURA open an app or change the volume. That is
+- Somebody else in the room, or a video, can have Jarvis open an app or change the volume. That is
   annoying, not harmful, and what can do harm needs the key.
 - Eight more tools make every question more expensive on the free tier: see above.
 - Windows on another virtual desktop are not seen, so they are not closed.

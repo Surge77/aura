@@ -16,8 +16,8 @@ from typing import Any
 
 import numpy as np
 
-from aura.session import second_try
-from aura.trace import Trace
+from jarvis.session import second_try
+from jarvis.trace import Trace
 from rig import RESULTS, Bench, recordings, until
 from room import LAPTOP
 
@@ -30,22 +30,22 @@ async def captions_end(bench: Bench) -> None:
     """They come after the first audio: wait until no more do for a second, 8 s at most."""
     seen = -1
     for _ in range(8):
-        if 0 < len(bench.captions.aura) == seen:
+        if 0 < len(bench.captions.jarvis) == seen:
             return
-        seen = len(bench.captions.aura)
+        seen = len(bench.captions.jarvis)
         await asyncio.sleep(1)
 
 
 async def ask(bench: Bench, speech: Any, word: str) -> dict[str, Any]:
     await bench.ready()
     start, link = len(bench.trace.records), bench.session.link.generation
-    bench.captions.aura.clear()
+    bench.captions.jarvis.clear()
     bench.room.say(speech)
     if not await until(lambda: bench.seen("end_turn", start), 8):
         return {"verdict": "not detected"}
     if await until(lambda: bench.seen("first_audio", start), 6):
         await captions_end(bench)
-    said = "".join(bench.captions.aura).strip()
+    said = "".join(bench.captions.jarvis).strip()
     times = {r["event"]: r["ms"] for r in reversed(bench.trace.records[start:])}
     if bench.session.link.generation != link:
         verdict = "connection lost"

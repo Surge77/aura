@@ -1,6 +1,6 @@
 # Contributing
 
-AURA is a solo project with a fixed end point ([`docs/PLAN.md`](docs/PLAN.md)). Issues and ideas
+Jarvis is a solo project with a fixed end point ([`docs/PLAN.md`](docs/PLAN.md)). Issues and ideas
 are welcome; ideas that are not in v1 go to [`docs/IDEAS.md`](docs/IDEAS.md).
 
 ## Setup
@@ -9,7 +9,7 @@ Windows 10 or 11, and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync --all-extras        # Python 3.12 + dev tools, from uv.lock
-uv run aura talk            # in a project folder: Ctrl+Alt+A, then talk
+uv run jarvis talk            # in a project folder: Ctrl+Alt+A, then talk
 ```
 
 Set the Gemini key in your environment (never in a file inside the repo):
@@ -36,9 +36,9 @@ CI runs the same steps on Windows.
 - Every file under 300 lines. Split by responsibility before adding more.
 - New behaviour ships with tests. Tests never call the real Gemini API; they use the scripted fake
   backend.
-- Only `aura/platform/` calls Win32. One module each imports `google-genai`
-  (`aura/voice/gemini_live.py`), `livekit` (`aura/audio/echo.py`) and `sounddevice`
-  (`aura/audio/devices.py`).
+- Only `jarvis/platform/` calls Win32. One module each imports `google-genai`
+  (`jarvis/voice/gemini_live.py`), `livekit` (`jarvis/audio/echo.py`) and `sounddevice`
+  (`jarvis/audio/devices.py`).
 - New dependency: check its license, maintenance and known vulnerabilities first, pin the exact
   version, and commit `uv.lock`.
 - Conventional commits with a scope, for example `feat(audio): flush playback on interruption`.

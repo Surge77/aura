@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from aura.pc import PcError, Volume
-from aura.projects import Projects
-from aura.timers import Timers
-from aura.tools.base import ToolError
-from aura.tools.pc import PcStatus, Sound
 from fake_pc import FakePc
+from jarvis.pc import PcError, Volume
+from jarvis.projects import Projects
+from jarvis.timers import Timers
+from jarvis.tools.base import ToolError
+from jarvis.tools.pc import PcStatus, Sound
 
 NOW = datetime(2026, 12, 22, 17, 40).astimezone()
 

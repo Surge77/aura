@@ -1,6 +1,6 @@
 # 2026-12-22: controlling the PC
 
-The last part of M2: AURA opens and closes apps, controls the sound, sets timers, creates files and
+The last part of M2: Jarvis opens and closes apps, controls the sound, sets timers, creates files and
 switches projects ([ADR-0028](../adr/0028-controlling-the-pc.md)).
 
 ## What the PC taught

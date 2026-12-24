@@ -1,5 +1,5 @@
 [project]
-name = "aura"
+name = "jarvis"
 version = "0.0.0"
 description = "A voice assistant for your dev machine: interruptible voice, screen grounding, and nothing runs without a physical confirmation."
 readme = "README.md"
@@ -9,19 +9,19 @@ authors = [{ name = "TEJAS" }]
 requires-python = ">=3.12,<3.13"
 # Each runtime dependency is audited (license, maintenance, advisories) before it is added.
 dependencies = [
-    "google-genai==3.9.0", # Apache-2.0; the only importer is aura.voice.gemini_live (ADR-0002)
-    "livekit==1.3.0",      # Apache-2.0; WebRTC echo cancellation only (ADR-0004, aura.audio.echo)
+    "google-genai==3.9.0", # Apache-2.0; the only importer is jarvis.voice.gemini_live (ADR-0002)
+    "livekit==1.3.0",      # Apache-2.0; WebRTC echo cancellation only (ADR-0004, jarvis.audio.echo)
     "numpy==2.5.5",        # BSD-3-Clause
-    "onnxruntime==1.32.0", # MIT; runs the Silero voice detector (ADR-0013, aura.audio.vad)
-    "sounddevice==0.5.6",  # MIT; PortAudio streams (aura.audio.devices)
+    "onnxruntime==1.32.0", # MIT; runs the Silero voice detector (ADR-0013, jarvis.audio.vad)
+    "sounddevice==0.5.6",  # MIT; PortAudio streams (jarvis.audio.devices)
 ]
 
 [project.optional-dependencies]
-# LGPL-3.0, used as the separate library that pip installs; 224 MB, so AURA works without it.
-hud = ["PySide6-Essentials==6.12.1"]  # Qt; the display on the screen (ADR-0035, aura.app)
+# LGPL-3.0, used as the separate library that pip installs; 224 MB, so Jarvis works without it.
+hud = ["PySide6-Essentials==6.12.1"]  # Qt; the display on the screen (ADR-0035, jarvis.app)
 
 [project.scripts]
-aura = "aura.cli:main"
+jarvis = "jarvis.cli:main"
 
 [dependency-groups]
 dev = [

@@ -5,7 +5,7 @@
 
 ## Context
 
-Milestone 5 adds a heads-up display: AURA's state (listening, thinking, speaking), live captions,
+Milestone 5 adds a heads-up display: Jarvis's state (listening, thinking, speaking), live captions,
 and the confirmation card for EXECUTE and WRITE actions. The core (session, audio, tools) is
 asyncio and must stay testable without a GUI.
 
@@ -15,7 +15,7 @@ asyncio and must stay testable without a GUI.
   confirmation card. snipline already uses PySide6 on this machine, including DPI handling.
 - **qasync** runs the asyncio event loop on Qt's loop, so the core does not change when the HUD
   is added. The HUD subscribes to session events; it never calls tools.
-- The HUD is optional at runtime: `aura talk` works without it (console output and hotkeys).
+- The HUD is optional at runtime: `jarvis talk` works without it (console output and hotkeys).
 - **Look:** anchored in real products of this category, decided with the user at M5 with options
   side by side. Not the editorial serif / ivory / small-caps style the author has rejected before.
 
@@ -29,5 +29,5 @@ asyncio and must stay testable without a GUI.
 
 - **Web UI (Tauri/Electron):** prettier tooling, but a second runtime and an IPC boundary for
   every state change.
-- **Terminal UI only:** fine for development, but a JARVIS without a HUD misses the point of the
-  project.
+- **Terminal UI only:** fine for development, but an assistant like the one in the films needs a
+  HUD; without one it misses the point of the project.

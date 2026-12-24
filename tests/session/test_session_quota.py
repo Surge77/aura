@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from aura.session.events import LinkState
-from aura.session.ports import Onset, State
-from aura.session.quota import QuotaMeter
-from aura.voice.base import AudioOut, ResumptionHandle, Usage
 from helpers import wait_until
+from jarvis.session.events import LinkState
+from jarvis.session.ports import Onset, State
+from jarvis.session.quota import QuotaMeter
+from jarvis.voice.base import AudioOut, ResumptionHandle, Usage
 from session_rig import Rig
 
 
@@ -45,7 +45,7 @@ async def test_speech_is_refused_at_the_quota_limit_too(rig: Rig) -> None:
     assert rig.fake.sent_kinds() == []
 
 
-async def test_the_key_silences_aura_even_at_the_quota_limit(rig: Rig) -> None:
+async def test_the_key_silences_jarvis_even_at_the_quota_limit(rig: Rig) -> None:
     await rig.session.ask("talk")
     rig.fake.emit(AudioOut(b"\x01\x00"))
     await wait_until(lambda: rig.speaker.playing)

@@ -6,12 +6,20 @@ from pathlib import Path
 
 import pytest
 
-from aura.session.buffer import InputBuffer, Pending
-from aura.session.events import LinkState
-from aura.session.ports import Onset
-from aura.tools.base import Capability
-from aura.voice.base import AudioOut, HeardText, Interrupted, Picture, Reply, ToolCall, TurnComplete
 from helpers import wait_until
+from jarvis.session.buffer import InputBuffer, Pending
+from jarvis.session.events import LinkState
+from jarvis.session.ports import Onset
+from jarvis.tools.base import Capability
+from jarvis.voice.base import (
+    AudioOut,
+    HeardText,
+    Interrupted,
+    Picture,
+    Reply,
+    ToolCall,
+    TurnComplete,
+)
 from session_rig import Rig, make_rig
 
 PICTURE = Picture(b"jpeg", "[the screen]")
@@ -64,7 +72,7 @@ async def test_the_picture_counts_as_read_until_the_next_question(tmp_path: Path
     await session.close()
 
 
-async def test_a_picture_goes_in_front_of_words_said_over_aura(tmp_path: Path) -> None:
+async def test_a_picture_goes_in_front_of_words_said_over_jarvis(tmp_path: Path) -> None:
     rig = await make_rig(tmp_path)
     rig.session.confirm_barge_in()
     rig.session.sight.show(PICTURE)

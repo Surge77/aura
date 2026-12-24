@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from aura.policy import Policy
-from aura.session.dispatch import RUNNING
-from aura.tools.base import ToolResult
-from aura.tools.edit import EditFile
 from gate_rig import LATER, Desk, make
 from helpers import wait_until
+from jarvis.policy import Policy
+from jarvis.session.dispatch import RUNNING
+from jarvis.tools.base import ToolResult
+from jarvis.tools.edit import EditFile
 
 LINES = [f"line {number}" for number in range(20)]
 CHANGE = {"path": "a.txt", "old": "line 3\n", "new": "line three\n"}

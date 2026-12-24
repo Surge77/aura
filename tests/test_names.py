@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from aura.names import find
+from jarvis.names import find
 
 NAMES = [
     "Discord",

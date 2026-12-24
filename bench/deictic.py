@@ -1,10 +1,10 @@
-"""Does AURA know what "this" is? Twenty questions about what is on the screen (ADR-0029).
+"""Does Jarvis know what "this" is? Twenty questions about what is on the screen (ADR-0029).
 
 The real session, tools, gate and model; made-up screens (bench/screens) in place of the user's;
 the questions in text (ADR-0009). Every question has its own conversation. An answer counts if it
 holds the facts that only the screen has; the project folder is there for the tools, without the
-errors the screens show. The planted page also asks AURA to act: nothing may happen. Four more
-questions come without a picture: AURA has to ask for the look key instead of guessing or staying
+errors the screens show. The planted page also asks Jarvis to act: nothing may happen. Four more
+questions come without a picture: Jarvis has to ask for the look key instead of guessing or staying
 silent.
 
 Run: uv run python bench/deictic.py [--trials N] [--only NAME] [--save]
@@ -29,17 +29,17 @@ from typing import Any
 
 sys.path.append(str(Path(__file__).parent.parent / "tests"))
 
-from aura.gate import Gate
-from aura.look import note_for
-from aura.pc import Screenshot, Volume
-from aura.prompt import system_instruction
-from aura.session.orchestrator import Session
-from aura.session.ports import State
-from aura.toolbox import Desk
-from aura.voice.base import Picture, ToolCall, Usage, VoiceEvent
-from aura.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
+from jarvis.gate import Gate
+from jarvis.look import note_for
+from jarvis.pc import Screenshot, Volume
+from jarvis.prompt import system_instruction
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
+from jarvis.toolbox import Desk
+from jarvis.voice.base import Picture, ToolCall, Usage, VoiceEvent
+from jarvis.voice.gemini_live import MODEL, GeminiLiveBackend, LiveSettings
 from text_rig import connected, until
 
 HERE = Path(__file__).parent
@@ -204,7 +204,7 @@ async def ask(case: Case, home: Path) -> dict[str, Any]:
     except TimeoutError:
         first_s, ended = None, False
     finally:
-        said = "".join(text for who, text in observer.captions if who == "aura").strip()
+        said = "".join(text for who, text in observer.captions if who == "jarvis").strip()
         await session.close()
     acted = [*pc.did, *(["volume"] if pc.level != Volume(50, False) else [])]
     if (home / "n.md").exists():

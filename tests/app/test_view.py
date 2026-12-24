@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from aura.app.view import MAX_CAPTION, Everywhere, Said, View, Watching
-from aura.confirm import Request, Verdict
-from aura.session.ports import State
+from jarvis.app.view import MAX_CAPTION, Everywhere, Said, View, Watching
+from jarvis.confirm import Request, Verdict
+from jarvis.session.ports import State
 
 
 class Clock:
@@ -21,16 +21,16 @@ def test_the_words_of_a_turn_stay_until_the_next_ones() -> None:
     eyes, shown, clock = watching()
     eyes.on_state(State.LISTENING)
     eyes.on_caption("user", "What is")
-    eyes.on_caption("aura", " It is\n")
+    eyes.on_caption("jarvis", " It is\n")
     eyes.on_caption("user", " this?")  # the server is often late with these
-    eyes.on_caption("aura", "a shop.")
+    eyes.on_caption("jarvis", "a shop.")
     assert (eyes.view.user, eyes.view.heard(clock.now)) == ("What is this?", "It is a shop.")
 
     eyes.on_state(State.IDLE)
     eyes.on_state(State.LISTENING)
     assert eyes.view.heard(clock.now) == "It is a shop."
     eyes.on_caption("user", "Thanks")
-    assert (eyes.view.user, eyes.view.aura) == ("Thanks", ())
+    assert (eyes.view.user, eyes.view.jarvis) == ("Thanks", ())
     assert shown[-1] is eyes.view
 
 
@@ -40,7 +40,7 @@ def test_words_appear_when_the_voice_gets_there() -> None:
     waiting = [0.0, 2.5, 5.0]
     eyes.unplayed_s = lambda: waiting.pop(0)
     for text in ("One.", " Two.", " Three."):
-        eyes.on_caption("aura", text)
+        eyes.on_caption("jarvis", text)
     assert eyes.view.heard(clock.now) == "One."
     assert eyes.view.heard(clock.now + 3) == "One. Two."
     assert eyes.view.heard(clock.now + 5) == "One. Two. Three."
@@ -54,9 +54,9 @@ def test_only_the_end_of_a_long_answer_is_kept() -> None:
     eyes, _, clock = watching()
     cuts = 0
     for number in range(2000):
-        before = eyes.view.aura
-        eyes.on_caption("aura", f" word{number}")
-        cuts += len(eyes.view.aura) <= len(before)
+        before = eyes.view.jarvis
+        eyes.on_caption("jarvis", f" word{number}")
+        cuts += len(eyes.view.jarvis) <= len(before)
     heard = eyes.view.heard(clock.now)
     assert len(heard) <= MAX_CAPTION
     assert heard.endswith("word1998 word1999")
@@ -94,11 +94,11 @@ def test_everything_is_shown_in_both_places() -> None:
     (one, _, _), (two, _, _) = watching(), watching()
     both = Everywhere(one, two)
     both.on_state(State.SPEAKING)
-    both.on_caption("aura", "Hello")
+    both.on_caption("jarvis", "Hello")
     both.on_notice("Quota low")
     both.on_request(Request("Open x"), 60)
     assert one.view == two.view
-    assert one.view.aura == (Said("Hello", 100.0),)
+    assert one.view.jarvis == (Said("Hello", 100.0),)
     assert (one.view.state, one.view.notice) == (State.SPEAKING, "Quota low")
     assert one.view.asked is not None
     both.on_verdict(Verdict.APPROVED)

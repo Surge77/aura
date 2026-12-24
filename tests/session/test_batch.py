@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from aura.session import batch
-from aura.session.dispatch import CANCELLED
-from aura.tools.base import Capability, ToolResult
-from aura.voice.base import ToolCall, TurnComplete
 from gate_rig import LATER, Desk, make
 from helpers import ScriptedTool, wait_until
+from jarvis.session import batch
+from jarvis.session.dispatch import CANCELLED
+from jarvis.tools.base import Capability, ToolResult
+from jarvis.voice.base import ToolCall, TurnComplete
 from session_rig import make_rig
 
 

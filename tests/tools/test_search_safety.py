@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-from aura.policy import Policy
-from aura.redact import redact
-from aura.tools import scan
-from aura.tools.fs import MAX_FILE_BYTES, ReadFile, load
+from jarvis.policy import Policy
+from jarvis.redact import redact
+from jarvis.tools import scan
+from jarvis.tools.fs import MAX_FILE_BYTES, ReadFile, load
 from search_rig import FILES, git, run, write
 
 KEY = "ghp_" + "a1B2" * 9
@@ -99,7 +99,7 @@ async def test_what_a_planted_repository_names_outside_is_not_touched(
     def in_file(_policy: Policy, _root: Path, name: str, _pattern: object) -> None:
         touched.append(name)
 
-    monkeypatch.setattr("aura.tools.git._git", fake)
+    monkeypatch.setattr("jarvis.tools.git._git", fake)
     monkeypatch.setattr(scan, "_in_file", in_file)
     await run(project, "with_tax")
     assert set(touched) == {"src/tax.py"}
@@ -190,7 +190,7 @@ async def test_what_lies_behind_a_junction_is_not_opened(
         async def listed(*_: object) -> list[str]:
             return [*FILES, "junction/private.txt"]
 
-        monkeypatch.setattr("aura.tools.search.listed_files", listed)
+        monkeypatch.setattr("jarvis.tools.search.listed_files", listed)
     result = await run(project, "with_tax")
     assert "3 files searched" in result.output
     assert sorted(opened) == ["README.md", "tax.py", "total.py"]
@@ -221,7 +221,7 @@ async def test_a_planted_list_of_names_does_not_outlast_the_limit(
     async def listed(*_: object) -> list[str]:
         return [f"nowhere{n}/with_tax{n}.py" for n in range(20_000)]
 
-    monkeypatch.setattr("aura.tools.search.listed_files", listed)
+    monkeypatch.setattr("jarvis.tools.search.listed_files", listed)
     started = time.monotonic()
     await run(project, "with_tax", time_limit_s=0.2)
     assert time.monotonic() - started < 4
@@ -243,7 +243,7 @@ async def test_a_link_or_a_device_is_not_opened(
 
 
 async def test_a_planted_line_does_not_stop_the_clock(project: Path) -> None:
-    """While an expression is at work, nothing else in AURA is, the voice included."""
+    """While an expression is at work, nothing else in Jarvis is, the voice included."""
     write(project, {"trap.js": "{" + "a" * 400_000})
     started = time.monotonic()
     assert "trap.js" in (await run(project, "aa")).output
@@ -259,7 +259,7 @@ async def test_a_hundred_words_are_not_tried_in_every_spelling(
         tried.append(args[2].pattern)
         return scan.look(*args)
 
-    monkeypatch.setattr("aura.tools.search.look", looking)
+    monkeypatch.setattr("jarvis.tools.search.look", looking)
     await run(project, "a b c d e f g h")
     await run(project, "a " * 99)
     assert len(tried) == 3
@@ -275,6 +275,6 @@ async def test_only_files_that_have_it_are_redacted(
         seen.append(text)
         return redact(text)
 
-    monkeypatch.setattr("aura.tools.fs.redact", counting)
+    monkeypatch.setattr("jarvis.tools.fs.redact", counting)
     await run(project, "cents")
     assert len(seen) == 1

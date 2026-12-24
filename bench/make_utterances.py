@@ -2,7 +2,7 @@
 
 Synthetic speech, so the set is the same on every machine and anyone can rebuild it; the voices
 rotate so the detector hears more than one speaker. A real voice is still the test that counts:
-`aura talk --trace` measures that.
+`jarvis talk --trace` measures that.
 
 Run: uv run python bench/make_utterances.py
 """

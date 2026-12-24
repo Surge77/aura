@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from aura.timers import MAX_TIMERS, Timer, TimerError, Timers, local_now
 from helpers import wait_until
+from jarvis.timers import MAX_TIMERS, Timer, TimerError, Timers, local_now
 
 NOON = datetime(2026, 12, 22, 12, 0).astimezone()
 

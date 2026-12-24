@@ -6,10 +6,18 @@ import asyncio
 
 import pytest
 
-from aura.session.ports import State
-from aura.session.second_try import MAX_APOLOGIES, NOTE
-from aura.voice.base import AudioOut, HeardText, SaidText, ToolCall, TurnComplete, Usage, VoiceEvent
 from helpers import wait_until
+from jarvis.session.ports import State
+from jarvis.session.second_try import MAX_APOLOGIES, NOTE
+from jarvis.voice.base import (
+    AudioOut,
+    HeardText,
+    SaidText,
+    ToolCall,
+    TurnComplete,
+    Usage,
+    VoiceEvent,
+)
 from session_rig import Rig
 
 WAIT_S = 0.05

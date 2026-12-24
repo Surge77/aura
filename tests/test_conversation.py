@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from aura.session.ports import State
-from aura.voice.base import AudioOut, TurnComplete, Usage
 from conversation_rig import QUIET, SPEECH, Rig, open_rig, settle
 from helpers import wait_until
+from jarvis.session.ports import State
+from jarvis.voice.base import AudioOut, TurnComplete, Usage
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ async def test_the_key_while_talking_ends_the_turn_at_once(rig: Rig) -> None:
     assert rig.streams.live
 
 
-async def test_the_key_interrupts_aura_and_listens(rig: Rig) -> None:
+async def test_the_key_interrupts_jarvis_and_listens(rig: Rig) -> None:
     await rig.press()
     await rig.hear(SPEECH, 0.5)
     await rig.press()
@@ -64,12 +64,12 @@ async def test_the_key_interrupts_aura_and_listens(rig: Rig) -> None:
     assert rig.streams.live
 
 
-async def test_the_key_interrupts_aura_while_somebody_else_talks(rig: Rig) -> None:
+async def test_the_key_interrupts_jarvis_while_somebody_else_talks(rig: Rig) -> None:
     await rig.press()
     await rig.hear(SPEECH, 0.5)
     await rig.press()
     await rig.answer(finished=False)
-    await rig.hear(SPEECH, 0.2)  # over AURA, and not taken for the user yet
+    await rig.hear(SPEECH, 0.2)  # over Jarvis, and not taken for the user yet
     assert rig.playback.playing
 
     await rig.press()
@@ -97,7 +97,7 @@ async def test_an_unused_microphone_closes_itself(rig: Rig) -> None:
     assert "nobody has spoken" in rig.observer.notices[-1]
 
 
-async def test_the_microphone_stays_open_while_aura_speaks(rig: Rig) -> None:
+async def test_the_microphone_stays_open_while_jarvis_speaks(rig: Rig) -> None:
     await rig.press()
     await rig.hear(SPEECH, 0.5)
     await rig.press()

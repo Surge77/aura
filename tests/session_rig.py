@@ -5,14 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.events import LinkSettings, LinkState
-from aura.session.orchestrator import Session
-from aura.session.settings import SessionSettings
-from aura.tools.base import ToolRegistry
-from aura.voice.fake import FakeBackend
 from helpers import RecordingObserver, RecordingSpeaker, ScriptedTool, wait_until
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.session.events import LinkSettings, LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.session.settings import SessionSettings
+from jarvis.tools.base import ToolRegistry
+from jarvis.voice.fake import FakeBackend
 
 LINK = LinkSettings(backoff_s=(0.01,), poll_s=0.005)
 

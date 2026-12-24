@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from aura.session.activity import TurnActivity
-from aura.voice.base import AudioOut, Interrupted, ToolCall, TurnComplete
+from jarvis.session.activity import TurnActivity
+from jarvis.voice.base import AudioOut, Interrupted, ToolCall, TurnComplete
 
 SOUND = AudioOut(b"\1\0")
 
@@ -19,7 +19,7 @@ def test_an_answer_is_owed_until_it_is_complete() -> None:
     assert not turn.busy
 
 
-def test_a_result_that_comes_while_aura_speaks_is_answered_after_that() -> None:
+def test_a_result_that_comes_while_jarvis_speaks_is_answered_after_that() -> None:
     """The user was quick with the key: "please press the ..." is not the answer to the result."""
     turn = activity()
     turn.expect_answer()
@@ -45,7 +45,7 @@ def test_a_question_that_interrupts_is_still_owed_an_answer() -> None:
     assert not turn.busy
 
 
-def test_two_things_that_come_while_aura_speaks_are_answered_one_by_one() -> None:
+def test_two_things_that_come_while_jarvis_speaks_are_answered_one_by_one() -> None:
     """It explains, asks for the key and gets the result, all before it has finished explaining."""
     turn = activity()
     turn.expect_answer()

@@ -1,6 +1,6 @@
 """Tool output must not be able to forge the markers that label it as data."""
 
-from aura.session.untrusted import NOTE, label
+from jarvis.session.untrusted import NOTE, label
 
 
 def test_wraps_output_with_its_source_and_a_note() -> None:

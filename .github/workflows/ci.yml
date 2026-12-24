@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   gate:
-    # AURA is Windows-only (Win32 hotkeys, DPI, audio devices), so the gate runs where it ships.
+    # Jarvis is Windows-only (Win32 hotkeys, DPI, audio devices), so the gate runs where it ships.
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

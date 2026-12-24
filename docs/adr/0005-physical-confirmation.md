@@ -10,7 +10,7 @@ The demo is "it runs the tests only after I say go". Taken literally, approval b
 for this kind of assistant:
 
 - A video, podcast or meeting playing on the machine can say "yes, go ahead".
-- AURA's own voice can come back through the microphone on laptop speakers.
+- Jarvis's own voice can come back through the microphone on laptop speakers.
 - Injected text in a file or on screen can make the model *claim* it was approved.
 
 The prompt-injection design-patterns paper (2025) puts the principle plainly: once an agent has
@@ -22,10 +22,10 @@ same split: the model proposes, deterministic code outside the model decides.
 - Tools carry a capability class: READ, SCREEN, EXECUTE, WRITE, NETWORK.
 - READ runs without asking (inside the project root, minus a sensitive-path deny list). SCREEN
   runs only when the user armed it with the look key ([ADR-0006](0006-on-demand-screen.md)).
-  EXECUTE and WRITE always go to `aura.confirm`. NETWORK is denied.
-- `aura.confirm` shows the **exact** command or the **full** diff, never the model's description of
+  EXECUTE and WRITE always go to `jarvis.confirm`. NETWORK is denied.
+- `jarvis.confirm` shows the **exact** command or the **full** diff, never the model's description of
   it, and waits for a physical approval: the confirm hotkey, or a click on the HUD card (M5).
-- Saying "go" is fine as the user's *intent*: AURA then shows the card and waits for the key.
+- Saying "go" is fine as the user's *intent*: Jarvis then shows the card and waits for the key.
 - No answer within the timeout means no. A refusal goes back to the model as an ordinary tool
   result.
 

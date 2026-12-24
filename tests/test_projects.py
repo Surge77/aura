@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from aura.cli import main
-from aura.notes import About
-from aura.projects import Projects, ProjectsError, add, listed, remove
-from aura.toolbox import Desk
-from aura.tools.base import ToolError
-from aura.tools.project import SwitchProject
 from fake_pc import FakePc
+from jarvis.cli import main
+from jarvis.notes import About
+from jarvis.projects import Projects, ProjectsError, add, listed, remove
+from jarvis.toolbox import Desk
+from jarvis.tools.base import ToolError
+from jarvis.tools.project import SwitchProject
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def desk(tmp_path: Path) -> Desk:
     for name in ("shop", "blog", "private"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "README.md").write_text(f"the {name}")
-    file = tmp_path / "aura" / "projects.txt"
+    file = tmp_path / "jarvis" / "projects.txt"
     add(file, tmp_path / "blog")
     return Desk(
         tmp_path / "shop", FakePc(tmp_path), print, notes=tmp_path / "notes.md", projects=file
@@ -50,7 +50,7 @@ async def test_only_what_the_user_allowed(desk: Desk, tmp_path: Path) -> None:
             await switch.run({"name": name})
     assert desk.projects.current == tmp_path / "shop"
 
-    add(tmp_path / "aura" / "projects.txt", tmp_path / "private")  # while AURA runs
+    add(tmp_path / "jarvis" / "projects.txt", tmp_path / "private")  # while Jarvis runs
     await switch.run({"name": "private"})
     assert desk.policy.project_root == tmp_path / "private"
 

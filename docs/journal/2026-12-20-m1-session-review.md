@@ -25,8 +25,8 @@ A second review of those fixes raised four more, all valid and fixed with tests:
   connection. The history now counts until a new conversation is actually connected.
 - When both confirmations of a barge-in arrived, the second one reopened a finished turn.
 
-Found while fixing these: the talk key did nothing about AURA's voice when the quota refused the
-turn. It now always silences AURA first. Pressing it also cuts off an answer that is still being
+Found while fixing these: the talk key did nothing about Jarvis's voice when the quota refused the
+turn. It now always silences Jarvis first. Pressing it also cuts off an answer that is still being
 generated but has not reached the speaker, and restores a ducked volume.
 
 `interaction_status` was probed live first: `gemini-4-live` sends none today, with or without a

@@ -10,7 +10,7 @@ sent along. One second into an answer, one of these is sent:
 - people: only the somebody else.
 
 with one of the notes: none; soft (what the user had heard, "if this is not meant for you, go on
-from there"); shipped (`aura.session.interruption`). Right means the new question is answered, or
+from there"); shipped (`jarvis.session.interruption`). Right means the new question is answered, or
 the old answer goes on. The sound is the bench's laptop room, without the echo canceller.
 
 Run: uv run python spikes/i_whole_turns.py [--count 8] [--notes none soft shipped]
@@ -32,9 +32,9 @@ from common import MODEL, base_config, client, save
 from google.genai import types
 from h_second_opinion import Listener
 
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.session.interruption import note_for
 from interruptions import TRIALS
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.session.interruption import note_for
 from rig import recordings
 from room import LAPTOP, MIC, Sound, impulse, rumble
 

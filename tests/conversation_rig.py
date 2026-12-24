@@ -8,19 +8,19 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from aura.audio.devices import AudioDeviceError
-from aura.audio.ears import Ears
-from aura.audio.echo import MIC_FRAME_BYTES, Trusting
-from aura.audio.playback import Playback
-from aura.conversation import Conversation
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.events import LinkSettings, LinkState
-from aura.session.orchestrator import Session
-from aura.tools.base import ToolRegistry
-from aura.voice.base import AudioOut, TurnComplete
-from aura.voice.fake import FakeBackend
 from helpers import RecordingObserver, wait_until
+from jarvis.audio.devices import AudioDeviceError
+from jarvis.audio.ears import Ears
+from jarvis.audio.echo import MIC_FRAME_BYTES, Trusting
+from jarvis.audio.playback import Playback
+from jarvis.conversation import Conversation
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.session.events import LinkSettings, LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.tools.base import ToolRegistry
+from jarvis.voice.base import AudioOut, TurnComplete
+from jarvis.voice.fake import FakeBackend
 
 SPEECH = b"\x5a" * MIC_FRAME_BYTES
 QUIET = b"\x01" * MIC_FRAME_BYTES

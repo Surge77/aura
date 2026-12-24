@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from aura.audio.echo import EchoMode
-from aura.audit import AuditLog
-from aura.cli import build_parser, main
+from jarvis.audio.echo import EchoMode
+from jarvis.audit import AuditLog
+from jarvis.cli import build_parser, main
 
 
 def test_talk_defaults_to_this_folder_and_key() -> None:
@@ -90,7 +90,7 @@ def test_notes_shows_where_they_are_and_what_they_say(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("APPDATA", str(tmp_path))
-    file = tmp_path / "aura" / "notes.md"
+    file = tmp_path / "jarvis" / "notes.md"
 
     assert main(["notes", str(tmp_path)]) == 0
     assert "Nothing yet" in capsys.readouterr().out
@@ -129,7 +129,7 @@ def test_audit_shows_the_log_and_checks_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    log = AuditLog(tmp_path / "aura" / "audit.jsonl")
+    log = AuditLog(tmp_path / "jarvis" / "audit.jsonl")
     log.append("approved", tool="open_link", shown="Open in your browser:\nhttps://example.com/")
     log.append("done", tool="open_link")
     log.append("screenshot", size="1920x1080")

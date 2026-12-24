@@ -22,8 +22,8 @@ from common import MODEL, Turn, base_config, chunks, client, observe, save, to_1
 from google.genai import types
 
 QUESTION = "What is seven times six?"
-# AURA_SPIKE_STREAM_END=1: send audio_stream_end right after speech (client-side end of turn).
-STREAM_END = os.environ.get("AURA_SPIKE_STREAM_END") == "1"
+# JARVIS_SPIKE_STREAM_END=1: send audio_stream_end right after speech (client-side end of turn).
+STREAM_END = os.environ.get("JARVIS_SPIKE_STREAM_END") == "1"
 
 
 async def run() -> dict[str, object]:

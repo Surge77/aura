@@ -1,11 +1,12 @@
-"""Every server message AURA acts on, as the events it becomes."""
+"""Every server message Jarvis acts on, as the events it becomes."""
 
 from __future__ import annotations
 
 import pytest
 from google.genai import types
 
-from aura.voice.base import (
+from gemini_messages import audio_part, server
+from jarvis.voice.base import (
     AudioOut,
     GoAway,
     HeardText,
@@ -17,9 +18,8 @@ from aura.voice.base import (
     TurnComplete,
     Usage,
 )
-from aura.voice.duration import parse_duration
-from aura.voice.gemini_live import translate
-from gemini_messages import audio_part, server
+from jarvis.voice.duration import parse_duration
+from jarvis.voice.gemini_live import translate
 
 
 def test_a_content_message_keeps_the_handling_order() -> None:

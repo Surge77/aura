@@ -1,4 +1,4 @@
-"""The whole voice loop on the bench: everything AURA is, in a simulated room or the real one.
+"""The whole voice loop on the bench: everything Jarvis is, in a simulated room or the real one.
 
 Everything is real (voice detector, echo canceller, session, tools, Gemini) except the devices: a
 simulated room plays recordings into the microphone in real time and takes the speaker's output
@@ -17,21 +17,21 @@ from pathlib import Path
 
 import numpy as np
 
-from aura.audio.devices import AudioStreams, choose, list_devices
-from aura.audio.ears import Ears
-from aura.audio.echo import EchoMode, make_cleaner
-from aura.audio.playback import Playback
-from aura.audio.vad import Silero
-from aura.conversation import Conversation
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.session.events import LinkState
-from aura.session.orchestrator import Session
-from aura.session.ports import State
-from aura.toolbox import read_only_tools
-from aura.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
-from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
+from jarvis.audio.devices import AudioStreams, choose, list_devices
+from jarvis.audio.ears import Ears
+from jarvis.audio.echo import EchoMode, make_cleaner
+from jarvis.audio.playback import Playback
+from jarvis.audio.vad import Silero
+from jarvis.conversation import Conversation
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.session.events import LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
+from jarvis.toolbox import read_only_tools
+from jarvis.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
+from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
 from mouth import Mouth
 from room import HEADPHONES, LAPTOP, SPEAKERS, Acoustics, Room, Samples, trimmed
 
@@ -73,7 +73,7 @@ class Captions:
     """What was said, in memory only: a trace never holds words."""
 
     def __init__(self) -> None:
-        self.aura: list[str] = []
+        self.jarvis: list[str] = []
 
     def on_state(self, state: State) -> None:
         pass
@@ -82,8 +82,8 @@ class Captions:
         print(f"  notice: {text}", flush=True)
 
     def on_caption(self, who: str, text: str) -> None:
-        if who == "aura":
-            self.aura.append(text)
+        if who == "jarvis":
+            self.jarvis.append(text)
 
 
 class Bench:

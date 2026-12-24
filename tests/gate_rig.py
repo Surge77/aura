@@ -8,14 +8,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from aura.audit import AuditLog, entries
-from aura.confirm import Confirmer
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.dispatch import ToolDispatcher
-from aura.tools.base import Capability, Tool, ToolRegistry
-from aura.voice.base import Reply, ToolCall
 from helpers import RecordingCard, ScriptedTool, wait_until
+from jarvis.audit import AuditLog, entries
+from jarvis.confirm import Confirmer
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.session.dispatch import ToolDispatcher
+from jarvis.tools.base import Capability, Tool, ToolRegistry
+from jarvis.voice.base import Reply, ToolCall
 
 LATER = 1e12  # a press long after any request was shown
 
