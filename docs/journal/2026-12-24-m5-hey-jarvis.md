@@ -47,6 +47,9 @@ leaves no gap in what is heard.
 - Interrupting still works at the start of a conversation: 10 of 10 stopped Jarvis and were answered
   (`interruptions.laptop.20261224T123616.json`). The answers came after 1.5 to 4.5 s, against 1.1 s two
   days ago: on today's slow connection the server took longer to confirm.
+- On the real microphone, called out loud by the PC's own speaker, "Hey Jarvis, what time is it?" was
+  cut in two at the comma. Jarvis said "Yes?", and the rule against its own first words threw the
+  question away, though nothing had been played yet that could echo.
 
 ## Not checked
 

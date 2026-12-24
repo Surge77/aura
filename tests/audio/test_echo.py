@@ -107,12 +107,15 @@ def test_a_second_conversation_does_not_hear_jarvis_either(starts_over: bool) ->
 def test_it_is_settled_after_a_second_of_jarvis_voice() -> None:
     playback = Playback()
     canceller = EchoCanceller(playback)
-    quiet = np.zeros(48_000, dtype=np.int16)
+    quiet, answer = np.zeros(48_000, dtype=np.int16), load("answer")
     run(canceller, playback, quiet, room(quiet))
-    assert not canceller.settled  # silence teaches it nothing
-    run(canceller, playback, load("answer"), room(load("answer")))
+    assert canceller.settled  # nothing to mistake for the user yet
+    run(canceller, playback, answer[:12_000], room(answer[:12_000]))
+    assert not canceller.settled
+    run(canceller, playback, answer, room(answer))
     assert canceller.settled
     canceller.start_over()
+    run(canceller, playback, answer[:12_000], room(answer[:12_000]))
     assert not canceller.settled
 
 

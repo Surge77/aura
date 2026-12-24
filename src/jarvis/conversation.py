@@ -136,8 +136,7 @@ class Conversation:
             self._start(WOKEN_CLOSE_S)
             if self.open:
                 self._session.second_try.called()
-                for earlier in said:  # not into the queue: a full one would drop the newest
-                    await self._ears.hear(earlier)
+                await self._ears.called(said)  # not by the queue: a full one drops the newest
 
     def _rest(self) -> None:
         """Between two conversations."""

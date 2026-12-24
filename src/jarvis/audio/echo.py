@@ -91,7 +91,8 @@ class EchoCanceller:
 
     @property
     def settled(self) -> bool:
-        return self._learnt_s >= LEARNS_S
+        """Also before Jarvis has said anything: then there is nothing to let through."""
+        return not 0 < self._learnt_s < LEARNS_S
 
     def clean(self, frame: bytes) -> bytes | None:
         if self._fallback is None:

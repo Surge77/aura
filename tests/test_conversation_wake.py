@@ -67,10 +67,28 @@ async def test_the_name_alone_is_a_turn_too(rig: Rig) -> None:
     await rig.hear(QUIET, 2)
     await rig.hear(SPEECH, 0.32)
     assert rig.streams.live
-    await rig.hear(QUIET, 0.6)
+    await rig.hear(QUIET, 1.1)
     assert rig.fake.sent_kinds()[-1] == "end_turn"
     await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn", within_s=3)  # nothing came back
     assert rig.fake.sent[-1].payload[1] == CALLED
+
+
+async def test_a_pause_after_the_name_does_not_cost_the_question(rig: Rig) -> None:
+    """ "Hey Jarvis ... what time is it?" is one turn, and ends as soon as any other."""
+    await rig.hear(QUIET, 2)
+    await rig.hear(SPEECH, 0.32)
+    await rig.hear(QUIET, 0.8)
+    assert "end_turn" not in rig.fake.sent_kinds()
+    await rig.hear(SPEECH, 0.6)
+    await rig.hear(QUIET, 0.45)
+    assert rig.fake.sent_kinds().count("end_turn") == 1
+
+    await rig.answer()
+    rig.playback.flush()
+    rig.session.hush()
+    await rig.hear(SPEECH, 0.32)
+    await rig.hear(QUIET, 0.45)  # only the first turn is given more time
+    assert rig.fake.sent_kinds().count("end_turn") == 2
 
 
 async def test_a_backlog_does_not_cost_the_end_of_the_question(rig: Rig) -> None:
@@ -88,7 +106,7 @@ async def test_a_backlog_does_not_cost_the_end_of_the_question(rig: Rig) -> None
 
 async def test_it_closes_sooner_and_then_waits_again(rig: Rig) -> None:
     await rig.hear(SPEECH, 0.4)
-    await rig.hear(QUIET, 0.5)
+    await rig.hear(QUIET, 1.1)
     rig.session.hush()
     await rig.hear(QUIET, WOKEN_CLOSE_S + 0.5)
     assert rig.streams.waiting

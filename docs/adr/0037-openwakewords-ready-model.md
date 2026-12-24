@@ -27,6 +27,8 @@ one as good is out of reach here. Its licence, CC BY-NC-SA 4.0, does not fit an 
   Jarvis then took its own first words for the user in 5 of 13 answers. With the key, the
   microphone is alone for a quarter of a second, and that can be enough. Until the new one has heard a second of Jarvis's voice, only speech of 0.6 s interrupts, not
   0.25 s.
+- **After the name, a turn ends only after a second of quiet,** not 0.4 s, until something follows:
+  people pause there, and the question was cut off and lost.
 - **Jarvis tells the server that it was called.** The server often misses so short a turn. The second
   try ([ADR-0026](0026-a-second-try-for-quiet-speech.md)) then says that the wake word was heard.
 - **A conversation started by voice closes after 8 quiet seconds,** not 20; an answer that is still
