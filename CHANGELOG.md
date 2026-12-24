@@ -75,6 +75,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- Jarvis no longer says that the free limit is reached while the service still answers. ADR-0017.
 - At the start of a conversation, Jarvis could take its own first words for the user. ADR-0037.
 - Interruptions are understood, not just obeyed: what is said over Jarvis is sent whole, and Jarvis picks
   its answer up again if it was somebody else talking. Voices much quieter than the user's no

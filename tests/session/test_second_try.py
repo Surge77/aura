@@ -153,6 +153,7 @@ async def test_an_answer_in_between_starts_the_count_again(rig: Rig) -> None:
 
 async def test_no_second_try_beyond_the_quota(rig: Rig) -> None:
     await say(rig)
+    rig.session.budget.limited = True  # the service has refused before
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=1_000))
     await wait_until(lambda: rig.session.budget.meter.used() > 0)
     rig.session.budget.meter.record(20_000)

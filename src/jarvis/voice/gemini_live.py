@@ -25,6 +25,7 @@ from jarvis.voice.base import (
     HeardText,
     Interrupted,
     NotConnectedError,
+    OverQuota,
     Picture,
     Reply,
     ResumptionHandle,
@@ -279,6 +280,8 @@ class GeminiLiveBackend:
         except errors.APIError as exc:
             # The SDK reports every close this way, including our own (code 1000).
             log.info("live connection closed: %s", exc.code)
+            if "quota" in str(exc).lower():
+                yield OverQuota()
 
     async def close(self) -> None:
         stack, self._stack, self._session = self._stack, None, None

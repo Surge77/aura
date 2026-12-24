@@ -33,3 +33,18 @@ would ever run: at ~30,000 tokens of history, two turns in one minute already bi
 - Long sessions forget their oldest minutes sooner. The task suite and a long-session test in M1
   show whether that matters.
 - Fewer prompt tokens per turn also means lower latency and cost later on a paid tier.
+
+## Update, 24 December 2026: hold nothing back until the service refuses
+
+Every request costs about 7,700 tokens before anything is said: some 2,000 whatever it holds, 1,700
+for the instructions and the rest for the 18 tools. So the meter turned the user down after three or
+four questions with a tool.
+
+The service itself did not. On the same free key it answered 34 questions in 52 seconds, 321,000
+tokens by its own count, and 26 in a second run. In two other runs the connection ended or went silent
+after 3 and 10 questions; why is not known, and the network was slow that day.
+
+So the meter counts, but refuses nothing and lowers no trigger until the service has ended a
+connection with a reason that names the quota. Jarvis then says so, and from there on stays below
+65,000 as before. Such a refusal has not been seen yet: the wording it looks for, "You exceeded your
+current quota", is the one the service is known for.

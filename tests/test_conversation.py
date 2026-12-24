@@ -148,6 +148,7 @@ async def test_a_lost_device_closes_the_conversation_and_drops_the_answer(rig: R
 
 
 async def test_no_microphone_when_the_quota_refuses(rig: Rig) -> None:
+    rig.session.budget.limited = True  # the service has refused before
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=24_000))
     await wait_until(lambda: rig.session.budget.meter.used() > 0)
     await rig.press()

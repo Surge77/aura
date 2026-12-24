@@ -11,7 +11,7 @@ from google.genai import errors, types
 from websockets.exceptions import ConnectionClosed
 
 from gemini_messages import audio_part, server
-from jarvis.voice.base import AudioOut, NotConnectedError, Picture, Reply, TurnComplete
+from jarvis.voice.base import AudioOut, NotConnectedError, OverQuota, Picture, Reply, TurnComplete
 from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSession, LiveSettings, build_config
 
 DECLARATION = {
@@ -74,6 +74,7 @@ class StubSession:
         self.messages = messages
         self.calls: list[tuple[str, Any]] = []
         self.closed_socket = False
+        self.why = errors.APIError(1000, {"error": {"message": "closed"}})
 
     async def send_realtime_input(
         self,
@@ -99,7 +100,7 @@ class StubSession:
             yield msg
             if msg.server_content and msg.server_content.turn_complete:
                 return
-        raise errors.APIError(1000, {"error": {"message": "closed"}})
+        raise self.why
 
 
 class Connector:
@@ -217,6 +218,16 @@ async def test_using_it_before_connect_or_after_close_fails() -> None:
     assert connector.exits == 1
     with pytest.raises(NotConnectedError):
         await live.end_turn()
+
+
+async def test_a_refusal_for_the_quota_is_told_from_any_other_end() -> None:
+    live, connector = backend()
+    await live.connect()
+    assert [event async for event in live.events()] == []
+
+    reason = "You exceeded your current quota, please check your plan and billing details."
+    connector.session.why = errors.APIError(1011, reason)
+    assert [event async for event in live.events()] == [OverQuota()]
 
 
 async def test_a_socket_the_server_closed_reads_as_not_connected() -> None:

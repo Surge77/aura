@@ -1,13 +1,39 @@
-"""What the session does when the free tier runs out (ADR-0017)."""
+"""What the session does once the service has refused for the quota (ADR-0017)."""
 
 from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
 
 from helpers import wait_until
 from jarvis.session.events import LinkState
 from jarvis.session.ports import Onset, State
 from jarvis.session.quota import QuotaMeter
-from jarvis.voice.base import AudioOut, ResumptionHandle, Usage
-from session_rig import Rig
+from jarvis.voice.base import AudioOut, OverQuota, ResumptionHandle, Usage
+from session_rig import Rig, make_rig
+
+
+@pytest.fixture(name="rig")
+async def refused(rig: Rig) -> Rig:
+    rig.fake.emit(OverQuota())
+    await wait_until(lambda: rig.session.budget.limited)
+    return rig
+
+
+async def test_nothing_is_held_back_until_the_service_refuses(tmp_path: Path) -> None:
+    rig = await make_rig(tmp_path)
+    rig.fake.emit(*[Usage(20_000, 300)] * 15)
+    await wait_until(lambda: rig.session.budget.meter.used() > 300_000)
+    assert await rig.session.ask("one more")
+    assert rig.observer.notices == []
+    assert len(rig.fake.connects) == 1
+
+    rig.fake.emit(OverQuota())
+    await wait_until(lambda: rig.observer.notices != [])
+    assert "limit is used up" in rig.observer.notices[-1]
+    assert not await rig.session.ask("and another")
+    await rig.session.close()
 
 
 async def test_hot_quota_tightens_compression_and_recycles(rig: Rig) -> None:
