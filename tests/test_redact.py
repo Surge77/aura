@@ -92,6 +92,19 @@ def test_compact_json_spaced_values_and_url_credentials(text: str, secret: str) 
     assert REDACTED in result.text
 
 
+@pytest.mark.parametrize("end", ["\r\n", "\r", "\f", "\x85", "\u2028"])
+def test_lines_of_other_systems_are_lines(end: str) -> None:
+    """Most files on Windows end their lines in two characters, and these leaked until 12-24."""
+    lines = ["debug: true", "password: tulip-harbour-93", "API_KEY=tulip-harbour-93", "port: 1"]
+    said = redact(end.join(lines) + end).text
+    assert "tulip" not in said
+    assert said.replace(REDACTED, "tulip-harbour-93") == end.join(lines) + end
+
+
+def test_a_mark_at_the_start_of_the_file_hides_nothing() -> None:
+    assert redact("\ufeffapi_key=abcd0123456789").text == f"\ufeffapi_key={REDACTED}"
+
+
 def test_url_without_credentials_is_untouched() -> None:
     text = "see https://example.com:8080/path and git@github.com:Surge77/aura.git"
     assert redact(text).text == text
@@ -108,4 +121,5 @@ def test_adversarial_input_stays_fast() -> None:
     start = time.perf_counter()
     redact("password" * 8_000)
     redact("a=" + "token" * 12_000)
+    redact("eyJ-" * 100_000)
     assert time.perf_counter() - start < 1.0

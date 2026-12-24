@@ -71,3 +71,11 @@ All notable changes to this project are recorded here. The format follows
   longer interrupt it or keep the user's turn open; ones nearly as loud still do. ADR-0023.
 - The talk key interrupts AURA while somebody else is talking.
 - Twelve findings from the review of the session layer; see the journal for 2026-12-20.
+- A path to another computer is refused before Windows is asked about it. Until now, text in a file
+  could make AURA read `\\server\share`, and Windows then tried to log in there; AURA also stood
+  still for up to 21 s.
+- Secrets in files with Windows line endings are redacted. `password: ...` without quotes was sent as
+  it is, and so was a secret in the first line of a file that begins with a byte order mark.
+- A repository that arrives with its `.git` folder can no longer make `git status` run a program by
+  claiming that objects have to be fetched.
+- A planted line can no longer keep the redaction busy for minutes, during which AURA stood still.
