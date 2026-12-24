@@ -8,7 +8,7 @@ are welcome; ideas that are not in v1 go to [`docs/IDEAS.md`](docs/IDEAS.md).
 Windows 10 or 11, and [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv sync                     # Python 3.12 + dev tools, from uv.lock
+uv sync --all-extras        # Python 3.12 + dev tools, from uv.lock
 uv run aura talk            # in a project folder: Ctrl+Alt+A, then talk
 ```
 

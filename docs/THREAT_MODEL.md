@@ -74,12 +74,17 @@ Out of scope: an attacker who already runs code as the user. They do not need AU
   passphrase of several words without quotes, or a secret under a harmless name, goes through. Until
   24 December 2026 so did unquoted secrets in files with Windows line endings.
 - **Notes are sent every time.** What AURA remembers goes to Google with every conversation.
-- **Approving blind.** The request is in the terminal, which may be behind another window. The key
+- **Approving blind.** With the display the request is on top of other windows; without it, or under a
+  full-screen program, it is in the terminal, which may be behind another window. The key
   works all the same, and AURA's voice only says what the model thinks it asked for.
 - **Software that types.** Voice Access and macro tools can press the approval key.
 - **The log is evidence, not proof.** Whoever can write the file can cut off its end or write a new
   chain.
-- **Shoulder surfing the HUD.** Captions and confirmation cards appear on screen.
+- **Shoulder surfing the display.** Captions and requests appear on screen, for whoever stands behind
+  you. Windows leaves them out of pictures, recordings and shared screens unless `--recordable` is
+  given; a camera sees them.
+- **A click by another program.** Software already running as you can click Allow, as it can press the
+  key. AURA does not protect you from it.
 
 ## How it is tested
 

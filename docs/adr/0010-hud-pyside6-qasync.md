@@ -1,6 +1,6 @@
 # ADR-0010: A PySide6 HUD over a headless core, joined with qasync
 
-- **Status:** accepted
+- **Status:** accepted; qasync replaced by [ADR-0035](0035-the-display-in-its-own-thread.md)
 - **Date:** 2026-12-14
 
 ## Context

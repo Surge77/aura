@@ -15,6 +15,7 @@ from collections.abc import Callable
 
 import numpy as np
 
+from aura.audio.loudness import level_db
 from aura.voice.base import OUT_RATE
 
 DUCKED_GAIN = 0.1  # -20 dB: clearly yielding, still there if the user only coughed
@@ -37,6 +38,7 @@ class Playback:
         self._audible_until = 0.0
         self._gain = self._target_gain = 1.0
         self._played: deque[bytes] = deque(maxlen=_MAX_PLAYED_BLOCKS)
+        self._last = b""
 
     def connect(self, latency_s: float) -> None:
         """A device is open and will call `render()`."""
@@ -79,6 +81,11 @@ class Playback:
     def unduck(self) -> None:
         self._target_gain = 1.0
 
+    @property
+    def level_db(self) -> float:
+        """How loud AURA's voice is right now. From any thread."""
+        return level_db(self._last)
+
     # --- the echo canceller's side -------------------------------------------------------------
 
     def heard_within(self, seconds: float) -> bool:
@@ -109,6 +116,7 @@ class Playback:
                 self._sounding = False
         block = self._apply_gain(pcm).ljust(size, b"\0")
         self._played.append(block)
+        self._last = block
         if drained:
             self._on_drained()
         return block

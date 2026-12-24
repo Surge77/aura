@@ -194,6 +194,14 @@ async def test_a_call_that_makes_no_sense_never_reaches_the_user(desk: Desk) -> 
     assert desk.events() == ["refused"]
 
 
+async def test_what_is_too_long_to_check_is_refused_without_asking(desk: Desk) -> None:
+    desk.call("c1", target="x" * 10_000)
+    assert "too long" in str((await desk.result("c1"))[0])
+    assert desk.card.requests == []
+    assert desk.act.runs == []
+    assert desk.events() == ["refused"]
+
+
 async def test_the_log_keeps_no_secrets_no_notes_and_no_novels(desk: Desk) -> None:
     key = "AIza" + "x" * 35
     desk.call("c1", "look", path=key, text="y" * 5_000)

@@ -23,6 +23,7 @@ from aura.voice.base import ToolCall
 
 log = logging.getLogger(__name__)
 
+MAX_SHOWN = 10_000  # characters of one request
 _MAX_LOGGED = 1_000  # characters of one value
 
 
@@ -86,6 +87,9 @@ class Gate:
             self._note("refused", **about)
             return str(exc)
         about["shown"] = _clip(shown)
+        if len(shown) > MAX_SHOWN:  # a script of the project can have any length
+            self._note("refused", **about)
+            return "Refused: this is too long for the user to check on the screen. Say so."
         try:
             verdict = await self._confirmer.ask(Request(shown, after_reading), on_shown)
         except asyncio.CancelledError:

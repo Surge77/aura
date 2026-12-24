@@ -76,8 +76,15 @@ Windows 10 or 11, [uv](https://docs.astral.sh/uv/), and a
 
 ```powershell
 git clone https://github.com/Surge77/aura; cd aura
-uv run aura talk C:\path\to\your\project
+uv run --extra hud aura talk C:\path\to\your\project
 ```
+
+`--extra hud` adds the display (224 MB): what you and AURA say, and a card with two buttons when it
+needs your permission. Without it everything appears in the terminal.
+
+![The display: what was said, and a request with Allow and Refuse](docs/images/display.png)
+
+*Drawn from a made-up conversation.*
 
 Press **Ctrl+Alt+A** and talk. Press it again to interrupt AURA, or to close the microphone when
 nothing is going on; it also closes by itself after 20 seconds of silence. `uv run aura devices`
@@ -103,7 +110,7 @@ five to call Priya."* *"What's my battery?"* *"Switch to the shop project"*, onc
 with `uv run aura projects add C:\path\to\shop`. Timers end when AURA does.
 
 What you cannot simply undo needs your key: opening a web page, closing an app, creating a file.
-AURA shows exactly what it would do in the terminal: **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses. Saying "yes" does nothing, because a video could say it too. `uv run aura
+AURA shows exactly what it would do, and a click or **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses it. Saying "yes" does nothing, because a video could say it too. `uv run aura
 audit` shows a log of everything AURA did.
 
 **What leaves your machine:** your speech while the microphone is open, AURA's notes about you and

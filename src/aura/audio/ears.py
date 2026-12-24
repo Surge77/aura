@@ -18,7 +18,7 @@ from typing import Protocol
 
 import numpy as np
 
-from aura.audio.echo import Cleaner
+from aura.audio.echo import MIC_FRAME_BYTES, Cleaner
 from aura.audio.loudness import Loudness, level_db
 from aura.audio.vad import WINDOW_BYTES, WINDOW_S, Edge, Endpointer, SpeechModel, VadSettings
 from aura.session.ports import Onset
@@ -96,6 +96,12 @@ class Ears:
     def has_turn(self) -> bool:
         """Somebody is talking, and AURA takes it for the user's turn."""
         return self.talking and (self._confirmed or not self._over_aura)
+
+    @property
+    def level_db(self) -> float:
+        """How loud the microphone is right now, without AURA's own voice. From any thread."""
+        kept = self._energy[-1][1] if self._energy else 0.0
+        return 10 * math.log10(max(0.1, kept * 2 / MIC_FRAME_BYTES))
 
     async def hear(self, frame: bytes) -> None:
         """One 10 ms microphone frame."""
