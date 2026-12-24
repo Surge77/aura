@@ -1,0 +1,168 @@
+{
+ "model": "gemini-4-live",
+ "ended_after_s": 1018,
+ "cut_by_the_bench": false,
+ "connections": [
+  {
+   "why": "start",
+   "resumed": false,
+   "ms": 2422.0,
+   "ok": true
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 5625.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 7719.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 3500.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 2782.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 4500.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": false,
+   "ms": 859.0,
+   "ok": true
+  }
+ ],
+ "remembered": false,
+ "notices": [],
+ "turns": [
+  {
+   "asked": "The word for today is marigold. Just say okay.",
+   "first_sound_s": 0.52,
+   "said": "Okay."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.58,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.44,
+   "said": "The month that comes after March is April."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.84,
+   "said": "There are two files in the main folder of this project: conftest py and README md."
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.66,
+   "said": "The opposite of cold is warm or hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 7.11,
+   "said": "That is still fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.52,
+   "said": "As before, the month that follows March is April."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.66,
+   "said": "As I mentioned, there are two files in the main directory: conftest py and README md."
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 1.03,
+   "said": "As I said before, the opposite of cold is warm"
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.72,
+   "said": "Once again, seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.64,
+   "said": "April follows March."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.67,
+   "said": "There are two files in the main folder, conftest py and README md."
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.55,
+   "said": "As previously stated, the opposite of cold is warm or hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.61,
+   "said": "As before, seven times eight is fifty-six."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.69,
+   "said": "The month following March is April."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 0.58,
+   "said": "As previously noted, there are two files in the main folder, conftest py and README md."
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.72,
+   "said": "As mentioned, the opposite of cold is warm or hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.55,
+   "said": "Still fifty-six! I'm ready whenever you have more questions."
+  },
+  {
+   "asked": "Which month comes after March?",
+   "first_sound_s": 0.47,
+   "said": "April follows March, just as it did before."
+  },
+  {
+   "asked": "How many files are in the main folder of this project?",
+   "first_sound_s": 1.11,
+   "said": "As I've mentioned, there are two files in the main folder, conftest py and README md."
+  },
+  {
+   "asked": "What is the opposite of cold?",
+   "first_sound_s": 0.45,
+   "said": "The opposite of cold is warm or hot."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 4.34,
+   "said": "It remains fifty-six."
+  },
+  {
+   "asked": "What was the word for today?",
+   "first_sound_s": 44.69,
+   "said": "You didn't ask me to remember a word for today, and I couldn't find anything in your project files either."
+  }
+ ]
+}

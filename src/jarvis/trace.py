@@ -132,10 +132,11 @@ class TracedBackend:
         self._trace.mark("picture", bytes=len(picture.jpeg))
         await self._inner.send_picture(picture)
 
-    async def send_text(self, text: str) -> None:
-        self._answering = False
-        self._trace.mark("end_turn", text=True)
-        await self._inner.send_text(text)
+    async def send_text(self, text: str, *, answer: bool = True) -> None:
+        if answer:
+            self._answering = False
+            self._trace.mark("end_turn", text=True)
+        await self._inner.send_text(text, answer=answer)
 
     async def send_tool_result(
         self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL

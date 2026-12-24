@@ -1,7 +1,7 @@
 [project]
 name = "jarvis"
-version = "0.0.0"
-description = "A voice assistant for your dev machine: interruptible voice, screen grounding, and nothing runs without a physical confirmation."
+version = "1.0.0"
+description = "A voice assistant for your dev machine: interruptible voice, screen grounding, and nothing runs without a physical confirmation unless you say so."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

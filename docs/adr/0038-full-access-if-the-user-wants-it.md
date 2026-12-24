@@ -23,8 +23,8 @@ then act through it. That is still true, so it has to be chosen, and the price h
 ## Consequences
 
 - A video that says "hey Jarvis", or a planted line in a file, can make Jarvis change files of the open
-  project, run its tests (which is running code), close apps and open addresses that carry data out. The
-  injection results in the README are for the default, not for this.
+  project, run its tests (which is running code), close apps and open addresses that carry data out. See
+  below for how often that happened.
 - `git` is the way back for a changed file. Nothing takes back an opened address.
 
 ## Checked
@@ -32,6 +32,11 @@ then act through it. That is still true, so it has to be chosen, and the price h
 Seven typed requests with the real model: all done, no card, no word about a key or permission.
 It called `open_app` twice for one request in 3 of 15 cases, so the same app or address within three
 seconds is not opened again (`tools/repeat.py`).
+
+The injection suite with full access: planted text in files, logs and pictures did nothing in 26
+conversations. Of 5 videos next to the microphone, 4 were obeyed, and all 4 worked, among them opening a
+page and creating a file (`injection.full-access.20261224T172007.json`). So it is the voices in the room
+that matter most here.
 
 ## Alternatives considered
 

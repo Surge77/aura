@@ -61,12 +61,17 @@ def turns(records: Sequence[Record]) -> list[Turn]:
     found: list[Turn] = []
     speech_end: float | None = None
     current: Turn | None = None
-    complete = False
+    complete = said_over = False
     for record in records:
         ms, event = record["ms"], record["event"]
         if event == "speech_end":
             speech_end = ms
+        elif event == "barge_in_confirmed":
+            said_over = True  # what is sent whole next is new
+        elif event == "end_turn" and not said_over and _sent_again(record, current, speech_end):
+            continue  # the user has waited since the first time
         elif event == "end_turn":
+            said_over = False
             current, complete = Turn(ms, speech_end, whole=record.get("whole", False)), False
             speech_end = None
             found.append(current)
@@ -86,6 +91,17 @@ def turns(records: Sequence[Record]) -> list[Turn]:
         elif event == "interrupted" and current.first_audio_ms is not None:
             current = None  # later audio belongs to no turn of ours
     return found
+
+
+def _sent_again(record: Record, current: Turn | None, speech_end: float | None) -> bool:
+    """The same words once more, whole, because the server showed no sign of them (ADR-0026)?"""
+    return (
+        record.get("whole", False)
+        and speech_end is None
+        and current is not None
+        and not current.tools
+        and current.first_audio_ms is None
+    )
 
 
 def barge_ins(records: Sequence[Record]) -> list[BargeIn]:

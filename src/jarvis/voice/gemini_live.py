@@ -28,6 +28,7 @@ from jarvis.voice.base import (
     OverQuota,
     Picture,
     Reply,
+    ResumeRefusedError,
     ResumptionHandle,
     SaidText,
     ToolCall,
@@ -215,11 +216,12 @@ class GeminiLiveBackend:
         stack = contextlib.AsyncExitStack()
         try:
             session = await stack.enter_async_context(self._connector(self._settings.model, config))
-        except BaseException:
+        except BaseException as exc:
             await stack.aclose()
+            if resume_handle and isinstance(exc, errors.APIError) and exc.code in (1007, 1008):
+                raise ResumeRefusedError(str(exc)) from exc  # 1006 is a line that is down
             raise
-        self._stack, self._session = stack, session
-        self._user_active = False
+        self._stack, self._session, self._user_active = stack, session, False
 
     def _require(self) -> LiveSession:
         if self._session is None:
@@ -243,32 +245,30 @@ class GeminiLiveBackend:
         self._user_active = False
 
     async def send_turn(self, pcm: bytes, note: str) -> None:
-        speech = types.Part(inline_data=types.Blob(data=pcm, mime_type=_AUDIO_MIME))
+        speech = types.Part.from_bytes(data=pcm, mime_type=_AUDIO_MIME)
         await self._send_whole(speech, types.Part(text=note))
 
-    async def send_text(self, text: str) -> None:
-        await self._send_whole(types.Part(text=text))
+    async def send_text(self, text: str, *, answer: bool = True) -> None:
+        await self._send_whole(types.Part(text=text), turn_complete=answer)
 
     async def send_picture(self, picture: Picture) -> None:
-        image = types.Part(inline_data=types.Blob(data=picture.jpeg, mime_type="image/jpeg"))
+        image = types.Part.from_bytes(data=picture.jpeg, mime_type="image/jpeg")
         await self._send_whole(image, types.Part(text=picture.note), turn_complete=False)
 
     async def _send_whole(self, *parts: types.Part, turn_complete: bool = True) -> None:
-        session = self._require()
         turn = types.Content(role="user", parts=[*parts])
         with _closed_as_not_connected():
-            await session.send_client_content(turns=turn, turn_complete=turn_complete)
+            await self._require().send_client_content(turns=turn, turn_complete=turn_complete)
 
     async def send_tool_result(
         self, call_id: str, name: str, result: Mapping[str, Any], how: Reply = Reply.FINAL
     ) -> None:
-        session = self._require()
         when = types.FunctionResponseScheduling
         response = types.FunctionResponse(id=call_id, name=name, response=dict(result))
         response.scheduling = when.SILENT if how is Reply.SILENT else when.WHEN_IDLE
         response.will_continue = how is Reply.INTERIM or None
         with _closed_as_not_connected():
-            await session.send_tool_response(function_responses=[response])
+            await self._require().send_tool_response(function_responses=[response])
 
     async def events(self) -> AsyncIterator[VoiceEvent]:
         session = self._require()
@@ -285,11 +285,11 @@ class GeminiLiveBackend:
 
     async def close(self) -> None:
         stack, self._stack, self._session = self._stack, None, None
-        if stack is not None:
+        if stack:
             try:
                 await stack.aclose()
-            except Exception:  # an already-broken socket; nothing left to release
-                log.debug("error while closing the live connection", exc_info=True)
+            except Exception:
+                log.debug("closing an already broken connection", exc_info=True)
 
 
 @contextlib.contextmanager

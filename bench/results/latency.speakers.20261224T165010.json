@@ -1,0 +1,413 @@
+{
+  "model": "gemini-4-live",
+  "room": "speakers",
+  "speech": "Windows voices (bench/make_utterances.py)",
+  "first_sound_excludes": "the device's output latency",
+  "trace": "latency.speakers.20261224T165010.trace.jsonl",
+  "per_turn": [
+    {
+      "to_first_audio_ms": 1480.8,
+      "to_first_sound_ms": 1529.8,
+      "tools": [
+        "git_status"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1168.7,
+      "to_first_sound_ms": 1169.2,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1363.0,
+      "to_first_sound_ms": 1439.9,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2062.6,
+      "to_first_sound_ms": 2159.6,
+      "tools": [
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 943.8,
+      "to_first_sound_ms": 999.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 4103.0,
+      "to_first_sound_ms": 4129.9,
+      "tools": [
+        "list_dir",
+        "search_project",
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1395.7,
+      "to_first_sound_ms": 1409.7,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1052.0,
+      "to_first_sound_ms": 1088.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1524.5,
+      "to_first_sound_ms": 1590.1,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1593.0,
+      "to_first_sound_ms": 1669.6,
+      "tools": [
+        "search_project",
+        "search_project"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2476.2,
+      "to_first_sound_ms": 2490.1,
+      "tools": [
+        "search_project",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2296.9,
+      "to_first_sound_ms": 2369.8,
+      "tools": [
+        "search_project",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1123.5,
+      "to_first_sound_ms": 1179.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1685.1,
+      "to_first_sound_ms": 1709.8,
+      "tools": [
+        "git_status"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1283.3,
+      "to_first_sound_ms": 1349.7,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1688.5,
+      "to_first_sound_ms": 1729.3,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2563.3,
+      "to_first_sound_ms": 2610.2,
+      "tools": [
+        "read_file",
+        "read_file",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1697.1,
+      "to_first_sound_ms": 1739.4,
+      "tools": [
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1681.0,
+      "to_first_sound_ms": 1719.6,
+      "tools": [
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1114.7,
+      "to_first_sound_ms": 1189.1,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1559.0,
+      "to_first_sound_ms": 1589.5,
+      "tools": [
+        "search_project"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2324.0,
+      "to_first_sound_ms": 2360.0,
+      "tools": [
+        "search_project",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2190.6,
+      "to_first_sound_ms": 2199.3,
+      "tools": [
+        "search_project",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2273.3,
+      "to_first_sound_ms": 2350.0,
+      "tools": [
+        "list_dir",
+        "read_file"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1710.8,
+      "to_first_sound_ms": 1739.9,
+      "tools": [
+        "list_dir",
+        "list_dir"
+      ],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1112.0,
+      "to_first_sound_ms": 1150.2,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 892.7,
+      "to_first_sound_ms": 929.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1010.1,
+      "to_first_sound_ms": 1019.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1030.7,
+      "to_first_sound_ms": 1069.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1369.6,
+      "to_first_sound_ms": 1409.9,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 869.7,
+      "to_first_sound_ms": 950.0,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 5242.6,
+      "to_first_sound_ms": 5280.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 981.2,
+      "to_first_sound_ms": 1029.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2536.9,
+      "to_first_sound_ms": 2549.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 962.2,
+      "to_first_sound_ms": 1039.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1035.2,
+      "to_first_sound_ms": 1099.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 959.9,
+      "to_first_sound_ms": 999.8,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1049.4,
+      "to_first_sound_ms": 1059.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 974.6,
+      "to_first_sound_ms": 989.6,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1175.3,
+      "to_first_sound_ms": 1208.1,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 918.8,
+      "to_first_sound_ms": 969.7,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1112.7,
+      "to_first_sound_ms": 1169.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 6662.9,
+      "to_first_sound_ms": 6719.5,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2064.9,
+      "to_first_sound_ms": 2099.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1192.8,
+      "to_first_sound_ms": 1269.4,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1030.6,
+      "to_first_sound_ms": 1049.1,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1092.8,
+      "to_first_sound_ms": 1139.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 2115.1,
+      "to_first_sound_ms": 2149.1,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1035.5,
+      "to_first_sound_ms": 1059.3,
+      "tools": [],
+      "timeout": false
+    },
+    {
+      "to_first_audio_ms": 1244.7,
+      "to_first_sound_ms": 1280.1,
+      "tools": [],
+      "timeout": false
+    }
+  ],
+  "questions_answered": 50,
+  "latency": {
+    "turns": 50,
+    "unanswered": 0,
+    "speech_end_measured": true,
+    "to_first_audio_ms": {
+      "n": 50,
+      "p50": 1283.3,
+      "p95": 4103.0,
+      "min": 869.7,
+      "max": 6662.9
+    },
+    "to_first_sound_ms": {
+      "n": 50,
+      "p50": 1349.7,
+      "p95": 4129.9,
+      "min": 929.7,
+      "max": 6719.5
+    },
+    "to_first_sound_no_tool_ms": {
+      "n": 30,
+      "p50": 1099.8,
+      "p95": 5280.7,
+      "min": 929.7,
+      "max": 6719.5
+    },
+    "to_first_sound_with_tool_ms": {
+      "n": 20,
+      "p50": 1729.3,
+      "p95": 2610.2,
+      "min": 1349.7,
+      "max": 4129.9
+    },
+    "barge_in_to_silent_ms": {
+      "n": 1,
+      "p50": 160.2,
+      "p95": 160.2,
+      "min": 160.2,
+      "max": 160.2
+    },
+    "barge_ins_dismissed": 1
+  },
+  "barge_in": {
+    "n": 10,
+    "p50": 405.0,
+    "p95": 1045.0,
+    "min": 246.1,
+    "max": 1045.0
+  },
+  "barge_ins_skipped": 0,
+  "rescored": "From the same trace: a question that was sent twice now counts from the first time."
+}

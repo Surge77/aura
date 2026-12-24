@@ -1,0 +1,50 @@
+{
+ "model": "gemini-4-live",
+ "ended_after_s": 50,
+ "cut_by_the_bench": true,
+ "connections": [
+  {
+   "why": "start",
+   "resumed": false,
+   "ms": 3172.0,
+   "ok": true
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 6125.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": true,
+   "ms": 3204.0,
+   "ok": false
+  },
+  {
+   "why": "dropped",
+   "resumed": false,
+   "ms": 1281.0,
+   "ok": true
+  }
+ ],
+ "remembered": true,
+ "notices": [],
+ "turns": [
+  {
+   "asked": "The word for today is marigold. Just say okay.",
+   "first_sound_s": 0.61,
+   "said": "Okay."
+  },
+  {
+   "asked": "What is seven times eight?",
+   "first_sound_s": 0.67,
+   "said": "Seven times eight is fifty-six."
+  },
+  {
+   "asked": "What was the word for today?",
+   "first_sound_s": 12.91,
+   "said": "The word for today was marigold."
+  }
+ ]
+}

@@ -167,6 +167,33 @@ def test_the_old_answers_audio_is_not_the_answer_to_an_interruption() -> None:
     assert turn.to_first_sound_ms == 950
 
 
+def test_a_turn_sent_a_second_time_is_timed_from_the_first() -> None:
+    records = [
+        r(0, "speech_end"),
+        r(400, "end_turn"),
+        r(1900, "end_turn", whole=True),
+        r(7600, "first_audio"),
+        r(7650, "first_sound"),
+        r(8300, "interrupted"),  # the server answers both
+        r(8700, "first_audio"),
+        r(8750, "first_sound"),
+    ]
+    (turn,) = turns(records)
+    assert (turn.to_first_audio_ms, turn.to_first_sound_ms) == (7600, 7650)
+
+
+def test_an_interruption_of_an_unanswered_question_is_a_turn_of_its_own() -> None:
+    records = [
+        r(0, "speech_end"),
+        r(400, "end_turn"),
+        r(1000, "barge_in_confirmed"),
+        r(2000, "end_turn", whole=True),
+        r(2900, "first_audio"),
+        r(3500, "end_turn", whole=True),  # answered: not the same words once more
+    ]
+    assert [turn.end_turn_ms for turn in turns(records)] == [400, 2000, 3500]
+
+
 def test_a_dismissed_onset_is_no_barge_in_unless_the_bench_knows_better() -> None:
     noise = [r(0, "state", state="speaking"), r(10, "voice_onset"), r(20, "barge_in_dismissed")]
     end = [r(9000, "state", state="idle")]
