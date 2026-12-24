@@ -8,9 +8,11 @@ from pathlib import Path
 import pytest
 
 from conversation_rig import QUIET, SPEECH, LoudnessModel, Rig, open_rig, settle
+from helpers import wait_until
 from jarvis.audio.standby import Standby
 from jarvis.conversation import IDLE_CLOSE_S, WOKEN_CLOSE_S
 from jarvis.session.ports import State
+from jarvis.session.second_try import CALLED
 
 
 class Word:
@@ -67,6 +69,21 @@ async def test_the_name_alone_is_a_turn_too(rig: Rig) -> None:
     assert rig.streams.live
     await rig.hear(QUIET, 0.6)
     assert rig.fake.sent_kinds()[-1] == "end_turn"
+    await wait_until(lambda: rig.fake.sent_kinds()[-1] == "turn", within_s=3)  # nothing came back
+    assert rig.fake.sent[-1].payload[1] == CALLED
+
+
+async def test_a_backlog_does_not_cost_the_end_of_the_question(rig: Rig) -> None:
+    """The loop was busy: the queue is nearly full, and what was kept before it comes on top."""
+    await rig.hear(QUIET, 2)
+    before = rig.fake.sent_kinds().count("audio")
+    for frame, seconds in ((SPEECH, 0.32), (QUIET, 0.1), (SPEECH, 4.4)):
+        for _ in range(round(seconds * 100)):
+            rig.streams.on_frame(frame)
+    await settle()
+    sent = (rig.fake.sent_kinds().count("audio") - before) * 0.032
+    assert sent > 4.6
+    assert rig.conversation.dropped_frames == 0
 
 
 async def test_it_closes_sooner_and_then_waits_again(rig: Rig) -> None:
@@ -92,6 +109,14 @@ async def test_the_key_still_opens_and_closes(rig: Rig) -> None:
     assert rig.streams.live
     await rig.press()
     assert rig.streams.waiting
+
+
+async def test_the_echo_canceller_starts_over_each_time(rig: Rig) -> None:
+    await rig.press()
+    await rig.press()
+    assert rig.cleaner.starts == 1
+    await rig.hear(SPEECH, 0.4)
+    assert rig.cleaner.starts == 2
 
 
 async def test_a_lost_microphone_is_said_and_not_tried_again(rig: Rig) -> None:

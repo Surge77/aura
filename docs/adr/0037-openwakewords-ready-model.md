@@ -22,7 +22,15 @@ one as good is out of reach here. Its licence, CC BY-NC-SA 4.0, does not fit an 
   of what was said before the word.
 - **The microphone is not reopened when the word is heard;** only the speaker is added. Opening it
   again would lose the words in between.
-- **A conversation started by voice closes after 8 quiet seconds,** not 20. If it was a mistake, the
+- **The echo canceller starts anew with every conversation.** In between, the microphone went on
+  without the speaker, and one that had learnt the room lost track: in one of four simulated rooms,
+  Jarvis then took its own first words for the user in 5 of 13 answers. With the key, the
+  microphone is alone for a quarter of a second, and that can be enough. Until the new one has heard a second of Jarvis's voice, only speech of 0.6 s interrupts, not
+  0.25 s.
+- **Jarvis tells the server that it was called.** The server often misses so short a turn. The second
+  try ([ADR-0026](0026-a-second-try-for-quiet-speech.md)) then says that the wake word was heard.
+- **A conversation started by voice closes after 8 quiet seconds,** not 20; an answer that is still
+  pending or being spoken keeps it open, as always. If it was a mistake, the
   room is overheard for less long, and starting again by voice is easy.
 - **The networks run only while somebody talks.** All the time they would cost 12 % of a core. The
   speech detector that Jarvis uses anyway decides when, and a quiet room then costs 0.3 %.

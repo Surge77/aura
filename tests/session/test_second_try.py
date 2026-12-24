@@ -8,7 +8,7 @@ import pytest
 
 from helpers import wait_until
 from jarvis.session.ports import State
-from jarvis.session.second_try import MAX_APOLOGIES, NOTE
+from jarvis.session.second_try import CALLED, MAX_APOLOGIES, NOTE
 from jarvis.voice.base import (
     AudioOut,
     HeardText,
@@ -107,6 +107,30 @@ async def test_a_room_that_goes_on_talking_is_not_apologised_to_for_ever(rig: Ri
     await rig.hear_out()
     await say(rig)
     await wait_until(lambda: len(again(rig)) == MAX_APOLOGIES + 1)
+
+
+async def test_the_wake_word_is_never_taken_for_the_room(rig: Rig) -> None:
+    for n in range(MAX_APOLOGIES):
+        await say(rig)
+        await wait_until(lambda n=n: len(again(rig)) == n + 1)
+        rig.fake.emit(*SORRY)
+        await asyncio.sleep(WAIT_S)
+
+    rig.session.begin_turn()
+    rig.session.second_try.called()
+    await say(rig)
+    await wait_until(lambda: len(again(rig)) == MAX_APOLOGIES + 1)
+    assert [note for _, note in again(rig)] == [NOTE] * MAX_APOLOGIES + [CALLED]
+
+
+async def test_only_the_first_turn_begins_with_the_wake_word(rig: Rig) -> None:
+    rig.session.second_try.called()
+    await say(rig)
+    rig.fake.emit(HeardText("Hey Jarvis"), AudioOut(b"\x01\x00"), TurnComplete())
+    await asyncio.sleep(WAIT_S)
+    await say(rig)
+    await wait_until(lambda: again(rig) != [])
+    assert again(rig)[0][1] == NOTE
 
 
 async def test_a_user_who_is_always_quiet_keeps_getting_answers(rig: Rig) -> None:

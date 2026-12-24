@@ -18,7 +18,7 @@ Jarvis, what time is it?", slowly, normally and fast, in the simulated rooms:
 
 - **Accents matter,** as soon as the room is not quiet. The model was trained on
   synthetic voices made from mostly American and British speakers.
-- **False alarms:** none in 1.46 hours of our own documents read aloud. Of 105 sentences made to sound
+- **False alarms:** none in 1.26 hours of our own documents read aloud. Of 105 sentences made to sound
   like it, 12 woke it: "Hey Charles" with 5 of 7 voices, "Hey Travis" with 2, and "Jarvis is the name
   of the assistant" with 3.
 - **Cost:** 0.3 % of a core in a quiet room, 12 % while somebody talks.
@@ -35,7 +35,18 @@ leaves no gap in what is heard.
   meant to leave out. The detector was right each time.
 - `jarvis wake` gave up when the connection stalled, on the first real try. It now goes on where it
   stopped.
-- Said alone, the name got a whole welcome speech. Now it gets "Yes?".
+- Said alone, the name got a whole welcome speech, or "I didn't catch that": the server had missed it.
+  Now it gets "Yes?", in 12 of 15 tries with the real model; 2 were not caught and 1 stayed without
+  an answer. Before, it was 3 of 16.
+- Jarvis interrupted itself in 3 of 29 short conversations with the real model. The first
+  explanation, that the canceller is thrown off by the pause between conversations, was half of it.
+  The other half: a canceller that is new to the room lets some of the first second through. Both are
+  in ADR-0037, and in the 15 conversations after that it did not happen.
+- A fresh canceller removed less of the echo than an experienced one in some rooms, measured in dB, and
+  still interrupted Jarvis less often. What counts is the interruption.
+- Interrupting still works at the start of a conversation: 10 of 10 stopped Jarvis and were answered
+  (`interruptions.laptop.20261224T123616.json`). The answers came after 1.5 to 4.5 s, against 1.1 s two
+  days ago: on today's slow connection the server took longer to confirm.
 
 ## Not checked
 

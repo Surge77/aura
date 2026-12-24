@@ -1,0 +1,102 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": null,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 10,
+  "to_answer_ms": {
+    "n": 10,
+    "p50": 1859.2,
+    "p95": 4499.5,
+    "min": 1538.9,
+    "max": 4499.5
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 3929.1,
+      "said": "A flaky test is one that passes and fails intermittently without any changes to the code."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 4499.5,
+      "said": "A global interpreter lock prevents multiple native threads from executing Python bytecodes at once, ensuring thread safety but limiting true multi core parallelism."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1859.2,
+      "said": "You can use git bisect to find it by marking a known good and bad commit, then testing the commits in between."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1538.9,
+      "said": "Use data classes when you need a container primarily for storing data, as they automatically generate useful methods like equality checks and string representations."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 2409.4,
+      "said": "Echo cancellation is a technology that removes unwanted echo from a voice signal, making communication clearer during calls by preventing the listener's voice from bouncing back to them."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1699.1,
+      "said": "The time complexity of binary search is logarithmic, commonly written as O of log n. This means the search time grows very slowly as the dataset increases."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1848.7,
+      "said": "An HTTP 429 status code means Too Many Requests. It indicates that you have sent too many requests in a given timeframe and have hit a rate limit set by the server."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1997.4,
+      "said": "To create a virtual environment using uv, just run uv venv in your terminal."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 2449.5,
+      "said": "You can use git reset soft HEAD followed by the number of commits to undo. This moves the branch pointer back but preserves all your work in your staging area."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1819.6,
+      "said": "Latency in a voice assistant refers to the processing delay between your spoken input and the system's response."
+    }
+  ]
+}

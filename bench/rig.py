@@ -111,7 +111,8 @@ class Bench:
             TracedBackend(live, trace), registry, Gate(policy), self.playback, observer=observer
         )
         echo = EchoMode.CANCEL if acoustics is None or acoustics.echo else EchoMode.OFF
-        ears = Ears(TracedTurns(self.session, trace), make_cleaner(echo, self.playback), Silero())
+        cleaner = make_cleaner(echo, self.playback)
+        self.ears = ears = Ears(TracedTurns(self.session, trace), cleaner, Silero())
         watch = SoundWatch(self.playback.render, trace)
         rooms: list[Room | Mouth] = []
 
@@ -183,6 +184,7 @@ class Bench:
         link.ensure_ready()
         if not await until(lambda: link.state is not LinkState.READY, 15):
             raise TimeoutError("the old conversation would not end")
+        self.ears.start_over()
 
     async def ready(self) -> None:
         """Connected, quiet, within the quota, and the microphone open."""

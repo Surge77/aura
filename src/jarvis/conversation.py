@@ -76,6 +76,11 @@ class Conversation:
 
     # --- called from any thread ----------------------------------------------------------------
 
+    @property
+    def by_voice(self) -> bool:
+        """Whether the wake word would start one."""
+        return self._standby is not None
+
     def press(self) -> None:
         """The talk key."""
         self._loop.call_soon_threadsafe(self._signal, self._on_press)
@@ -118,7 +123,7 @@ class Conversation:
                         await self._ears.hear(self._frames.popleft())
                         self._watch_for_silence()
                     elif self._standby is not None:
-                        self._wait_for_word(self._standby, self._frames.popleft())
+                        await self._wait_for_word(self._standby, self._frames.popleft())
                     else:
                         self._frames.clear()  # arrived while the microphone was closing
         finally:
@@ -126,11 +131,13 @@ class Conversation:
             self._close()
             self._streams.close()
 
-    def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
+    async def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
         if said := standby.hear(frame):
             self._start(WOKEN_CLOSE_S)
             if self.open:
-                self._frames.extendleft(reversed(said))
+                self._session.second_try.called()
+                for earlier in said:  # not into the queue: a full one would drop the newest
+                    await self._ears.hear(earlier)
 
     def _rest(self) -> None:
         """Between two conversations."""
@@ -185,6 +192,7 @@ class Conversation:
             self._observer.on_notice(str(exc))
             self._rest()
             return
+        self._ears.start_over()
         self._patience_s = patience_s or self._idle_close_s
         self.open = True
         self._active_at = self._clock()

@@ -29,6 +29,12 @@ NOTE = (
     "not catch that and ask them to say it again. If it is just noise, or people talking to each "
     "other, say nothing at all.]"
 )
+# After the wake word: the name alone is short, and the server misses it every other time.
+CALLED = (
+    '[The user has just called you: this begins with "Hey Jarvis". If nothing follows the name, '
+    'say only "Yes?". If something does, answer it, or if you cannot make it out, say only that '
+    "you did not catch that and ask them to say it again.]"
+)
 # In the words the note asks for; the captions use either apostrophe.
 _APOLOGY = re.compile(r"\b(?:did not|didn['\u2019]?t)\s+(?:quite\s+)?catch\b", re.IGNORECASE)
 
@@ -48,6 +54,11 @@ class SecondTry:
         self._trying = False  # what the model says now answers a second try
         self._said = ""
         self._apologies = 0  # in a row
+        self._called = False  # the turn under way began with the wake word
+
+    def called(self) -> None:
+        """The wake word was heard on this machine, whatever the server makes of it."""
+        self._called = True
 
     def record(self, pcm: bytes) -> None:
         """Part of the user's turn, as it is streamed."""
@@ -60,10 +71,11 @@ class SecondTry:
 
     def turn_ended(self) -> None:
         """Call once the end is on its way: the wait counts from its delivery."""
-        pcm = b"".join(self._speech)
+        pcm, called = b"".join(self._speech), self._called
         self.drop()
-        if pcm and not self._answered and self._apologies < MAX_APOLOGIES:
-            self._waiting = asyncio.create_task(self._watch(pcm), name="second-try")
+        if pcm and not self._answered and (called or self._apologies < MAX_APOLOGIES):
+            again = self._watch(pcm, CALLED if called else NOTE)
+            self._waiting = asyncio.create_task(again, name="second-try")
             self._tasks.add(self._waiting)
             self._waiting.add_done_callback(self._tasks.discard)
 
@@ -87,6 +99,7 @@ class SecondTry:
             self._apologies = self._apologies + 1 if _apology(self._said) else 0
         self._speech.clear()
         self._size = 0
+        self._called = False
         self._trying, self._said = False, ""
 
     async def aclose(self) -> None:
@@ -100,7 +113,7 @@ class SecondTry:
         if task is not None:
             task.cancel()
 
-    async def _watch(self, pcm: bytes) -> None:
+    async def _watch(self, pcm: bytes, note: str) -> None:
         # `preparing` lasts 1.5 s from when the turn was delivered. In 670 bench turns, 99% of
         # those that were understood showed it within 0.5 s.
         while (  # noqa: ASYNC110 - three things to wait for, none of them an event
@@ -112,7 +125,7 @@ class SecondTry:
         self._waiting = None  # from here on an answer must not cut the sending short
         if self._allowed():
             self._trying = True
-            await self._link.send_turn(pcm, NOTE)
+            await self._link.send_turn(pcm, note)
 
 
 def _apology(said: str) -> bool:

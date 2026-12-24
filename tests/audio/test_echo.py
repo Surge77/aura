@@ -80,6 +80,42 @@ def test_the_canceller_keeps_the_user_talking_over_jarvis() -> None:
     assert speech_windows(cleaned[48_000:]) > 30  # about 2 s of speech is 60 windows
 
 
+@pytest.mark.parametrize("starts_over", [True, False])
+def test_a_second_conversation_does_not_hear_jarvis_either(starts_over: bool) -> None:
+    """Between two conversations the microphone goes on without the speaker."""
+    playback = Playback()
+    canceller = EchoCanceller(playback)
+    pause = np.zeros(36_000, dtype=np.int16)
+
+    def first_second(played: Samples) -> float:
+        """How much it removes of Jarvis's first second, in dB."""
+        heard = room(played, delay_s=0.02)
+        cleaned = run(canceller, playback, played, heard).astype(np.float64)
+        loud = np.flatnonzero(np.abs(heard) > 500)[0]
+        part = slice(loud, loud + 16_000)
+        return float(10 * np.log10(np.mean(heard[part] ** 2) / np.mean(cleaned[part] ** 2)))
+
+    first_second(np.concatenate([load("answer"), pause]))
+    if starts_over:
+        canceller.start_over()
+    for frame in frames(silence(1.5), MIC_FRAME):
+        canceller.clean(frame)
+    removed = first_second(np.concatenate([pause[:14_400], load("answer")]))
+    assert removed > 20 if starts_over else removed < 15  # the second: why it has to
+
+
+def test_it_is_settled_after_a_second_of_jarvis_voice() -> None:
+    playback = Playback()
+    canceller = EchoCanceller(playback)
+    quiet = np.zeros(48_000, dtype=np.int16)
+    run(canceller, playback, quiet, room(quiet))
+    assert not canceller.settled  # silence teaches it nothing
+    run(canceller, playback, load("answer"), room(load("answer")))
+    assert canceller.settled
+    canceller.start_over()
+    assert not canceller.settled
+
+
 def test_a_failing_canceller_becomes_half_duplex(monkeypatch: pytest.MonkeyPatch) -> None:
     playback = Playback()
     playback.connect(latency_s=0.02)

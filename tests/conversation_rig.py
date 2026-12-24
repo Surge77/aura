@@ -35,6 +35,14 @@ class LoudnessModel:
         pass
 
 
+class CountingCleaner(Trusting):
+    def __init__(self) -> None:
+        self.starts = 0
+
+    def start_over(self) -> None:
+        self.starts += 1
+
+
 class FakeStreams:
     def __init__(self, on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> None:
         self.on_frame = on_frame
@@ -66,6 +74,7 @@ class Rig:
     fake: FakeBackend
     playback: Playback
     observer: RecordingObserver
+    cleaner: CountingCleaner
     now: list[float] = field(default_factory=lambda: [1000.0])
     streams: FakeStreams = field(init=False)
     conversation: Conversation = field(init=False)
@@ -108,8 +117,8 @@ async def open_rig(tmp_path: Path, standby: Standby | None = None) -> AsyncGener
         observer=observer,
         link_settings=LinkSettings(backoff_s=(0.01,), poll_s=0.005, answer_wait_s=0.05),
     )
-    made = Rig(session, fake, playback, observer)
-    ears = Ears(session, Trusting(), LoudnessModel())
+    made = Rig(session, fake, playback, observer, CountingCleaner())
+    ears = Ears(session, made.cleaner, LoudnessModel())
     made.conversation = Conversation(
         session,
         playback,

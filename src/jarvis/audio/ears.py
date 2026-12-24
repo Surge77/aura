@@ -56,7 +56,7 @@ class BargeInRule:
     kept -10 to -23 dB of the microphone's energy and lasted under 0.5 s; spoken interruptions
     kept -1 to -6 dB."""
 
-    short_s: float = 0.25  # enough for "stop", if the canceller left most of it
+    short_s: float = 0.25  # enough for "stop", if a settled canceller left most of it
     kept_db: float = -8.0
     long_s: float = 0.6  # this much speech is not echo, whatever the canceller did
 
@@ -128,6 +128,11 @@ class Ears:
             await self._end_turn()
         self.forget()
 
+    def start_over(self) -> None:
+        """A new conversation."""
+        self.forget()
+        self._cleaner.start_over()
+
     def forget(self) -> None:
         """Drop everything heard so far."""
         self._endpointer.reset()
@@ -193,7 +198,11 @@ class Ears:
 
     def _is_user(self) -> bool:
         rule = self._rule
-        clear = self._spoken_s >= rule.short_s and _db(self._kept, self._mic) >= rule.kept_db
+        clear = (
+            self._cleaner.settled
+            and self._spoken_s >= rule.short_s
+            and _db(self._kept, self._mic) >= rule.kept_db
+        )
         return (clear or self._spoken_s >= rule.long_s) and self._loudness.like_user()
 
     def _let_go(self) -> None:
