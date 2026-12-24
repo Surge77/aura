@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from aura.session import batch
-from aura.session.events import LinkState
-from aura.session.ports import State
-from aura.voice.base import (
+from helpers import wait_until
+from jarvis.session import batch
+from jarvis.session.events import LinkState
+from jarvis.session.ports import State
+from jarvis.voice.base import (
     AudioOut,
     HeardText,
     ResumptionHandle,
@@ -17,7 +18,6 @@ from aura.voice.base import (
     ToolCall,
     TurnComplete,
 )
-from helpers import wait_until
 from session_rig import Rig, make_rig
 
 
@@ -29,7 +29,7 @@ async def test_a_text_turn_goes_through_every_state(rig: Rig) -> None:
     assert rig.fake.sent_kinds() == ["text"]
     assert rig.observer.states == [State.LISTENING, State.THINKING, State.SPEAKING, State.IDLE]
     assert rig.speaker.played == [b"\x01\x00"]
-    assert rig.observer.captions == [("aura", "Hi.")]
+    assert rig.observer.captions == [("jarvis", "Hi.")]
 
 
 async def test_a_spoken_turn_ends_on_the_local_decision(rig: Rig) -> None:

@@ -10,15 +10,15 @@ from ctypes import wintypes
 
 import pytest
 
-from aura.pc import Folder, PcError, Volume
-from aura.platform import screen, top_windows
-from aura.platform.alarm import chime
-from aura.platform.front_watch import (
+from jarvis.pc import Folder, PcError, Volume
+from jarvis.platform import screen, top_windows
+from jarvis.platform.alarm import chime
+from jarvis.platform.front_watch import (
     EVENT_OBJECT_NAMECHANGE,
     EVENT_SYSTEM_FOREGROUND,
     front_changes,
 )
-from aura.platform.windows_pc import WindowsPc
+from jarvis.platform.windows_pc import WindowsPc
 
 
 @pytest.fixture

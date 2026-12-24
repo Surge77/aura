@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools.base import ToolError
-from aura.tools.structure import VARIABLE, CodeLinks, traverse
+from jarvis.policy import Policy
+from jarvis.tools.base import ToolError
+from jarvis.tools.structure import VARIABLE, CodeLinks, traverse
 
 COMMAND = [sys.executable, str(Path(__file__).parents[1] / "mcp_server.py"), ""]
 
@@ -62,7 +62,7 @@ async def test_a_long_list_says_how_long_it_is(tool: CodeLinks) -> None:
     assert listed[-1] == "and 182 more"
 
 
-async def test_its_advice_is_given_in_auras_words(tool: CodeLinks) -> None:
+async def test_its_advice_is_given_in_jarvis_own_words(tool: CodeLinks) -> None:
     result = await tool.run({"question": "callers", "target": "unknown"})
     assert result.error
     assert result.untrusted

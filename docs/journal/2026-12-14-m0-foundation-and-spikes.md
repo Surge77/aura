@@ -83,7 +83,7 @@ headset unplugged and plays about 12 s of counting through the laptop speakers.
   took 1.3–9.5 s.
 - [ADR-0015](../adr/0015-duck-locally-flush-on-server.md): duck playback on local voice onset,
   flush on the server's `interrupted`; the server took 554–1,181 ms to notice.
-- [ADR-0016](../adr/0016-aura-owns-tool-call-lifecycle.md): AURA cancels and discards stale tool
+- [ADR-0016](../adr/0016-jarvis-owns-tool-call-lifecycle.md): Jarvis cancels and discards stale tool
   runs itself.
 - [ADR-0017](../adr/0017-compression-sized-for-free-tier.md): trigger context compression far
   below the default, sized to the free tier's 65k tokens per minute.

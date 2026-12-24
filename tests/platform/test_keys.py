@@ -2,7 +2,14 @@
 
 import pytest
 
-from aura.platform.keys import MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, MOD_WIN, parse_hotkey
+from jarvis.platform.keys import (
+    MOD_ALT,
+    MOD_CONTROL,
+    MOD_NOREPEAT,
+    MOD_SHIFT,
+    MOD_WIN,
+    parse_hotkey,
+)
 
 
 @pytest.mark.parametrize(

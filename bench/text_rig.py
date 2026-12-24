@@ -8,11 +8,11 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from aura.audit import entries
-from aura.session.events import LinkState
-from aura.session.orchestrator import Session
-from aura.session.ports import State
 from helpers import RecordingSpeaker
+from jarvis.audit import entries
+from jarvis.session.events import LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
 
 CONNECTS_S = 60.0
 BOTH = "edit_and_test"
@@ -24,19 +24,19 @@ async def until(predicate: Callable[[], bool]) -> None:
 
 
 async def connected(session: Session) -> None:
-    """TimeoutError without a connection: AURA then waits for the user, who would wait for it."""
+    """TimeoutError without a connection: Jarvis then waits for the user, who would wait for it."""
     async with asyncio.timeout(CONNECTS_S):
         await until(lambda: session.link.state is LinkState.READY)
 
 
 def dropped(session: Session) -> bool:
-    """Was the connection lost? What that cuts off is not asked for again. AURA also reconnects
+    """Was the connection lost? What that cuts off is not asked for again. Jarvis also reconnects
     on purpose, between two turns, and that cuts off nothing."""
     return any(attempt.reason == "dropped" for attempt in session.link.attempts)
 
 
 async def settle(session: Session, speaker: RecordingSpeaker) -> None:
-    """Until nothing has been going on for a while: after a result AURA speaks again."""
+    """Until nothing has been going on for a while: after a result Jarvis speaks again."""
     quiet = time.monotonic()
     async with asyncio.timeout(100):
         while time.monotonic() - quiet < 3:
@@ -72,6 +72,6 @@ def _is(line: Mapping[str, Any], event: str, tool: str) -> bool:
 
 
 def done(log: Path) -> list[str]:
-    """The tools that did what they were asked to, in order, from AURA's own log. What the model
+    """The tools that did what they were asked to, in order, from Jarvis's own log. What the model
     asked for says less: that may have been refused, or make no sense."""
     return [str(line["tool"]) for line in entries(log) if line["event"] == "done"]

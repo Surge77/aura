@@ -1,16 +1,16 @@
-"""AURA's notes: kept in a file that stays the user's own."""
+"""Jarvis's notes: kept in a file that stays the user's own."""
 
 from pathlib import Path
 
 import pytest
 
-from aura.notes import HEADER, MAX_TOLD_CHARS, About, Notes, NotesError, default_path
-from aura.prompt import SYSTEM_INSTRUCTION, system_instruction
+from jarvis.notes import HEADER, MAX_TOLD_CHARS, About, Notes, NotesError, default_path
+from jarvis.prompt import SYSTEM_INSTRUCTION, system_instruction
 
 
 @pytest.fixture
 def notes(tmp_path: Path) -> Notes:
-    return Notes(tmp_path / "aura" / "notes.md", tmp_path / "shop")
+    return Notes(tmp_path / "jarvis" / "notes.md", tmp_path / "shop")
 
 
 def test_a_note_is_there_in_the_next_run(notes: Notes, tmp_path: Path) -> None:
@@ -127,8 +127,8 @@ def test_a_secret_the_user_wrote_down_is_not_told(notes: Notes) -> None:
 
 def test_default_path_is_the_users_own_folder() -> None:
     path = default_path({"APPDATA": "C:/Users/me/AppData/Roaming"})
-    assert path == Path("C:/Users/me/AppData/Roaming/aura/notes.md")
-    assert default_path({}) == Path.home() / ".config" / "aura" / "notes.md"
+    assert path == Path("C:/Users/me/AppData/Roaming/jarvis/notes.md")
+    assert default_path({}) == Path.home() / ".config" / "jarvis" / "notes.md"
 
 
 def test_the_instruction_carries_the_notes() -> None:

@@ -1,11 +1,12 @@
-"""What the user says over AURA reaches the server whole, when it can be heard (ADR-0023)."""
+"""What the user says over Jarvis reaches the server whole, when it can be heard (ADR-0023)."""
 
 from __future__ import annotations
 
-from aura.session.events import LinkState
-from aura.session.interruption import heard_part
-from aura.session.ports import State
-from aura.voice.base import (
+from helpers import wait_until
+from jarvis.session.events import LinkState
+from jarvis.session.interruption import heard_part
+from jarvis.session.ports import State
+from jarvis.voice.base import (
     AudioOut,
     HeardText,
     Interrupted,
@@ -14,7 +15,6 @@ from aura.voice.base import (
     TurnComplete,
     Usage,
 )
-from helpers import wait_until
 from session_rig import Rig
 
 SAID = b"\x05\x00"
@@ -157,7 +157,7 @@ async def test_an_interruption_during_a_reconnect_is_sent_after_it(rig: Rig) -> 
     assert rig.session.link.state is LinkState.READY
 
 
-async def test_at_the_quota_limit_aura_stops_but_the_words_are_not_sent(rig: Rig) -> None:
+async def test_at_the_quota_limit_jarvis_stops_but_the_words_are_not_sent(rig: Rig) -> None:
     await speaking(rig)
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=1_000))
     await wait_until(lambda: rig.session.budget.meter.used() > 0)

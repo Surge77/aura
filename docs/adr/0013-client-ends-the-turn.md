@@ -1,6 +1,6 @@
 # ADR-0013: The client decides when the user has finished speaking
 
-- **Status:** accepted; the signal is now `activity_end`, and server-side detection is off ([ADR-0022](0022-aura-marks-the-users-turns.md))
+- **Status:** accepted; the signal is now `activity_end`, and server-side detection is off ([ADR-0022](0022-jarvis-marks-the-users-turns.md))
 - **Date:** 2026-12-14
 
 ## Context
@@ -23,7 +23,7 @@ not the latency of the detector proposed below. M1's latency bench measures the 
 
 - A local voice activity detector (Silero, on ONNX Runtime) runs on the microphone stream after
   echo cancellation.
-- When it sees end of speech (a short silence, tuned in M1), AURA sends `audio_stream_end=True`.
+- When it sees end of speech (a short silence, tuned in M1), Jarvis sends `audio_stream_end=True`.
 - Server-side detection stays on as a backstop, and keeps barge-in working.
 - The same local detector timestamps "last voiced frame", the start of the headline latency span
   (see [ARCHITECTURE](../ARCHITECTURE.md#latency-spans)).

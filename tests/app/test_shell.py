@@ -1,4 +1,4 @@
-"""Qt on the main thread, AURA on another: starting, talking to each other, and ending."""
+"""Qt on the main thread, Jarvis on another: starting, talking to each other, and ending."""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from aura.app import shell, start
-from aura.app.hud import Hud
-from aura.app.view import Controls, View, Watching
-from aura.session.ports import State
-from aura.talk import SetupError, TalkOptions
+from jarvis.app import shell, start
+from jarvis.app.hud import Hud
+from jarvis.app.view import Controls, View, Watching
+from jarvis.session.ports import State
+from jarvis.talk import SetupError, TalkOptions
 
 
 def test_what_happens_on_one_thread_is_shown_on_the_other(
@@ -69,7 +69,7 @@ def test_ctrl_c_ends_it_after_it_has_tidied_up(qt: object) -> None:
 
 _STUCK = """
 import asyncio, signal, time
-from aura.app import shell
+from jarvis.app import shell
 
 async def talking(_):
     loop = asyncio.get_running_loop()
@@ -139,8 +139,8 @@ def test_without_the_library_or_the_wish_there_is_no_display(
         given.append(eyes)
 
     monkeypatch.setattr(start, "talk", talk)
-    monkeypatch.delattr("aura.app.shell")
-    monkeypatch.setitem(__import__("sys").modules, "aura.app.shell", None)
+    monkeypatch.delattr("jarvis.app.shell")
+    monkeypatch.setitem(__import__("sys").modules, "jarvis.app.shell", None)
     options = object.__new__(TalkOptions)
     object.__setattr__(options, "display", wanted)
     start.start(options)

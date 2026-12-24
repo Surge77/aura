@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools import tests as module
-from aura.tools.base import ToolError
-from aura.tools.find_tests import MAX_FILES
-from aura.tools.tests import RunTests
+from jarvis.policy import Policy
+from jarvis.tools import tests as module
+from jarvis.tools.base import ToolError
+from jarvis.tools.find_tests import MAX_FILES
+from jarvis.tools.tests import RunTests
 
 FAILING = """
 import os

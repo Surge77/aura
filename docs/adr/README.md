@@ -16,20 +16,20 @@ by editing history.
 | [0008](0008-port-dont-depend.md) | Port code from snipline and regin, don't depend on them | accepted |
 | [0009](0009-text-in-evaluation.md) | Task suite scored text-in; voice measured separately | accepted |
 | [0010](0010-hud-pyside6-qasync.md) | PySide6 HUD over a headless core via qasync | accepted |
-| [0011](0011-custom-wake-word.md) | Custom-trained "hey aura" openWakeWord model | accepted |
+| [0011](0011-custom-wake-word.md) | Custom-trained "hey jarvis" openWakeWord model | accepted |
 | [0012](0012-api-key-handling.md) | Key from environment or Credential Manager | accepted |
 | [0013](0013-client-ends-the-turn.md) | The client decides end of speech (`audio_stream_end`) | accepted, signal superseded by 0022 |
 | [0014](0014-connect-ahead-of-the-user.md) | Connect before the user speaks | accepted |
 | [0015](0015-duck-locally-flush-on-server.md) | Duck on local voice onset, flush on server `interrupted` | accepted, flush superseded by 0022 |
-| [0016](0016-aura-owns-tool-call-lifecycle.md) | AURA cancels stale tool runs itself | accepted |
+| [0016](0016-jarvis-owns-tool-call-lifecycle.md) | Jarvis cancels stale tool runs itself | accepted |
 | [0017](0017-compression-sized-for-free-tier.md) | Compression triggered early, sized to the free tier | accepted |
 | [0018](0018-what-counts-as-a-barge-in.md) | Barge-in confirmed by `interrupted` or a user transcript | superseded by 0022 |
 | [0019](0019-only-speech-leaves-the-machine.md) | Send only speech; end turns after 0.4 s of silence | accepted |
 | [0020](0020-what-the-talk-key-does.md) | One key opens, finishes, interrupts and closes | accepted |
 | [0021](0021-how-latency-is-measured.md) | Latency from the true end of speech; traces hold no words | accepted |
-| [0022](0022-aura-marks-the-users-turns.md) | AURA marks the user's turns and confirms barge-ins itself | accepted, sending superseded by 0023 |
-| [0023](0023-interruptions-go-out-whole.md) | What is said over AURA goes out whole; the model judges who it was for | accepted |
-| [0024](0024-an-everyday-assistant-too.md) | AURA is an everyday assistant as well as a developer's | accepted |
+| [0022](0022-jarvis-marks-the-users-turns.md) | Jarvis marks the user's turns and confirms barge-ins itself | accepted, sending superseded by 0023 |
+| [0023](0023-interruptions-go-out-whole.md) | What is said over Jarvis goes out whole; the model judges who it was for | accepted |
+| [0024](0024-an-everyday-assistant-too.md) | Jarvis is an everyday assistant as well as a developer's | accepted |
 | [0025](0025-memory.md) | Files come in pieces; notes in a Markdown file outlast a run | accepted |
 | [0026](0026-a-second-try-for-quiet-speech.md) | A turn the server made nothing of is sent once more, whole | accepted |
 | [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |
@@ -40,4 +40,5 @@ by editing history.
 | [0032](0032-one-key-for-a-change-and-its-tests.md) | One key press for a change and the tests after it | accepted |
 | [0033](0033-one-answer-for-several-results.md) | One answer for all results of a turn | accepted |
 | [0034](0034-searching-the-whole-project.md) | One search over all files of the project | accepted |
-| [0035](0035-the-display-in-its-own-thread.md) | The display has the main thread, AURA another; no qasync | accepted |
+| [0035](0035-the-display-in-its-own-thread.md) | The display has the main thread, Jarvis another; no qasync | accepted |
+| [0036](0036-the-name-is-jarvis.md) | The name is Jarvis | accepted |

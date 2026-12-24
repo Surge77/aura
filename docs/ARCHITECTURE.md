@@ -9,22 +9,22 @@ Dependencies point down only. Nothing in a lower layer imports from a higher one
 
 ```
                          app shell
-            aura.cli, aura.talk · aura.app (the display)
+            jarvis.cli, jarvis.talk · jarvis.app (the display)
                               │
                     session orchestrator
-       aura.session — state machine, reconnects, turns, interruptions
+       jarvis.session — state machine, reconnects, turns, interruptions
                               │
    ┌──────────┬───────────┬───┴────────┬────────────┬─────────────┐
  voice      audio      tools + gate   context     audit + trace
 backend      io        policy/confirm  look key   
    └──────────┴───────────┴────────────┴────────────┴─────────────┘
                               │
-                       aura.platform (Win32)
+                       jarvis.platform (Win32)
           ctypes, DPI awareness, monitors, hotkey message thread
 ```
 
-The rule that keeps it testable: **only `aura.platform` calls Win32**, and **only
-`aura.voice.gemini_live` imports `google-genai`**. Everything else runs headless in tests against
+The rule that keeps it testable: **only `jarvis.platform` calls Win32**, and **only
+`jarvis.voice.gemini_live` imports `google-genai`**. Everything else runs headless in tests against
 fakes.
 
 ## One spoken turn
@@ -34,7 +34,7 @@ hotkey (Win32 thread) ──▶ session: idle → listening
 mic callback (PortAudio thread) ─▶ AEC (10 ms frames) ─▶ VAD (32 ms windows)
                                      onset ─▶ new turn: activity_start, the last 0.3 s, then
                                               the speech (ADR-0019, ADR-0022);
-                                           or over AURA: duck, and hold the speech; confirmed
+                                           or over Jarvis: duck, and hold the speech; confirmed
                                               as the user's: flush, and send it whole once it is
                                               over (ADR-0023); if not: volume back, drop it
                                      end of speech ─▶ voice.end_turn() = activity_end (ADR-0022)
@@ -48,16 +48,16 @@ server: turn_complete, and the last word played ─▶ session: speaking → idl
 
 ### Latency spans
 
-`aura talk --trace FILE` and the bench write one JSON line per event (`aura.trace`), marked by
+`jarvis talk --trace FILE` and the bench write one JSON line per event (`jarvis.trace`), marked by
 wrappers around the backend, the observer, the detector's side of the session and the speaker's
-render callback. `aura latency FILE` (`aura.latency`) turns them into these spans
+render callback. `jarvis latency FILE` (`jarvis.latency`) turns them into these spans
 ([ADR-0021](adr/0021-how-latency-is-measured.md)):
 
 | Span | From | To |
 |---|---|---|
 | `to_first_audio` | last voiced sample | first audio chunk received |
 | **`to_first_sound`** | **last voiced sample** | **first block handed to the speaker** |
-| `barge_in_to_silent` | user voice onset during playback | AURA leaves the speaking state (confirmed barge-in) |
+| `barge_in_to_silent` | user voice onset during playback | Jarvis leaves the speaking state (confirmed barge-in) |
 
 `to_first_sound` is the headline number, because it is what the user waits through (the device's
 own output latency, about 25 ms, comes on top). The last voiced sample is known in the bench; in a
@@ -93,7 +93,7 @@ The screen has no class, because no tool can see it: the user's look key takes o
 `session/sight.py` sends it right before their next words. Until their next question the model then
 counts as having read untrusted data ([ADR-0029](adr/0029-the-look-key.md)).
 
-"Ask" means `aura.confirm` shows the exact arguments (or the diff) and waits for a **physical**
+"Ask" means `jarvis.confirm` shows the exact arguments (or the diff) and waits for a **physical**
 approval: the approval key, or a click on the card. Voice cannot approve
 ([ADR-0005](adr/0005-physical-confirmation.md)). No answer within the timeout is a refusal. A
 refusal is returned to the model as a normal tool result, so it can explain instead of retrying.
@@ -134,20 +134,20 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 ## Module map
 
 ```
-src/aura/
-  cli.py                the `aura` command: talk, notes, projects, audit, devices, latency
+src/jarvis/
+  cli.py                the `jarvis` command: talk, notes, projects, audit, devices, latency
   talk.py               builds the real thing: devices, hotkeys, session, Gemini
-  console.py            what `aura talk` prints, requests for the key included
+  console.py            what `jarvis talk` prints, requests for the key included
   toolbox.py            all tools, and what they work on: project, notes, timers, PC
   conversation.py       what the talk key means; one queue for keys and frames
-  config.py             settings (env + aura.toml), validated at startup
+  config.py             settings (env + jarvis.toml), validated at startup
   prompt.py             the system instruction sent on every connection
   session/
     orchestrator.py     turns and states, barge-in, quota decisions
     ports.py            states, and the Speaker and Observer protocols
     link.py             warm connection: resumption, goAway, idle recycle, backoff
     ducking.py          volume down on a possible barge-in, back up if it was nothing
-    interruption.py     what was said over AURA, sent whole with a note on what was heard
+    interruption.py     what was said over Jarvis, sent whole with a note on what was heard
     second_try.py       a turn the server made nothing of, sent once more, whole
     activity.py         whether a turn is in progress, so the link knows when to reconnect
     events.py           link states, settings and boundary events
@@ -178,7 +178,7 @@ src/aura/
     edit.py             edit_file (WRITE)
     edit_and_test.py    edit_and_test (EXECUTE): both, for one press of the key
     structure.py        code_links (READ): what uses what, from Traverse if the user has it
-    environment.py      what the programs AURA starts get to see of its environment
+    environment.py      what the programs Jarvis starts get to see of its environment
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
     apps.py             open_app (CONTROL) and close_app (EXECUTE)
@@ -188,11 +188,11 @@ src/aura/
     create.py           create_file (WRITE)
   mcp.py                a small client for one MCP server on this PC
   tokens.py             roughly how many tokens a text costs
-  notes.py              what AURA remembers between runs, in a Markdown file the user can edit
+  notes.py              what Jarvis remembers between runs, in a Markdown file the user can edit
   pc.py                 the PC as the tools see it: a protocol, so tests use a stand-in
   names.py              finds what was said out loud among written names
   timers.py             timers that follow the clock
-  projects.py           the folders the user allows AURA to switch between
+  projects.py           the folders the user allows Jarvis to switch between
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
   confirm.py            the one open request and what a key press does to it

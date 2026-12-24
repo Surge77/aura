@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from aura.mcp import McpError, McpServer
+from jarvis.mcp import McpError, McpServer
 
 SERVER = Path(__file__).parent / "mcp_server.py"
 Start = Callable[..., McpServer]
@@ -44,7 +44,7 @@ async def test_it_starts_once_and_answers_what_was_asked(start: Start, tmp_path:
     assert starts(tmp_path) == 1
 
 
-async def test_it_is_not_told_auras_key(start: Start, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_it_is_not_told_the_api_key(start: Start, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "very-private")
     assert json.loads((await start().call("links", {})).text)["key"] == "no key here"
 

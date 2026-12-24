@@ -7,8 +7,8 @@ would hear it, plus room tone and, at chosen moments, a recorded user. Nothing i
 recorded, so it can run anywhere; a real room is still the test that counts (ADR-0004).
 
 Turn 1: the user asks a question and then keeps quiet through the whole answer. Any interruption
-is AURA hearing itself. Turn 2: the user asks again, and talks over the answer (or, in half-duplex,
-where AURA cannot hear that, presses the talk key).
+is Jarvis hearing itself. Turn 2: the user asks again, and talks over the answer (or, in
+half-duplex, where Jarvis cannot hear that, presses the talk key).
 
 Run: uv run python spikes/e_simulated_room.py [--echo cancel|off|half-duplex]
 """
@@ -27,20 +27,20 @@ from typing import Any
 import numpy as np
 from common import MODEL, save
 
-from aura.audio.ears import Ears
-from aura.audio.echo import EchoMode, make_cleaner
-from aura.audio.playback import Playback
-from aura.audio.vad import Silero
-from aura.conversation import Conversation
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.session.events import LinkState
-from aura.session.orchestrator import Session
-from aura.session.ports import State
-from aura.toolbox import read_only_tools
-from aura.voice.base import AudioOut, HeardText, Interrupted, ToolCall, VoiceEvent
-from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
+from jarvis.audio.ears import Ears
+from jarvis.audio.echo import EchoMode, make_cleaner
+from jarvis.audio.playback import Playback
+from jarvis.audio.vad import Silero
+from jarvis.conversation import Conversation
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.session.events import LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
+from jarvis.toolbox import read_only_tools
+from jarvis.voice.base import AudioOut, HeardText, Interrupted, ToolCall, VoiceEvent
+from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -121,7 +121,7 @@ class Observer:
         self.log.append({"ms": now_ms(), "notice": text})
 
     def on_caption(self, who: str, text: str) -> None:
-        if who == "aura":
+        if who == "jarvis":
             self.said += text
         else:
             self.heard += text
@@ -238,7 +238,7 @@ async def run(mode: EchoMode, result: dict[str, Any]) -> None:
             room.say(question)
         else:
             talk.press()
-        await until(lambda: playback.flushed_at is not None, 8, "AURA to stop")
+        await until(lambda: playback.flushed_at is not None, 8, "Jarvis to stop")
         stopped = now_ms()
         result["barge_in"] = {
             "by": "voice" if by_voice else "talk key",

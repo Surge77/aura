@@ -5,7 +5,7 @@
 
 ## Context
 
-AURA could list a folder and look for a word in one file. Asked which files use `withTax`, it opened
+Jarvis could list a folder and look for a word in one file. Asked which files use `withTax`, it opened
 some, found one of three, and said that this was all. "I don't have a tool to search the entire
 codebase", it once added, and that was true. [Traverse](0031-traverse-over-mcp.md) answers such
 questions for JavaScript and TypeScript, for those who have it.
@@ -22,7 +22,7 @@ questions for JavaScript and TypeScript, for those who have it.
 - **If nothing has exactly that text,** it looks for `with_tax`, `with-tax` and `withTax` alike, and says
   so. The user speaks, and nobody can hear which one it is.
 - **git says which files there are,** so what it ignores is left out. Without git, or where the
-  repository's settings could make git run a program, AURA walks through the folders itself and leaves
+  repository's settings could make git run a program, Jarvis walks through the folders itself and leaves
   out `node_modules` and the like.
 - **The search is our own, in Python.** Opening the files is what takes time, not comparing them.
 

@@ -1,4 +1,4 @@
-"""Spike D: AURA's real session stack against gemini-4-live, end to end.
+"""Spike D: Jarvis's real session stack against gemini-4-live, end to end.
 
 Unlike spikes A-C this uses the package itself (adapter, link, dispatcher, policy, READ tools on
 this repository), with a speaker that records instead of playing.
@@ -22,17 +22,17 @@ from typing import Any
 
 from common import MODEL, chunks, save, to_16k
 
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.session.events import LinkState
-from aura.session.orchestrator import Session
-from aura.session.ports import State
-from aura.tools.base import ToolRegistry
-from aura.tools.fs import ListDir, ReadFile
-from aura.tools.git import GitStatus
-from aura.voice.base import Reply, TurnComplete, Usage
-from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.session.events import LinkState
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
+from jarvis.tools.base import ToolRegistry
+from jarvis.tools.fs import ListDir, ReadFile
+from jarvis.tools.git import GitStatus
+from jarvis.voice.base import Reply, TurnComplete, Usage
+from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 ROOT = Path(__file__).resolve().parents[1]
 T0 = time.perf_counter()
@@ -82,7 +82,7 @@ class Observer:
         self.events.append({"ms": ms(), "state": str(state)})
 
     def on_caption(self, who: str, text: str) -> None:
-        if who == "aura":
+        if who == "jarvis":
             self.said += text
         else:
             self.heard += text
@@ -181,7 +181,7 @@ async def run(result: dict[str, Any]) -> None:
         # Turn 1: a tool is the only way to know.
         speaker.chunks = 0
         await session.ask(
-            "Which files are in the src/aura/tools folder of my project? "
+            "Which files are in the src/jarvis/tools folder of my project? "
             "Check with your list_dir tool, then answer in one sentence."
         )
         await answered(session, backend, speaker)

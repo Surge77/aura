@@ -13,10 +13,10 @@ from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from aura.app.card import RequestCard
-from aura.app.look import DARK
-from aura.app.view import Asked
-from aura.confirm import SETTLE_S
+from jarvis.app.card import RequestCard
+from jarvis.app.look import DARK
+from jarvis.app.view import Asked
+from jarvis.confirm import SETTLE_S
 
 
 class Shown:

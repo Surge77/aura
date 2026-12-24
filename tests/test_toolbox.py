@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from aura.audit import AuditLog
-from aura.confirm import Confirmer
-from aura.gate import Gate
-from aura.pc import Window
-from aura.session.dispatch import ToolDispatcher
-from aura.timers import local_now
-from aura.toolbox import Desk
-from aura.voice.base import Reply, ToolCall
 from fake_pc import FakePc
 from helpers import RecordingCard, wait_until
+from jarvis.audit import AuditLog
+from jarvis.confirm import Confirmer
+from jarvis.gate import Gate
+from jarvis.pc import Window
+from jarvis.session.dispatch import ToolDispatcher
+from jarvis.timers import local_now
+from jarvis.toolbox import Desk
+from jarvis.voice.base import Reply, ToolCall
 
 LATER = 1e12
 
@@ -171,7 +171,7 @@ async def test_after_a_file_the_card_names_the_one_timer_and_project(bench: Benc
     assert str(bench.desk.projects.current) in bench.card.requests[1].shown
 
 
-async def test_aura_cannot_create_its_own_files(bench: Bench, tmp_path: Path) -> None:
+async def test_jarvis_cannot_create_its_own_files(bench: Bench, tmp_path: Path) -> None:
     bench.desk.projects.switch(tmp_path)  # started in the home folder, say
     for name in ("p.txt", "P.TXT", "n.md"):
         assert "own files" in await bench.result(

@@ -2,7 +2,7 @@
 
 import pytest
 
-from aura.tokens import estimate_tokens
+from jarvis.tokens import estimate_tokens
 
 
 def test_a_digit_costs_as_much_as_a_word() -> None:

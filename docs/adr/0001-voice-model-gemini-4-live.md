@@ -5,7 +5,7 @@
 
 ## Context
 
-AURA has to answer out loud in under a second, be interruptible mid-sentence, and call tools while
+Jarvis has to answer out loud in under a second, be interruptible mid-sentence, and call tools while
 it talks. A chained pipeline (speech-to-text → LLM → text-to-speech) typically spends 1–2 s per
 turn before any tuning, and interruption has to be coordinated across three streams by hand.
 Speech-to-speech models do all three in one stream.

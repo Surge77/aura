@@ -12,14 +12,14 @@ from typing import Any
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools import tests as module
-from aura.tools.base import ToolResult
-from aura.tools.edit import EditFile
-from aura.tools.edit_and_test import EditAndTest
-from aura.tools.tests import RunTests
 from gate_rig import LATER, Desk, make
 from helpers import wait_until
+from jarvis.policy import Policy
+from jarvis.tools import tests as module
+from jarvis.tools.base import ToolResult
+from jarvis.tools.edit import EditFile
+from jarvis.tools.edit_and_test import EditAndTest
+from jarvis.tools.tests import RunTests
 
 FIX = {"path": "orders.py", "old": "> 14", "new": "> 10"}
 REAL_TESTS_S = 30.0  # a real pytest has to start

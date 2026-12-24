@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 import sounddevice  # pyright: ignore[reportMissingTypeStubs]
 
-from aura.audio import devices
-from aura.audio.devices import (
+from jarvis.audio import devices
+from jarvis.audio.devices import (
     AudioDeviceError,
     AudioStreams,
     Device,
@@ -17,7 +17,7 @@ from aura.audio.devices import (
     echo_mode,
     wasapi_settings,
 )
-from aura.audio.echo import EchoMode
+from jarvis.audio.echo import EchoMode
 
 HEADPHONE = Device(13, "Headphone (Realtek(R) Audio)", is_input=False, is_default=True)
 SPEAKER = Device(12, "Speaker (Realtek(R) Audio)", is_input=False, is_default=False)

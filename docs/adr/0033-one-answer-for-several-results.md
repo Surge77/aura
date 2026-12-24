@@ -5,7 +5,7 @@
 
 ## Context
 
-The model often asks for several things in one turn: nine folders, or the same word in six files. AURA
+The model often asks for several things in one turn: nine folders, or the same word in six files. Jarvis
 sent each result as soon as it had it, with scheduling `WHEN_IDLE`, and the service starts an answer for
 each of those. So the model answered from the first folder without the other eight. It guessed ("five
 files", where it is three), asked for the same folders again, and said the same answer up to six times.
@@ -18,13 +18,13 @@ The forty tasks had not shown it, because their projects have 8 to 12 files.
 ## Decision
 
 - **The calls of one turn of the model belong together.** Its turn ends when it has asked for all it
-  wants (`turn_complete`). Until then AURA keeps the results; `WHEN_IDLE` would not have been looked at
+  wants (`turn_complete`). Until then Jarvis keeps the results; `WHEN_IDLE` would not have been looked at
   earlier either.
 - **All results but the last one to be ready are `SILENT`:** the model gets them without starting an
   answer. The last one is `WHEN_IDLE`, and the answer it starts knows all of them.
 - **What needs the approval key is left out of this.** The user may take a minute, and the others do not
   wait for it.
-- **If the end of the turn does not come within 10 seconds,** AURA goes on without it.
+- **If the end of the turn does not come within 10 seconds,** Jarvis goes on without it.
 - **If the user says something new meanwhile,** what was read is not sent: the new turn has read nothing
   yet, and what comes into it would not count as untrusted. What was done (a note, the volume) is told.
 

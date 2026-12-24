@@ -5,8 +5,8 @@ Exists so the gate (ruff, pyright, pytest) has something real to run from the fi
 
 import re
 
-import aura
+import jarvis
 
 
 def test_package_reports_a_semver_version() -> None:
-    assert re.fullmatch(r"\d+\.\d+\.\d+", aura.__version__)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", jarvis.__version__)

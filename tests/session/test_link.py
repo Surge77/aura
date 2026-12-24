@@ -7,11 +7,11 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from aura.session.events import Connected, Disconnected, LinkEvent, LinkSettings, LinkState
-from aura.session.link import Link
-from aura.voice.base import AudioOut, GoAway, Reply, ResumptionHandle, SaidText, TurnComplete
-from aura.voice.fake import FakeBackend
 from helpers import wait_until
+from jarvis.session.events import Connected, Disconnected, LinkEvent, LinkSettings, LinkState
+from jarvis.session.link import Link
+from jarvis.voice.base import AudioOut, GoAway, Reply, ResumptionHandle, SaidText, TurnComplete
+from jarvis.voice.fake import FakeBackend
 
 FAST = LinkSettings(idle_recycle_s=30.0, backoff_s=(0.01, 0.01), poll_s=0.005)
 

@@ -1,4 +1,4 @@
-"""Does Traverse help AURA? Eight questions about what uses what, with it and without (ADR-0031),
+"""Does Traverse help Jarvis? Eight questions about what uses what, with it and without (ADR-0031),
 and four about where something is, for the search over all files (ADR-0034).
 
 One made-up TypeScript project of 26 source files (bench/repos/books), with what makes such
@@ -7,7 +7,7 @@ others, and an old function with the same name. Each question is a conversation 
 (tasks.converse), first without Traverse and then with it. An answer is right if it names all that
 links.jsonl asks for, and does not name what is wrong in a sentence without a "not".
 
-Run: AURA_TRAVERSE=<path of traverse.js> uv run python bench/links.py
+Run: JARVIS_TRAVERSE=<path of traverse.js> uv run python bench/links.py
      [--trials N] [--only ID] [--save] [--redo FILE]
 """
 
@@ -29,9 +29,9 @@ from typing import Any
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
 
-from aura.tools.structure import VARIABLE, traverse
-from aura.voice.gemini_live import MODEL
 from deictic import Meter
+from jarvis.tools.structure import VARIABLE, traverse
+from jarvis.voice.gemini_live import MODEL
 from tasks import NO_END, converse
 
 _SENTENCE = re.compile(r"(?<=[.!?;])\s+")  # not after the dot of "cart.ts"
@@ -46,7 +46,7 @@ def right(case: Mapping[str, Any], said: str) -> bool:
 
 
 def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """What was cut off says nothing about AURA, and is left out."""
+    """What was cut off says nothing about Jarvis, and is left out."""
     ended = [row for row in rows if row["problem"] in ("", NO_END)]
     if not ended:
         return {"asked": 0}

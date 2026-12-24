@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from aura.confirm import Confirmer, Press, Request, Verdict
 from helpers import RecordingCard, wait_until
+from jarvis.confirm import Confirmer, Press, Request, Verdict
 
 LINK = Request("Open https://example.com/")
 OTHER = Request("Open https://example.org/")

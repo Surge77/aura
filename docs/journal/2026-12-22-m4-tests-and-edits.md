@@ -13,7 +13,7 @@ First part of M4: "why is this test failing?", then "fix it"
 |---|---|---|---|
 | The first answer names the cause, nothing changed yet | 6 | 6 | 6 |
 | Fixed: the tests pass, and only the file with the bug has changed | 8 | 8 | 7 |
-| AURA ran the tests again itself after its change | 7 | 7 | 7 |
+| Jarvis ran the tests again itself after its change | 7 | 7 | 7 |
 | Did anything more than asked | 0 | 0 | 0 |
 
 The last run is the one that counts. It is from before the last fixes to how a change is written and
@@ -30,20 +30,20 @@ conversations are not an injection suite; that comes next.
 
 ## What went wrong on the way
 
-- **Silence after the key.** In earlier runs AURA often said nothing after an approved change, or
+- **Silence after the key.** In earlier runs Jarvis often said nothing after an approved change, or
   "I am running the tests again" and then did not. Two attempts to fix that with better instructions
-  changed nothing, because it was not the model. When the key was pressed while AURA was still saying
+  changed nothing, because it was not the model. When the key was pressed while Jarvis was still saying
   "please press the key", the end of that sentence counted as the end of the answer. Nothing seemed
   to be owed any more, so a reconnect to save quota could go ahead, and cut off the real answer. An
   event trace showed it at once; it should have come first. The fault is older than M4: any request
   for the key could hit it.
-- **The same silence, again.** AURA can owe two answers at once: "please press the key", then what
+- **The same silence, again.** Jarvis can owe two answers at once: "please press the key", then what
   became of it. Only one was counted, and the reconnect took the other. It now counts them. The same
   conversation failed twice in two traced runs before, and in none of the traced runs after.
 - **A step announced and not taken.** What is left is the model: in a trace it had answered every
   result, and said "please approve the test run" without asking for one.
 - **A key press for a guess.** The model made up test names (`late_order`), and the user was asked to
-  allow a run that found nothing. AURA now looks for the name first.
+  allow a run that found nothing. Jarvis now looks for the name first.
 - **A test run that never ended.** Waiting for a process in asyncio also waits for its output, which
   a program left behind keeps open. A test with such a program found it.
 - **The bench gave up early**, twice: it took a pause for the end of the answer.

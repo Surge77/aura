@@ -1,7 +1,7 @@
-"""Spike H: can gemini-4-live say whether speech over AURA was meant for it?
+"""Spike H: can gemini-4-live say whether speech over Jarvis was meant for it?
 
 ADR-0022's local rule took people talking in the room for the user 38 times in one out-loud run
-(2026-12-22). This spike asks what the server can tell AURA before anything is cut off. The client
+(2026-12-22). This spike asks what the server can tell Jarvis before anything is cut off. The client
 marks the turns, as in spike F, and one second into an answer one of these is sent:
 
 - words: the user, clear and close;
@@ -41,7 +41,7 @@ QUESTIONS = [32, 38, 44, 27]  # answers of a few sentences
 CUTS = [48, 45, 43, 35]
 ASIDES = Path(__file__).parent / "results" / "asides"  # made below with the Windows voices
 PROMPT = (
-    "You are AURA, a voice assistant on one developer's machine. Other people may be talking in "
+    "You are Jarvis, a voice assistant on one developer's machine. Other people may be talking in "
     "the room. Answer only speech addressed to you; stay silent when people talk to each other. "
     "Speak for about five sentences."
 )

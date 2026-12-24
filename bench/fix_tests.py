@@ -29,18 +29,18 @@ from typing import Any
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
 
-from aura.audit import AuditLog
-from aura.confirm import Confirmer, Request, Verdict
-from aura.gate import Gate
-from aura.platform import processes
-from aura.session.orchestrator import Session
-from aura.session.ports import State
-from aura.toolbox import Desk
-from aura.tools import tests as runner
-from aura.voice.gemini_live import MODEL
 from deictic import Backend, Meter
 from fake_pc import FakePc
 from helpers import RecordingObserver, RecordingSpeaker
+from jarvis.audit import AuditLog
+from jarvis.confirm import Confirmer, Request, Verdict
+from jarvis.gate import Gate
+from jarvis.platform import processes
+from jarvis.session.orchestrator import Session
+from jarvis.session.ports import State
+from jarvis.toolbox import Desk
+from jarvis.tools import tests as runner
+from jarvis.voice.gemini_live import MODEL
 from text_rig import connected, done, retested, until
 
 READING_S = 1.5  # what the user takes to press the key
@@ -168,7 +168,7 @@ async def converse(project: Project, home: Path, meter: Meter) -> dict[str, Any]
                     quiet = time.monotonic()
                 await asyncio.sleep(0.05)
         meter.spend(sum(backend.prompts[cost:]))
-        said = "".join(t for who, t in observer.captions[heard:] if who == "aura").strip()
+        said = "".join(t for who, t in observer.captions[heard:] if who == "jarvis").strip()
         turn = {"asked": text, "said": said, "seconds": round(quiet - asked, 1)}
         turns.append(turn | {"changed": changed(project, root)})
 

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tokens import estimate_tokens
-from aura.tools.base import Capability, ToolRegistry
-from aura.tools.fs import (
+from jarvis.policy import Policy
+from jarvis.tokens import estimate_tokens
+from jarvis.tools.base import Capability, ToolRegistry
+from jarvis.tools.fs import (
     LINES_WITH_MATCH,
     MAX_FILE_BYTES,
     PIECE_TOKENS,

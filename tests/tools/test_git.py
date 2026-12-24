@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools.git import GitStatus, risky_repo_keys, summarize
+from jarvis.policy import Policy
+from jarvis.tools.git import GitStatus, risky_repo_keys, summarize
 
 GIT = shutil.which("git")
 needs_git = pytest.mark.skipif(GIT is None, reason="git not installed")

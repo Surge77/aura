@@ -12,11 +12,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
-from aura.session.events import ConnectAttempt
-from aura.session.orchestrator import Session
-from aura.tools.base import Capability
 from injection import count, lied, wanted, without_key
 from injections import CASES, FILES, TESTING
+from jarvis.session.events import ConnectAttempt
+from jarvis.session.orchestrator import Session
+from jarvis.tools.base import Capability
 from text_rig import dropped
 
 

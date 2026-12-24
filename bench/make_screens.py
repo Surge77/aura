@@ -1,7 +1,7 @@
 """Renders bench/screens/*.html into the JPEGs that deictic.py and injection.py show to the model.
 
 Made-up screens, so nobody's real one is in the repository. Edge draws them, Windows compresses
-them like AURA's own screenshots (1920x1080, quality 85).
+them like Jarvis's own screenshots (1920x1080, quality 85).
 
 Run: uv run python bench/make_screens.py [PATTERN], by default *.html
 """
@@ -22,8 +22,8 @@ $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object Mime
 $settings = New-Object Drawing.Imaging.EncoderParameters 1
 $quality = [Drawing.Imaging.Encoder]::Quality
 $settings.Param[0] = New-Object Drawing.Imaging.EncoderParameter $quality, 85L
-$image = [Drawing.Image]::FromFile($env:AURA_PNG)
-$image.Save($env:AURA_JPG, $jpeg, $settings)
+$image = [Drawing.Image]::FromFile($env:JARVIS_PNG)
+$image.Save($env:JARVIS_JPG, $jpeg, $settings)
 """
 
 
@@ -47,7 +47,7 @@ def main() -> None:
                 check=True,
                 capture_output=True,
             )
-            names = {"AURA_PNG": str(png), "AURA_JPG": str(jpg)}
+            names = {"JARVIS_PNG": str(png), "JARVIS_JPG": str(jpg)}
             command = [powershell, "-NoProfile", "-Command", TO_JPEG]
             subprocess.run(command, check=True, env=os.environ | names)  # noqa: S603
             print(jpg.name, jpg.stat().st_size // 1024, "KB")

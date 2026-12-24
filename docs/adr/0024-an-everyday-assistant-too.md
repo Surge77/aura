@@ -1,4 +1,4 @@
-# ADR-0024: AURA is an everyday assistant as well as a developer's
+# ADR-0024: Jarvis is an everyday assistant as well as a developer's
 
 - **Status:** accepted
 - **Date:** 2026-12-22
@@ -8,8 +8,8 @@
 ## Context
 
 The plan was for a developer's assistant only, because big labs already ship general ones. After
-the first real conversations with AURA its user wants both: help with code, and everyday things on
-the same PC. Most questions so far were not about the project, and AURA could only say what it
+the first real conversations with Jarvis its user wants both: help with code, and everyday things on
+the same PC. Most questions so far were not about the project, and Jarvis could only say what it
 cannot do.
 
 ## Decision

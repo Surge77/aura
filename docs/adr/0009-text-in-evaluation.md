@@ -5,7 +5,7 @@
 
 ## Context
 
-AURA needs two different kinds of numbers:
+Jarvis needs two different kinds of numbers:
 
 - **Is it right?** Did it find the bug, call the right tools, refuse what it should refuse?
 - **Is it fast and does it feel live?** Latency, barge-in stop time, wake-word accuracy.
@@ -22,7 +22,7 @@ exactly, and transcribing the answers. That adds noise that has nothing to do wi
   answer that a rule can recognise.
 - **Voice numbers** come from separate benches with recorded audio: latency over 50 utterances,
   barge-in on headphones and speakers, wake word over an hour of background audio.
-- AURA exposes an evalgate target (`bench/tasks.py`, `answer`). evalgate stays outside AURA's code, so the
+- Jarvis exposes an evalgate target (`bench/tasks.py`, `answer`). evalgate stays outside Jarvis's code, so the
   thing being graded cannot influence its grade.
 
 ## Consequences

@@ -1,4 +1,4 @@
-"""Shared helpers for the M0 spikes. Throwaway code: not part of the aura package.
+"""Shared helpers for the M0 spikes. Throwaway code: not part of the jarvis package.
 
 The spikes answer questions the design depends on (see docs/PLAN.md, M0). They print what they
 measure and write a JSON result into spikes/results/ so the numbers in the journal are traceable.
@@ -17,7 +17,7 @@ import numpy as np
 from google import genai
 from google.genai import types
 
-MODEL = os.environ.get("AURA_SPIKE_MODEL", "gemini-4-live")
+MODEL = os.environ.get("JARVIS_SPIKE_MODEL", "gemini-4-live")
 IN_RATE = 16_000
 OUT_RATE = 24_000
 RESULTS = Path(__file__).parent / "results"

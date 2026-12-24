@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools.base import ToolError
-from aura.tools.create import MAX_LINES, CreateFile
 from fake_pc import FakePc
+from jarvis.policy import Policy
+from jarvis.tools.base import ToolError
+from jarvis.tools.create import MAX_LINES, CreateFile
 
 
 @pytest.fixture

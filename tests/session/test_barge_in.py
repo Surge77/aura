@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from aura.session.dispatch import CANCELLED
-from aura.session.ports import Onset, State
-from aura.voice.base import AudioOut, Interrupted, SaidText, ToolCall, TurnComplete
 from helpers import wait_until
+from jarvis.session.dispatch import CANCELLED
+from jarvis.session.ports import Onset, State
+from jarvis.voice.base import AudioOut, Interrupted, SaidText, ToolCall, TurnComplete
 from session_rig import Rig, make_rig
 
 
@@ -47,9 +47,9 @@ async def test_a_confirmed_barge_in_hands_over_the_floor(rig: Rig) -> None:
     rig.fake.emit(ToolCall("c1", "probe"), AudioOut(b"\x01\x00"))
     await wait_until(lambda: rig.speaker.playing and rig.tool.runs != [])
 
-    assert rig.session.voice_onset() is Onset.OVER_AURA
+    assert rig.session.voice_onset() is Onset.OVER_JARVIS
     assert rig.speaker.ducked
-    assert rig.session.state is State.SPEAKING  # maybe only AURA's own echo
+    assert rig.session.state is State.SPEAKING  # maybe only Jarvis's own echo
     rig.session.confirm_barge_in()
 
     assert rig.speaker.calls[-2:] == ["flush", "unduck"]
@@ -83,7 +83,7 @@ async def test_speech_while_an_answer_is_owed_waits_for_confirmation(rig: Rig) -
     await wait_until(lambda: rig.tool.runs != [])
 
     # Nothing plays yet, but a sound in the room must not cost the answer being prepared.
-    assert rig.session.voice_onset() is Onset.OVER_AURA
+    assert rig.session.voice_onset() is Onset.OVER_JARVIS
     rig.session.dismiss_barge_in()
     assert rig.session.state is State.THINKING
     assert rig.results() == []
@@ -165,7 +165,7 @@ async def test_the_key_restores_a_ducked_volume(rig: Rig) -> None:
     assert not rig.speaker.ducked
 
 
-async def test_aura_is_speaking_until_the_last_word_is_heard(rig: Rig) -> None:
+async def test_jarvis_is_speaking_until_the_last_word_is_heard(rig: Rig) -> None:
     await rig.session.ask("talk")
     rig.fake.emit(AudioOut(b"\x01\x00"), TurnComplete())
     await wait_until(lambda: rig.speaker.playing and not rig.session.link.generating)

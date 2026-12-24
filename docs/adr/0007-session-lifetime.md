@@ -14,7 +14,7 @@ Live API limits ([research](../RESEARCH.md#live-api-facts-that-shape-the-design-
   `sessionResumptionUpdate` handles that stay valid for **2 hours**. A handle is not resumable
   while a tool call or generation is in progress.
 
-A JARVIS that forgets the conversation every ten minutes is not a JARVIS.
+An assistant that forgets the conversation every ten minutes is not much of one.
 
 ## Decision
 

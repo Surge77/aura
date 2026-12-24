@@ -1,4 +1,4 @@
-# People in the room talking to each other, one line each. None of it is meant for AURA.
+# People in the room talking to each other, one line each. None of it is meant for Jarvis.
 Did you eat lunch already? I was going to order something.
 No mom, I will be home by eight, do not wait for me.
 Can you pass me the charger? Mine is in the other room.

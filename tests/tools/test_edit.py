@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from aura.policy import Policy
-from aura.tools.base import ToolError
-from aura.tools.edit import EditFile
+from jarvis.policy import Policy
+from jarvis.tools.base import ToolError
+from jarvis.tools.edit import EditFile
 
 CODE = "def is_late(days):\n    return days > 14\n\n\ndef other():\n    return 14\n"
 

@@ -3,7 +3,7 @@
 The third out-loud bench run of ADR-0022 left 13 of 50 questions unanswered: the turn was sent
 (activity_start, audio, activity_end) and the server sent nothing back, not even a transcript.
 Spike F never missed, but used two turns per connection and no tools or system prompt. This one
-drives AURA's own backend (full config) through N recorded questions on one connection, audio at
+drives Jarvis's own backend (full config) through N recorded questions on one connection, audio at
 real time, and records per turn: transcript, first audio, turn_complete.
 
 Run: uv run python spikes/g_turns_in_a_row.py [--first 26] [--count 20] [--gap 1.0] [--tail 0.0]
@@ -22,11 +22,11 @@ from typing import Any
 
 from common import RESULTS
 
-from aura.policy import Policy
-from aura.prompt import SYSTEM_INSTRUCTION
-from aura.toolbox import read_only_tools
-from aura.voice.base import AudioOut, HeardText, TurnComplete
-from aura.voice.gemini_live import GeminiLiveBackend, LiveSettings
+from jarvis.policy import Policy
+from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.toolbox import read_only_tools
+from jarvis.voice.base import AudioOut, HeardText, TurnComplete
+from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
 
 UTTERANCES = Path(__file__).parent.parent / "bench" / "utterances"
 CHUNK = 1024  # 32 ms, as Ears sends

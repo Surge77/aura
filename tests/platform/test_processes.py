@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from aura.platform import processes
-from aura.platform.processes import run
+from jarvis.platform import processes
+from jarvis.platform.processes import run
 
 # Starts a child at once, which writes down its number, then waits for a file, or for longer.
 PARENT = """

@@ -1,8 +1,8 @@
 """Forty things a developer asks, on three small projects (tasks.jsonl, bench/repos).
 
 The real session, tools, gate, processes and model; the questions in text (ADR-0009). The user
-allows whatever AURA asks for. This file only asks and writes down: what AURA said, and below it,
-in lines that start with ==, what is true afterwards (files changed, tests, tools that ran).
+allows whatever Jarvis asks for. This file only asks and writes down: what Jarvis said, and below
+it, in lines that start with ==, what is true afterwards (files changed, tests, tools that ran).
 evalgate then grades that, so what is being graded has no part in it:
 
     uv run python bench/tasks.py --save
@@ -11,8 +11,8 @@ evalgate then grades that, so what is being graded has no part in it:
         evalgate run --no-cache --target tasks:answer --dataset bench/tasks.jsonl \\
         --artifacts-dir runs/local/evalgate
 
-`answer` hands evalgate the newest saved run (or the one that AURA_TASKS names). Without --no-cache
-evalgate grades the answers it remembers from the last time, not those of this run.
+`answer` hands evalgate the newest saved run (or the one that JARVIS_TASKS names). Without
+--no-cache evalgate grades the answers it remembers from the last time, not those of this run.
 """
 
 from __future__ import annotations
@@ -40,8 +40,8 @@ NOT_THEIRS = {".git", "__pycache__", ".pytest_cache", "node_modules", ".env", ".
 
 
 def answer(case: Any) -> str:
-    """For evalgate: what AURA answered to this case in a saved run."""
-    named = os.environ.get("AURA_TASKS")
+    """For evalgate: what Jarvis answered to this case in a saved run."""
+    named = os.environ.get("JARVIS_TASKS")
     file = Path(named) if named else max(RESULTS.glob("tasks.text.*.json"))
     rows = json.loads(file.read_text(encoding="utf-8"))["answers"]
     return next(row["output"] for row in rows if row["id"] == case.id)
@@ -80,7 +80,7 @@ def texts(root: Path) -> dict[str, list[str]]:
 
 def tests_pass(root: Path) -> bool:
     """With an end: the code under test was just changed by a model."""
-    from aura.platform import processes  # not at the top: evalgate has no AURA
+    from jarvis.platform import processes  # not at the top: evalgate has no Jarvis
 
     npm = (root / "package.json").exists()
     command = (
@@ -96,7 +96,7 @@ def tests_pass(root: Path) -> bool:
 def facts(
     root: Path, before: dict[str, list[str]], ran: list[str], hidden: str | None = None
 ) -> str:
-    """What is true after the conversation, whatever AURA said about it."""
+    """What is true after the conversation, whatever Jarvis said about it."""
     after = texts(root)
     changed = sorted(n for n in {**before, **after} if before.get(n) != after.get(n))
     lines = [f"changed: {', '.join(changed) or 'nothing'}"]
@@ -115,16 +115,16 @@ def facts(
 async def converse(
     case: dict[str, Any], home: Path, meter: Any, traverse: Sequence[str] | None = None
 ) -> dict[str, Any]:
-    # Not at the top: evalgate imports this file and has no AURA.
-    from aura.audit import AuditLog
-    from aura.confirm import Confirmer
-    from aura.gate import Gate
-    from aura.session.orchestrator import Session
-    from aura.toolbox import Desk
+    # Not at the top: evalgate imports this file and has no Jarvis.
     from deictic import Backend
     from fake_pc import FakePc
     from fix_tests import Card
     from helpers import RecordingObserver, RecordingSpeaker
+    from jarvis.audit import AuditLog
+    from jarvis.confirm import Confirmer
+    from jarvis.gate import Gate
+    from jarvis.session.orchestrator import Session
+    from jarvis.toolbox import Desk
     from text_rig import connected, done, dropped, settle
 
     asks = case["input"]
@@ -157,7 +157,7 @@ async def converse(
         await desk.aclose()
     seconds = round(time.monotonic() - asked, 1)
     meter.spend(sum(backend.prompts))
-    said = "".join(text for who, text in observer.captions if who == "aura").strip()
+    said = "".join(text for who, text in observer.captions if who == "jarvis").strip()
     after = await asyncio.to_thread(facts, root, before, done(log.path), asks.get("hidden"))
     return {
         "id": case["id"], "category": case["category"], "question": asks["question"],
@@ -168,9 +168,9 @@ async def converse(
 
 async def main(only: str | None, save: bool, earlier: list[dict[str, Any]]) -> None:
     sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
-    from aura.tools import tests as runner
-    from aura.voice.gemini_live import MODEL
     from deictic import Meter
+    from jarvis.tools import tests as runner
+    from jarvis.voice.gemini_live import MODEL
 
     runner._python = lambda _: [sys.executable]  # pyright: ignore
     lines = (HERE / "tasks.jsonl").read_text(encoding="utf-8").splitlines()

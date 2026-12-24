@@ -2,8 +2,8 @@
 
 import pytest
 
-from aura.voice.base import AudioOut, Reply, ToolCall, TurnComplete, Usage
-from aura.voice.fake import FakeBackend, NotConnectedError
+from jarvis.voice.base import AudioOut, Reply, ToolCall, TurnComplete, Usage
+from jarvis.voice.fake import FakeBackend, NotConnectedError
 
 
 async def test_events_arrive_in_order_until_close() -> None:

@@ -25,7 +25,7 @@ through `models.list`: `gemini-4-live`, `gemini-3.8-live`, `gemini-3.8-live-exte
 long sessions is **not yet measured** (spike A).
 
 **Free-tier data use.** Google's pricing page says free-tier content is used to improve its
-products and paid-tier content is not. AURA is built on the free tier for now, so it never streams
+products and paid-tier content is not. Jarvis is built on the free tier for now, so it never streams
 the screen and only sends a frame when the user asks it to look. The README says this plainly.
 
 ### Live API facts that shape the design (Google docs)
@@ -59,26 +59,26 @@ the screen and only sends a frame when the user asks it to look. The README says
   `session.send_realtime_input(audio=…, video=…, text=…)`, `session.send_client_content(...)`,
   `session.send_tool_response(...)`, `session.receive()`.
 - **Ephemeral tokens** exist (1 min to start, 30 min to use), but they protect *browser* clients
-  from holding a long-lived key. AURA runs on the same machine as the key, so they add nothing.
+  from holding a long-lived key. Jarvis runs on the same machine as the key, so they add nothing.
 
 **Conflicting reports:** third-party blogs disagree on model names (some still call the current
 model "Gemini 3.8 Live"), and Google's own WebSocket API reference still says "The Live API is in
-preview" while the model page says "Stable". AURA pins the model ID and the SDK version, and its
+preview" while the model page says "Stable". Jarvis pins the model ID and the SDK version, and its
 tests run against a scripted fake backend, so a breaking change shows up in one adapter file.
 
 ## 2. Echo and interruption on laptop speakers
 
 - Gemini Live has **no server-side acoustic echo cancellation**; there is an open request for it on
-  Google's developer forum. On speakers, the microphone hears AURA's own voice, the server's voice
+  Google's developer forum. On speakers, the microphone hears Jarvis's own voice, the server's voice
   activity detection treats it as the user speaking, and the model interrupts itself.
 - Pipecat's local audio transport uses PyAudio with no echo cancellation. Browser WebRTC stacks
-  have AEC, but AURA is not a browser app.
+  have AEC, but Jarvis is not a browser app.
 - **LiveKit's Python SDK** exposes WebRTC's Audio Processing Module (`livekit.rtc`):
   echo cancellation, noise suppression, high-pass filter, gain control. Frames must be exactly
   10 ms. The canceller needs the far-end (speaker) signal as a reverse stream;
   `MediaDevices.open_input(enable_aec=True)` together with the output player wires this up.
   **Unverified on Windows** until spike B.
-- Fallback if AEC fails: half-duplex. The microphone is gated while AURA speaks, and the user
+- Fallback if AEC fails: half-duplex. The microphone is gated while Jarvis speaks, and the user
   interrupts with the hotkey instead of their voice.
 
 ## 3. Wake word
@@ -88,7 +88,7 @@ tests run against a scripted fake backend, so a breaking change shows up in one 
 - Custom models can be trained with the openWakeWord Colab notebook (under an hour) or the
   community `openwakeword-train` pipeline (TTS-generated positives, real-mic negatives, ONNX export).
 - `livekit-wakeword` is built on openWakeWord with a YAML-driven trainer; Windows support for
-  training is not confirmed. Plan: train "hey aura" in Colab, run it locally.
+  training is not confirmed. Plan: train "hey jarvis" in Colab, run it locally.
 
 ## 4. Knowing what "this" means
 
@@ -118,10 +118,10 @@ tests run against a scripted fake backend, so a breaking change shows up in one 
 
 | From | What | Into |
 |---|---|---|
-| snipline | `capture/` (mss backend, frames), `platform/` (DPI awareness, monitor geometry, typed physical/logical rects), `platform/hotkey.py` (RegisterHotKey with clear failure messages) | `aura/context/screen.py`, `aura/platform/` |
-| regin | `permissions.py` (allow / deny / ask, deny-all default), `tools/base.py` (Tool protocol, registry), `tools/mcp.py` (MCP adapter, "ask" floor) | `aura/policy.py`, `aura/tools/` |
+| snipline | `capture/` (mss backend, frames), `platform/` (DPI awareness, monitor geometry, typed physical/logical rects), `platform/hotkey.py` (RegisterHotKey with clear failure messages) | `jarvis/context/screen.py`, `jarvis/platform/` |
+| regin | `permissions.py` (allow / deny / ask, deny-all default), `tools/base.py` (Tool protocol, registry), `tools/mcp.py` (MCP adapter, "ask" floor) | `jarvis/policy.py`, `jarvis/tools/` |
 | Traverse | local MCP server for "what calls this?" style questions | M4, over stdio |
-| evalgate | golden-set runner, rule scorers, groq judge, CI gate | scores AURA's task suite |
+| evalgate | golden-set runner, rule scorers, groq judge, CI gate | scores Jarvis's task suite |
 
 ## Sources
 

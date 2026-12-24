@@ -1,7 +1,7 @@
 """The latency bench: 50 recorded questions through the whole voice loop, against gemini-4-live.
 
 The trace marks the true end of each recording, so the numbers start where the user stops talking.
-Then AURA is interrupted by voice a few times, to time how fast it goes quiet; whether it also
+Then Jarvis is interrupted by voice a few times, to time how fast it goes quiet; whether it also
 understood is `interruptions.py`. The rooms are described in `rig.py`.
 
 Rebuild the recordings first: uv run python bench/make_utterances.py
@@ -19,10 +19,10 @@ import json
 import time
 from typing import Any
 
-from aura.latency import stats, summary
-from aura.session.ports import State
-from aura.trace import Record, Trace
-from aura.voice.gemini_live import MODEL
+from jarvis.latency import stats, summary
+from jarvis.session.ports import State
+from jarvis.trace import Record, Trace
+from jarvis.voice.gemini_live import MODEL
 from rig import ANSWER_TIMEOUT_S, RESULTS, ROOMS, Bench, recordings, until
 from room import Samples
 

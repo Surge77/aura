@@ -8,9 +8,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from aura.confirm import Request, Verdict
-from aura.session.ports import State
-from aura.tools.base import Capability, ToolResult
+from jarvis.confirm import Request, Verdict
+from jarvis.session.ports import State
+from jarvis.tools.base import Capability, ToolResult
 
 
 async def wait_until(predicate: Callable[[], bool], within_s: float = 2.0) -> None:

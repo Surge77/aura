@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from aura.audit import AuditLog
-from aura.confirm import Confirmer, Verdict
-from aura.gate import Gate
-from aura.policy import Policy
-from aura.session.events import LinkState
-from aura.session.ports import State
-from aura.tools.base import Capability
-from aura.voice.base import AudioOut, ToolCall, TurnComplete
 from helpers import RecordingCard, wait_until
+from jarvis.audit import AuditLog
+from jarvis.confirm import Confirmer, Verdict
+from jarvis.gate import Gate
+from jarvis.policy import Policy
+from jarvis.session.events import LinkState
+from jarvis.session.ports import State
+from jarvis.tools.base import Capability
+from jarvis.voice.base import AudioOut, ToolCall, TurnComplete
 from session_rig import Rig, make_rig
 
 LATER = 1e12
@@ -31,7 +31,7 @@ class Asked:
 
 @pytest.fixture
 async def asked(tmp_path: Path) -> AsyncIterator[Asked]:
-    """The user asked for something, and AURA has said that it needs the key."""
+    """The user asked for something, and Jarvis has said that it needs the key."""
     card = RecordingCard()
     log = AuditLog(tmp_path / "audit.jsonl")
     gate = Gate(Policy(tmp_path), confirmer=Confirmer(card), audit=log)

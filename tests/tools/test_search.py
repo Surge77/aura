@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from aura.policy import Policy
-from aura.tokens import estimate_tokens
-from aura.tools import scan, search
-from aura.tools.base import Capability, ToolError
-from aura.tools.fs import MAX_FILE_BYTES, PIECE_TOKENS
-from aura.tools.search import SearchProject
+from jarvis.policy import Policy
+from jarvis.tokens import estimate_tokens
+from jarvis.tools import scan, search
+from jarvis.tools.base import Capability, ToolError
+from jarvis.tools.fs import MAX_FILE_BYTES, PIECE_TOKENS
+from jarvis.tools.search import SearchProject
 from search_rig import FILES, git, run, write
 
 
@@ -163,7 +163,7 @@ async def test_out_of_time_in_the_second_spelling_is_said_too(
             args[3].stop()
         return scan.look(*args)
 
-    monkeypatch.setattr("aura.tools.search.look", look)
+    monkeypatch.setattr("jarvis.tools.search.look", look)
     result = await run(project, "with tax")
     assert "0 files searched; stopped before 3 more" in result.output
 
@@ -174,7 +174,7 @@ async def test_out_of_time_while_listing_is_said_even_without_a_single_file(
     def none(*_: object) -> list[str]:
         return []
 
-    monkeypatch.setattr("aura.tools.search.files_in", none)
+    monkeypatch.setattr("jarvis.tools.search.files_in", none)
     result = await run(project, "with_tax", time_limit_s=0)
     assert "0 files searched; stopped before all files were even listed" in result.output
 

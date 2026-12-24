@@ -1,6 +1,6 @@
 """Input buffered during a reconnect must come out in order, bounded, never losing a turn end."""
 
-from aura.session.buffer import BYTES_PER_SECOND, InputBuffer, Pending
+from jarvis.session.buffer import BYTES_PER_SECOND, InputBuffer, Pending
 
 
 def drain(buffer: InputBuffer) -> list[Pending]:

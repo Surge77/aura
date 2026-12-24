@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from aura.audit import AuditLog, entries
-from aura.look import Eye, secret_file
-from aura.pc import PcError
-from aura.platform import top_windows
-from aura.platform.front_watch import Changes
-from aura.platform.screen import fitted, stayed
 from fake_pc import FakePc
+from jarvis.audit import AuditLog, entries
+from jarvis.look import Eye, secret_file
+from jarvis.pc import PcError
+from jarvis.platform import top_windows
+from jarvis.platform.front_watch import Changes
+from jarvis.platform.screen import fitted, stayed
 
 
 def eye(pc: FakePc, tmp_path: Path) -> tuple[Eye, list[str], AuditLog]:

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from aura.platform.shell import open_url
-from aura.tools.base import Previewed, ToolError
-from aura.tools.web import OpenLink, address
+from jarvis.platform.shell import open_url
+from jarvis.tools.base import Previewed, ToolError
+from jarvis.tools.web import OpenLink, address
 
 
 @pytest.mark.parametrize(

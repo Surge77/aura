@@ -7,8 +7,8 @@ import threading
 
 import pytest
 
-from aura.platform.hotkey import WM_HOTKEY, Hotkey, HotkeyError, held
-from aura.platform.keys import parse_hotkey
+from jarvis.platform.hotkey import WM_HOTKEY, Hotkey, HotkeyError, held
+from jarvis.platform.keys import parse_hotkey
 
 SPEC = parse_hotkey("Ctrl+Alt+Shift+F11")
 

@@ -6,9 +6,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from aura.policy import Policy
-from aura.tools.base import ToolResult
-from aura.tools.search import SearchProject
+from jarvis.policy import Policy
+from jarvis.tools.base import ToolResult
+from jarvis.tools.search import SearchProject
 
 FILES = {
     "src/tax.py": "def with_tax(cents):\n    return cents * 118 // 100\n",

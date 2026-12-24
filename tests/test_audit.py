@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from aura.audit import AuditError, AuditLog, default_path, entries, verify
+from jarvis.audit import AuditError, AuditLog, default_path, entries, verify
 
 
 @pytest.fixture
@@ -116,5 +116,5 @@ def test_nothing_in_a_value_can_start_a_new_line(tmp_path: Path) -> None:
 
 
 def test_it_lives_in_the_users_local_folder(tmp_path: Path) -> None:
-    assert default_path({"LOCALAPPDATA": str(tmp_path)}) == tmp_path / "aura" / "audit.jsonl"
+    assert default_path({"LOCALAPPDATA": str(tmp_path)}) == tmp_path / "jarvis" / "audit.jsonl"
     assert default_path({}).is_relative_to(Path.home())

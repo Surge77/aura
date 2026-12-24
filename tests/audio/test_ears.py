@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from aura.audio.ears import MAX_HELD_S, Ears
-from aura.audio.echo import MIC_FRAME_BYTES, Cleaner, Trusting
-from aura.audio.vad import WINDOW_BYTES, WINDOW_S
-from aura.session.ports import Onset
+from jarvis.audio.ears import MAX_HELD_S, Ears
+from jarvis.audio.echo import MIC_FRAME_BYTES, Cleaner, Trusting
+from jarvis.audio.vad import WINDOW_BYTES, WINDOW_S
+from jarvis.session.ports import Onset
 
 
 class Turns:
@@ -137,7 +137,7 @@ async def test_finishing_without_speech_sends_nothing() -> None:
     assert turns.log == []
 
 
-async def test_half_duplex_ends_the_turn_and_hears_nothing_until_aura_stops() -> None:
+async def test_half_duplex_ends_the_turn_and_hears_nothing_until_jarvis_stops() -> None:
     gate = Gate()
     ears, turns = make(gate)
     await hear(ears, 90, 5)
@@ -150,11 +150,11 @@ async def test_half_duplex_ends_the_turn_and_hears_nothing_until_aura_stops() ->
     assert turns.log == ["onset", "end", "onset"]
 
 
-# --- over AURA's voice (ADR-0022, ADR-0023) --------------------------------------------------
+# --- over Jarvis's voice (ADR-0022, ADR-0023) --------------------------------------------------
 
 
 async def test_a_word_the_canceller_left_alone_takes_the_floor_at_once() -> None:
-    ears, turns = make(onset=Onset.OVER_AURA)
+    ears, turns = make(onset=Onset.OVER_JARVIS)
     await hear(ears, 1, 40)
     await hear(ears, 90, 7)  # 3 windows of onset, then 4 more: 0.22 s
     assert turns.log == ["onset"]
@@ -173,8 +173,8 @@ async def test_a_word_the_canceller_left_alone_takes_the_floor_at_once() -> None
     assert len(said) == WINDOW_BYTES * (31 + 5 + 12)  # with a second of what came before
 
 
-async def test_echo_residue_over_aura_is_dropped() -> None:
-    ears, turns = make(EchoResidue(), onset=Onset.OVER_AURA)
+async def test_echo_residue_over_jarvis_is_dropped() -> None:
+    ears, turns = make(EchoResidue(), onset=Onset.OVER_JARVIS)
     await hear(ears, 1, 20)
     await hear(ears, 90, 12)  # 0.47 s: longer than any stray the out-loud bench heard
     await hear(ears, 1, 12)
@@ -183,8 +183,8 @@ async def test_echo_residue_over_aura_is_dropped() -> None:
     assert turns.whole == []
 
 
-async def test_long_speech_over_aura_is_no_echo_whatever_the_canceller_did() -> None:
-    ears, turns = make(EchoResidue(), onset=Onset.OVER_AURA)
+async def test_long_speech_over_jarvis_is_no_echo_whatever_the_canceller_did() -> None:
+    ears, turns = make(EchoResidue(), onset=Onset.OVER_JARVIS)
     await hear(ears, 1, 20)
     await hear(ears, 90, 18)
     assert turns.log == ["onset"]
@@ -197,7 +197,7 @@ async def test_long_speech_over_aura_is_no_echo_whatever_the_canceller_did() -> 
 
 
 async def test_finishing_while_unconfirmed_dismisses_and_sends_nothing() -> None:
-    ears, turns = make(onset=Onset.OVER_AURA)
+    ears, turns = make(onset=Onset.OVER_JARVIS)
     await hear(ears, 90, 4)
     await ears.finish()
 
@@ -206,7 +206,7 @@ async def test_finishing_while_unconfirmed_dismisses_and_sends_nothing() -> None
 
 
 async def test_finishing_a_confirmed_interruption_sends_it() -> None:
-    ears, turns = make(onset=Onset.OVER_AURA)
+    ears, turns = make(onset=Onset.OVER_JARVIS)
     await hear(ears, 90, 10)
     await ears.finish()
     await hear(ears, 1, 20)
@@ -216,7 +216,7 @@ async def test_finishing_a_confirmed_interruption_sends_it() -> None:
 
 
 async def test_a_room_that_never_goes_quiet_keeps_the_latest_speech() -> None:
-    ears, turns = make(onset=Onset.OVER_AURA)
+    ears, turns = make(onset=Onset.OVER_JARVIS)
     longest = round(MAX_HELD_S / WINDOW_S)
     await hear(ears, 80, longest)
     await hear(ears, 90, 10)
@@ -255,11 +255,11 @@ async def test_a_quieter_voice_does_not_keep_the_users_turn_open() -> None:
     assert turns.log[:2] == ["onset", "end"]
 
 
-async def test_a_quieter_voice_does_not_interrupt_aura() -> None:
+async def test_a_quieter_voice_does_not_interrupt_jarvis() -> None:
     ears, turns = make()
     await take_a_turn(ears, turns)
 
-    turns.onset = Onset.OVER_AURA
+    turns.onset = Onset.OVER_JARVIS
     await speak(ears, ACROSS, 40)
     await hear(ears, 1, 13)
     assert turns.log == ["onset", "dismiss"]
@@ -271,7 +271,7 @@ async def test_a_quieter_voice_does_not_interrupt_aura() -> None:
 async def test_a_voice_about_as_loud_as_the_users_still_interrupts() -> None:
     ears, turns = make()  # the limit of judging by loudness: only the server can tell now
     await take_a_turn(ears, turns)
-    turns.onset = Onset.OVER_AURA
+    turns.onset = Onset.OVER_JARVIS
     await speak(ears, NEARBY, 10)
 
     assert turns.log == ["onset", "confirm"]
@@ -281,7 +281,7 @@ async def test_the_user_can_speak_up_over_somebody_else() -> None:
     ears, turns = make()
     await take_a_turn(ears, turns)
 
-    turns.onset = Onset.OVER_AURA
+    turns.onset = Onset.OVER_JARVIS
     await speak(ears, ACROSS, 60)
     await speak(ears, USER, 19)
 
@@ -293,7 +293,7 @@ async def test_only_turns_the_server_understood_teach_how_loud_the_user_is() -> 
     await take_a_turn(ears, turns)
     turns.understood -= 1  # it made out no words: a door, or a laugh
 
-    turns.onset = Onset.OVER_AURA
+    turns.onset = Onset.OVER_JARVIS
     await speak(ears, ACROSS, 10)
 
     assert turns.log == ["onset", "confirm"]

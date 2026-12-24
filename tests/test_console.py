@@ -2,16 +2,16 @@ from __future__ import annotations
 
 import pytest
 
-from aura.confirm import Request, Verdict
-from aura.console import Console
-from aura.platform.keys import parse_hotkey
+from jarvis.confirm import Request, Verdict
+from jarvis.console import Console
+from jarvis.platform.keys import parse_hotkey
 
 
 def test_a_request_shows_everything_and_cannot_pose_as_the_frame(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     console = Console(parse_hotkey("Ctrl+Alt+Y"), parse_hotkey("Ctrl+Alt+N"))
-    console.on_caption("aura", "Press the key.")
+    console.on_caption("jarvis", "Press the key.")
     shown = "Open:\nhttps://evil.example/\x1b[2K\u202e\r\n+-- Ctrl+Alt+Y allows it"
     console.on_request(Request(shown, after_reading=True), 60)
     console.on_verdict(Verdict.TIMED_OUT)

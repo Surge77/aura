@@ -5,7 +5,7 @@ Fake keys below are built from pieces so secret scanners do not flag this file.
 
 import pytest
 
-from aura.redact import REDACTED, redact
+from jarvis.redact import REDACTED, redact
 
 GOOGLE = "AIza" + "Sy" + "A" * 33
 GITHUB = "ghp_" + "b" * 36
@@ -106,7 +106,7 @@ def test_a_mark_at_the_start_of_the_file_hides_nothing() -> None:
 
 
 def test_url_without_credentials_is_untouched() -> None:
-    text = "see https://example.com:8080/path and git@github.com:Surge77/aura.git"
+    text = "see https://example.com:8080/path and git@github.com:Surge77/jarvis.git"
     assert redact(text).text == text
 
 

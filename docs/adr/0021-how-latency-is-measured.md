@@ -17,20 +17,20 @@ must not leak what was said or read.
 ## Decision
 
 - **The headline number runs from the last voiced sample of the user's speech to the first block
-  of AURA's voice handed to the speaker.** The bench knows the last sample because it plays the
+  of Jarvis's voice handed to the speaker.** The bench knows the last sample because it plays the
   recording; a live run does not, so there the end is estimated as the detector's decision minus
-  its 0.4 s of silence, and `aura latency` says so.
+  its 0.4 s of silence, and `jarvis latency` says so.
 - The first sound is taken at the speaker's render callback, not at the network. The device's own
   output latency (about 25 ms on WASAPI, measured on 2026-12-20) comes on top and is not included.
-- Barge-in stop time runs from the user's onset over AURA's speech to the moment AURA leaves the
+- Barge-in stop time runs from the user's onset over Jarvis's speech to the moment Jarvis leaves the
   speaking state, which is when its playback is flushed.
 - Percentiles are nearest rank, so every reported number was measured.
 - The trace is written by wrappers around the existing seams (backend, observer, detector, render
-  callback), so the session itself is unchanged. It holds times, states, tool names and AURA's own
+  callback), so the session itself is unchanged. It holds times, states, tool names and Jarvis's own
   notices: never transcripts, tool arguments or tool results.
 - The bench speaks with Windows' built-in voices, so anyone can rebuild the same 50 recordings.
   Simulated rooms (headphones, speakers) take the devices out of the number; a real voice in a
-  real room is measured with `aura talk --trace`.
+  real room is measured with `jarvis talk --trace`.
 
 ## Consequences
 

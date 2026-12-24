@@ -1,8 +1,8 @@
-"""Real devices for the bench: AURA's own microphone and speaker streams, plus a mouth.
+"""Real devices for the bench: Jarvis's own microphone and speaker streams, plus a mouth.
 
 The mouth is a second output stream on the same speaker that plays the recorded question out loud,
-so the real microphone hears it across the real room, with AURA's voice and its echo. It is not
-mixed into AURA's output: the echo canceller would then remove the question as AURA's own voice.
+so the real microphone hears it across the real room, with Jarvis's voice and its echo. It is not
+mixed into Jarvis's output: the echo canceller would then remove the question as Jarvis's own voice.
 
 `on_said` fires when the last sample is handed to the device, so the trace's end of speech is early
 by the device's output latency (tens of ms); first_sound is measured at the same point, so the
@@ -20,7 +20,7 @@ import numpy as np
 import numpy.typing as npt
 import sounddevice  # pyright: ignore[reportMissingTypeStubs]  # ships no types
 
-from aura.audio.devices import AudioStreams, Device
+from jarvis.audio.devices import AudioStreams, Device
 
 _sd: Any = sounddevice
 RATE, BLOCK = 16_000, 160

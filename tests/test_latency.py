@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from aura.latency import END_SILENCE_MS, barge_ins, describe, percentile, stats, summary, turns
+from jarvis.latency import END_SILENCE_MS, barge_ins, describe, percentile, stats, summary, turns
 
 
 def r(ms: float, event: str, **fields: Any) -> dict[str, Any]:

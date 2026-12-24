@@ -20,7 +20,7 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
 
 ## Decision
 
-- **Ctrl+Alt+L is the talk key plus a picture.** It opens the microphone or interrupts AURA. Unlike
+- **Ctrl+Alt+L is the talk key plus a picture.** It opens the microphone or interrupts Jarvis. Unlike
   the talk key it never closes the microphone or ends a sentence: pressed while the user is
   speaking, the picture joins what they are saying.
 - **The picture is taken when the key goes down**, because that is the moment the user means. It
@@ -34,12 +34,12 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   refusal to explain. Asked about the screen without one, it asks for the key.
 - **The window's title goes along**, redacted, with the note that all of it is data. It names the
   open file, so the model can read that with its tools.
-- **The picture is thrown away at once if the title names a file AURA would refuse to read**, such as
+- **The picture is thrown away at once if the title names a file Jarvis would refuse to read**, such as
   `.env` or `server.key`. It is never kept, sent or logged.
 - **The window and its title have to stay the same while the picture is taken**, or there is none.
-  Windows reports every change, also one that is undone at once. After a change of title AURA tries
+  Windows reports every change, also one that is undone at once. After a change of title Jarvis tries
   again, up to five times; after a change of window it asks for another press.
-- **After a picture AURA counts as having read untrusted data** until the user's next question:
+- **After a picture Jarvis counts as having read untrusted data** until the user's next question:
   opening an app needs the approval key, and notes cannot be changed. If the answer about the
   picture has not started by then, that next question is restricted as well. So is one more if the
   picture was taken in the middle of a sentence.
@@ -47,7 +47,7 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   title. If the log cannot be written, the picture is thrown away.
 - **Windows itself makes the JPEG** (GDI and GDI+ through ctypes). Pillow would be the usual choice,
   but its newest release, 13.0.0, had an open advisory without a fix (GHSA-rr9w-vmjp-9cg9, in a part
-  AURA would not use), and it is not needed.
+  Jarvis would not use), and it is not needed.
 
 ## Consequences
 
@@ -65,8 +65,8 @@ These were quick probes, a few tries each. `bench/deictic.py` is the measurement
   withdrawn and the question stays; one that is being sent goes out. What is said live is the
   exception, below.
 - A picture that is ready only after the user has finished or stopped listening is thrown away.
-- If another program holds the look key, AURA says so and works without it.
-- If the connection is lost between the picture and the answer, the picture may be lost too. AURA
+- If another program holds the look key, Jarvis says so and works without it.
+- If the connection is lost between the picture and the answer, the picture may be lost too. Jarvis
   then says that it cannot see the screen.
 
 ## Alternatives considered

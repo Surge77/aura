@@ -5,9 +5,9 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from aura.policy import Decision, PathDeniedError, Policy, is_sensitive
-from aura.tools.base import Capability
-from aura.tools.fs import ListDir, ReadFile
+from jarvis.policy import Decision, PathDeniedError, Policy, is_sensitive
+from jarvis.tools.base import Capability
+from jarvis.tools.fs import ListDir, ReadFile
 
 
 @pytest.fixture
