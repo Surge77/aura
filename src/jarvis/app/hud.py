@@ -66,7 +66,7 @@ class Hud(QObject):
         self._changed_at = self._clock()
         if not (self.captions.isVisible() or self.card.isVisible()):
             self._screen = _where_the_user_is()
-        if self.tray is not None and view.state is not before.state:
+        if self.tray is not None:
             self.tray.show_state(view.state)
         if view.asked is None:
             self.card.withdraw()

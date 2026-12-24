@@ -51,7 +51,7 @@ found on these same tasks: expect less on yours ([details](docs/journal/2026-12-
 
 "Hey Jarvis" (`bench/wake.py`, seven of Windows' voices, three American and four Indian): at normal
 and unusual speeds, heard 40 of 42 times on a headset, 35 of 42 on a laptop across the desk and 27 of
-42 with people talking nearby. In 1.5 hours of other speech, nothing was taken for it; "Hey Charles"
+42 with people talking nearby. In 1.26 hours of other speech, nothing was taken for it; "Hey Charles"
 was, by 5 of 7 voices. No real person has been measured yet
 ([details](docs/journal/2026-12-24-m5-hey-jarvis.md)).
 

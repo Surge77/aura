@@ -28,10 +28,11 @@ class Tray(QSystemTrayIcon):
         end: Callable[[], None],
         talk_key: str,
         *,
-        by_voice: bool = False,
+        by_voice: Callable[[], bool] = lambda: False,
     ) -> None:
         super().__init__()
-        self._idle = 'Jarvis: waiting for "hey Jarvis"' if by_voice else _SAYS[State.IDLE]
+        self._by_voice = by_voice  # it can end: the microphone may be unplugged
+        self._shown: State | None = None
         self._icons = {state: _icon(look, state) for state in State}
         self.menu = QMenu()
         self.menu.addAction(f"Talk   {talk_key}").triggered.connect(talk)
@@ -41,8 +42,11 @@ class Tray(QSystemTrayIcon):
         self.show_state(State.IDLE)
 
     def show_state(self, state: State) -> None:
-        self.setIcon(self._icons[state])
-        self.setToolTip(self._idle if state is State.IDLE else _SAYS[state])
+        if state is not self._shown:
+            self._shown = state
+            self.setIcon(self._icons[state])
+        waiting = state is State.IDLE and self._by_voice()
+        self.setToolTip('Jarvis: waiting for "hey Jarvis"' if waiting else _SAYS[state])
 
 
 def _icon(look: Look, state: State) -> QIcon:

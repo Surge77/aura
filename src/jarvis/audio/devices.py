@@ -184,8 +184,12 @@ class AudioStreams:
             finished_callback=lambda: self._finished(which),
             extra_settings=wasapi_settings(raw=raw),
         )
+        try:
+            stream.start()
+        except _sd.PortAudioError:
+            stream.close()
+            raise
         self._streams[which] = stream
-        stream.start()
         return stream
 
     def _write(self, out: Any, frames: int, time: Any, status: Any) -> None:

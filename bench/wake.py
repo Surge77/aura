@@ -6,7 +6,8 @@ goes through the real standby, 10 ms at a time. The scores are kept, so one run 
 threshold. Synthetic voices are clearer than people: the user's own voice is still the test that
 counts.
 
-Needs `jarvis wake` once, and PowerShell 7, which knows more of Windows' voices.
+Needs `jarvis wake` and bench/make_utterances.py once, and PowerShell 7, which knows more of
+Windows' voices.
 Run: uv run python bench/wake.py --save      (about six minutes, most of it the hour)
 """
 
@@ -48,6 +49,7 @@ WORDS_AT_ONCE = 60
 THRESHOLDS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 APART = 25  # steps: two seconds between two false alarms, else it is the same one
 WORKERS = 4
+PAUSE_S = 2
 
 
 @dataclass(frozen=True)
@@ -152,9 +154,9 @@ def _read(path: Path) -> Samples:
 
 
 def at_the_microphone(clip: Clip) -> Samples:
-    """Two seconds of the room, the clip, and two more."""
+    """The clip, with PAUSE_S of the room before and after it."""
     acoustics: Acoustics = HEADPHONES if clip.room == "headset" else LAPTOP
-    quiet = np.zeros(32_000)
+    quiet = np.zeros(PAUSE_S * 16_000)
     dry: Floats = np.concatenate([quiet, _read(clip.file).astype(np.float64), quiet])
     # As room.py has it: next to the mouth, the voice arrives as it is.
     response = impulse(acoustics, 2) if acoustics.reverb else np.ones(1)
@@ -194,10 +196,10 @@ def report(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         those = [r for r in rows if r["kind"] == kind and all(r[k] == v for k, v in only.items())]
         return f"{sum(any(p >= limit for p in r['peaks']) for r in those)}/{len(those)}"
 
-    hours = sum(r["seconds"] for r in rows if r["kind"] == "speech") / 3600
+    speech = [r["seconds"] - 2 * PAUSE_S for r in rows if r["kind"] == "speech"]
     alarms = [peak for r in rows if r["kind"] == "speech" for peak in r["peaks"]]
     return {
-        "hours_of_speech": round(hours, 2),
+        "hours_of_speech": round(sum(speech) / 3600, 2),
         "by_threshold": {
             str(limit): {
                 **{f"calls, {room}": woken("call", limit, room=room) for room in ROOMS},
@@ -216,6 +218,8 @@ def main() -> None:
     args = parser.parse_args()
     if missing(default_folder(os.environ)):
         sys.exit("run `jarvis wake` first")
+    if not any((HERE / "chatter").glob("*.wav")):
+        sys.exit("run bench/make_utterances.py first: it makes the people who talk nearby")
     there = _powershell("voices").split("\n")
     voices = [v for v in VOICES if any(line.strip() == f"Microsoft {v}" for line in there)]
     wanted = [c for c in clips(voices) if args.only in (None, c.kind)]

@@ -175,3 +175,35 @@ def test_the_microphone_goes_on_while_the_speaker_comes_and_goes(
     assert not speakers[-1].open
     assert not microphones[0].open
     assert lost == [True]
+
+
+def test_a_stream_that_does_not_start_is_closed_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[FakeStream] = []
+
+    class Stubborn(FakeStream):
+        def start(self) -> None:
+            if self.raw:
+                raise sounddevice.PortAudioError("Unanticipated host error")
+
+    def stream(**kwargs: Any) -> FakeStream:
+        opened.append(Stubborn(**kwargs))
+        return opened[-1]
+
+    fake = SimpleNamespace(
+        RawInputStream=stream,
+        PortAudioError=sounddevice.PortAudioError,
+        WasapiSettings=sounddevice.WasapiSettings,
+    )
+    monkeypatch.setattr(devices, "_sd", fake)
+    streams = AudioStreams(
+        ARRAY,
+        SPEAKER,
+        render=bytes,
+        on_frame=lambda _: None,
+        on_lost=lambda: None,
+        raw_microphone=True,
+    )
+    streams.listen()
+    assert [(s.raw, s.open) for s in opened] == [(True, False), (False, True)]
+    streams.close()
+    assert not opened[-1].open

@@ -221,7 +221,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
                         talk_key=str(options.key),
                         approve_key=str(options.approve),
                         deny_key=str(options.deny),
-                        by_voice=standby is not None,
+                        by_voice=lambda: conversation.by_voice,
                     )
                 )
             await conversation.run()

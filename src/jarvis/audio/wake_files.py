@@ -6,6 +6,7 @@ files this was tested with, so it does not matter who answers for the address.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -62,11 +63,11 @@ def fetch(
     source: str = SOURCE,
     files: tuple[File, ...] = FILES,
 ) -> None:
-    folder.mkdir(parents=True, exist_ok=True)
     for file in missing(folder, files):
         tell(f"{file.name} ({file.size / 1e6:.1f} MB)")
         partial = folder / f"{file.name}.part"
         try:
+            folder.mkdir(parents=True, exist_ok=True)
             _download(source + file.name, partial, file.size)
             if not _is(file, partial):
                 raise WakeFilesError(f"{file.name} is not the file that was expected. Not used.")
@@ -74,7 +75,8 @@ def fetch(
         except OSError as exc:  # also urllib's own errors
             raise WakeFilesError(f"Could not fetch {file.name}: {exc}. Try again.") from exc
         finally:
-            partial.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):  # the next try writes over it
+                partial.unlink(missing_ok=True)
 
 
 def _download(address: str, to: Path, size: int) -> None:

@@ -89,6 +89,14 @@ def test_no_connection_is_said(
     assert len(Server.asked) == 1
 
 
+def test_a_folder_that_cannot_be_made_is_said(tmp_path: Path) -> None:
+    (tmp_path / "file").write_text("in the way")
+    with pytest.raises(WakeFilesError, match="Could not fetch"):
+        fetch(
+            tmp_path / "file" / "m", lambda _: None, source="https://nobody.invalid/", files=FILES
+        )
+
+
 def test_they_are_kept_with_the_log() -> None:
     folder = default_folder({"LOCALAPPDATA": "C:/Local"})
     assert folder == Path("C:/Local/jarvis/models")
