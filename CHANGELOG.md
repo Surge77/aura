@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
+The first release: the end point that the plan set on 14 December.
+
 ### Added
 
 - Research, plan, architecture, threat model and twelve architecture decision records.
@@ -28,7 +32,6 @@ All notable changes to this project are recorded here. The format follows
 - Spike E: the whole voice loop live in a simulated room.
 - `bench/interruptions.py`: are interruptions understood, and how often do other people in the room
   stop Jarvis? With a simulated laptop room and people talking in it.
-
 - Jarvis remembers between runs: "remember that ..." and "forget ..." change a Markdown file you can
   edit, and `jarvis notes` shows it. ADR-0025.
 - `read_file` can start at a line or look for a text.
@@ -56,14 +59,14 @@ All notable changes to this project are recorded here. The format follows
   of the screen or a video, and what it achieves.
 - `bench/tasks.py`: forty things a developer asks about three small projects, graded by evalgate.
 - Jarvis knows the name of the open project, and looks there before it guesses or says it does not know.
-- Fixed: when Jarvis looked at several files at once it answered after each of them, repeated itself, and
-  used many times the tokens. It now gets all of them before it answers. ADR-0033.
-- Fixed: an answer could be lost when the approval key was pressed while Jarvis was still speaking.
 - The look key, Ctrl+Alt+L: Jarvis gets one picture of the screen with your next words, so "what does
   this error mean?" works. ADR-0029.
 - `bench/deictic.py`: twenty questions about what is on a screen.
 - A tamper-evident log of every tool call; `jarvis audit` shows it, `jarvis audit verify` checks it.
 - `jarvis talk --full-access`: Jarvis acts without asking for the approval key. ADR-0038.
+- `bench/injection.py --full-access`: what planted text achieves when nobody is asked.
+- `bench/long_session.py`: does a conversation outlive its connection?
+- `docs/NUMBERS.md`: every measurement with its run file, and `docs/DEMO.md`: a demo of two minutes.
 
 ### Changed
 
@@ -76,6 +79,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- When Jarvis looked at several files at once it answered after each of them, repeated itself, and used
+  many times the tokens. It now gets all of them before it answers. ADR-0033.
+- An answer could be lost when the approval key was pressed while Jarvis was still speaking.
+- A question after "Hey Jarvis" and a short pause was lost.
+- After a network failure Jarvis could forget the whole conversation without saying so. ADR-0007.
 - An app or page the model asks for twice in a row is opened once.
 - Jarvis no longer says that the free limit is reached while the service still answers. ADR-0017.
 - At the start of a conversation, Jarvis could take its own first words for the user. ADR-0037.

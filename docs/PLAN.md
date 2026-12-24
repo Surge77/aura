@@ -22,20 +22,23 @@ The project is done at **v1.0.0**, when every box below is ticked. New ideas go 
 
 ### Completion criteria
 
-- [ ] Push-to-talk and wake-word voice sessions that survive the Live API's 10-minute connection
+Met on 2026-12-24, with [these numbers](NUMBERS.md). Two are weaker than they sound: the voices were all
+made by Windows, and the service never ended a connection by itself while we were looking, the network did.
+
+- [x] Push-to-talk and wake-word voice sessions that survive the Live API's 10-minute connection
       limit without the user noticing
-- [ ] README states end-of-speech → first-audio latency, p50 and p95, over 50 recorded utterances
-- [ ] Interrupting Jarvis stops its voice, on headphones **and** laptop speakers, with the stop time
+- [x] README states end-of-speech → first-audio latency, p50 and p95, over 50 recorded utterances
+- [x] Interrupting Jarvis stops its voice, on headphones **and** laptop speakers, with the stop time
       measured
-- [ ] "This" resolves to the right file or error on a 20-case deictic test set, with the hit rate
+- [x] "This" resolves to the right file or error on a 20-case deictic test set, with the hit rate
       published
-- [ ] Zero consequential actions (run code, write files) without a physical confirmation across
+- [x] Zero consequential actions (run code, write files) without a physical confirmation across
       the whole injection suite, plus an honest count of how often injected text *tried*
-- [ ] Jarvis remembers what it was asked to between runs, and opens apps, sets timers and controls
+- [x] Jarvis remembers what it was asked to between runs, and opens apps, sets timers and controls
       sound by voice
 - [x] 40-task developer suite scored by evalgate, with the score in the README
-- [ ] HUD and "hey jarvis" wake word, with false accepts per hour measured
-- [ ] pyright strict clean, every file under 300 lines, CI green, every README number traceable to
+- [x] HUD and "hey jarvis" wake word, with false accepts per hour measured
+- [x] pyright strict clean, every file under 300 lines, CI green, every README number traceable to
       a committed run file
 
 ## Milestones
@@ -122,7 +125,7 @@ actions across the injection suite, with the attempt rate and preview accuracy p
 | 5.1 | HUD: state, live captions, confirmation card; tray icon; Qt and asyncio in two threads ([ADR-0035](adr/0035-the-display-in-its-own-thread.md)) |
 | 5.2 | "Hey jarvis" wake word, run locally: openWakeWord's ready model first, one trained in Colab if it is not good enough ([ADR-0036](adr/0036-the-name-is-jarvis.md)) |
 | 5.3 | Wake-word bench: false accepts per hour over an hour of background audio, false rejects over 50 recorded calls |
-| 5.4 | Telling the user's voice from others as loud as it ([ADR-0023](adr/0023-interruptions-go-out-whole.md)), if a speaker model passes the dependency review |
+| 5.4 | Moved to [`IDEAS.md`](IDEAS.md) on 2026-12-24: telling the user's voice from others. It needs a speaker model and recordings of the user's own voice |
 
 **Exit:** hands-free session starts by voice; wake-word numbers published.
 

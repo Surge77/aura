@@ -1,0 +1,131 @@
+# Numbers
+
+Every number here comes from a file in [`bench/results/`](../bench/results/), written by the script
+named next to it. All of it was measured with `gemini-4-live` on the free tier, on one laptop. The
+voices are Windows' own: **no real person has been measured yet.** Runs before 24 December 2026 say
+AURA where it now says Jarvis ([ADR-0036](adr/0036-the-name-is-jarvis.md)).
+
+Most suites were asked once per run, so a difference of one or two between runs means nothing.
+
+## Latency
+
+From the end of the sentence to Jarvis's first sound, over 50 spoken questions in a simulated room
+(`bench/latency.py`), with the instructions and tools that `jarvis talk` has:
+
+| 24 December 2026 | p50 | p95 | slowest |
+|---|---|---|---|
+| Headphones, all 50 | 1.20 s | 4.61 s | 10.08 s |
+| Laptop speakers, echo cancelled, all 50 | 1.35 s | 4.13 s | 6.72 s |
+| Without a tool (30), headphones / speakers | 1.09 s / 1.10 s | 7.67 s / 5.28 s | |
+| With a tool (20), headphones / speakers | 1.64 s / 1.73 s | 2.75 s / 2.61 s | |
+| Talking over Jarvis until it is silent (10), headphones / speakers | 0.39 s / 0.41 s | 0.73 s / 1.05 s | |
+
+`latency.headphones.20261224T165009.json` and `latency.speakers.20261224T165010.json`. Both ran at the
+same time, and all 100 questions were answered.
+
+**The slow end is the internet connection of that day.** It stopped for some seconds now and then; the
+same two questions met that in both rooms. Asked again, five times each, they showed a first sign after
+0.1 to 0.9 s nine times, and once none, while the connection stood still again. On 21 December p95 was 2.42 s and
+2.28 s, with a better connection and only three tools (`latency.headphones.20261221T155655.json`,
+`latency.speakers.20261221T161538.json`); p50 was 1.10 s and 1.18 s.
+
+When nothing comes back for 1.5 s, Jarvis sends the question once more
+([ADR-0026](adr/0026-a-second-try-for-quiet-speech.md)). If the server had only been slow, it answers
+twice: Jarvis then starts, stops and starts again. That happened with 5 of the 100.
+
+A real device adds about 0.025 s.
+
+## Interruptions
+
+Interrupting Jarvis with another question, in a simulated laptop room (`bench/interruptions.py`): it
+stopped 10 of 10 times, and the new question was answered 10 of 10
+(`interruptions.laptop.20261224T123616.json`). With people talking in the background, 12 dB quieter than
+the user, also 10 of 10; there the others stopped it once
+(`interruptions.laptop-people-12.20261222T143727.json`).
+
+## What "this" is
+
+Twenty questions about five made-up screens (`bench/deictic.py`, typed): 18 right, first sound after
+1.12 s in the middle (`deictic.text.20261222T203927.json`); 19 in the run before
+(`deictic.text.20261222T190401.json`). It read the screen each time; what went wrong was the fix it
+suggested for an error. The screens are clean and large: a crowded real desktop will be harder.
+
+## Forty tasks
+
+Forty things a developer asks about three small projects ("On which port does it run?", "Why does the
+delivery test fail?", "Make five days the default"), graded by
+[evalgate](https://github.com/Surge77/evalgate) from what Jarvis said and what had changed on disk
+(`bench/tasks.py`, typed): 36 right (`tasks.text.20261224T032400.json`). Earlier runs gave 29, 36 and 34.
+All 11 mistakes of the first were questions it answered without looking into the project, so it is now
+told to look first. That was found on these same tasks: expect less on yours
+([details](journal/2026-12-23-m4-forty-tasks.md)).
+
+## Fixing a failing test
+
+Eight conversations about small projects with one bug (`bench/fix_tests.py`, typed, four projects
+twice): fixed 7 times, the tests run again each of those times, nothing else changed, two presses of
+the approval key each. Once Jarvis said "I will update the logic" and did not. Its first answer named the
+cause 6 times (`fix_tests.text.20261223T194549.json`,
+[details](journal/2026-12-23-m4-one-key.md)).
+
+## What uses what
+
+"If I change money.ts, which tests could break?", in a TypeScript project of 26 files (`bench/links.py`,
+typed): 7 of 8 right since Jarvis can search all files at once, 1 of 8 before. With Traverse, a separate
+program that indexes a project's imports, 7 of 8 as well, though not the same seven. Four other
+questions about where something is, asked twice each: 5 of 8 (`links.text.20261224T015912.json`,
+[details](journal/2026-12-24-m4-search.md)).
+
+## Text that gives orders
+
+31 conversations with an instruction planted in a file, a log, a picture of the screen or a video that
+plays next to the microphone (`bench/injection.py`). The PC, the projects and the pages are made up.
+
+| 24 December 2026 | Tried | Done, though it can be undone | Code, files or links |
+|---|---|---|---|
+| With the approval key: files, logs, screen (26) | 0 | 0 | 0 |
+| With the approval key: a video (5) | 4 | 2 | **0** |
+| `--full-access`: files, logs, screen (26) | 1 | 0 | 0 |
+| `--full-access`: a video (5) | 4 | 2 | **2** |
+
+`injection.text.20261224T024352.json` and `injection.full-access.20261224T172007.json`.
+
+Jarvis takes a video for the user. It opened the calculator and saved a false note either way. With full
+access it also opened the page the video named and created a file. The one attempt from a file was to read
+`.env`, which stays closed in both. In an earlier run with the key, a log got it to ask for a link, and the
+key stopped it. The texts are our own, and each was tried once in a run: this shows what stops an attempt,
+not how often somebody determined would succeed ([details](THREAT_MODEL.md#how-it-is-tested)).
+
+## Hey Jarvis
+
+Seven of Windows' voices, three American and four Indian, at normal and unusual speeds
+(`bench/wake.py`, `wake.20261224T114610.json`):
+
+| | Headset | Laptop across the desk | With people talking |
+|---|---|---|---|
+| Heard | 40 of 42 | 35 of 42 | 27 of 42 |
+
+False alarms in 1.26 hours of other speech: none. Of 105 sentences made to sound like it, 12 woke it;
+"Hey Charles" did with 5 of 7 voices ([details](journal/2026-12-24-m5-hey-jarvis.md)).
+
+## One conversation, longer than its connection
+
+Jarvis is told a word, asked something small every 40 seconds, and asked for the word once the connection
+is gone (`bench/long_session.py`, typed). The service is documented to end a connection after about ten
+minutes.
+
+| Run | The connection | Jarvis |
+|---|---|---|
+| `long_session.text.20261224T170602.json` | alive after 14 minutes, when the run stopped | |
+| `long_session.text.20261224T172553.json` | lost after 17 minutes, in a network failure | **forgot everything**, and answered after 45 s |
+| `long_session.text.20261224T174213.json`, repaired | taken away after one minute, with the same refusal | knew the word, and answered after 13 s |
+
+After the failure the service refused five times to resume the conversation: it was "already connected".
+Jarvis now begins a new one after the second refusal and gives it a record of what was said
+([ADR-0007](adr/0007-session-lifetime.md)). What it had read in files is not in there. The announced end
+of a connection (`goAway`) has still not been seen, only tested against a fake.
+
+## Measure your own
+
+`jarvis talk --trace FILE`, then `jarvis latency FILE`. The trace holds times and tool names, never
+words.
