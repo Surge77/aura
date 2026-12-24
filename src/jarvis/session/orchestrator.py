@@ -35,6 +35,7 @@ from jarvis.voice.base import (
     AudioOut,
     HeardText,
     Interrupted,
+    OverQuota,
     Picture,
     SaidText,
     ToolCall,
@@ -232,7 +233,7 @@ class Session:
                 self._muted = False
                 if self.state is not State.LISTENING:
                     self._set(self._at_rest())
-            case Usage():
+            case Usage() | OverQuota():
                 self.budget.record(event)
             case Disconnected(reason=reason):
                 self._on_disconnect(reason)
@@ -260,8 +261,6 @@ class Session:
         if self.state in (State.THINKING, State.SPEAKING):
             self.second_try.drop()
             self._set(State.IDLE)
-
-    # --- helpers ---------------------------------------------------------------------------
 
     def _listen(self) -> None:
         self.link.cold = False

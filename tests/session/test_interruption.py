@@ -159,6 +159,7 @@ async def test_an_interruption_during_a_reconnect_is_sent_after_it(rig: Rig) -> 
 
 async def test_at_the_quota_limit_jarvis_stops_but_the_words_are_not_sent(rig: Rig) -> None:
     await speaking(rig)
+    rig.session.budget.limited = True  # the service has refused before
     rig.fake.emit(Usage(prompt_tokens=40_000, response_tokens=1_000))
     await wait_until(lambda: rig.session.budget.meter.used() > 0)
     rig.session.budget.meter.record(20_000)

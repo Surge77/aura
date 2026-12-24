@@ -92,6 +92,11 @@ class Usage:
         return self.prompt_tokens + self.response_tokens
 
 
+@dataclass(frozen=True)
+class OverQuota:
+    """The service ended the connection because too much was used."""
+
+
 VoiceEvent = (
     AudioOut
     | SaidText
@@ -103,6 +108,7 @@ VoiceEvent = (
     | GoAway
     | ResumptionHandle
     | Usage
+    | OverQuota
 )
 
 
