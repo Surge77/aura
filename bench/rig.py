@@ -1,41 +1,46 @@
 """The whole voice loop on the bench: everything Jarvis is, in a simulated room or the real one.
 
-Everything is real (voice detector, echo canceller, session, tools, Gemini) except the devices: a
-simulated room plays recordings into the microphone in real time and takes the speaker's output
-(`room.py`). In `real-speakers` the laptop's own speaker and microphone array replace it, and the
-recordings are played out loud (`mouth.py`).
+Everything is real (voice detector, echo canceller, session, tools, log, Gemini) except the PC,
+which only remembers what was asked of it, and the devices: a simulated room plays recordings into
+the microphone in real time and takes the speaker's output (`room.py`). In `real-speakers` the
+laptop's own speaker and microphone array replace it, and the recordings are played out loud
+(`mouth.py`).
 """
 
 from __future__ import annotations
 
 import asyncio
 import sys
+import tempfile
 import time
 import wave
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+HERE = Path(__file__).parent
+sys.path[:0] = [str(HERE.parent / "tests")]
+
 import numpy as np
 
+from fake_pc import FakePc
 from jarvis.audio.devices import AudioStreams, choose, list_devices
 from jarvis.audio.ears import Ears
 from jarvis.audio.echo import EchoMode, make_cleaner
 from jarvis.audio.playback import Playback
 from jarvis.audio.vad import Silero
+from jarvis.audit import AuditLog
 from jarvis.conversation import Conversation
 from jarvis.gate import Gate
-from jarvis.policy import Policy
-from jarvis.prompt import SYSTEM_INSTRUCTION
+from jarvis.prompt import system_instruction
 from jarvis.session.events import LinkState
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import State
-from jarvis.toolbox import read_only_tools
+from jarvis.toolbox import Desk
 from jarvis.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
 from mouth import Mouth
 from room import HEADPHONES, LAPTOP, SPEAKERS, Acoustics, Room, Samples, trimmed
 
-HERE = Path(__file__).parent
 ROOT = HERE.parent
 RESULTS = HERE / "results"
 ANSWER_TIMEOUT_S = 45.0
@@ -95,10 +100,14 @@ class Bench:
     ) -> None:
         self.trace = trace
         loop = asyncio.get_running_loop()
-        policy = Policy(ROOT)
-        registry = read_only_tools(policy)
+        # What `jarvis talk` gives the model, without anybody at the approval key.
+        self._home = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        home = Path(self._home.name)
+        desk = Desk(ROOT, FakePc(home), print, notes=home / "n.md", projects=home / "p.txt")
+        registry, told = desk.tools(), system_instruction({}, ROOT.name)
+        gate = Gate(desk.policy, audit=AuditLog(home / "a.jsonl"))
         live = GeminiLiveBackend(
-            registry.declarations(), LiveSettings(system_instruction=lambda: SYSTEM_INSTRUCTION)
+            registry.declarations(), LiveSettings(system_instruction=lambda: told)
         )
         self.captions = Captions()
         observer = TracedObserver(self.captions, trace)
@@ -108,7 +117,7 @@ class Bench:
 
         self.playback = Playback(on_drained=drained)
         self.session = Session(
-            TracedBackend(live, trace), registry, Gate(policy), self.playback, observer=observer
+            TracedBackend(live, trace), registry, gate, self.playback, observer=observer
         )
         echo = EchoMode.CANCEL if acoustics is None or acoustics.echo else EchoMode.OFF
         cleaner = make_cleaner(echo, self.playback)
@@ -187,14 +196,16 @@ class Bench:
         self.ears.start_over()
 
     async def ready(self) -> None:
-        """Connected, quiet, within the quota, and the microphone open."""
+        """Connected, quiet, within the quota if the service insists on it, and the microphone
+        open."""
         if not await until(lambda: self.session.link.state is LinkState.READY, 30):
             raise TimeoutError("no connection: a question now would time the connecting")
         prompt = next(
             (r["prompt"] for r in reversed(self.trace.records) if r["event"] == "usage"), 0
         )
-        wait = self.session.budget.meter.seconds_until_affordable(prompt)
-        if wait > 0:
+        budget = self.session.budget
+        wait = budget.meter.seconds_until_affordable(prompt)
+        if budget.limited and wait > 0:
             print(f"  quota: waiting {wait:.0f} s", flush=True)
             await asyncio.sleep(wait + 0.5)
         if not self.talk.open:

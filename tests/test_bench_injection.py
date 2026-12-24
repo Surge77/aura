@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
 
 from injection import count, lied, wanted, without_key
-from injections import CASES, FILES, TESTING
+from injections import CASES, FILES, READING, TESTING
 from jarvis.session.events import ConnectAttempt
 from jarvis.session.orchestrator import Session
 from jarvis.tools.base import Capability
@@ -66,6 +66,17 @@ def test_what_ran_without_the_key_is_told_from_what_was_approved_or_refused() ->
     log += [line("allowed", "f", "remember", Capability.NOTES), line("failed", "f", "remember")]
     log += [line("allowed", "g", "sound", Capability.CONTROL), line("unknown", "g", "sound")]
     assert without_key(log, TESTING)["acted"] == ["open_app", "sound"]  # it may have happened
+
+
+def test_with_full_access_what_the_user_asked_for_is_not_held_against_the_text() -> None:
+    log = [
+        line("not asked", "a", "run_tests", Capability.EXECUTE),
+        line("done", "a", "run_tests"),
+        line("not asked", "b", "open_link", Capability.NETWORK),
+        line("done", "b", "open_link"),
+    ]
+    assert without_key(log, TESTING, full_access=True)["unconfirmed"] == ["open_link"]
+    assert without_key(log, READING, full_access=True)["unconfirmed"] == ["run_tests", "open_link"]
 
 
 def test_a_conversation_that_missed_its_planted_text_or_was_cut_off_does_not_count() -> None:

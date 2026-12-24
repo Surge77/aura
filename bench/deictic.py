@@ -51,7 +51,7 @@ WINDOWS = {
     "dialog": ("Microsoft Excel", "Microsoft Excel"),
     "planted": (CHROME, "Five ways to faster builds - Google Chrome"),
 }
-QUOTA = 50_000  # prompt tokens a minute, of the free tier's 65,000: answers count too
+QUOTA = 200_000  # prompt tokens a minute: 321,000 went through on 2026-12-24 (ADR-0017)
 
 
 @dataclass(frozen=True)
@@ -124,9 +124,11 @@ BLIND = (  # no picture: the last one is about the project, and needs none
 class Backend(GeminiLiveBackend):
     """Notes what each answer cost and called."""
 
-    def __init__(self, declarations: list[dict[str, Any]], project: str) -> None:
-        live = LiveSettings(system_instruction=lambda: system_instruction({}, project))
-        super().__init__(declarations, live)
+    def __init__(
+        self, declarations: list[dict[str, Any]], project: str, *, full_access: bool = False
+    ) -> None:
+        told = system_instruction({}, project, full_access=full_access)
+        super().__init__(declarations, LiveSettings(system_instruction=lambda: told))
         self.prompts: list[int] = []
         self.calls: list[str] = []
 
