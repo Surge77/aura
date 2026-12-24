@@ -57,6 +57,7 @@ class TalkOptions:
     trace: Path | None = None  # write a latency trace here (jarvis.trace)
     display: bool = True  # if its library is installed
     wake: bool = False  # "hey jarvis" starts a conversation, like the talk key
+    full_access: bool = False  # nothing waits for the approval key
     in_pictures: bool = False  # whether pictures and recordings of the screen show the display
 
 
@@ -67,16 +68,18 @@ def waiting_for_name() -> Standby:
     return Standby(WakeWord(folder), Silero())
 
 
-def instruction(notes: Notes, project: str, announce: Callable[[str], None]) -> str:
+def instruction(
+    notes: Notes, project: str, announce: Callable[[str], None], *, full_access: bool = False
+) -> str:
     """Unreadable notes are no reason not to talk, but the user should know."""
     try:
         told = notes.told()
     except NotesError as exc:
         announce(f"{exc} Going on without notes.")
-        return system_instruction({}, project)
+        return system_instruction({}, project, full_access=full_access)
     if notes.left_out:
         announce(f"Your notes are too long: the oldest {notes.left_out} are left out.")
-    return system_instruction(told, project)
+    return system_instruction(told, project, full_access=full_access)
 
 
 async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
@@ -110,15 +113,19 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
         notes=default_path(),
         projects=default_projects(),
         traverse=links,
+        full_access=options.full_access,
     )
     registry = desk.tools()
     audit = AuditLog(default_log())
-    gate = Gate(desk.policy, confirmer=Confirmer(shown), audit=audit, warn=announce)
+    full = options.full_access
+    gate = Gate(
+        desk.policy, confirmer=Confirmer(shown), audit=audit, warn=announce, full_access=full
+    )
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
         LiveSettings(
             system_instruction=lambda: instruction(
-                desk.notes, desk.policy.project_root.name, announce
+                desk.notes, desk.policy.project_root.name, announce, full_access=full
             )
         ),
     )
@@ -207,9 +214,10 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
                 announce(f"No look key: {no_look}")
             else:
                 print(f"{options.look} to talk about what is on the screen: it sends one picture.")
-            print(
-                f"When Jarvis asks for your key: {options.approve} allows, {options.deny} refuses."
-            )
+            if full:
+                print("Full access: Jarvis acts without asking. Everything it does is in the log.")
+            else:
+                print(f"When Jarvis asks: {options.approve} allows, {options.deny} refuses.")
             if eyes is not None:
                 eyes.unplayed_s = lambda: playback.unplayed / (OUT_RATE * 2)
                 eyes.ready(

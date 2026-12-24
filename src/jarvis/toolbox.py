@@ -46,8 +46,10 @@ class Desk:
         notes: Path,
         projects: Path,
         traverse: Sequence[str] | None = None,
+        full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
     ) -> None:
         self._pc = pc
+        self._full_access = full_access
         self._announce = announce
         self._own_files = (notes, projects)
         self.policy = Policy(root)
@@ -71,7 +73,7 @@ class Desk:
             tests,
             EditAndTest(edit, tests),
             OpenLink(pc.open_url),
-            OpenApp(pc, self.menu, say),
+            OpenApp(pc, self.menu, say, any_app=self._full_access),
             CloseApp(pc, say),
             PcStatus(pc, self.timers, self.projects),
             Sound(pc, say),

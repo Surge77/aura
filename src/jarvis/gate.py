@@ -24,6 +24,7 @@ from jarvis.voice.base import ToolCall
 log = logging.getLogger(__name__)
 
 MAX_SHOWN = 10_000  # characters of one request
+NOT_LOGGED = "Refused: Jarvis cannot write its log, and does nothing it cannot log. Say so."
 _MAX_LOGGED = 1_000  # characters of one value
 
 
@@ -35,12 +36,14 @@ class Gate:
         confirmer: Confirmer | None = None,
         audit: AuditLog | None = None,
         warn: Callable[[str], None] = lambda _: None,
+        full_access: bool = False,
     ) -> None:
         self._policy = policy
         self._confirmer = confirmer
         self._audit = audit
         self._warn = warn
         self._warned = False
+        self._full_access = full_access  # the user does not want to be asked (ADR-0038)
 
     @property
     def project(self) -> Path:
@@ -50,6 +53,7 @@ class Gate:
     def decide(self, tool: Tool, args: Mapping[str, Any], *, tainted: bool) -> Decision:
         """The class decides; a tool can only ask for more care, never for less.
         ToolError if the arguments make no sense."""
+        tainted = tainted and not self._full_access
         decision = self._policy.decide(tool.capability, tainted=tainted)
         if decision is Decision.ALLOW and isinstance(tool, Graded) and tool.needs_key(args):
             return Decision.ASK
@@ -87,6 +91,8 @@ class Gate:
             self._note("refused", **about)
             return str(exc)
         about["shown"] = _clip(shown)
+        if self._full_access:
+            return None if self._note("not asked", durable=True, **about) else NOT_LOGGED
         if len(shown) > MAX_SHOWN:  # a script of the project can have any length
             self._note("refused", **about)
             return "Refused: this is too long for the user to check on the screen. Say so."
@@ -96,7 +102,7 @@ class Gate:
             self._note(str(Verdict.WITHDRAWN), **about)
             raise
         if not self._note(str(verdict), durable=True, **about) and verdict is Verdict.APPROVED:
-            return "Refused: Jarvis cannot write its log, and does nothing it cannot log. Say so."
+            return NOT_LOGGED
         if verdict is Verdict.APPROVED:
             if (changed := _changed(tool, call.args, (shown, state))) is not None:
                 self._note("changed", **about)

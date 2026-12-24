@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from jarvis.tools.base import Capability, ToolError, ToolResult
+from jarvis.tools.repeat import Repeat
 
 MAX_CHARS = 2_000
 _HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:.]+\]")
@@ -35,17 +36,22 @@ class OpenLink:
 
     def __init__(self, open_url: Callable[[str], None]) -> None:
         self._open_url = open_url
+        self._repeat = Repeat()
 
     def preview(self, args: Mapping[str, Any]) -> str:
         return f"Open in your browser:\n{address(args.get('url'))}"
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         url = address(args.get("url"))
+        if self._repeat.is_one(url):
+            return ToolResult("The page is open already.", untrusted=False)
+        self._repeat.done(url)
         try:
             await asyncio.to_thread(self._open_url, url)
         except OSError as exc:
+            self._repeat = Repeat()
             raise ToolError(f"Windows could not open it: {exc.strerror}") from exc
-        done = "They pressed the key and the page is open. Confirm that in a few words."
+        done = "The page is open now. Confirm that in a few words."
         return ToolResult(f"{done} You cannot see the page.", untrusted=False)
 
 

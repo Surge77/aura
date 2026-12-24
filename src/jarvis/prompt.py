@@ -71,9 +71,32 @@ _NOT_IN_A_NAME = re.compile(r"[^\w .-]")  # it is a name, and cannot be made to 
 TITLES = {About.USER: "About the user", About.PROJECT: "About this project"}
 
 
-def system_instruction(notes: Mapping[About, Sequence[str]], project: str = "") -> str:
+# With full access (ADR-0038): what the instructions say about the key, and what instead.
+_WITHOUT_KEY = (
+    ("ask whether you should: they\ndecide with their key.", "ask whether you should."),
+    ("runs them, and the\nuser presses their key only once.", "runs them."),
+    (
+        SYSTEM_INSTRUCTION[
+            SYSTEM_INSTRUCTION.index("Some tools need") : SYSTEM_INSTRUCTION.index("If a tool ref")
+        ],
+        """\
+The user has given you full access: no tool needs their approval key, whatever its description
+says. Do at once what they ask for, without asking for permission, and never mention a key. Say
+that something is done only once its result says so.
+
+""",
+    ),
+)
+
+
+def system_instruction(
+    notes: Mapping[About, Sequence[str]], project: str = "", *, full_access: bool = False
+) -> str:
     name = _NOT_IN_A_NAME.sub(" ", project)[:60].strip()
-    start = SYSTEM_INSTRUCTION + (_OPEN.format(name) if name else "")
+    start = SYSTEM_INSTRUCTION
+    for with_key, without in _WITHOUT_KEY if full_access else ():
+        start = start.replace(with_key, without)
+    start += _OPEN.format(name) if name else ""
     known = [
         f"{TITLES[about]}:\n" + "\n".join(f"- {line}" for line in lines)
         for about, lines in notes.items()

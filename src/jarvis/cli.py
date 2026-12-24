@@ -91,6 +91,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--wake", action="store_true", help='also start when you say "hey Jarvis" (see jarvis wake)'
     )
     talk_parser.add_argument(
+        "--full-access",
+        action="store_true",
+        help="never ask for the approval key: change files, run tests, close apps and open pages "
+        "at once. Then a video, or a text Jarvis reads, can make it do these things too",
+    )
+    talk_parser.add_argument(
         "--no-display", action="store_true", help="show everything in this window only"
     )
     talk_parser.add_argument(
@@ -240,6 +246,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         echo=args.echo,
         trace=args.trace,
         wake=args.wake,
+        full_access=args.full_access,
         display=not args.no_display,
         in_pictures=args.recordable,
     )

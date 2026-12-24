@@ -185,6 +185,7 @@ src/jarvis/
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
     apps.py             open_app (CONTROL) and close_app (EXECUTE)
+    repeat.py           what the model asks for twice in a row is done once
     pc.py               pc_status (READ) and sound (CONTROL)
     timer.py            set_timer, cancel_timer (CONTROL)
     project.py          switch_project (CONTROL)

@@ -43,3 +43,4 @@ by editing history.
 | [0035](0035-the-display-in-its-own-thread.md) | The display has the main thread, Jarvis another; no qasync | accepted |
 | [0036](0036-the-name-is-jarvis.md) | The name is Jarvis | accepted |
 | [0037](0037-openwakewords-ready-model.md) | openWakeWord's ready "hey jarvis", fetched by the user | accepted |
+| [0038](0038-full-access-if-the-user-wants-it.md) | Full access, if the user asks for it | accepted |

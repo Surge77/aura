@@ -130,8 +130,8 @@ async def converse(
     asks = case["input"]
     root = make(asks["project"], home)
     before, observer, card = texts(root), RecordingObserver(), Card()
-    own = {"notes": home / "n.md", "projects": home / "p.txt"}
-    desk = Desk(root, FakePc(home), lambda _: None, **own, traverse=traverse)
+    pc, notes, projects = FakePc(home), home / "n.md", home / "p.txt"
+    desk = Desk(root, pc, lambda _: None, notes=notes, projects=projects, traverse=traverse)
     tools, speaker = desk.tools(), RecordingSpeaker()
     log = AuditLog(home / "a.jsonl")
     card.gate = gate = Gate(desk.policy, confirmer=Confirmer(card), audit=log)
