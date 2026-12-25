@@ -251,9 +251,9 @@ class GeminiLiveBackend:
     async def send_text(self, text: str, *, answer: bool = True) -> None:
         await self._send_whole(types.Part(text=text), turn_complete=answer)
 
-    async def send_picture(self, picture: Picture) -> None:
+    async def send_picture(self, picture: Picture, *, answer: bool = False) -> None:
         image = types.Part.from_bytes(data=picture.jpeg, mime_type="image/jpeg")
-        await self._send_whole(image, types.Part(text=picture.note), turn_complete=False)
+        await self._send_whole(image, types.Part(text=picture.note), turn_complete=answer)
 
     async def _send_whole(self, *parts: types.Part, turn_complete: bool = True) -> None:
         turn = types.Content(role="user", parts=[*parts])

@@ -15,6 +15,8 @@ All notable changes to this project are recorded here. The format follows
 - `type_text`: Jarvis types for you where your cursor is, with your approval key.
 - `open_file`: your folders, and the documents, pictures, music and videos in them.
 - Lock the PC or send it to sleep.
+- "What does this error mean?" works without the look key: Jarvis looks at the screen itself, with your
+  approval key or with full access. ADR-0041.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed

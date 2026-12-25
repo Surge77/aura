@@ -16,10 +16,10 @@ import contextlib
 import logging
 import math
 import time
-from collections.abc import AsyncIterator, Callable, Mapping
-from typing import Any
+from collections.abc import AsyncIterator, Callable
 
 from jarvis.session.activity import TurnActivity
+from jarvis.session.answer import Answer
 from jarvis.session.buffer import InputBuffer, Pending
 from jarvis.session.events import (
     ConnectAttempt,
@@ -34,7 +34,6 @@ from jarvis.session.recap import Recap
 from jarvis.voice.base import (
     GoAway,
     Picture,
-    Reply,
     ResumeRefusedError,
     ResumptionHandle,
     VoiceBackend,
@@ -136,16 +135,14 @@ class Link:
         self.activity.user_finishes()
         await self._send(Pending("text", b"", text, picture, self.buffer.batch))
 
-    async def send_tool_result(
-        self, generation: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply
-    ) -> bool:
+    async def send_tool_result(self, generation: int, answer: Answer) -> bool:
         """Deliver a result on the connection that asked for it; False if that one is gone."""
         if generation != self.generation or self.state is not LinkState.READY:
             return False
-        if how is not Reply.SILENT:  # before the await, like in _deliver
+        if not answer.silent:  # before the await, like in _deliver
             self.activity.expect_answer()
         try:
-            await self._backend.send_tool_result(call_id, name, result, how)
+            await answer.send_to(self._backend)
         except Exception:
             log.info("tool result send failed; reconnecting", exc_info=True)
             self._broken()

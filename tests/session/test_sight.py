@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from helpers import wait_until
+from jarvis.session.answer import Answer
 from jarvis.session.buffer import InputBuffer, Pending
 from jarvis.session.events import LinkState
 from jarvis.session.ports import Onset
@@ -16,7 +17,6 @@ from jarvis.voice.base import (
     HeardText,
     Interrupted,
     Picture,
-    Reply,
     ToolCall,
     TurnComplete,
 )
@@ -221,6 +221,6 @@ async def test_the_key_during_the_sending_of_a_result_keeps_the_restriction(
         seen.append(link.activity.awaited)
 
     monkeypatch.setattr(rig.fake, "send_tool_result", slow)
-    assert await link.send_tool_result(link.generation, "a", "probe", {}, Reply.FINAL)
+    assert await link.send_tool_result(link.generation, Answer("a", "probe", {}))
     assert seen == [True]
     await rig.session.close()

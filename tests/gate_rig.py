@@ -13,6 +13,7 @@ from jarvis.audit import AuditLog, entries
 from jarvis.confirm import Confirmer
 from jarvis.gate import Gate
 from jarvis.policy import Policy
+from jarvis.session.answer import Answer
 from jarvis.session.dispatch import ToolDispatcher
 from jarvis.tools.base import Capability, Tool, ToolRegistry
 from jarvis.voice.base import Reply, ToolCall
@@ -67,13 +68,13 @@ def make(
     policy = Policy(tmp_path)
     gate = Gate(policy, confirmer=confirmer, audit=audit, warn=warnings.append)
 
-    async def send(_: int, call_id: str, name: str, result: Mapping[str, Any], how: Reply) -> bool:
-        if how is Reply.INTERIM:
-            desk.told.append(call_id)
+    async def send(_: int, answer: Answer) -> bool:
+        if answer.how is Reply.INTERIM:
+            desk.told.append(answer.call_id)
             return True
         if desk.hold is not None:
             await desk.hold.wait()
-        desk.results[call_id] = (result, how is Reply.SILENT)
+        desk.results[answer.call_id] = (answer.result, answer.silent)
         return True
 
     dispatcher = ToolDispatcher(registry, gate, send, timeout_s=tool_timeout_s)

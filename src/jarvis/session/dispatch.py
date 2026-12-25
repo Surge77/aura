@@ -28,17 +28,18 @@ from typing import Any
 from jarvis.gate import Gate
 from jarvis.policy import Decision
 from jarvis.redact import redact
+from jarvis.session.answer import Answer
 from jarvis.session.batch import Batch
 from jarvis.session.untrusted import label
 from jarvis.tools.base import Capability, Slow, Tool, ToolError, ToolRegistry
-from jarvis.voice.base import Reply, ToolCall
+from jarvis.voice.base import Picture, Reply, ToolCall
 
 log = logging.getLogger(__name__)
 
 TOOL_TIMEOUT_S = 30.0
 
-# (connection generation, call id, tool name, result, how) -> was it delivered?
-ResultSender = Callable[[int, str, str, Mapping[str, Any], Reply], Awaitable[bool]]
+# (connection generation, answer) -> was it delivered?
+ResultSender = Callable[[int, Answer], Awaitable[bool]]
 
 CANCELLED = {"error": "Cancelled: the user started a new turn. Do not mention this call."}
 STOPPED = "The rest was stopped: the user started a new turn. Do not mention this call."
@@ -71,6 +72,7 @@ class _Run:
     half: str = ""  # what the first half of the call has done, for good
     known: bool = False  # it has a result: cancelling now would only hide what was done
     untrusted: bool = False  # and that is data from outside
+    picture: Picture | None = None  # what the model is to answer instead of the result
     sending: bool = False  # the result is on its way
     acting: bool = False  # a CONTROL tool is at it: Windows cannot be told to stop
 
@@ -174,6 +176,8 @@ class ToolDispatcher:
                 run.known = True
                 if not run.abandoned:
                     await run.batch.complete()
+                    if run.picture is not None:
+                        await run.batch.others(call.call_id)
                 if run.abandoned and run.untrusted:  # the new turn has not read anything yet
                     result = run.cut_short()
             except asyncio.CancelledError:
@@ -190,7 +194,9 @@ class ToolDispatcher:
                 await asyncio.wait([run.told])  # in this order
             silent = run.abandoned or not (run.asked or run.batch.is_last(call.call_id))
             how = Reply.SILENT if silent else Reply.FINAL
-            delivered = await self._send(run.generation, call.call_id, call.name, result, how)
+            picture = None if run.abandoned else run.picture
+            answer = Answer(call.call_id, call.name, result, how, picture)
+            delivered = await self._send(run.generation, answer)
             if delivered:
                 self.sent.append((call.call_id, silent))
             else:
@@ -245,8 +251,8 @@ class ToolDispatcher:
         return await self._run(run, tool)
 
     def _tell_it_waits(self, run: _Run) -> None:
-        call = run.call
-        sending = self._send(run.generation, call.call_id, call.name, ASKING, Reply.INTERIM)
+        waits = Answer(run.call.call_id, run.call.name, ASKING, Reply.INTERIM)
+        sending = self._send(run.generation, waits)
         run.told = asyncio.ensure_future(sending)
 
     async def _run(self, run: _Run, tool: Tool) -> Mapping[str, Any]:
@@ -284,8 +290,9 @@ class ToolDispatcher:
             self._gate.finished(call, outcome)
         # Tools redact their own output; this is the last line before it leaves the machine.
         text = redact(result.output).text
-        run.untrusted = result.untrusted
-        self._tainted = self._tainted or result.untrusted
+        run.picture = result.picture  # anybody can write what is on a screen
+        run.untrusted = result.untrusted or result.picture is not None
+        self._tainted = self._tainted or run.untrusted
         answer = label(tool.name, text) if result.untrusted else {"output": text}
         if result.error:  # an error message can quote a file or a program just as output can
             answer["error"] = answer.pop("output")

@@ -34,7 +34,7 @@ by editing history.
 | [0026](0026-a-second-try-for-quiet-speech.md) | A turn the server made nothing of is sent once more, whole | accepted |
 | [0027](0027-the-approval-key-and-the-log.md) | The approval key, and a log of everything | accepted |
 | [0028](0028-controlling-the-pc.md) | Controlling the PC | accepted |
-| [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted |
+| [0029](0029-the-look-key.md) | The look key takes a picture; the model has no tool for it | accepted, the second half superseded by 0041 |
 | [0030](0030-running-tests-and-editing-files.md) | Running the project's tests and editing its files | accepted |
 | [0031](0031-traverse-over-mcp.md) | Traverse over MCP, with a small client of our own | accepted |
 | [0032](0032-one-key-for-a-change-and-its-tests.md) | One key press for a change and the tests after it | accepted |
@@ -46,3 +46,4 @@ by editing history.
 | [0038](0038-full-access-if-the-user-wants-it.md) | Full access, if the user asks for it | accepted |
 | [0039](0039-started-by-windows.md) | Options are said once, and Windows can start Jarvis | accepted |
 | [0040](0040-more-of-the-pc.md) | Tabs, windows, typing, files, lock and sleep | accepted |
+| [0041](0041-jarvis-looks-by-itself.md) | Jarvis can look at the screen when it is asked to | accepted |

@@ -37,6 +37,7 @@ class FakePc:
     listed: int = 0
     front: str = "Visual Studio Code"
     title: str = "basket.py - shop - Visual Studio Code"
+    jpeg: bytes = b"\xff\xd8jpeg"
     did: list[str] = field(default_factory=list[str])
     error: Exception | None = None
     launching: threading.Event | None = None  # a launch lasts until this is set
@@ -117,7 +118,7 @@ class FakePc:
         if self.error is not None:
             raise self.error
         self.did.append("screenshot")
-        return Screenshot(b"\xff\xd8jpeg", 1920, 1080, self.front, self.title)
+        return Screenshot(self.jpeg, 1920, 1080, self.front, self.title)
 
     def volume(self) -> Volume:
         if self.error is not None:

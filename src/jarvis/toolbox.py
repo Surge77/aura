@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from jarvis.look import Eye
 from jarvis.notes import Notes
 from jarvis.pc import Pc
 from jarvis.policy import Policy
@@ -17,6 +18,7 @@ from jarvis.tools.edit import EditFile
 from jarvis.tools.edit_and_test import EditAndTest
 from jarvis.tools.fs import ListDir, ReadFile
 from jarvis.tools.git import GitStatus
+from jarvis.tools.look import LookAtScreen
 from jarvis.tools.notes import Forget, Remember
 from jarvis.tools.open_file import OpenFile
 from jarvis.tools.pc import PcStatus, Sound
@@ -53,8 +55,10 @@ class Desk:
         settings: Path | None = None,  # what Jarvis starts with, which no tool may change
         traverse: Sequence[str] | None = None,
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
+        eye: Eye | None = None,  # without it, only the look key shows the screen
     ) -> None:
         self._pc = pc
+        self._eye = eye
         self._full_access = full_access
         self._announce = announce
         self._own_files = (notes, projects, *([settings] if settings else []))
@@ -94,6 +98,8 @@ class Desk:
         )
         for tool in more:
             registry.register(tool)
+        if self._eye is not None:
+            registry.register(LookAtScreen(self._eye))
         if self._links is not None:
             registry.register(self._links)
         return registry

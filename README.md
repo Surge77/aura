@@ -5,7 +5,7 @@ A voice assistant for your own Windows PC, for code and for everyday things. The
 explains the bug out loud, and runs the tests only after you approve.
 
 Jarvis answers questions, looks through your project, runs its tests and fixes them, remembers what you
-ask it to, opens and closes apps, sets timers and the volume, and looks at the screen when you press a
+ask it to, opens and closes apps, sets timers and the volume, and looks at the screen when you ask or press a
 key. You can interrupt it at any time. Version 1.0 is the end point its [plan](docs/PLAN.md) set; the
 [journal](docs/journal/) says how it got there.
 
@@ -92,9 +92,10 @@ uv run jarvis startup on
 It is also in the Start menu then. Its ring in the tray, next to the clock, shows that it is running and
 quits it; `jarvis startup off` undoes this.
 
-Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
-*"Which of these is the cheapest?"* Jarvis takes one picture of the monitor you are working on, at that
-moment, and sends it with your next words. It never looks by itself.
+Ask about what is on your screen: *"What does this error mean?"* *"Which of these is the cheapest?"* Jarvis
+takes one picture of the monitor you are working on and sends it to Google, after your approval key, or at once
+with `--full-access`. It says so on its display each time. For what is only there for a moment, press
+**Ctrl+Alt+L** instead: that takes the picture right then, and sends it with your next words.
 
 Ask *"Why is this test failing?"*, then *"Fix it."* Jarvis shows the command, then the change and the
 command to test it, and waits for **Ctrl+Alt+Y** each time. It uses your project's `.venv`, or `npm test`. Tests run with your permissions: there is

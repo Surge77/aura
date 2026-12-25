@@ -16,6 +16,7 @@ from jarvis.audit import AuditLog
 from jarvis.confirm import Confirmer
 from jarvis.gate import Gate
 from jarvis.pc import Window
+from jarvis.session.answer import Answer
 from jarvis.session.dispatch import ToolDispatcher
 from jarvis.timers import local_now
 from jarvis.toolbox import Desk
@@ -58,11 +59,11 @@ async def bench(tmp_path: Path) -> AsyncIterator[Bench]:
     card, results, silent = RecordingCard(), dict[str, object](), set[str]()
     gate = Gate(desk.policy, confirmer=Confirmer(card), audit=AuditLog(tmp_path / "a.jsonl"))
 
-    async def send(_: int, call_id: str, _name: str, result: object, how: Reply) -> bool:
-        if how is not Reply.INTERIM:
-            results[call_id] = result
-        if how is Reply.SILENT:
-            silent.add(call_id)
+    async def send(_: int, answer: Answer) -> bool:
+        if answer.how is not Reply.INTERIM:
+            results[answer.call_id] = answer.result
+        if answer.silent:
+            silent.add(answer.call_id)
         return True
 
     dispatcher = ToolDispatcher(desk.tools(), gate, send)

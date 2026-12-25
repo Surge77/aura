@@ -159,10 +159,10 @@ class VoiceBackend(Protocol):
         `note` tells the model what it is to make of it."""
         ...
 
-    async def send_picture(self, picture: Picture) -> None:
+    async def send_picture(self, picture: Picture, *, answer: bool = False) -> None:
         """Belongs to the user's turn: call it just before one, or in the middle of a spoken one.
-        By itself it gets no answer. Not as a tool result: the model sees those too blurred to
-        read (ADR-0029)."""
+        By itself it gets no answer, unless `answer`: then it is a turn. Not as a tool result: the
+        model sees those too blurred to read (ADR-0029)."""
         ...
 
     async def send_text(self, text: str, *, answer: bool = True) -> None:
