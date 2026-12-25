@@ -36,6 +36,8 @@ from jarvis.prompt import system_instruction
 from jarvis.saved import default_path as default_settings
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import Observer
+from jarvis.timers import default_path as default_timers
+from jarvis.timers import local_now
 from jarvis.toolbox import Desk
 from jarvis.tools.structure import traverse
 from jarvis.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
@@ -125,6 +127,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         notes=default_path(),
         projects=default_projects(),
         settings=default_settings(),
+        timers=default_timers(),
         traverse=links,
         full_access=options.full_access,
         eye=eye,
@@ -208,6 +211,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             except AuditError as exc:
                 announce(f"{exc} Until that works, nothing that needs your key will be done.")
             desk.menu.preload()
+            desk.restore_timers()
             await session.start()
             print(f"Project     {options.root}\nMicrophone  {microphone.name}")
             print(f"Speaker     {speaker.name} (echo: {echo})")
@@ -248,8 +252,10 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
     except HotkeyError as exc:
         raise SetupError(str(exc)) from exc
     finally:
-        for timer in desk.timers.stop():
-            announce(f"This timer will not ring any more: {timer.label}, {timer.due:%H:%M}")
+        if kept := desk.timers.stop():
+            now = local_now()
+            listed = "; ".join(f"{timer.label} at {timer.when(now)}" for timer in kept)
+            announce(f"These ring only while Jarvis runs, or when it next starts: {listed}")
         await session.close()
         await desk.aclose()
         if trace is not None:

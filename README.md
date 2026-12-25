@@ -108,10 +108,12 @@ project, in a folder `.traverse` that git ignores.
 Say *"remember that I prefer short answers"* and Jarvis will know it next time too. Its notes are a
 Markdown file you can edit; `uv run jarvis notes` shows them and where the file is.
 
-Things to say: *"Open VS Code."* *"Volume to thirty."* *"Pause the music."* *"Remind me at half past
-five to call Priya."* *"What's my battery?"* *"Close the YouTube tab."* *"Switch to VS Code."* *"Open my resume, it's in my
-documents."* *"Type: thank you, see you on Monday."* *"Lock the PC."* *"Switch to the shop project"*, once you have allowed it
-with `uv run jarvis projects add C:\path\to\shop`. Timers end when Jarvis does.
+Things to say: *"Open VS Code."* *"Volume to thirty."* *"Pause the music."* *"Remind me on Friday at half past
+five to call Priya."* *"What's my battery?"* *"Close the YouTube tab."* *"Switch to VS Code."* *"Open my
+resume, it's in my documents."* *"Type: thank you, see you on Monday."* *"Lock the PC."* *"Switch to the shop
+project"*, once you have allowed it with `uv run jarvis projects add C:\path\to\shop`.
+
+Reminders are kept when Jarvis closes: what came due meanwhile is shown at the next start.
 
 What you cannot simply undo needs your key: opening a web page, closing an app, typing, creating a file.
 Jarvis shows exactly what it would do, and a click or **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses it.

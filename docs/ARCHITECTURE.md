@@ -207,7 +207,7 @@ src/jarvis/
   notes.py              what Jarvis remembers between runs, in a Markdown file the user can edit
   pc.py                 the PC as the tools see it: a protocol, so tests use a stand-in
   names.py              finds what was said out loud among written names
-  timers.py             timers that follow the clock
+  timers.py             timers that follow the clock, and the file they are kept in
   projects.py           the folders the user allows Jarvis to switch between
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
