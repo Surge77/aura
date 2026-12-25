@@ -33,7 +33,13 @@ keyboard: "hey Jarvis, what does this error mean?" was answered with "press the 
 
 ## Consequences
 
-- @@RESULT@@
+- Asked without the look key, 18 of 21 questions were answered correctly
+  (`bench/results/deictic.voice.20261226T000959.json`); with it, 21 of 21, first sound after 1.4 s and 1.1 s in
+  the middle. In two of the three misses nothing said that the screen was meant ("What did I spend on food in
+  February?"): Jarvis searched the project instead. It is not told to look whenever it knows nothing,
+  because then it would send pictures nobody asked for.
+- In the third, "How do I fix this?" made it try to change the file. It is now told that this is a question:
+  6 of 6 after that explained and changed nothing.
 - With `--full-access`, a voice in the room, or a text the model has read, can make Jarvis send a picture of
   the screen to Google. Nowhere else: but the same text can also have it open an address.
 - The look key is still the one to use for what is only there for a moment: it takes the picture when it is
