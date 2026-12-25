@@ -48,3 +48,11 @@ So the meter counts, but refuses nothing and lowers no trigger until the service
 connection with a reason that names the quota. Jarvis then says so, and from there on stays below
 65,000 as before. Such a refusal has not been seen yet: the wording it looks for, "You exceeded your
 current quota", is the one the service is known for.
+
+## Update, 26 December 2026: what is left of a conversation
+
+Instructions and tools have grown to 10,400 tokens. If they counted among the 12,000 that are kept, next to
+nothing would be left of what was said. They do not count: in a typed conversation of 2,500 tokens a turn, the
+prompt grew to 43,000 tokens, fell to 20,300, and Jarvis knew the last four turns, but none before
+(`spikes/r_memory_left.py`, one run). So about 10,000 tokens of conversation stay, which is six minutes of
+speech. The numbers stay as they are. Why the service waited for 43,000 instead of 24,000 is not known.

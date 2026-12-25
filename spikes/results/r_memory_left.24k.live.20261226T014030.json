@@ -1,0 +1,39 @@
+{
+  "model": "gemini-4-live",
+  "trigger": 24000,
+  "target": 12000,
+  "before_anything_was_said": 10299,
+  "prompts": [
+    10299,
+    12923,
+    15435,
+    17943,
+    20449,
+    22957,
+    25465,
+    27971,
+    30479,
+    32991,
+    35505,
+    38013,
+    40523,
+    43031,
+    20313
+  ],
+  "remembered": {
+    "0 turns before": true,
+    "1 turns before": true,
+    "2 turns before": true,
+    "3 turns before": true,
+    "4 turns before": false,
+    "5 turns before": false,
+    "6 turns before": false,
+    "7 turns before": false,
+    "8 turns before": false,
+    "9 turns before": false,
+    "10 turns before": false,
+    "11 turns before": false,
+    "12 turns before": false,
+    "13 turns before": false
+  }
+}
