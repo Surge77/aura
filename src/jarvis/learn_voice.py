@@ -9,8 +9,9 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from jarvis import my_voice, saved
-from jarvis.audio.devices import AudioDeviceError, AudioStreams, choose, echo_mode, list_devices
+from jarvis.audio.devices import AudioDeviceError, AudioStreams
 from jarvis.audio.echo import EchoMode, make_cleaner
+from jarvis.audio.following import pick
 from jarvis.audio.model_files import VOICE, ModelFilesError, fetch, missing
 from jarvis.audio.playback import Playback
 from jarvis.audio.vad import WINDOW_BYTES, WINDOW_S, Edge, Endpointer, Silero, VadSettings
@@ -81,23 +82,21 @@ class Recorder:
     """The microphone as `jarvis talk` hears it, one utterance at a time."""
 
     def __init__(self, settings: Mapping[str, saved.Value]) -> None:
-        devices = list_devices()
         wanted = {name: str(value) for name, value in settings.items()}
-        microphone = choose(devices, is_input=True, wanted=wanted.get("microphone"))
-        speaker = choose(devices, is_input=False, wanted=wanted.get("speaker"))
-        echo = EchoMode(settings["echo"]) if "echo" in settings else echo_mode(speaker)
+        echo = EchoMode(wanted["echo"]) if "echo" in wanted else None
+        sound = pick(wanted.get("microphone"), wanted.get("speaker"), echo)
         playback = Playback(on_drained=lambda: None)
-        self.name = microphone.name
-        self._cleaner = make_cleaner(echo, playback)
+        self.name = sound.microphone.name
+        self._cleaner = make_cleaner(sound.echo, playback)
         self._model = Silero()
         self._frames: queue.Queue[bytes | None] = queue.Queue()
         self._streams = AudioStreams(
-            microphone,
-            speaker,
+            sound.microphone,
+            sound.speaker,
             render=playback.render,
             on_frame=self._frames.put,
             on_lost=lambda: self._frames.put(None),
-            raw_microphone=echo is EchoMode.CANCEL,
+            raw_microphone=sound.echo is EchoMode.CANCEL,
         )
 
     def __enter__(self) -> Recorder:

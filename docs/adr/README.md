@@ -51,3 +51,4 @@ by editing history.
 | [0043](0043-answers-from-the-web.md) | Answers from the web, with Tavily and Open-Meteo | accepted |
 | [0044](0044-big-tasks-go-to-claude-code.md) | Big coding tasks go to Claude Code | accepted |
 | [0045](0045-only-the-users-voice.md) | Jarvis can learn the user's voice, and then listens to nobody else | accepted |
+| [0046](0046-audio-devices-come-and-go.md) | Jarvis goes on when an audio device goes | accepted |

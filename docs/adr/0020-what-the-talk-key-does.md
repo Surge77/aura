@@ -31,6 +31,6 @@ must not stay open because somebody forgot about it.
 
 - Opening the devices takes about 0.15 s after the press. Jarvis shows "listening" only once they
   are open.
-- A device unplugged mid-conversation closes it with a notice. PortAudio lists devices once per
-  process, so picking up a new one needs a restart.
+- A device unplugged mid-conversation closes it with a notice. Picking up a new one
+  needed a restart until [ADR-0046](0046-audio-devices-come-and-go.md).
 - The confirm key of M3 is a separate combination (ADR-0005): this key can never approve anything.

@@ -10,6 +10,7 @@ import pytest
 
 from ears_rig import LoudnessModel
 from jarvis import learn_voice, my_voice
+from jarvis.audio import following
 from jarvis.audio.devices import Device
 from jarvis.audio.model_files import ModelFilesError
 from jarvis.audio.vad import WINDOW_BYTES
@@ -130,7 +131,7 @@ def recorder(monkeypatch: pytest.MonkeyPatch) -> tuple[Recorder, Streams]:
         return made[0]
 
     devices = [Device(0, "Headset", True, True), Device(1, "Headphones", False, True)]
-    monkeypatch.setattr(learn_voice, "list_devices", lambda: devices)
+    monkeypatch.setattr(following, "list_devices", lambda: devices)
     monkeypatch.setattr(learn_voice, "AudioStreams", streams)
     monkeypatch.setattr(learn_voice, "Silero", LoudnessModel)
     return Recorder({}), made[0]

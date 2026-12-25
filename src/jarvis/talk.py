@@ -7,12 +7,14 @@ import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from jarvis.app.view import Controls, Everywhere, Place, Watching
-from jarvis.audio.devices import AudioDeviceError, AudioStreams, choose, echo_mode, list_devices
+from jarvis.audio.devices import AudioDeviceError, AudioStreams
 from jarvis.audio.ears import Ears, Turns
 from jarvis.audio.echo import EchoMode, make_cleaner
+from jarvis.audio.following import Following, Sound, pick
 from jarvis.audio.model_files import WAKE, default_folder, missing
 from jarvis.audio.playback import Playback
 from jarvis.audio.standby import Standby
@@ -33,6 +35,7 @@ from jarvis.platform.hotkey import Hotkey, HotkeyError, held
 from jarvis.platform.keys import HotkeySpec
 from jarvis.platform.rest import locked
 from jarvis.platform.single import alone
+from jarvis.platform.sound import default_devices
 from jarvis.platform.windows_pc import WindowsPc
 from jarvis.projects import default_path as default_projects
 from jarvis.prompt import system_instruction
@@ -102,13 +105,11 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
 
 
 async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
+    choose_again = partial(pick, options.microphone, options.speaker, options.echo)
     try:
-        devices = list_devices()
-        microphone = choose(devices, is_input=True, wanted=options.microphone)
-        speaker = choose(devices, is_input=False, wanted=options.speaker)
+        sound = choose_again()
     except AudioDeviceError as exc:
         raise SetupError(str(exc)) from exc
-    echo = options.echo or echo_mode(speaker)
     standby = waiting_for_name() if options.wake else None
     try:
         whose = only_user(default_voice(), default_folder(os.environ))
@@ -174,22 +175,37 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
     )
     turns: Turns = session if trace is None else TracedTurns(session, trace)
     render = playback.render if trace is None else SoundWatch(playback.render, trace)
-    ears = Ears(turns, make_cleaner(echo, playback), Silero(), whose=whose)
+    ears = Ears(turns, make_cleaner(sound.echo, playback), Silero(), whose=whose)
+
+    def changed(now: Sound) -> None:
+        ears.use(make_cleaner(now.echo, playback))
+        announce(f"Now with {now.microphone.name} and {now.speaker.name}.")
+
+    def streams(on_frame: Callable[[bytes], None], on_lost: Callable[[], None]) -> Following:
+        return Following(
+            sound,
+            choose_again,
+            lambda now, lost: AudioStreams(
+                now.microphone,
+                now.speaker,
+                render=render,
+                on_frame=on_frame,
+                on_lost=lost,
+                # On speakers, Jarvis's canceller works on the raw signal: a laptop array's own echo
+                # canceller and noise gate in front of it made Jarvis hear itself (ADR-0022).
+                raw_microphone=now.echo is EchoMode.CANCEL,
+            ),
+            defaults=default_devices,
+            changed=changed,
+            on_lost=on_lost,
+        )
+
     conversation = Conversation(
         session,
         playback,
         ears,
         observer,
-        lambda on_frame, on_lost: AudioStreams(
-            microphone,
-            speaker,
-            render=render,
-            on_frame=on_frame,
-            on_lost=on_lost,
-            # On speakers, Jarvis's canceller works on the raw signal: a laptop array's own echo
-            # canceller and noise gate in front of it made Jarvis hear itself (ADR-0022).
-            raw_microphone=echo is EchoMode.CANCEL,
-        ),
+        streams,
         standby=standby,
         locked=locked,
     )
@@ -232,8 +248,8 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             desk.menu.preload()
             desk.restore_timers()
             await session.start()
-            print(f"Project     {options.root}\nMicrophone  {microphone.name}")
-            print(f"Speaker     {speaker.name} (echo: {echo})")
+            print(f"Project     {options.root}\nMicrophone  {sound.microphone.name}")
+            print(f"Speaker     {sound.speaker.name} (echo: {sound.echo})")
             print(f"Listens to  {'whoever talks (jarvis voice)' if whose is None else 'you only'}")
             print(f"Notes       {desk.notes.path}\nLog         {audit.path}")
             if options.trace:

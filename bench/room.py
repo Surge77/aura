@@ -88,6 +88,11 @@ class Sound:
 
 
 class Room:
+    stale = False
+
+    def lost(self) -> None:
+        raise RuntimeError("the bench stood still")
+
     def __init__(
         self,
         render: Callable[[int], bytes],

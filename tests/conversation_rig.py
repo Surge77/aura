@@ -51,6 +51,10 @@ class FakeStreams:
         self.live = False  # microphone and speaker
         self.waiting = False  # the microphone alone
         self.error: str | None = None
+        self.stale = False
+
+    def lost(self) -> None:
+        self.on_lost()
 
     def open(self) -> float:
         if self.error:

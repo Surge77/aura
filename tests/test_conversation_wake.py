@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pytest
 
 from conversation_rig import QUIET, SPEECH, LoudnessModel, Rig, open_rig, settle
 from helpers import wait_until
+from jarvis import conversation
 from jarvis.audio.standby import Standby
 from jarvis.conversation import IDLE_CLOSE_S, WOKEN_CLOSE_S
 from jarvis.session.ports import State
@@ -155,11 +157,62 @@ async def test_the_echo_canceller_starts_over_each_time(rig: Rig) -> None:
     assert rig.cleaner.starts == 2
 
 
-async def test_a_lost_microphone_is_said_and_not_tried_again(rig: Rig) -> None:
+async def test_a_lost_microphone_gives_way_to_another(rig: Rig) -> None:
     rig.streams.on_lost()
     await settle()
-    assert not rig.streams.waiting
+    assert rig.streams.waiting
     assert "went away" in rig.observer.notices[-1]
+
+
+async def test_without_any_microphone_it_goes_on_looking(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(conversation, "LOOK_S", 0.02)
+    rig.streams.error = "There is no microphone."
+    rig.streams.close()
+    rig.streams.on_lost()
+    await wait_until(lambda: not rig.conversation.by_voice)
+    await asyncio.sleep(0.1)
+    assert len([told for told in rig.observer.notices if "is off until that works" in told]) == 1
+
+    rig.streams.error = None  # plugged in again
+    await wait_until(lambda: rig.conversation.by_voice)
+    assert rig.streams.waiting
+    assert "works again" in rig.observer.notices[-1]
+    monkeypatch.setattr(conversation, "LOOK_S", 3.0)
+    await rig.hear(QUIET, 0.1)
+    await rig.hear(SPEECH, 0.4)
+    assert rig.streams.live
+
+
+async def test_a_microphone_that_sends_nothing_is_lost(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lost: list[bool] = []
+    monkeypatch.setattr(rig.streams, "lost", lambda: lost.append(True))
+    monkeypatch.setattr(conversation, "LOOK_S", 0.02)
+    await rig.hear(QUIET, 0.01)
+    await wait_until(lambda: bool(lost))
+
+
+async def test_headphones_are_used_when_they_are_connected(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig.streams.stale = True
+    listened: list[bool] = []
+    listen = rig.streams.listen
+
+    def counted() -> None:
+        listened.append(True)
+        listen()
+
+    monkeypatch.setattr(rig.streams, "listen", counted)
+    await rig.hear(QUIET, 0.1)
+    before = len(listened)
+    await rig.hear(QUIET, 1.0)  # not at every frame
+    assert len(listened) == before
+    await rig.hear(QUIET, 2.1)
+    assert len(listened) == before + 1
 
 
 async def test_a_speaker_that_fails_leaves_it_waiting(rig: Rig) -> None:
