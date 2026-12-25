@@ -88,7 +88,9 @@ async def test_no_list_is_not_the_same_as_no_app(pc: FakePc) -> None:
 
 async def test_closes_every_window_of_one_app(pc: FakePc) -> None:
     shown: list[str] = []
-    tool = CloseApp(pc, StartMenu(pc), shown.append)
+    menu = StartMenu(pc)
+    await menu.ready()
+    tool = CloseApp(pc, menu, shown.append)
     assert tool.preview({"name": "chrome"}) == "Close Google Chrome: all its windows (2 now)"
     assert tool.preview({"name": "notepad"}) == "Close Notepad: its window"
 
@@ -156,6 +158,53 @@ async def test_another_app_is_not_closed_because_the_one_meant_is_not_open(pc: F
     assert pc.did == ["close [4]"]
 
 
+async def test_until_the_apps_are_listed_only_the_exact_name_closes_one(pc: FakePc) -> None:
+    pc.windows = [CHROME_DEV]
+    menu = StartMenu(pc)
+    menu.preload()
+    tool = CloseApp(pc, menu, print)
+    with pytest.raises(ToolError, match="Ask the user if they mean Google Chrome Dev"):
+        tool.preview({"name": "google chrome"})  # it cannot wait
+    with pytest.raises(ToolError, match=r"Google Chrome is not open\."):
+        await tool.run({"name": "google chrome"})  # it does
+    assert pc.did == []
+
+
+async def test_if_windows_does_not_list_the_apps_nothing_is_guessed(
+    pc: FakePc, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fails() -> list[App]:
+        raise PcError("no list")
+
+    monkeypatch.setattr(pc, "installed_apps", fails)
+    pc.windows = [CHROME_DEV]
+    tool = CloseApp(pc, StartMenu(pc), print)
+    with pytest.raises(ToolError, match="Ask the user if they mean Google Chrome Dev"):
+        await tool.run({"name": "chrome"})
+    await tool.run({"name": "Google Chrome Dev"})
+    assert pc.did == ["close [4]"]
+
+
+async def test_the_ten_seconds_begin_when_the_window_is_gone(pc: FakePc) -> None:
+    """It may ask about unsaved work first, for as long as the user likes."""
+    pc.windows, pc.stubborn = [*CHROME, CHROME_DEV], True
+    now = [100.0]
+    menu = StartMenu(pc)
+    tool = CloseApp(pc, menu, print, wait_s=0.01, clock=lambda: now[0])
+    await tool.run({"name": "Google Chrome"})
+    now[0] += 60
+    await tool.run({"name": "Google Chrome"})  # still open: it may be asked again
+    pc.windows, pc.stubborn = [CHROME_DEV], False
+    now[0] += 60
+    for wait in (0, 9):
+        now[0] += wait
+        with pytest.raises(ToolError, match="Google Chrome is closed already"):
+            await tool.run({"name": "Google Chrome"})
+    now[0] += 2
+    with pytest.raises(ToolError, match=r"Google Chrome is not open\."):
+        await tool.run({"name": "Google Chrome"})
+
+
 async def test_a_window_may_have_a_longer_name_than_its_app(pc: FakePc) -> None:
     pc.windows = [Window(5, "Microsoft Word", "WINWORD"), Window(6, "Steam Client", "steam")]
     pc.apps = [App("Word", "Word"), App("Steam", "Steam")]
@@ -170,7 +219,9 @@ async def test_a_window_may_have_a_longer_name_than_its_app(pc: FakePc) -> None:
 async def test_two_apps_can_have_the_same_program_file(pc: FakePc) -> None:
     """Chrome and Chrome Dev are both chrome.exe: which one is in front must not decide."""
     pc.windows = [CHROME_DEV, *CHROME]
-    tool = CloseApp(pc, StartMenu(pc), print)
+    menu = StartMenu(pc)
+    await menu.ready()
+    tool = CloseApp(pc, menu, print)
     assert tool.preview({"name": "chrome"}).startswith("Close Google Chrome: all")
     pc.windows = [Window(7, "Microsoft Word", "WINWORD"), Window(8, "Old Word", "WINWORD")]
     with pytest.raises(ToolError, match="No window of 'winword'"):
