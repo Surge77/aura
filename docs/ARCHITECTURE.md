@@ -83,7 +83,7 @@ Every tool declares a capability class:
 | Class | Examples | Default |
 |---|---|---|
 | READ | `list_dir`, `read_file`, `search_project`, `git_status`, `code_links` | allow, inside the project root, minus the sensitive-path deny list |
-| EXECUTE | run tests, change a file and run its tests, close an app | ask |
+| EXECUTE | run tests, change a file and run its tests, close an app, hand a task to Claude Code | ask |
 | WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
@@ -189,6 +189,7 @@ src/jarvis/
     structure.py        code_links (READ): what uses what, from Traverse if the user has it
     environment.py      what the programs Jarvis starts get to see of its environment
     notes.py            NOTES tools: remember, forget
+    claude_code.py      ask_claude_code (EXECUTE), claude_code_status (CONTROL)
     web.py              NETWORK tool: open_link
     search_web.py       search_web (LOOKUP), with Tavily
     weather.py          weather (LOOKUP), with Open-Meteo
@@ -205,6 +206,7 @@ src/jarvis/
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
   mcp.py                a small client for one MCP server on this PC
+  claude_code.py        one task at a time for Claude Code, and what it reports
   online.py             the one place that asks web services something
   files.py              writes Jarvis's own small files, whole or not at all
   tokens.py             roughly how many tokens a text costs

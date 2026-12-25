@@ -20,6 +20,7 @@ from jarvis.audio.wake import WakeWord
 from jarvis.audio.wake_files import default_folder, missing
 from jarvis.audit import AuditError, AuditLog
 from jarvis.audit import default_path as default_log
+from jarvis.claude_code import installed
 from jarvis.confirm import Confirmer
 from jarvis.console import Console
 from jarvis.conversation import Conversation
@@ -132,6 +133,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         full_access=options.full_access,
         eye=eye,
         search_key=os.environ.get("TAVILY_API_KEY"),
+        claude=installed(),
     )
     registry = desk.tools()
     full = options.full_access

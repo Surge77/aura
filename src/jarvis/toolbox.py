@@ -5,14 +5,17 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from jarvis.claude_code import ClaudeCode, Job
 from jarvis.look import Eye
 from jarvis.notes import Notes
 from jarvis.pc import Pc
 from jarvis.policy import Policy
 from jarvis.projects import Projects
+from jarvis.redact import redact
 from jarvis.timers import Timer, TimerError, Timers, local_now
 from jarvis.tools.apps import CloseApp, OpenApp, StartMenu
 from jarvis.tools.base import Tool, ToolRegistry
+from jarvis.tools.claude_code import AskClaudeCode, ClaudeCodeStatus
 from jarvis.tools.create import CreateFile
 from jarvis.tools.edit import EditFile
 from jarvis.tools.edit_and_test import EditAndTest
@@ -60,6 +63,7 @@ class Desk:
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
         eye: Eye | None = None,  # without it, only the look key shows the screen
         search_key: str | None = None,  # Tavily's: more searches than without
+        claude: Sequence[str] | None = None,  # the command that starts Claude Code
     ) -> None:
         self._pc = pc
         self._eye = eye
@@ -73,6 +77,7 @@ class Desk:
         self.timers = Timers(self._ring, path=timers)
         self.menu = StartMenu(pc)
         self._links = CodeLinks(self.policy, traverse) if traverse else None
+        self._claude = ClaudeCode(claude, self._claude_is_done) if claude else None
 
     def tools(self) -> ToolRegistry:
         pc, say = self._pc, self._announce
@@ -109,6 +114,9 @@ class Desk:
             registry.register(LookAtScreen(self._eye))
         if self._links is not None:
             registry.register(self._links)
+        if self._claude is not None:
+            registry.register(AskClaudeCode(self.policy, self._claude, say))
+            registry.register(ClaudeCodeStatus(self._claude, say))
         return registry
 
     def restore_timers(self) -> None:
@@ -125,12 +133,20 @@ class Desk:
             self._pc.ring("While Jarvis was off", listed)
 
     async def aclose(self) -> None:
+        if self._claude is not None and (job := await self._claude.stop()) is not None:
+            self._announce(f"Claude Code had not finished, and was stopped: {job.task}")
         if self._links is not None:
             await self._links.aclose()
 
     def _switched(self, folder: Path) -> None:
         self.policy.project_root = folder
         self.notes.open(folder)
+
+    def _claude_is_done(self, job: Job) -> None:
+        title = "Claude Code did not finish" if job.failed else "Claude Code is done"
+        said = redact(job.said).text.replace("`", "").replace("**", "")
+        self._announce(f"{title}: {said}")
+        self._pc.ring(title, said[:200])
 
     def _ring(self, timer: Timer) -> None:
         self._announce(f"{timer.due:%H:%M}: {timer.label}")

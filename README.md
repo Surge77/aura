@@ -48,8 +48,8 @@ was asked, what went wrong and the run files: [docs/NUMBERS.md](docs/NUMBERS.md)
   runs code, changes files or opens a page still needs your key, unless you start it with `--full-access`.
 - **There is no sandbox.** Tests you allow run with your permissions.
 - **"Hey Jarvis" is weaker with an accent or in a noisy room.** The talk key always works.
-- **It cannot** send messages, delete files, or run programs other than your tests. It runs on Windows
-  only, and needs the internet.
+- **It cannot** send messages, delete files, or run programs other than your tests and Claude Code. It runs
+  on Windows only, and needs the internet.
 
 What it protects, from whom, and what it does not: the [threat model](docs/THREAT_MODEL.md).
 
@@ -117,6 +117,10 @@ project"*, once you have allowed it with `uv run jarvis projects add C:\path\to\
 looks these up. Searching works without an account, but only now and then; a free key from
 [Tavily](https://app.tavily.com) in `TAVILY_API_KEY` allows 1,000 searches a month.
 
+*"Ask Claude to add a dark mode."* If you have [Claude Code](https://code.claude.com), Jarvis hands it the big
+tasks, in the project that is open. It changes files and runs tests, on your Claude plan, but does not commit or
+delete anything. A notification tells you when it is done.
+
 Reminders are kept when Jarvis closes: what came due meanwhile is shown at the next start.
 
 What you cannot simply undo needs your key: opening a web page, closing an app, typing, creating a file.
@@ -142,7 +146,7 @@ Google may use it to improve its products.
 
 When Jarvis searches the web, the words it searches for go to Tavily, which may keep them and use them to
 train models; you see them each time. When you ask for the weather, the name of the place goes to
-[Open-Meteo](https://open-meteo.com).
+[Open-Meteo](https://open-meteo.com). A task for Claude Code, and the files it reads, go to Anthropic.
 
 ## License
 
