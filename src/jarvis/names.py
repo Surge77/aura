@@ -34,6 +34,9 @@ def find[T](said: str, named: Iterable[tuple[str, T]], *, spare_words: int = 1) 
         return Found(None)
     joined = "".join(wanted)
     entries = [(name, _words(name), item) for name, item in named]
+    for name, _, item in entries:
+        if name.casefold() == said.strip().casefold():  # Notepad++ has the same words as Notepad
+            return Found(item)
     for _, words, item in entries:
         if "".join(words) == joined:
             return Found(item)
@@ -64,6 +67,10 @@ def find_only[T](said: str, named: Iterable[tuple[str, T]], *, spare_words: int 
     first = find(said, entries, spare_words=spare_words)
     last = find(said, reversed(entries), spare_words=spare_words)
     return first if first.item == last.item else Found(None)
+
+
+def same(one: str, other: str) -> bool:
+    return _words(one) == _words(other)
 
 
 def _words(text: str) -> list[str]:

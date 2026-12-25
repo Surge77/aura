@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 from pathlib import PureWindowsPath
 from typing import Any
 
-from jarvis.names import Found, find
+from jarvis.names import Found, find, find_only, same
 from jarvis.pc import App, Pc, PcError, Window
 from jarvis.tools.base import Capability, ToolError, ToolResult
 from jarvis.tools.repeat import Repeat
@@ -26,6 +26,7 @@ from jarvis.tools.repeat import Repeat
 log = logging.getLogger(__name__)
 
 CLOSE_WAIT_S = 2.0
+JUST_CLOSED_S = 10.0  # for this long, its name still means the app that was closed
 _POLL_S = 0.1
 _PROGRAMS = (".exe", ".msc")
 _UNINSTALLER = re.compile(r"\s*(uninstall|remove)\b|unins", re.IGNORECASE)
@@ -66,6 +67,13 @@ class StartMenu:
     def known(self, name: str) -> App | None:
         """Without waiting. None if it is not clear, or the list is not there yet."""
         return self._find(name).item
+
+    def other_than(self, app: str, said: str) -> str | None:
+        """The name of the installed app that was `said`, if `app` is a different one."""
+        named, meant = self.known(app), self.known(said)
+        if named is None or meant is None or named == meant or not same(named.name, app):
+            return None
+        return meant.name
 
     async def find(self, name: str) -> Found[App]:
         fresh = self._apps is None
@@ -156,11 +164,20 @@ class CloseApp:
     parameters: Mapping[str, Any] = _NAME
 
     def __init__(
-        self, pc: Pc, announce: Callable[[str], None], *, wait_s: float = CLOSE_WAIT_S
+        self,
+        pc: Pc,
+        menu: StartMenu,
+        announce: Callable[[str], None],
+        *,
+        wait_s: float = CLOSE_WAIT_S,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._pc = pc
+        self._menu = menu
         self._announce = announce
         self._wait_s = wait_s
+        self._clock = clock
+        self._closed: dict[Window, float] = {}  # one window of each app closed a moment ago
 
     def preview(self, args: Mapping[str, Any]) -> str:
         windows = self._windows(_name(args))
@@ -171,6 +188,7 @@ class CloseApp:
         windows = self._windows(_name(args))
         app = windows[0].app
         refused = self._pc.ask_to_close(windows)
+        self._closed[windows[0]] = self._clock()  # now: the next call may come while this one waits
         admin = f"{len(refused)} of its windows run as administrator, so Jarvis cannot close them."
         if len(refused) == len(windows):
             raise ToolError(f"{app} was not closed: {admin}")
@@ -195,13 +213,30 @@ class CloseApp:
         return ToolResult(" ".join(said), untrusted=False)
 
     def _windows(self, name: str) -> list[Window]:
-        """Every window of the one app `name` means. A few milliseconds, so on the event loop."""
+        """Every window of the one app `name` means. A few milliseconds, so on the event loop.
+
+        Never those of an app that only comes next: the model repeats a call that has worked, and
+        without its window "Google Chrome" would be the closest name to Google Chrome Dev.
+        """
+        now = self._clock()
+        self._closed = {w: at for w, at in self._closed.items() if now - at < JUST_CLOSED_S}
         windows = self._pc.open_windows()
-        named = [(n, w.app) for w in windows for n in (w.app, w.program)]
-        found = find(name, named, spare_words=3)  # they see its name before anything happens
-        if found.item is None:
+        known = (*windows, *self._closed)
+        found = find(name, ((w.app, w.app) for w in known), spare_words=3)
+        if found.item is None:  # not first: Google Chrome and Google Chrome Dev are both "chrome"
+            by_file = find_only(name, ((w.program, w.app) for w in known))
+            found = by_file if by_file.item else found
+        if (app := found.item) is None:
             raise ToolError(_unclear(f"No window of {name!r} is open.", found))
-        return [w for w in windows if w.app == found.item]
+        meant = [w for w in windows if w.app == app]
+        if not meant:
+            raise ToolError(f"{app} is closed already. There is nothing left to do.")
+        if other := self._menu.other_than(app, name):
+            raise ToolError(
+                f"{other} is not open. {app} is, which is another app: close it only if the user "
+                "means that one, by its exact name."
+            )
+        return meant
 
 
 def _name(args: Mapping[str, Any]) -> str:

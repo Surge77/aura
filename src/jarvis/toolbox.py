@@ -74,7 +74,7 @@ class Desk:
             EditAndTest(edit, tests),
             OpenLink(pc.open_url),
             OpenApp(pc, self.menu, say, any_app=self._full_access),
-            CloseApp(pc, say),
+            CloseApp(pc, self.menu, say),
             PcStatus(pc, self.timers, self.projects),
             Sound(pc, say),
             SetTimer(self.timers, say),

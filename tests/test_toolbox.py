@@ -149,7 +149,7 @@ async def test_a_yes_counts_only_for_what_was_on_the_screen(bench: Bench, tmp_pa
     bench.pc.windows = [Window(2, "Google Chrome Dev", "chromedev")]
     bench.gate.press(approve=True, at=LATER)
     await wait_until(lambda: close in bench.results)
-    assert "something else now" in str(bench.results[close])
+    assert "Google Chrome is not open" in str(bench.results[close])
     assert bench.pc.did == []
 
 

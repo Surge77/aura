@@ -41,6 +41,10 @@ gate works the request out again after the key and refuses if it changed.
 **Closing** (`close_app`, needs the key)
 - The windows are asked to close, like a click on the X. A program with unsaved work asks the user.
   No process is ever killed.
+- Never an app that only comes next. The model repeats a call that has worked (five times in one evening
+  of real use), and with Chrome gone, Google Chrome Dev was the closest name. So the name of an app
+  that was closed means that app for ten more seconds, and an installed app that is not open is not
+  replaced by another one (2026-12-25).
 - The card has the app and the number of windows, not their titles: it is logged, and a title can be
   the subject of a private mail.
 
