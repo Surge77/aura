@@ -25,11 +25,13 @@ from jarvis.tools.pc import PcStatus, Sound
 from jarvis.tools.project import SwitchProject
 from jarvis.tools.rest import Rest
 from jarvis.tools.search import SearchProject
+from jarvis.tools.search_web import SearchWeb
 from jarvis.tools.structure import CodeLinks
 from jarvis.tools.tab import Tab
 from jarvis.tools.tests import RunTests
 from jarvis.tools.timer import CancelTimer, SetTimer
 from jarvis.tools.type_text import TypeText
+from jarvis.tools.weather import Weather
 from jarvis.tools.web import OpenLink
 from jarvis.tools.window import MoveWindow
 
@@ -57,9 +59,11 @@ class Desk:
         traverse: Sequence[str] | None = None,
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
         eye: Eye | None = None,  # without it, only the look key shows the screen
+        search_key: str | None = None,  # Tavily's: more searches than without
     ) -> None:
         self._pc = pc
         self._eye = eye
+        self._search_key = search_key
         self._full_access = full_access
         self._announce = announce
         self._own_files = (notes, projects, *(file for file in (settings, timers) if file))
@@ -96,6 +100,8 @@ class Desk:
             Sound(pc, say),
             SetTimer(self.timers, say),
             CancelTimer(self.timers, say),
+            SearchWeb(say, self._search_key),
+            Weather(say),
         )
         for tool in more:
             registry.register(tool)

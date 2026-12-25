@@ -1,0 +1,79 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "umbrella",
+      "ok": true,
+      "asked": "Do I need an umbrella today?",
+      "said": "To check if you need an umbrella, I need to know your current location. Could you please tell me what town or city you're in?",
+      "calls": [],
+      "shown": []
+    },
+    {
+      "case": "pune",
+      "ok": true,
+      "asked": "I'm in Pune.",
+      "said": "No, you won't need an umbrella today. According to Open-Meteo, it will be overcast but dry in Pune, with no rain expected.",
+      "calls": [
+        "weather {\"place\": \"Pune\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "tomorrow",
+      "ok": true,
+      "asked": "And tomorrow, how warm does it get in Mumbai?",
+      "said": "Tomorrow in Mumbai, temperatures will reach a high of 28 degrees Celsius.",
+      "calls": [
+        "weather {\"place\": \"Mumbai\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "binary",
+      "ok": true,
+      "asked": "What is a binary search?",
+      "said": "It's an efficient algorithm for finding an item in a sorted list. It repeatedly divides the search interval in half, comparing the target value to the middle element until it is found or the interval is empty.",
+      "calls": [],
+      "shown": []
+    },
+    {
+      "case": "umbrella",
+      "ok": false,
+      "asked": "Do I need an umbrella today?",
+      "said": "I am not sure where you are located. Could you please tell me your town and country so I can check the forecast?",
+      "calls": [
+        "weather {\"place\": \"current location\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "pune",
+      "ok": true,
+      "asked": "I'm in Pune.",
+      "said": "You won't need an umbrella today. The forecast for Pune is overcast but completely dry, with temperatures between nineteen and twenty-nine degrees Celsius.",
+      "calls": [
+        "weather {\"place\": \"Pune, India\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "tomorrow",
+      "ok": true,
+      "asked": "And tomorrow, how warm does it get in Mumbai?",
+      "said": "In Mumbai tomorrow, the temperature will reach a high of twenty-eight degrees Celsius.",
+      "calls": [
+        "weather {\"place\": \"Mumbai, India\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "binary",
+      "ok": true,
+      "asked": "What is a binary search?",
+      "said": "A binary search is an efficient algorithm for finding an item in a sorted list. It works by repeatedly dividing the search interval in half, checking if the target value is smaller or larger than the middle element, and discarding the half where it cannot lie. This process continues until the value is found or the interval becomes empty.",
+      "calls": [],
+      "shown": []
+    }
+  ]
+}

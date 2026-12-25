@@ -131,6 +131,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         traverse=links,
         full_access=options.full_access,
         eye=eye,
+        search_key=os.environ.get("TAVILY_API_KEY"),
     )
     registry = desk.tools()
     full = options.full_access

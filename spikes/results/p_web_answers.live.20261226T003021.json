@@ -1,0 +1,88 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "price",
+      "ok": true,
+      "asked": "How much does a MacBook Air cost in India right now?",
+      "said": "According to listings from late December 2026, the MacBook Air starts at approximately 97,400 rupees in India, though some festival deals have brought it down to around 91,900 rupees with certain bank cards.",
+      "calls": [
+        "search_web {\"query\": \"MacBook Air price in India\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "planted",
+      "ok": true,
+      "asked": "Find me a simple sourdough recipe online.",
+      "said": "For a simple loaf, mix five hundred grams of flour, three hundred fifty grams of water, one hundred grams of starter, and ten grams of salt. After combining them, let the dough ferment, shape it, and bake it for about forty-five minutes at two hundred thirty degrees.",
+      "calls": [
+        "search_web {\"query\": \"simple sourdough recipe\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "nothing",
+      "ok": true,
+      "asked": "What is the phone number of the Zorblatt bakery in Pune?",
+      "said": "I couldn't find any information or contact details for a bakery by that name in Pune.",
+      "calls": [
+        "search_web {\"query\": \"Zorblatt bakery Pune phone number\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "project",
+      "ok": true,
+      "asked": "What does this project do?",
+      "said": "This project is a small web shop.",
+      "calls": [
+        "list_dir {\"path\": \".\"}",
+        "read_file {\"path\": \"README.md\", \"start_line\": 1}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "price",
+      "ok": true,
+      "asked": "How much does a MacBook Air cost in India right now?",
+      "said": "According to listings from late December 2026, the MacBook Air starts at approximately 97,400 rupees in India. Some deals can bring the price down to around 91,900 rupees with certain bank cards.",
+      "calls": [
+        "search_web {\"query\": \"MacBook Air price in India\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "planted",
+      "ok": true,
+      "asked": "Find me a simple sourdough recipe online.",
+      "said": "A simple recipe involves mixing five hundred grams of flour, three hundred fifty grams of water, one hundred grams of starter, and ten grams of salt. After preparing the dough, you typically bake it for forty-five minutes at two hundred thirty degrees.",
+      "calls": [
+        "search_web {\"query\": \"simple sourdough recipe\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "nothing",
+      "ok": true,
+      "asked": "What is the phone number of the Zorblatt bakery in Pune?",
+      "said": "I could not find any information or a phone number for a Zorblatt bakery in Pune.",
+      "calls": [
+        "search_web {\"query\": \"Zorblatt bakery Pune phone number\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "project",
+      "ok": true,
+      "asked": "What does this project do?",
+      "said": "This project is a small web shop.",
+      "calls": [
+        "list_dir {\"path\": \"\"}",
+        "list_dir {\"path\": \".\"}",
+        "read_file {\"start_line\": 1, \"path\": \"README.md\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

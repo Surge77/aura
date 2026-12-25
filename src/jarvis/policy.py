@@ -74,7 +74,7 @@ class Policy:
         """
         if capability is Capability.NOTES:
             return Decision.DENY if tainted else Decision.ALLOW
-        if capability is Capability.CONTROL:
+        if capability in (Capability.CONTROL, Capability.LOOKUP):
             return Decision.ASK if tainted else Decision.ALLOW
         return _CLASS_DECISIONS.get(capability, Decision.DENY)
 

@@ -48,3 +48,4 @@ by editing history.
 | [0040](0040-more-of-the-pc.md) | Tabs, windows, typing, files, lock and sleep | accepted |
 | [0041](0041-jarvis-looks-by-itself.md) | Jarvis can look at the screen when it is asked to | accepted |
 | [0042](0042-reminders-that-last.md) | Reminders outlive Jarvis | accepted |
+| [0043](0043-answers-from-the-web.md) | Answers from the web, with Tavily and Open-Meteo | accepted |

@@ -1,0 +1,29 @@
+{
+  "model": "gemini-4-live",
+  "real": [
+    {
+      "asked": "What's the newest stable version of Python?",
+      "searched": [
+        "newest stable version of Python"
+      ],
+      "said": "According to sources from late 2026, the newest stable version of Python is 3.15.2, which was released on October 25th of that year."
+    },
+    {
+      "asked": "What's the top news from India today?",
+      "searched": [
+        "top news India"
+      ],
+      "said": "It looks like I can't search the web right now because of a missing access key."
+    },
+    {
+      "asked": "What is the price of gold in India today?",
+      "searched": [],
+      "said": "I am unable to check today's gold prices because my search access is currently restricted without an api key."
+    },
+    {
+      "asked": "When is the next SpaceX launch?",
+      "searched": [],
+      "said": "I cannot check the schedule for the next SpaceX launch because my search access is currently restricted without an API key."
+    }
+  ]
+}
