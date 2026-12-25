@@ -81,6 +81,17 @@ uv run --extra hud jarvis talk --wake C:\path\to\your\project
 The microphone then stays open, but what it hears stays on your PC until you say the words. The models
 are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only.
 
+To type all that only once, add `--save`: from then on `jarvis talk` is enough, and `jarvis settings` shows
+what it means. Then Windows can start Jarvis for you, without a terminal:
+
+```powershell
+uv run --extra hud jarvis talk --wake C:\path\to\your\project --save
+uv run jarvis startup on
+```
+
+It is also in the Start menu then. Its ring in the tray, next to the clock, shows that it is running and
+quits it; `jarvis startup off` undoes this.
+
 Press **Ctrl+Alt+L** instead to talk about what is on your screen: *"What does this error mean?"*
 *"Which of these is the cheapest?"* Jarvis takes one picture of the monitor you are working on, at that
 moment, and sends it with your next words. It never looks by itself.

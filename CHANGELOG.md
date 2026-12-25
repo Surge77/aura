@@ -6,6 +6,16 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `jarvis talk ... --save` remembers the options, `jarvis settings` shows them, and `--no-wake` and
+  `--no-full-access` switch one off for once. ADR-0039.
+- `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
+
+### Changed
+
+- Only one Jarvis runs at a time.
+
 ### Fixed
 
 - "Close Chrome" could close a different app. The model repeats a call that has worked, and the

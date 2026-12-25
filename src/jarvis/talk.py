@@ -28,9 +28,11 @@ from jarvis.look import Eye
 from jarvis.notes import Notes, NotesError, default_path
 from jarvis.platform.hotkey import Hotkey, HotkeyError, held
 from jarvis.platform.keys import HotkeySpec
+from jarvis.platform.single import alone
 from jarvis.platform.windows_pc import WindowsPc
 from jarvis.projects import default_path as default_projects
 from jarvis.prompt import system_instruction
+from jarvis.saved import default_path as default_settings
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import Observer
 from jarvis.toolbox import Desk
@@ -86,6 +88,13 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
     """Run until cancelled. Raises SetupError if it cannot start. `eyes`: the display, if any."""
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
         raise SetupError("Set GEMINI_API_KEY in your environment first.")
+    with alone() as first:
+        if not first:
+            raise SetupError("Jarvis is running already. Its ring is in the tray, by the clock.")
+        await _talk(options, eyes)
+
+
+async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
     try:
         devices = list_devices()
         microphone = choose(devices, is_input=True, wanted=options.microphone)
@@ -112,6 +121,7 @@ async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
         announce,
         notes=default_path(),
         projects=default_projects(),
+        settings=default_settings(),
         traverse=links,
         full_access=options.full_access,
     )

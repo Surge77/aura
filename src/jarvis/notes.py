@@ -14,11 +14,11 @@ is read again every time, so an edit counts from the next connection.
 from __future__ import annotations
 
 import os
-import tempfile
 from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
 
+from jarvis.files import write_whole
 from jarvis.redact import redact
 
 MAX_NOTE_CHARS = 300
@@ -140,19 +140,9 @@ class Notes:
             raise NotesError(f"Cannot read {self.path}: {exc.strerror}.") from exc
 
     def _write(self, lines: list[str]) -> None:
-        """All or nothing: a crash in the middle must not cost the user their notes."""
-        temporary: str | None = None
         try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(
-                "w", encoding="utf-8", dir=self.path.parent, suffix=".tmp", delete=False
-            ) as file:
-                temporary = file.name
-                file.write("\n".join(lines) + "\n")
-            Path(temporary).replace(self.path)
+            write_whole(self.path, "\n".join(lines) + "\n")
         except OSError as exc:
-            if temporary is not None:
-                Path(temporary).unlink(missing_ok=True)
             raise NotesError(f"Cannot write {self.path}: {exc.strerror}.") from exc
 
 

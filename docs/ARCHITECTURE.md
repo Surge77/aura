@@ -135,12 +135,14 @@ The user should never hear a reconnect. If one happens mid-sentence, the trace r
 
 ```
 src/jarvis/
-  cli.py                the `jarvis` command: talk, notes, projects, audit, devices, latency
+  cli.py                the `jarvis` command and its options
+  commands.py           what every command but `talk` does
+  saved.py              the options `jarvis talk --save` remembers
+  windowless.py         `jarvis talk` started by Windows, without a terminal
   talk.py               builds the real thing: devices, hotkeys, session, Gemini
   console.py            what `jarvis talk` prints, requests for the key included
   toolbox.py            all tools, and what they work on: project, notes, timers, PC
   conversation.py       what the talk key means; one queue for keys and frames
-  config.py             settings (env + jarvis.toml), validated at startup
   prompt.py             the system instruction sent on every connection
   session/
     orchestrator.py     turns and states, barge-in, quota decisions
@@ -192,6 +194,7 @@ src/jarvis/
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
   mcp.py                a small client for one MCP server on this PC
+  files.py              writes Jarvis's own small files, whole or not at all
   tokens.py             roughly how many tokens a text costs
   notes.py              what Jarvis remembers between runs, in a Markdown file the user can edit
   pc.py                 the PC as the tools see it: a protocol, so tests use a stand-in
@@ -207,7 +210,9 @@ src/jarvis/
   latency.py            per-turn and barge-in spans, percentiles
   platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture), processes.py,
                         shell.py; windows_pc.py does pc.py with start_menu.py,
-                        top_windows.py, sound.py, power.py and alarm.py
+                        top_windows.py, sound.py, power.py and alarm.py; startup.py (with
+                        Windows, and the Start menu), single.py (one Jarvis at a time) and
+                        dialog.py (a message, without a terminal)
   app/                  the display: view.py (what is shown, without Qt), shell.py (the two
                         threads), hud.py (what, when, where), captions.py, card.py, tray.py,
                         panel.py and look.py (drawing), start.py
