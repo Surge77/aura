@@ -68,6 +68,17 @@ class StartMenu:
         """Without waiting. None if it is not clear, or the list is not there yet."""
         return self._find(name).item
 
+    @property
+    def listed(self) -> bool:
+        return self._apps is not None
+
+    async def ready(self) -> None:
+        """Returns once the apps are listed, or Windows has failed to."""
+        if self._loading is not None:
+            await asyncio.shield(self._loading)
+        if self._apps is None:
+            await self._load()
+
     def other_than(self, app: str, said: str) -> str | None:
         """The name of the installed app that was `said`, if `app` is a different one."""
         named, meant = self.known(app), self.known(said)
@@ -77,10 +88,7 @@ class StartMenu:
 
     async def find(self, name: str) -> Found[App]:
         fresh = self._apps is None
-        if self._loading is not None:
-            await asyncio.shield(self._loading)
-        if self._apps is None:
-            await self._load()
+        await self.ready()
         found = self._find(name)
         if found.item is None and not found.choices and not fresh:
             await self._load()  # installed since?
@@ -177,7 +185,8 @@ class CloseApp:
         self._announce = announce
         self._wait_s = wait_s
         self._clock = clock
-        self._closed: dict[Window, float] = {}  # one window of each app closed a moment ago
+        # One window of each app asked to close, and when it was first seen to be gone.
+        self._closed: dict[Window, float | None] = {}
 
     def preview(self, args: Mapping[str, Any]) -> str:
         windows = self._windows(_name(args))
@@ -185,10 +194,11 @@ class CloseApp:
         return f"Close {windows[0].app}: {count}"
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
+        await self._menu.ready()
         windows = self._windows(_name(args))
         app = windows[0].app
         refused = self._pc.ask_to_close(windows)
-        self._closed[windows[0]] = self._clock()  # now: the next call may come while this one waits
+        self._closed[windows[0]] = None  # now: the next call may come while this one waits
         admin = f"{len(refused)} of its windows run as administrator, so Jarvis cannot close them."
         if len(refused) == len(windows):
             raise ToolError(f"{app} was not closed: {admin}")
@@ -199,6 +209,7 @@ class CloseApp:
             await asyncio.sleep(_POLL_S)
             left = asked & {w.handle for w in self._pc.open_windows()}
         if not left and not refused:
+            self._closed[windows[0]] = self._clock()
             self._announce(f"Closed {app}")
             return ToolResult(f"{app} is closed.", untrusted=False)
         said = [f"{len(asked) - len(left)} of {len(windows)} windows of {app} are closed."]
@@ -218,9 +229,8 @@ class CloseApp:
         Never those of an app that only comes next: the model repeats a call that has worked, and
         without its window "Google Chrome" would be the closest name to Google Chrome Dev.
         """
-        now = self._clock()
-        self._closed = {w: at for w, at in self._closed.items() if now - at < JUST_CLOSED_S}
         windows = self._pc.open_windows()
+        self._forget_closed({w.app for w in windows})
         known = (*windows, *self._closed)
         found = find(name, ((w.app, w.app) for w in known), spare_words=3)
         if found.item is None:  # not first: Google Chrome and Google Chrome Dev are both "chrome"
@@ -236,7 +246,23 @@ class CloseApp:
                 f"{other} is not open. {app} is, which is another app: close it only if the user "
                 "means that one, by its exact name."
             )
+        if not self._menu.listed and name.casefold() != app.casefold():
+            raise ToolError(
+                f"Windows has not listed the installed apps, so {name!r} could be another app than "
+                f"{app}. Ask the user if they mean {app}."
+            )
         return meant
+
+    def _forget_closed(self, open_apps: set[str]) -> None:
+        """What is closed for a while. An app that asks about unsaved work is not closed yet."""
+        now = self._clock()
+        for window, gone_at in [*self._closed.items()]:
+            if window.app in open_apps:
+                self._closed[window] = None
+            elif gone_at is None:
+                self._closed[window] = now
+            elif now - gone_at >= JUST_CLOSED_S:
+                del self._closed[window]
 
 
 def _name(args: Mapping[str, Any]) -> str:
