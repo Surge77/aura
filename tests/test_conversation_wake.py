@@ -47,6 +47,24 @@ async def test_nothing_is_sent_before_the_words(rig: Rig) -> None:
     assert rig.session.state is State.IDLE
 
 
+async def test_a_locked_pc_listens_to_nobody(tmp_path: Path) -> None:
+    """Whoever stands in front of the lock screen could else open files and pages."""
+    locked = [True]
+    async with open_rig(tmp_path, Standby(Word(), LoudnessModel()), lambda: locked[0]) as rig:
+        await settle()
+        await rig.hear(QUIET, 2)
+        await rig.hear(SPEECH, 1.0)
+        assert not rig.streams.live
+        locked[0] = False
+        await rig.hear(QUIET, 2)
+        await rig.hear(SPEECH, 1.0)
+        assert rig.streams.live
+        locked[0] = True  # in the middle of a conversation
+        await rig.hear(SPEECH, 1.5)
+        assert not rig.streams.live
+        assert rig.streams.waiting
+
+
 async def test_the_words_open_a_conversation_and_go_with_what_follows(rig: Rig) -> None:
     await rig.hear(QUIET, 2)
     await rig.hear(SPEECH, 1.0)  # the name, and a question in the same breath

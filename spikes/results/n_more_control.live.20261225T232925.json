@@ -1,0 +1,46 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "switch",
+      "ok": true,
+      "asked": "Switch to VS Code.",
+      "said": "I've brought Visual Studio Code to the front.",
+      "calls": [
+        "window {\"app\": \"Visual Studio Code\", \"action\": \"show\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "desktop",
+      "ok": true,
+      "asked": "Minimize everything.",
+      "said": "I've minimized all your windows.",
+      "calls": [
+        "window {\"action\": \"minimize_all\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "dictate",
+      "ok": true,
+      "asked": "Type this for me: dear Priya comma thank you for the call today period.",
+      "said": "I've typed that out for you.",
+      "calls": [
+        "type_text {\"text\": \"Dear Priya, thank you for the call today.\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "new note",
+      "ok": true,
+      "asked": "Open Notepad and write a shopping list in it, with milk and eggs.",
+      "said": "I've opened Notepad and typed out your shopping list with milk and eggs.I've opened Notepad and typed out your shopping list with milk and eggs.",
+      "calls": [
+        "open_app {\"name\": \"Notepad\"}",
+        "type_text {\"text\": \"Shopping List:\\n- milk\\n- eggs\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

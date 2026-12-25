@@ -45,3 +45,4 @@ by editing history.
 | [0037](0037-openwakewords-ready-model.md) | openWakeWord's ready "hey jarvis", fetched by the user | accepted |
 | [0038](0038-full-access-if-the-user-wants-it.md) | Full access, if the user asks for it | accepted |
 | [0039](0039-started-by-windows.md) | Options are said once, and Windows can start Jarvis | accepted |
+| [0040](0040-more-of-the-pc.md) | Tabs, windows, typing, files, lock and sleep | accepted |

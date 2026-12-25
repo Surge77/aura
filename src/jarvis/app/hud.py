@@ -98,6 +98,11 @@ class Hud(QObject):
         self.card.close()
         if self.tray is not None:
             self.tray.hide()
+            self.tray.menu.deleteLater()
+            self.tray.deleteLater()
+        # Now, on this thread: else Python would do it whenever it next looks for garbage.
+        for part in (self.captions, self.card, self):
+            part.deleteLater()
 
     def _decide(self, number: int, approve: bool) -> None:
         if self._controls is not None:

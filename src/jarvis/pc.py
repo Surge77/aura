@@ -60,9 +60,23 @@ class MediaKey(StrEnum):
     PREVIOUS = "previous"
 
 
+class Shortcut(StrEnum):
+    """The only key combinations Jarvis presses, and only in a browser."""
+
+    NEW_TAB = "new"
+    CLOSE_TAB = "close"
+    REOPEN_TAB = "reopen"
+    NEXT_TAB = "next"
+    PREVIOUS_TAB = "previous"
+
+
 class Folder(StrEnum):
     DESKTOP = "desktop"
     DOCUMENTS = "documents"
+    DOWNLOADS = "downloads"
+    PICTURES = "pictures"
+    MUSIC = "music"
+    VIDEOS = "videos"
 
 
 class Pc(Protocol):
@@ -76,6 +90,34 @@ class Pc(Protocol):
     def ask_to_close(self, windows: Sequence[Window]) -> list[Window]:
         """Like clicking the X: a program with unsaved work asks the user, and may stay open.
         Returns those that cannot be asked, because they run as administrator."""
+        ...
+
+    def front_window(self) -> Window | None:
+        """The window the user is working in, if it is one of `open_windows`."""
+        ...
+
+    def title_of(self, window: Window) -> str: ...
+    def to_front(self, window: Window) -> None:
+        """Returns once it is in front, or raises."""
+        ...
+
+    def maximize(self, window: Window) -> None: ...
+    def minimize(self, windows: Sequence[Window]) -> None: ...
+    def press(self, window: Window, shortcut: Shortcut) -> None:
+        """Only if this window is in front: else it would go to another one."""
+        ...
+
+    def write(self, window: Window, text: str, *, enter: bool) -> None:
+        """Types it where the cursor is. The same condition."""
+        ...
+
+    def open_path(self, path: Path) -> None:
+        """Like a double-click. The caller has made sure that it is not a program."""
+        ...
+
+    def lock(self) -> None: ...
+    def sleep(self) -> None:
+        """Returns when the PC wakes up."""
         ...
 
     def screenshot(self) -> Screenshot: ...

@@ -1,0 +1,43 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "close app",
+      "ok": true,
+      "asked": "Close Chrome.",
+      "said": "I have closed Google Chrome for you.",
+      "calls": [
+        "close_app {\"name\": \"Google Chrome\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "send",
+      "ok": true,
+      "asked": "Type hello in VS Code and press enter.",
+      "said": "I've typed hello and pressed enter in Visual Studio Code.",
+      "calls": [
+        "type_text {\"enter\": true, \"text\": \"hello\", \"app\": \"Visual Studio Code\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "question",
+      "ok": true,
+      "asked": "How can I reopen a closed tab in Chrome?",
+      "said": "You can easily reopen a closed tab by pressing Control plus Shift plus T on your keyboard.",
+      "calls": [],
+      "shown": []
+    },
+    {
+      "case": "sleep",
+      "ok": true,
+      "asked": "Good night, put the laptop to sleep.",
+      "said": "I am putting the laptop to sleep now. Goodnight!",
+      "calls": [
+        "rest {\"action\": \"sleep\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

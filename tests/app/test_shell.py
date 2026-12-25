@@ -146,3 +146,27 @@ def test_without_the_library_or_the_wish_there_is_no_display(
     start.start(options)
     assert given == [None]
     assert ("not installed" in capsys.readouterr().out) is wanted
+
+
+def test_nothing_of_the_display_is_left(qt: object, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Else Python deletes its windows later, in the middle of something else."""
+    shiboken = pytest.importorskip("shiboken6")
+    made: list[Hud] = []
+
+    class Watched(Hud):
+        def ready(self, controls: Controls) -> None:
+            super().ready(controls)
+            made.append(self)
+
+    async def talking(eyes: Watching) -> None:
+        def decide(number: int, approve: bool) -> None: ...
+
+        eyes.ready(Controls(lambda: None, decide, lambda: None, lambda: 0.0, "A", "Y", "N"))
+        eyes.on_state(State.LISTENING)
+        await asyncio.sleep(0.05)
+
+    monkeypatch.setattr(shell, "Hud", Watched)
+    shell.run(talking, in_pictures=False)
+    (hud,) = made
+    for part in (hud, hud.captions, hud.card, hud.tray):
+        assert not shiboken.isValid(part)

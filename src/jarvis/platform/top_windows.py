@@ -147,6 +147,10 @@ def ask_to_close(windows: Sequence[Window]) -> list[Window]:
     return denied
 
 
+def title(window: Window) -> str:
+    return _title(window.handle)
+
+
 def _on_desktop(handle: int) -> bool:
     if not _user32.IsWindowVisible(handle) or not _user32.GetWindowTextLengthW(handle):
         return False

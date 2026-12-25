@@ -28,6 +28,7 @@ from jarvis.look import Eye
 from jarvis.notes import Notes, NotesError, default_path
 from jarvis.platform.hotkey import Hotkey, HotkeyError, held
 from jarvis.platform.keys import HotkeySpec
+from jarvis.platform.rest import locked
 from jarvis.platform.single import alone
 from jarvis.platform.windows_pc import WindowsPc
 from jarvis.projects import default_path as default_projects
@@ -166,6 +167,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             raw_microphone=echo is EchoMode.CANCEL,
         ),
         standby=standby,
+        locked=locked,
     )
 
     def decided(approve: bool) -> None:  # on a hotkey thread
