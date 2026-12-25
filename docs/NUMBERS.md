@@ -45,10 +45,17 @@ the user, also 10 of 10; there the others stopped it once
 
 ## What "this" is
 
-Twenty questions about five made-up screens (`bench/deictic.py`, typed): 18 right, first sound after
-1.12 s in the middle (`deictic.text.20261222T203927.json`); 19 in the run before
-(`deictic.text.20261222T190401.json`). It read the screen each time; what went wrong was the fix it
-suggested for an error. The screens are clean and large: a crowded real desktop will be harder.
+Twenty questions about five made-up screens, and one about the project (`bench/deictic.py`, typed). After
+the look key: 21 of 21, first sound after 1.14 s in the middle (`deictic.text.20261226T000907.json`); earlier
+runs, without the one about the project, had 18 and 19 of 20 (`deictic.text.20261222T203927.json`,
+`deictic.text.20261222T190401.json`).
+
+Without the key, when Jarvis has to look by itself: 18 of 21, first sound after 1.39 s
+(`deictic.voice.20261226T000959.json`). It looked in 18 of the 20 that need it; the other two did not say that
+they were about the screen. The service was slow that evening: two answers of the first run took 16 and 18 s,
+one of the second 22 s, and one never came.
+
+The screens are clean and large: a crowded real desktop will be harder.
 
 ## Forty tasks
 

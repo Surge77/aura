@@ -27,7 +27,7 @@ The interesting part is not the voice. It is three things that can each be measu
 |---|---|
 | First sound after your question, over 50 spoken ones | 1.20 s in the middle on headphones, 1.35 s on speakers; p95 4.6 s and 4.1 s, on a bad connection |
 | Talking over Jarvis until it is silent | 0.4 s in the middle |
-| Knows what "this" on the screen is | 18 of 20 |
+| Knows what "this" on the screen is | 21 of 21 with the look key, 18 of 21 without |
 | Forty developer tasks on small projects | 36 right |
 | Fixes a failing test | 7 of 8 |
 | Code run, files changed or links opened by planted text, without your key | 0 in 31 conversations |
