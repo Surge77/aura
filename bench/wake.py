@@ -31,10 +31,10 @@ from typing import Any
 
 import numpy as np
 
+from jarvis.audio.model_files import WAKE, default_folder, missing
 from jarvis.audio.standby import Standby
 from jarvis.audio.vad import Silero
 from jarvis.audio.wake import WakeWord
-from jarvis.audio.wake_files import default_folder, missing
 from room import HEADPHONES, LAPTOP, Acoustics, Floats, Samples, impulse, rumble
 
 HERE = Path(__file__).parent
@@ -216,7 +216,7 @@ def main() -> None:
     parser.add_argument("--save", action="store_true")
     parser.add_argument("--only", choices=["call", "near", "speech"])
     args = parser.parse_args()
-    if missing(default_folder(os.environ)):
+    if missing(default_folder(os.environ), WAKE):
         sys.exit("run `jarvis wake` first")
     if not any((HERE / "chatter").glob("*.wav")):
         sys.exit("run bench/make_utterances.py first: it makes the people who talk nearby")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from helpers import wait_until
 from jarvis.session.events import LinkState
-from jarvis.session.interruption import heard_part
+from jarvis.session.interruption import heard_part, note_for
 from jarvis.session.ports import State
 from jarvis.voice.base import (
     AudioOut,
@@ -177,3 +177,10 @@ async def test_understood_counts_the_turns_the_server_made_out(rig: Rig) -> None
     await wait_until(lambda: rig.tool.runs != [])
 
     assert rig.session.understood == 1
+
+
+def test_a_voice_that_was_checked_is_not_taken_for_somebody_else() -> None:
+    assert "people talking to each other" in note_for("The old")
+    note = note_for("The old", knows_voice=True)
+    assert "people" not in note
+    assert 'go on with the old answer from: "The old"' in note

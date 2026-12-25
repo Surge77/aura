@@ -176,7 +176,9 @@ src/jarvis/
     loudness.py         the user's voice or a quieter one in the room, by level
     ears.py             microphone frames in, the user's speech out to the session
     wake.py             "hey jarvis", from openWakeWord's three networks
-    wake_files.py       fetches those once, with `jarvis wake`; they are not in this repository
+    voiceprint.py       speech to 192 numbers that are alike for the same person, with CAM++
+    whose.py            is it the user who is talking? decided as early as it can be
+    model_files.py      fetches the models that are not in this repository, once
     standby.py          the microphone between conversations: waits for the wake word
     models/             the vendored Silero model
   tools/
@@ -206,6 +208,7 @@ src/jarvis/
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
   mcp.py                a small client for one MCP server on this PC
+  my_voice.py           the user's voice in a small file; learn_voice.py makes it, `jarvis voice learn`
   claude_code.py        one task at a time for Claude Code, and what it reports
   online.py             the one place that asks web services something
   files.py              writes Jarvis's own small files, whole or not at all

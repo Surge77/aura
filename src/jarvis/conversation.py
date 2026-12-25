@@ -136,7 +136,8 @@ class Conversation:
             self._streams.close()
 
     async def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
-        if (said := standby.hear(frame)) and not self._locked():
+        said = standby.hear(frame)
+        if said and not self._locked() and await self._ears.called_by_user(said):
             self._start(WOKEN_CLOSE_S)
             if self.open:
                 self._session.second_try.called()
@@ -220,7 +221,7 @@ class Conversation:
             if self._locked():
                 self._close()
                 return
-        if self._ears.talking or self._playback.playing or self._session.busy:
+        if self._ears.has_turn or self._playback.playing or self._session.busy:
             self._active_at = now
         elif self._session.state is State.THINKING:
             self._session.hush()  # it was noise, and noise is never answered

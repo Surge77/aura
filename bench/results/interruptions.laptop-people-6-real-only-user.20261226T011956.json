@@ -1,0 +1,104 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": 6.0,
+  "one_voice": true,
+  "only_user": true,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 10,
+  "to_answer_ms": {
+    "n": 10,
+    "p50": 1078.3,
+    "p95": 2429.8,
+    "min": 919.1,
+    "max": 2429.8
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1029.8,
+      "said": "A flaky test is one that randomly passes or fails without any changes to the code, often caused by timing issues or dependencies on external systems."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 2429.8,
+      "said": "Python's Global Interpreter Lock prevents multiple native threads from executing Python bytecodes at once. This ensures memory safety for reference counting but means multi-threaded programs can't fully utilize multiple CPU cores for CPU-bound tasks."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 919.1,
+      "said": "You can use git bisect to find the problematic commit. Start by marking the current commit as bad and a known earlier commit as good, then test the revisions git selects until you find the cause."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 965.9,
+      "said": "Data classes are perfect for storing data, as they automatically generate useful methods like initialization and representation. Use them when your class primarily bundles data without needing complex custom behavior."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1078.3,
+      "said": "Echo cancellation is a technology that removes unwanted audio feedback. It prevents the sound from your speakers from being picked up by your microphone and sent back to the caller."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1570.6,
+      "said": "Binary search has a time complexity of O of log n. This is because it repeatedly divides the search interval in half with each step."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1567.8,
+      "said": "HTTP status 429 means the client has sent too many requests in a given amount of time. This is commonly known as rate limiting, used by servers to prevent overload."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1497.9,
+      "said": "You can create a virtual environment by running uv venv in your terminal. This sets up an isolated environment for your project's dependencies quickly."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1130.7,
+      "said": "You can do that with a soft reset. Running that command moves the commit back one step while leaving all your modified files safely in your workspace."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 966.1,
+      "said": "Latency in a voice assistant is the delay between you finishing your question and the system starting to respond. It mainly comes from the time needed to process your audio, send it to the cloud, and generate an answer."
+    }
+  ]
+}

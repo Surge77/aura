@@ -61,7 +61,7 @@ class Session:
         link_settings: LinkSettings | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self.settings = settings or SessionSettings()
+        self.settings = settings = settings or SessionSettings()
         self._speaker = speaker
         self._ducker = Ducker(speaker, self.settings.duck_hold_s)
         self._observer = observer or QuietObserver()
@@ -73,7 +73,7 @@ class Session:
             registry, gate, send, saw_screen=saw, timeout_s=self.settings.tool_timeout_s
         )
         self.budget = Budget(self.link, self._observer, self.settings, clock)
-        self._interruption = Interruption(self.link, self._mute_old_answer, self.sight)
+        self._interruption = Interruption(self.link, self._mute_old_answer, self.sight, settings)
         self.second_try = SecondTry(self.link, self.budget.admit, lambda: self._user_talking)
         self.state = State.IDLE
         self._muted = False  # drop the rest of an answer the user cut off
@@ -161,8 +161,8 @@ class Session:
         if self.state is State.SPEAKING and not self.link.generating:
             self._set(self._at_rest())
 
-    def voice_onset(self) -> Onset:
-        """The local detector heard the user start talking.
+    def voice_onset(self, *, sure: bool = True) -> Onset:
+        """The local detector heard somebody start talking. `sure`: it is the user.
 
         Over playback the quota is not checked: letting the user stop Jarvis comes first.
         """
@@ -170,6 +170,8 @@ class Session:
         if self._speaker.playing or self.state in (State.SPEAKING, State.THINKING):
             self._ducker.duck()  # maybe echo, a cough, the room: wait for the detector to confirm
             return Onset.OVER_JARVIS
+        if not sure:
+            return Onset.UNSURE
         if not self.budget.admit():
             return Onset.REFUSED
         self.sight.next_turn()

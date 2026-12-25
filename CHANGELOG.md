@@ -23,6 +23,8 @@ All notable changes to this project are recorded here. The format follows
   without an account; a free Tavily key allows more searches. ADR-0043.
 - "Ask Claude to add a login page": bigger coding tasks go to Claude Code, if it is installed. Jarvis tells you
   when it is done, and what it did. ADR-0044.
+- `jarvis voice learn`: read eight lines aloud, and Jarvis listens to nobody else. What other people say is not
+  sent, does not interrupt it and does not keep a conversation open. ADR-0045.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed

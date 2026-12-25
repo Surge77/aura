@@ -1,0 +1,101 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": 6.0,
+  "one_voice": true,
+  "only_user": false,
+  "interruptions": 9,
+  "skipped": 1,
+  "stopped": 9,
+  "understood": 6,
+  "to_answer_ms": {
+    "n": 9,
+    "p50": 1119.1,
+    "p95": 4079.3,
+    "min": 1008.2,
+    "max": 4079.3
+  },
+  "by_others": {
+    "stops": 12,
+    "spoke_again": 11
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1008.2,
+      "said": "A flaky test is one that sometimes passes and sometimes fails, even when the code hasn't changed. This usually happens due to timing issues, shared resources, or network delays."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "skipped": "the answer was over, or already interrupted"
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 4079.3,
+      "said": "Async and await let your program handle tasks like fetching data without freezingAsync and await let your program handle tasks like fetching data without freezingAsync and await let your program handle tasksAsync and await let your program handle tasks like fetching data without freezing everything else."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1008.5,
+      "said": "Data classes are best when you mostly need to store data and want to automatically get methods like initialization and representation. They help eliminate boilerplate code for classes that primarily hold attributes."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1929.2,
+      "said": "A context manager in programming helps you handle resources efficiently, ensuring they are properly set up and torn down, commonly used with the 'with' statement in Python."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1119.1,
+      "said": "Binary search has a logarithmic time complexity, commonly written as O of log n. This means the time it takes to search grows proportionally to the logarithm of the number of elements in the dataset.Binary search has a logarithmic time complexity,Binary search has a logarithmic time complexity, commonly written as O of"
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1029.1,
+      "said": "HTTP 429 means you have sent too many requests in a given amount of time, indicating a rate limit has been reached."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1309.4,
+      "said": "To freeze your current environment into a requirements file, run pip freeze followed by a greater than sign and the filename."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1148.8,
+      "said": "You can use git reset soft HEAD followed by one. This steps back one commit but leaves all your work staged and ready to be recommitted.You can use git reset soft HEADYou can use git reset soft HEAD followed by one. This steps back one commit but leaves all your work staged and ready to be recommitted."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1009.4,
+      "said": "Latency is the delay between when you speak and when the assistant begins to respond, determined by processing and network speed."
+    }
+  ]
+}

@@ -179,7 +179,7 @@ async def test_turns_mark_onsets_and_pass_everything_through() -> None:
             self.calls: list[str] = []
             self.understood = 3
 
-        def voice_onset(self) -> Onset:
+        def voice_onset(self, *, sure: bool = True) -> Onset:
             self.calls.append("onset")
             return Onset.REFUSED
 

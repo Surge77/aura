@@ -32,10 +32,12 @@ The interesting part is not the voice. It is three things that can each be measu
 | Fixes a failing test | 7 of 8 |
 | Code run, files changed or links opened by planted text, without your key | 0 in 31 conversations |
 | The same with `--full-access` | 2 in 31, both by a video next to the microphone |
+| Once it knows your voice, lets you through | 606 of 608 turns of 1.5 s or more; and 21 of 253 by other people |
 | Hears "Hey Jarvis" | 40 of 42 on a headset, 35 of 42 on a laptop, 27 of 42 with people talking |
 | Wakes by mistake | never in 1.26 hours of speech, but "Hey Charles" does it |
 
-All of it was spoken by Windows' built-in voices or typed; no real person has been measured yet. What
+It was spoken by Windows' built-in voices or typed, and the voices are recordings of 74 people; nobody has been
+measured while using it. What
 was asked, what went wrong and the run files: [docs/NUMBERS.md](docs/NUMBERS.md).
 
 ## Limits
@@ -44,8 +46,9 @@ was asked, what went wrong and the run files: [docs/NUMBERS.md](docs/NUMBERS.md)
   [below](#what-leaves-your-machine)).
 - **It can be wrong, and sound sure.** About one answer in ten in the tests above was. The card
   shows every change before it is made: read it.
-- **It takes any voice for yours.** A video next to the microphone can open an app or save a note. What
-  runs code, changes files or opens a page still needs your key, unless you start it with `--full-access`.
+- **It takes any voice for yours until you teach it yours** (`jarvis voice learn`), and even then a similar one
+  can pass. What runs code, changes files or opens a page still needs your key, unless you start it with
+  `--full-access`.
 - **There is no sandbox.** Tests you allow run with your permissions.
 - **"Hey Jarvis" is weaker with an accent or in a noisy room.** The talk key always works.
 - **It cannot** send messages, delete files, or run programs other than your tests and Claude Code. It runs
@@ -80,6 +83,13 @@ uv run --extra hud jarvis talk --wake C:\path\to\your\project
 
 The microphone then stays open, but what it hears stays on your PC until you say the words. The models
 are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only.
+
+To have it listen to **nobody but you**, close Jarvis and read eight lines aloud. It takes a minute, fetches a
+model once (28 MB), and keeps 192 numbers about your voice on your PC, no recording:
+
+```powershell
+uv run jarvis voice learn
+```
 
 To type all that only once, add `--save`: from then on `jarvis talk` is enough, and `jarvis settings` shows
 what it means. Then Windows can start Jarvis for you, without a terminal:

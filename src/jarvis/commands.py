@@ -9,7 +9,7 @@ from pathlib import Path
 
 from jarvis import projects, saved
 from jarvis.audio.devices import list_devices
-from jarvis.audio.wake_files import LICENCE, WakeFilesError, fetch
+from jarvis.audio.model_files import WAKE, ModelFilesError, fetch
 from jarvis.audit import AuditError, entries, verify
 from jarvis.console import visible
 from jarvis.latency import describe, summary
@@ -97,10 +97,10 @@ def print_audit(path: Path, *, check: bool) -> int:
 
 
 def fetch_wake_word(folder: Path) -> int:
-    print(LICENCE)
+    print(WAKE.licence)
     try:
-        fetch(folder, print)
-    except WakeFilesError as exc:
+        fetch(folder, print, WAKE)
+    except ModelFilesError as exc:
         print(f"jarvis: {exc}", file=sys.stderr)
         return 1
     print(f"They are in {folder}. Now: jarvis talk --wake")

@@ -14,4 +14,5 @@ class SessionSettings:
     quota_per_minute: int = FREE_TIER_TOKENS_PER_MINUTE
     pressure_fraction: float = 0.8  # ADR-0017: above this, compress harder
     pressure_trigger_tokens: int = 12_000
+    knows_voice: bool = False  # only the user's voice gets this far (ADR-0045)
     tool_timeout_s: float = TOOL_TIMEOUT_S

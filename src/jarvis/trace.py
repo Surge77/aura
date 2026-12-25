@@ -209,9 +209,9 @@ class TracedTurns:
     def understood(self) -> int:
         return self._inner.understood
 
-    def voice_onset(self) -> Onset:
+    def voice_onset(self, *, sure: bool = True) -> Onset:
         self._trace.mark("voice_onset")
-        return self._inner.voice_onset()
+        return self._inner.voice_onset(sure=sure)
 
     def confirm_barge_in(self) -> None:
         self._trace.mark("barge_in_confirmed")

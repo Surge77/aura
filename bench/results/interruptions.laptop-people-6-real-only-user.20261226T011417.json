@@ -1,0 +1,104 @@
+{
+  "model": "gemini-4-live",
+  "room": "laptop",
+  "people_db_below": 6.0,
+  "one_voice": true,
+  "only_user": true,
+  "interruptions": 10,
+  "skipped": 0,
+  "stopped": 10,
+  "understood": 8,
+  "to_answer_ms": {
+    "n": 10,
+    "p50": 1049.1,
+    "p95": 1679.3,
+    "min": 979.3,
+    "max": 1679.3
+  },
+  "by_others": {
+    "stops": 0,
+    "spoke_again": 0
+  },
+  "trials": [
+    {
+      "question": 27,
+      "cut": 46,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1009.0,
+      "said": "A flaky test is one that passes and fails intermittently without any changes to the code. This usually happens due to timing issues, network delays, or shared resources."
+    },
+    {
+      "question": 28,
+      "cut": 48,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1011.9,
+      "said": "That sounded like someone else speaking, so I will finish my thought. Lists are mutable, meaning you can change their contents, while tuples are immutable and cannot be modified after creation."
+    },
+    {
+      "question": 30,
+      "cut": 47,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1049.1,
+      "said": "You can use git bisect to find the problematic commit. It works by repeatedly halving the commit history and testing each point until you locate the exact change that caused the issue."
+    },
+    {
+      "question": 34,
+      "cut": 43,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1069.2,
+      "said": "Data classes are best for holding data without extra logic. They automatically generate methods like initialization and representation, making your code much cleaner."
+    },
+    {
+      "question": 33,
+      "cut": 35,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 979.3,
+      "said": "Echo cancellation is a technology that removes unwanted sound from an audio signal, preventing the listener from hearing an echo of their own voice during a call."
+    },
+    {
+      "question": 44,
+      "cut": 32,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1220.0,
+      "said": "Binary search has a time complexity of O(log n), meaning it efficiently halves the search area with each step."
+    },
+    {
+      "question": 38,
+      "cut": 42,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1028.7,
+      "said": "HTTP status 429 means Too Many Requests. It indicates that you have sent too many requests in a given amount of time, and the server is rate limiting your access."
+    },
+    {
+      "question": 37,
+      "cut": 36,
+      "stopped": true,
+      "understood": false,
+      "to_answer_ms": 1679.3,
+      "said": "That sounds like background chatter, so I will carry on. They catch type mismatches instantly across the entire codebase, whereas tests only check the specific scenarios you explicitly write."
+    },
+    {
+      "question": 41,
+      "cut": 29,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1099.4,
+      "said": "You can do that with a soft reset command. This moves the commit back but leaves all your modified files staged and ready to commit again."
+    },
+    {
+      "question": 39,
+      "cut": 45,
+      "stopped": true,
+      "understood": true,
+      "to_answer_ms": 1439.4,
+      "said": "Latency for a voice assistant is the delay between you speaking and the system responding."
+    }
+  ]
+}
