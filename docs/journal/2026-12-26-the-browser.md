@@ -13,5 +13,8 @@ The user asked whether Jarvis could work in the browser as Claude does, and chos
 - **The first try by voice was slow, and one request was lost.** Models that hung held up everything, so now they race.
   YouTube was read before it had filled itself. The model had no memory of earlier pages and went in circles. The first
   address got a needless second look. And a request made while the browser was at work was refused: now it is passed on.
+- **What the user added could come too late.** "No, buy nothing", said during the second look, was passed on only after the
+  click. The review of #43 found it. Now it is checked right before every step. The bench also gave a point for a form
+  that nobody had filled in; it looks at the form now.
 - **A Chrome started by the server would end with it,** because Jarvis ends everything its servers started. So Jarvis
   opens Chrome itself first, if there is none.

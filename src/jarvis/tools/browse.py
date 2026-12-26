@@ -59,8 +59,12 @@ class UseBrowser:
 
     async def run(self, args: Mapping[str, Any]) -> ToolResult:
         task = _task(args)
-        if self._repeat.is_one(task):
-            return ToolResult(_AT_WORK, untrusted=False)
+        last = self._errands.last
+        if self._repeat.is_one(task) and last is not None:
+            if self._errands.busy:
+                return ToolResult(_AT_WORK, untrusted=False)
+            if not last.failed:  # one that failed may be tried again
+                return ToolResult(_outcome(last))
         self._repeat.done(task)
         if self._errands.busy:
             self._errands.add(task)
@@ -73,6 +77,8 @@ class UseBrowser:
         except asyncio.CancelledError:  # the user talked on; the work goes on, too
             work.add_done_callback(self._late)
             raise
+        if work.cancelled():
+            return ToolResult("It was stopped before it began.", untrusted=False)
         if work.done():
             errand = work.result()
             self._announce(f"Browser: {errand.answer}")
@@ -109,7 +115,8 @@ class BrowserTask:
         if errand is None:
             return ToolResult("There was no task for the browser yet.", untrusted=False)
         if args.get("stop") is True and await self._errands.stop():
-            return ToolResult(f"Stopped. What it had done: {_steps(errand)}")
+            unsure = f"\nThis may have been done or not: {errand.trying}" if errand.trying else ""
+            return ToolResult(f"Stopped. What it had done: {_steps(errand)}{unsure}")
         if self._errands.busy:
             return ToolResult(f"At work on: {errand.task}\nSo far: {_steps(errand)}")
         return ToolResult(f"The last task: {errand.task}\n{_outcome(errand)}")

@@ -154,8 +154,8 @@ model stops what seems to come from a page or a file instead of you, but it can 
 
 *"Find me the cheapest train to Mumbai on Friday."* *"Open my last order and tell me when it comes."* With
 `--unlimited`, Jarvis works through websites **in your own Chrome, where you are logged in**, in a tab group of its
-own, while you go on talking or working. It needs [Node.js](https://nodejs.org) and Microsoft's Playwright
-Extension; this fetches the one and leads you through the other:
+own, while you go on talking or working. Install [Node.js](https://nodejs.org) first. This then fetches Microsoft's
+Playwright server and leads you through adding its extension to Chrome:
 
 ```powershell
 uv run jarvis browser

@@ -32,7 +32,7 @@ def default_folder(environ: Mapping[str, str] = os.environ) -> Path:
 
 def ready(folder: Path, environ: Mapping[str, str] = os.environ) -> str | None:
     """The token, if everything is there."""
-    token = environ.get(TOKEN)
+    token = environ.get(TOKEN) or chrome.saved_variable(TOKEN)
     return token if token and (folder / CLI).is_file() and shutil.which("node") else None
 
 

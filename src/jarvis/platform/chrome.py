@@ -60,6 +60,15 @@ def has_extension(environ: Mapping[str, str] = os.environ) -> bool:
     return (data / _PROFILE / "Extensions" / EXTENSION).is_dir()
 
 
+def saved_variable(name: str, *, key: str = _ENVIRONMENT) -> str | None:
+    """Also if this program was started from a window that is older than the variable."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as opened:
+            return str(winreg.QueryValueEx(opened, name)[0])
+    except OSError:
+        return None
+
+
 def save_variable(name: str, value: str, *, key: str = _ENVIRONMENT) -> None:
     """In the user's own environment: programs that start from now on see it."""
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as opened:

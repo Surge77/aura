@@ -144,7 +144,8 @@ async def test_a_long_page_is_read_in_parts() -> None:
 async def test_secrets_on_a_page_are_not_sent() -> None:
     key = "AKIA" + "IOSFODNN7EXAMPLE"
     model = Model(FINISH)
-    await errands(FakeBrowser(Page("https://a.example/", "Keys", key)), model, []).start("Read")
+    page = Page(f"https://a.example/?key={key}", f"Keys {key}", key)
+    await errands(FakeBrowser(page), model, []).start("Read")
     assert key not in model.shown[0]
 
 
@@ -163,6 +164,21 @@ async def test_it_can_be_stopped() -> None:
     assert work.busy and await work.stop()
     assert running.result().failed and not work.busy
     assert not await work.stop()
+
+
+async def test_it_can_be_stopped_before_it_has_begun() -> None:
+    work = errands(FakeBrowser(), Model(FINISH), [])
+    running = work.start("Something")
+    assert await work.stop() and running.cancelled()
+    assert work.last is not None and work.last.failed and "stopped" in work.last.answer
+    await work.aclose()
+
+
+async def test_only_what_chrome_did_counts_as_done() -> None:
+    browser, notes = FakeBrowser(), list[str]()
+    browser.problem = BrowserError("It is covered.")
+    done = await errands(browser, Model(PAY, FINISH), notes).start("Pay")
+    assert notes == [CLICK] and done.steps == []
 
 
 async def test_it_does_not_go_on_for_ever(monkeypatch: Any) -> None:
@@ -219,6 +235,31 @@ async def test_what_the_user_adds_counts_before_the_next_step() -> None:
     done = await work.start("Buy it")
     assert browser.done == [] and "No, buy nothing" in model.shown[-1]
     assert "No, buy nothing" in done.task
+
+
+async def test_what_the_user_adds_during_the_second_look_counts() -> None:
+    async def look(_: str) -> str | None:
+        work.add("No, buy nothing")
+        return None
+
+    browser, notes, model = FakeBrowser(), list[str](), Model(PAY, FINISH)
+    work = errands(browser, model, notes, look)
+    await work.start("Buy it")
+    assert browser.done == [] and notes == [] and "No, buy nothing" in model.shown[-1]
+
+
+async def test_what_the_user_adds_stops_the_rest_of_a_form() -> None:
+    class Talking(FakeBrowser):
+        async def act(self, tool: str, args: Mapping[str, Any]) -> str:
+            work.add("Do not send it")
+            return await super().act(tool, args)
+
+    browser = Talking(FORM)
+    model = Model([("type", {"ref": "e2", "text": "Sam"}), PAY], FINISH)
+    work = errands(browser, model, [])
+    await work.start("Say hello")
+    assert [tool for tool, _ in browser.done] == ["browser_type"]
+    assert "Do not send it" in model.shown[-1]
 
 
 async def test_it_does_not_finish_over_the_users_head() -> None:

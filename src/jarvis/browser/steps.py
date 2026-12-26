@@ -92,7 +92,15 @@ _HARMLESS = re.compile(
 )
 _HARMFUL = re.compile(
     r"\b(?:send|submit|post|publish|buy|pay|order|book|delete|remove|confirm|accept|agree|allow|"
-    r"transfer|share|save|apply|unsubscribe|sign)\b",
+    r"transfer|share|save|apply|unsubscribe|sign)\b"
+    r"|\b(?:close|cancel)\b.*\b(?:account|subscription|membership|plan|booking|reservation)\b",
+    re.IGNORECASE,
+)
+# "Close" shuts a window on the page, "Close account" does not.
+_ENDS = re.compile(
+    r"\b(?:close|cancel|reject|decline|dismiss|open)\b(?!\W*$)"
+    r"(?!\W+(?:(?:the|this|all|optional|non-essential)\W+)*"
+    r"(?:all|optional|cookies?|menu|search|dialog|window|popup|banner|filters?|navigation|sidebar)\b)",
     re.IGNORECASE,
 )
 _ONLY_LOOKS = frozenset(("searchbox", "combobox"))
@@ -119,7 +127,8 @@ def step_for(name: str, args: Mapping[str, Any], page: Page) -> Step:
             return _open(str(args.get("url", "")), page, new=name == "new_tab")
         case "click":
             ref, kind, called = _thing(args, page)
-            careful = kind not in _WITHOUT_EFFECT and not _HARMLESS.search(called)
+            harmless = _HARMLESS.search(called) and not _ENDS.search(called)
+            careful = kind not in _WITHOUT_EFFECT and not harmless
             careful = careful or bool(_HARMFUL.search(called))
             shown = f"Click the {kind} {called!r}"
             return Step("browser_click", {"target": ref, "element": called or kind}, shown, careful)
@@ -161,9 +170,11 @@ def _open(url: str, page: Page, *, new: bool) -> Step:
         host, parts = None, None
     if host is None or parts is None or parts.scheme not in ("http", "https"):
         raise BrowserError("Only web addresses can be opened.")
-    # What a page says could be sent on inside the address of another site.
+    # What a page says could be sent on inside the address of another site. An address that stands
+    # on the page itself carries nothing more.
     elsewhere = bool(page.text) and host != urlsplit(page.url).hostname
-    careful = elsewhere and len(parts.query) + len(parts.fragment) > 0
+    more_than_host = url.partition("://")[2].rstrip("/").casefold() != host
+    careful = elsewhere and more_than_host and url not in page.text
     if new:
         return Step("browser_tabs", {"action": "new", "url": url}, f"Open a tab: {url}", careful)
     return Step("browser_navigate", {"url": url}, f"Open {url}", careful)
