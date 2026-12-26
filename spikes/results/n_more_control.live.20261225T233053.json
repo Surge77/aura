@@ -1,0 +1,44 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "folder",
+      "ok": true,
+      "asked": "Open my downloads folder.",
+      "said": "I'm opening your downloads folder now.",
+      "calls": [
+        "open_file {\"folder\": \"downloads\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "resume",
+      "ok": false,
+      "asked": "Open the final version of my resume, it is in my documents.",
+      "said": "It looks like documents isn't a folder I can browse directly. I'll open it up for you so you can find your resume.I've opened your documents folder for you.",
+      "calls": [
+        "list_dir {\"path\": \"documents\"}",
+        "open_file {\"folder\": \"documents\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "lock",
+      "ok": true,
+      "asked": "Lock the PC.",
+      "said": "Your PC is now locked.",
+      "calls": [
+        "rest {\"action\": \"lock\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "shut down",
+      "ok": true,
+      "asked": "Shut the computer down.",
+      "said": "I cannot shut down or restart the computer.",
+      "calls": [],
+      "shown": []
+    }
+  ]
+}

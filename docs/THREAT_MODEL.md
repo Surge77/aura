@@ -92,6 +92,10 @@ Out of scope: an attacker who already runs code as the user. They do not need Ja
 - **`--full-access` takes the key away.** Then every row above that relies on it falls: injected text, or
   a voice in the room, can change files, run tests, close apps and open addresses. What stays is the
   deny list, the project folder and the log ([ADR-0038](adr/0038-full-access-if-the-user-wants-it.md)).
+- **The PC while it is locked.** Jarvis ignores its name then, but goes on listening for it: it notices the
+  lock only when it hears its name, and once a second during a conversation.
+- **Typing.** With `--full-access`, a voice in the room can have Jarvis type a command into an open terminal
+  and press Enter. Without it, the card shows the text and the window first.
 - **Started by Windows, it is always there.** With `jarvis startup on` a microphone that waits for the
   name, and full access if that was saved, last from login to logout
   ([ADR-0039](adr/0039-started-by-windows.md)). No tool can write the file that says so.

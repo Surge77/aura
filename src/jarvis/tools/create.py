@@ -16,6 +16,7 @@ from jarvis.policy import PathDeniedError, Policy
 from jarvis.tools.base import Capability, ToolError, ToolResult
 
 PROJECT = "project"
+FOLDERS = (Folder.DESKTOP, Folder.DOCUMENTS)
 MAX_CHARS = 3_000
 MAX_LINES = 40  # the user has to be able to read it in the terminal
 
@@ -38,7 +39,7 @@ class CreateFile:
         "properties": {
             "folder": {
                 "type": "string",
-                "enum": [PROJECT, *(str(folder) for folder in Folder)],
+                "enum": [PROJECT, *(str(folder) for folder in FOLDERS)],
                 "description": "Default: documents for personal notes, project for code",
             },
             "name": {"type": "string", "description": "e.g. shopping.txt or docs/ideas.md"},
@@ -90,6 +91,8 @@ class CreateFile:
         try:
             policy = self._policy
             if folder != PROJECT:
+                if folder not in FOLDERS:
+                    raise ValueError(folder)
                 policy = Policy(self._pc.folder(Folder(str(folder))))
             path = policy.resolve_new(name.strip())
         except ValueError as exc:

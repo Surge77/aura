@@ -10,11 +10,17 @@ All notable changes to this project are recorded here. The format follows
 
 - `jarvis talk ... --save` remembers the options, `jarvis settings` shows them, and `--no-wake` and
   `--no-full-access` switch one off for once. ADR-0039.
+- Browser tabs: close, open, reopen, or find one by its title. ADR-0040.
+- Windows: bring an app to the front, minimize, maximize, show the desktop.
+- `type_text`: Jarvis types for you where your cursor is, with your approval key.
+- `open_file`: your folders, and the documents, pictures, music and videos in them.
+- Lock the PC or send it to sleep.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed
 
 - Only one Jarvis runs at a time.
+- "Hey Jarvis" is ignored while the PC is locked, and locking it ends a conversation.
 
 ### Fixed
 

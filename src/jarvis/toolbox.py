@@ -18,13 +18,18 @@ from jarvis.tools.edit_and_test import EditAndTest
 from jarvis.tools.fs import ListDir, ReadFile
 from jarvis.tools.git import GitStatus
 from jarvis.tools.notes import Forget, Remember
+from jarvis.tools.open_file import OpenFile
 from jarvis.tools.pc import PcStatus, Sound
 from jarvis.tools.project import SwitchProject
+from jarvis.tools.rest import Rest
 from jarvis.tools.search import SearchProject
 from jarvis.tools.structure import CodeLinks
+from jarvis.tools.tab import Tab
 from jarvis.tools.tests import RunTests
 from jarvis.tools.timer import CancelTimer, SetTimer
+from jarvis.tools.type_text import TypeText
 from jarvis.tools.web import OpenLink
+from jarvis.tools.window import MoveWindow
 
 
 def read_only_tools(policy: Policy) -> ToolRegistry:
@@ -65,6 +70,7 @@ class Desk:
         registry = read_only_tools(self.policy)
         edit = EditFile(self.policy, say, off_limits=self._own_files)
         tests = RunTests(self.policy)
+        opens = OpenApp(pc, self.menu, say, any_app=self._full_access)
         more: tuple[Tool, ...] = (
             Remember(self.notes, say),
             Forget(self.notes, say),
@@ -74,8 +80,13 @@ class Desk:
             tests,
             EditAndTest(edit, tests),
             OpenLink(pc.open_url),
-            OpenApp(pc, self.menu, say, any_app=self._full_access),
+            opens,
             CloseApp(pc, self.menu, say),
+            MoveWindow(pc, say),
+            Tab(pc, say),
+            TypeText(pc, say, opens.in_front_before),
+            OpenFile(self.policy, pc, say),
+            Rest(pc, say),
             PcStatus(pc, self.timers, self.projects),
             Sound(pc, say),
             SetTimer(self.timers, say),

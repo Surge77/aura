@@ -188,6 +188,11 @@ src/jarvis/
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
     apps.py             open_app (CONTROL) and close_app (EXECUTE)
+    window.py           which window is meant; window (CONTROL): front, minimize, maximize
+    tab.py              tab (CONTROL): the tabs of a browser
+    type_text.py        type_text (EXECUTE): types where the cursor is
+    open_file.py        open_file (CONTROL): folders, documents and media
+    rest.py             rest (CONTROL): lock and sleep
     repeat.py           what the model asks for twice in a row is done once
     pc.py               pc_status (READ) and sound (CONTROL)
     timer.py            set_timer, cancel_timer (CONTROL)
@@ -210,7 +215,8 @@ src/jarvis/
   latency.py            per-turn and barge-in spans, percentiles
   platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture), processes.py,
                         shell.py; windows_pc.py does pc.py with start_menu.py,
-                        top_windows.py, sound.py, power.py and alarm.py; startup.py (with
+                        top_windows.py, arrange.py, keyboard.py, sound.py, power.py, rest.py
+                        and alarm.py; startup.py (with
                         Windows, and the Start menu), single.py (one Jarvis at a time) and
                         dialog.py (a message, without a terminal)
   app/                  the display: view.py (what is shown, without Qt), shell.py (the two

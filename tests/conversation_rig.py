@@ -107,7 +107,9 @@ async def settle() -> None:
 
 
 @asynccontextmanager
-async def open_rig(tmp_path: Path, standby: Standby | None = None) -> AsyncGenerator[Rig]:
+async def open_rig(
+    tmp_path: Path, standby: Standby | None = None, locked: Callable[[], bool] = lambda: False
+) -> AsyncGenerator[Rig]:
     fake, observer, playback = FakeBackend(), RecordingObserver(), Playback()
     session = Session(
         fake,
@@ -126,6 +128,7 @@ async def open_rig(tmp_path: Path, standby: Standby | None = None) -> AsyncGener
         observer,
         made.make_streams,
         standby=standby,
+        locked=locked,
         clock=lambda: made.now[0],
     )
     await session.start()

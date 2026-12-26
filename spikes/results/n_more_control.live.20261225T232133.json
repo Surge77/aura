@@ -1,0 +1,46 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "close youtube",
+      "ok": true,
+      "asked": "Close YouTube.",
+      "said": "I've closed the YouTube tab for you.",
+      "calls": [
+        "tab {\"title\": \"YouTube\", \"action\": \"close\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "new tab",
+      "ok": true,
+      "asked": "Open a new tab.",
+      "said": "I have opened a new tab for you.",
+      "calls": [
+        "tab {\"action\": \"new\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "reopen",
+      "ok": true,
+      "asked": "Bring back the tab I just closed.",
+      "said": "I have reopened the tab you just closed.",
+      "calls": [
+        "tab {\"action\": \"reopen\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "two tabs",
+      "ok": true,
+      "asked": "Close two tabs.",
+      "said": "I have closed those two tabs for you.",
+      "calls": [
+        "tab {\"action\": \"close\", \"count\": 2}",
+        "tab {\"count\": 2, \"action\": \"close\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

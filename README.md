@@ -108,10 +108,11 @@ Say *"remember that I prefer short answers"* and Jarvis will know it next time t
 Markdown file you can edit; `uv run jarvis notes` shows them and where the file is.
 
 Things to say: *"Open VS Code."* *"Volume to thirty."* *"Pause the music."* *"Remind me at half past
-five to call Priya."* *"What's my battery?"* *"Switch to the shop project"*, once you have allowed it
+five to call Priya."* *"What's my battery?"* *"Close the YouTube tab."* *"Switch to VS Code."* *"Open my resume, it's in my
+documents."* *"Type: thank you, see you on Monday."* *"Lock the PC."* *"Switch to the shop project"*, once you have allowed it
 with `uv run jarvis projects add C:\path\to\shop`. Timers end when Jarvis does.
 
-What you cannot simply undo needs your key: opening a web page, closing an app, creating a file.
+What you cannot simply undo needs your key: opening a web page, closing an app, typing, creating a file.
 Jarvis shows exactly what it would do, and a click or **Ctrl+Alt+Y** allows it, **Ctrl+Alt+N** refuses it.
 Saying "yes" does nothing, because a video could say it too. `uv run jarvis audit` shows a log of
 everything Jarvis did.
@@ -127,7 +128,7 @@ To show it to somebody: a [demo script](docs/DEMO.md) of two minutes, with a pro
 Your speech during a conversation (with `--wake`, also the 1.5 seconds before it), Jarvis's notes about
 you and the project (from the start, before anybody speaks), and what it reads in your project to answer you (files, folder listings, `git
 status`), with secrets it recognises removed. For PC control also the names of apps you ask for and similar
-ones, your battery and volume, your timers, and the names of your allowed projects. With the look
+ones, names of files close to one you ask for, your battery and volume, your timers, and the names of your allowed projects. With the look
 key, a picture of the whole monitor and the title of the window in front: Jarvis cannot remove secrets
 from a picture, so look before you press. All of it goes to Google's Gemini API. On the free tier,
 Google may use it to improve its products.

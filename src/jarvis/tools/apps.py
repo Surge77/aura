@@ -18,15 +18,17 @@ from collections.abc import Callable, Mapping
 from pathlib import PureWindowsPath
 from typing import Any
 
-from jarvis.names import Found, find, find_only, same
+from jarvis.names import Found, find, same
 from jarvis.pc import App, Pc, PcError, Window
 from jarvis.tools.base import Capability, ToolError, ToolResult
 from jarvis.tools.repeat import Repeat
+from jarvis.tools.window import app_named, unclear
 
 log = logging.getLogger(__name__)
 
 CLOSE_WAIT_S = 2.0
 JUST_CLOSED_S = 10.0  # for this long, its name still means the app that was closed
+JUST_OPENED_S = 15.0
 _POLL_S = 0.1
 _PROGRAMS = (".exe", ".msc")
 _UNINSTALLER = re.compile(r"\s*(uninstall|remove)\b|unins", re.IGNORECASE)
@@ -130,6 +132,7 @@ class OpenApp:
         self._announce = announce
         self._any_app = any_app
         self._repeat = Repeat()
+        self._opened: tuple[Window | None, float] | None = None
 
     def needs_key(self, args: Mapping[str, Any]) -> bool:
         app = self._menu.known(_name(args))
@@ -148,12 +151,13 @@ class OpenApp:
         found = await self._menu.find(name)
         app = found.item
         if app is None:
-            raise ToolError(_unclear(f"There is no installed app called {name!r}.", found))
+            raise ToolError(unclear(f"There is no installed app called {name!r}.", found))
         if not (is_plain(app) or asked or self._any_app):  # it turned up only now: ask first
             raise ToolError(f"{app.name} needs the user's key. Call open_app again.")
         if self._repeat.is_one(app.app_id):
             return ToolResult(f"{app.name} is opening already.", untrusted=False)
         self._repeat.done(app.app_id)  # before it: the second call may come while it starts
+        self._opened = (self._pc.front_window(), time.monotonic())
         try:
             await asyncio.to_thread(self._pc.launch, app)
         except PcError as exc:
@@ -161,6 +165,12 @@ class OpenApp:
             raise ToolError(str(exc)) from exc
         self._announce(f"Opened {app.name}")
         return ToolResult(f"{app.name} is opening.", untrusted=False)
+
+    def in_front_before(self) -> tuple[Window | None] | None:
+        """What was in front when an app was opened, if that is only a moment ago."""
+        if self._opened is None or time.monotonic() - self._opened[1] > JUST_OPENED_S:
+            return None
+        return (self._opened[0],)
 
 
 class CloseApp:
@@ -231,13 +241,10 @@ class CloseApp:
         """
         windows = self._pc.open_windows()
         self._forget_closed({w.app for w in windows})
-        known = (*windows, *self._closed)
-        found = find(name, ((w.app, w.app) for w in known), spare_words=3)
-        if found.item is None:  # not first: Google Chrome and Google Chrome Dev are both "chrome"
-            by_file = find_only(name, ((w.program, w.app) for w in known))
-            found = by_file if by_file.item else found
+        found = app_named(name, (*windows, *self._closed))
         if (app := found.item) is None:
-            raise ToolError(_unclear(f"No window of {name!r} is open.", found))
+            hint = "" if found.choices else " If it is a website, use tab."
+            raise ToolError(unclear(f"No window of {name!r} is open.{hint}", found))
         meant = [w for w in windows if w.app == app]
         if not meant:
             raise ToolError(f"{app} is closed already. There is nothing left to do.")
@@ -270,12 +277,3 @@ def _name(args: Mapping[str, Any]) -> str:
     if not isinstance(name, str) or not name.strip():
         raise ToolError("'name' must be the name of an app")
     return name.strip()
-
-
-def _unclear(problem: str, found: Found[Any]) -> str:
-    if not found.choices:
-        return problem
-    return (
-        f"{problem} Close to it: {'; '.join(found.choices)}. If one of them is clearly meant, call "
-        "this again with that exact name, else ask the user."
-    )

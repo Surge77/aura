@@ -14,7 +14,7 @@ import threading
 from collections.abc import Callable, Coroutine
 from typing import Any
 
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from jarvis.app.hud import Hud
@@ -108,6 +108,7 @@ def run(main: Callable[[Watching], Coroutine[Any, Any, None]], *, in_pictures: b
         core.thread.join()
         awake.stop()
         hud.close()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
         signal.signal(signal.SIGINT, before)
     if core.failure is not None:
         raise core.failure

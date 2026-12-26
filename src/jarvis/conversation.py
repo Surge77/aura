@@ -26,6 +26,7 @@ from jarvis.voice.base import Picture
 
 IDLE_CLOSE_S = 20.0
 WOKEN_CLOSE_S = 8.0  # if it was by voice: the next one is as easy, and the word may be a mistake
+_CHECK_S = 1.0  # whether the PC has been locked meanwhile
 _MAX_FRAMES = 500  # 5 s: past this the event loop is badly stuck, and old audio is useless
 
 
@@ -55,6 +56,7 @@ class Conversation:
         make_streams: StreamFactory,
         *,
         standby: Standby | None = None,
+        locked: Callable[[], bool] = lambda: False,  # the PC: whoever talks may not be the user
         idle_close_s: float = IDLE_CLOSE_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -63,6 +65,8 @@ class Conversation:
         self._ears = ears
         self._observer = observer
         self._standby = standby
+        self._locked = locked
+        self._checked_at = 0.0
         self._idle_close_s = self._patience_s = idle_close_s
         self._clock = clock
         self._loop = asyncio.get_running_loop()
@@ -132,7 +136,7 @@ class Conversation:
             self._streams.close()
 
     async def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
-        if said := standby.hear(frame):
+        if (said := standby.hear(frame)) and not self._locked():
             self._start(WOKEN_CLOSE_S)
             if self.open:
                 self._session.second_try.called()
@@ -211,6 +215,11 @@ class Conversation:
     def _watch_for_silence(self) -> None:
         """A microphone nobody is using should not stay open."""
         now = self._clock()
+        if now - self._checked_at >= _CHECK_S:
+            self._checked_at = now
+            if self._locked():
+                self._close()
+                return
         if self._ears.talking or self._playback.playing or self._session.busy:
             self._active_at = now
         elif self._session.state is State.THINKING:
