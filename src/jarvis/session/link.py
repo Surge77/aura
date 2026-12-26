@@ -102,6 +102,10 @@ class Link:
         self._backend.set_compression_trigger(trigger_tokens)
 
     @property
+    def said(self) -> str:
+        return self._recap.lines[-2_000:]
+
+    @property
     def generating(self) -> bool:
         return self.activity.generating
 

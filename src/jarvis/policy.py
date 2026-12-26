@@ -65,6 +65,7 @@ class PathDeniedError(PermissionError):
 @dataclass
 class Policy:
     project_root: Path  # changes when the user switches projects
+    unlimited: bool = False  # also outside the project, and SYSTEM (ADR-0049)
 
     def decide(self, capability: Capability, *, tainted: bool = False) -> Decision:
         """The class-level decision. File-level checks happen in `resolve`.
@@ -76,10 +77,13 @@ class Policy:
             return Decision.DENY if tainted else Decision.ALLOW
         if capability in (Capability.CONTROL, Capability.LOOKUP):
             return Decision.ASK if tainted else Decision.ALLOW
+        if capability is Capability.SYSTEM and self.unlimited:
+            return Decision.ASK  # which full access does without, but writes down first
         return _CLASS_DECISIONS.get(capability, Decision.DENY)
 
     def resolve(self, path: str) -> Path:
-        """Turn a model-supplied path into a real path inside the project, or refuse.
+        """Turn a model-supplied path into a real path inside the project, or refuse. Without
+        limits, it may be anywhere on this PC.
 
         Resolves symlinks and `..` first, so neither can escape the root, then checks every
         component against the sensitive list. Before all that, a path that leads to another
@@ -88,12 +92,14 @@ class Policy:
         try:
             root = self.project_root.resolve()
             asked = Path(os.path.normpath(root / path))
-            candidate = None if leaves(asked, root.drive.lower()) else asked.resolve()
+            drive = asked.drive if self.unlimited and asked.drive[1:] == ":" else root.drive
+            candidate = None if leaves(asked, drive.lower()) else asked.resolve()
         except (OSError, RuntimeError, ValueError) as exc:  # loops, invalid names
             raise PathDeniedError(f"{path!r} cannot be resolved") from exc
-        if candidate is None or not candidate.is_relative_to(root):
+        inside = candidate is not None and candidate.is_relative_to(root)
+        if candidate is None or not (inside or self.unlimited):
             raise PathDeniedError(f"{path!r} is outside the project")
-        relative = PurePosixPath(candidate.relative_to(root).as_posix())
+        relative = PurePosixPath(candidate.relative_to(root if inside else candidate.anchor))
         for part in relative.parts:
             # ':' names an NTFS alternate data stream; Windows silently drops trailing dots
             # and spaces. Either can make a name look harmless and open something else.

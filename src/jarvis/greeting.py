@@ -12,6 +12,9 @@ if TYPE_CHECKING:
     from jarvis.talk import TalkOptions
 
 _FULL = "Full access: Jarvis acts without asking. Everything it does is in the log."
+_UNLIMITED = """\
+No limits: Jarvis runs any command on this PC without asking, and can change, delete and send
+things. Everything it does is in the log; deleted files are in the Recycle Bin."""
 
 
 @dataclass(frozen=True)
@@ -39,7 +42,9 @@ def print_start(
         print("stays on this PC until you say it; the 1.5 seconds before then go along.")
     if look:
         print(f"{options.look} to talk about what is on the screen: it sends one picture.")
-    if options.full_access:
+    if options.unlimited:
+        print(_UNLIMITED)
+    elif options.full_access:
         print(_FULL)
     else:
         print(f"When Jarvis asks: {options.approve} allows, {options.deny} refuses.")

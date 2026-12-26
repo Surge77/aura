@@ -201,7 +201,11 @@ src/jarvis/
     tab.py              tab (CONTROL): the tabs of a browser
     type_text.py        type_text (EXECUTE): types where the cursor is
     open_file.py        open_file (CONTROL): folders, documents and media
-    rest.py             rest (CONTROL): lock and sleep
+    rest.py             rest (CONTROL): lock and sleep; without limits also shut down, restart
+    command.py          run_command (SYSTEM): only without limits, as the next two
+    delete.py           delete_files (SYSTEM): into the Recycle Bin
+    hands.py            click, press_keys, scroll (SYSTEM)
+    never.py            what is refused even then
     look.py             look_at_screen (SCREEN)
     repeat.py           what the model asks for twice in a row is done once
     pc.py               pc_status (READ) and sound (CONTROL)
@@ -221,6 +225,8 @@ src/jarvis/
   projects.py           the folders the user allows Jarvis to switch between
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
+  second_look.py        a second model judges what follows something untrusted, without limits
+  greeting.py           what `jarvis talk` prints at the start
   confirm.py            the one open request and what a key press does to it
   look.py               one picture of the screen, checked, logged and labelled
   audit.py              hash-chained append-only JSONL
@@ -229,7 +235,8 @@ src/jarvis/
   platform/             Win32 only: hotkey.py, keys.py, screen.py (a picture), processes.py,
                         shell.py; windows_pc.py does pc.py with start_menu.py,
                         top_windows.py, arrange.py, keyboard.py, sound.py, power.py, rest.py
-                        and alarm.py; startup.py (with
+                        alarm.py, recycle.py, mouse.py and elements.py (what a window has, by
+                        name; com.py calls it); admin.py (administrator rights); startup.py (with
                         Windows, and the Start menu), single.py (one Jarvis at a time) and
                         dialog.py (a message, without a terminal)
   app/                  the display: view.py (what is shown, without Qt), shell.py (the two

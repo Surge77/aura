@@ -10,9 +10,9 @@ from helpers import wait_until
 from jarvis.gate import Gate
 from jarvis.notes import About, Notes
 from jarvis.policy import Policy
+from jarvis.prompt import instruction
 from jarvis.session.answer import Answer
 from jarvis.session.dispatch import ToolDispatcher
-from jarvis.talk import instruction
 from jarvis.toolbox import read_only_tools
 from jarvis.tools.notes import Forget, Remember
 from jarvis.voice.base import ToolCall

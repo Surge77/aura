@@ -32,6 +32,16 @@ class Window:
 
 
 @dataclass(frozen=True)
+class Thing:
+    """Something in a window that can be clicked."""
+
+    name: str
+    kind: str  # button, link, field ...
+    x: int  # its middle, in pixels of the desktop
+    y: int
+
+
+@dataclass(frozen=True)
 class Screenshot:
     """The monitor the user is working on, and the window in front."""
 
@@ -115,7 +125,29 @@ class Pc(Protocol):
         """Like a double-click. The caller has made sure that it is not a program."""
         ...
 
+    def things_in_front(self) -> list[Thing]:
+        """What the window in front has, by name."""
+        ...
+
+    def on_picture(self, x: float, y: float) -> tuple[int, int]:
+        """The pixel at this place of the last picture, in thousandths of its size."""
+        ...
+
+    def click(self, x: int, y: int, *, button: str = "left", times: int = 1) -> None: ...
+    def scroll(self, notches: int, x: int, y: int) -> None: ...
+    def press_keys(self, keys: str, times: int = 1) -> None:
+        """Such as "ctrl+s". ValueError if there are no such keys."""
+        ...
+
+    def recycle(self, paths: Sequence[Path]) -> None:
+        """Into the Recycle Bin, all of them."""
+        ...
+
     def lock(self) -> None: ...
+    def shut_down(self, *, restart: bool) -> None:
+        """A program with unsaved work asks the user first, and may stop it."""
+        ...
+
     def sleep(self) -> None:
         """Returns when the PC wakes up."""
         ...

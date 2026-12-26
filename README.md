@@ -145,6 +145,13 @@ If you never want to be asked, start it with `--full-access`. The price: a video
 Jarvis reads, can then make it change files, run tests, close apps or open pages. Secret files and
 folders outside your projects stay closed, and the log goes on.
 
+`--unlimited` goes further: any command, files anywhere, clicks and keys in any app, deleting (into the Recycle
+Bin), shutting down, and Claude Code without its own limits. Jarvis never asks and leaves no step to you. It
+starts only after `jarvis voice learn`, and **whoever it takes for you can do anything on your PC**. A second
+model stops what seems to come from a page or a file instead of you, but it can be wrong
+([what stays closed](docs/adr/0049-without-limits.md)). For administrator rights too:
+`uv run jarvis startup on --admin`; Windows asks you once.
+
 To show it to somebody: a [demo script](docs/DEMO.md) of two minutes, with a project that has a bug.
 
 ## What leaves your machine

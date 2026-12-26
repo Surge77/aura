@@ -28,5 +28,28 @@ async def test_sleeps_once_and_after_it_has_said_so(tmp_path: Path) -> None:
 
 
 async def test_nothing_else(tmp_path: Path) -> None:
-    with pytest.raises(ToolError, match="lock or sleep"):
-        await Rest(FakePc(tmp_path), print).run({"action": "shutdown"})
+    tool = Rest(FakePc(tmp_path), print)
+    with pytest.raises(ToolError, match="lock, sleep, cancel"):
+        await tool.run({"action": "shut_down"})
+    assert "cannot shut down" in tool.description
+
+
+@pytest.mark.parametrize(("action", "did"), [("shut_down", "shut down"), ("restart", "restart")])
+async def test_without_limits_it_turns_the_pc_off(tmp_path: Path, action: str, did: str) -> None:
+    pc, told = FakePc(tmp_path), list[str]()
+    tool = Rest(pc, told.append, off_s=0.02, off=True)
+    await tool.run({"action": action})
+    assert pc.did == [] and "in 0.02 seconds" in told[0]
+    await asyncio.sleep(0.2)
+    assert pc.did == [did]
+
+
+async def test_the_user_can_still_say_stop(tmp_path: Path) -> None:
+    pc = FakePc(tmp_path)
+    tool = Rest(pc, print, off_s=0.05, off=True)
+    with pytest.raises(ToolError, match="Nothing"):
+        await tool.run({"action": "cancel"})
+    await tool.run({"action": "shut_down"})
+    assert "stays on" in (await tool.run({"action": "cancel"})).output
+    await asyncio.sleep(0.2)
+    assert pc.did == []

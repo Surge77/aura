@@ -115,7 +115,7 @@ def screenshot() -> Screenshot:
 
 def _screenshot(meant: int | None) -> Screenshot:
     for _ in range(_TRIES):
-        with front_changes() as changes, _real_pixels():
+        with front_changes() as changes, real_pixels():
             front = top_windows.in_front()
             if front is None:
                 raise PcError("No window is in front.")
@@ -127,6 +127,14 @@ def _screenshot(meant: int | None) -> Screenshot:
                 if stayed(front, top_windows.in_front(), changes()):
                     return Screenshot(_as_jpeg(bitmap), *size, app=front.app, title=front.title)
     raise PcError("The title of the window in front keeps changing. Press the key again.")
+
+
+def on_picture(x: float, y: float) -> tuple[int, int]:
+    """The pixel of the desktop at this place of a picture, in thousandths of its size."""
+    with real_pixels():
+        area = _monitor_of(top_windows.front_handle() or 0)
+    width, height = area.right - area.left, area.bottom - area.top
+    return area.left + round(width * x / 1000), area.top + round(height * y / 1000)
 
 
 def _monitor_of(window: int) -> wintypes.RECT:
@@ -156,7 +164,7 @@ def fitted(width: int, height: int) -> tuple[int, int]:
 
 
 @contextmanager
-def _real_pixels() -> Generator[None]:
+def real_pixels() -> Generator[None]:
     """Without this, Windows gives scaled coordinates and the wrong part of a scaled monitor."""
     before = _user32.SetThreadDpiAwarenessContext(_PER_MONITOR_AWARE_V2)
     try:

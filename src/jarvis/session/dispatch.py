@@ -74,7 +74,7 @@ class _Run:
     untrusted: bool = False  # and that is data from outside
     picture: Picture | None = None  # what the model is to answer instead of the result
     sending: bool = False  # the result is on its way
-    acting: bool = False  # a CONTROL tool is at it: Windows cannot be told to stop
+    acting: bool = False  # a CONTROL or SYSTEM tool is at it: Windows cannot be told to stop
 
     def drop(self) -> None:
         self.abandoned = True
@@ -247,7 +247,7 @@ class ToolDispatcher:
         if refusal is not None:
             run.refusal = refusal
             return {"error": refusal}
-        run.acting = tool.capability is Capability.CONTROL
+        run.acting = tool.capability in (Capability.CONTROL, Capability.SYSTEM)
         return await self._run(run, tool)
 
     def _tell_it_waits(self, run: _Run) -> None:
@@ -272,7 +272,7 @@ class ToolDispatcher:
                     result = await result.then()
             outcome = "failed" if result.error else "done"
         except TimeoutError:
-            if tool.capability is Capability.CONTROL:  # Windows may still be at it
+            if run.acting:  # Windows may still be at it
                 outcome = "unknown"
                 return {
                     "error": f"{call.name} has not finished after {timeout_s:g} s. It may "

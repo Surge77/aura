@@ -100,6 +100,11 @@ Out of scope: an attacker who already runs code as the user. They do not need Ja
 - **`--full-access` takes the key away.** Then every row above that relies on it falls: injected text, or
   a voice in the room, can change files, run tests, close apps and open addresses. What stays is the
   deny list, the project folder and the log ([ADR-0038](adr/0038-full-access-if-the-user-wants-it.md)).
+- **`--unlimited` takes the rest away**, except the log and a short list of refusals
+  ([ADR-0049](adr/0049-without-limits.md)). Whoever passes for the user can run any command, and so read any file.
+  Against planted text there is one more model that can be wrong or out of quota
+  ([ADR-0050](adr/0050-hands-and-a-second-look.md)). With `startup on --admin`, any program of the user can become
+  administrator ([ADR-0051](adr/0051-administrator-if-the-user-wants-it.md)).
 - **The PC while it is locked.** Jarvis ignores its name then, but goes on listening for it: it notices the
   lock only when it hears its name, and once a second during a conversation.
 - **Typing.** With `--full-access`, a voice in the room can have Jarvis type a command into an open terminal
