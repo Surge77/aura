@@ -11,6 +11,7 @@ from typing import Any
 from jarvis.confirm import Request, Verdict
 from jarvis.session.ports import State
 from jarvis.tools.base import Capability, ToolResult
+from jarvis.voice.base import Picture
 
 
 async def wait_until(predicate: Callable[[], bool], within_s: float = 2.0) -> None:
@@ -33,6 +34,7 @@ class ScriptedTool:
     error: bool = False
     delay_s: float = 0.0
     raises: Exception | None = None
+    picture: Picture | None = None
     description: str = "A scripted test tool."
     parameters: Mapping[str, Any] = field(default_factory=lambda: {"type": "object"})
     runs: list[Mapping[str, Any]] = field(default_factory=list[Mapping[str, Any]])
@@ -48,7 +50,7 @@ class ScriptedTool:
             raise
         if self.raises is not None:
             raise self.raises
-        return ToolResult(self.output, untrusted=self.untrusted, error=self.error)
+        return ToolResult(self.output, self.untrusted, self.error, picture=self.picture)
 
 
 class RecordingSpeaker:

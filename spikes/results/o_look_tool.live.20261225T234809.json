@@ -1,0 +1,243 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "way": "before",
+      "case": "error",
+      "ok": false,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 4.59,
+      "prompt_tokens": [
+        2295,
+        2373
+      ],
+      "said": "It looks like a connection timeout error, meaning your application couldn't reach the server in time. You might want to check your internet connection or try refreshing the page."
+    },
+    {
+      "way": "after",
+      "case": "error",
+      "ok": true,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 1.44,
+      "prompt_tokens": [
+        2295,
+        2373,
+        4741
+      ],
+      "said": "That error means you're tryingThat error means you're trying to multiply a Decimal object by a float, which Python doesn't allow directly. You need to convert the percent value to a Decimal as well"
+    },
+    {
+      "way": "silent",
+      "case": "error",
+      "ok": true,
+      "calls": 1,
+      "answers": 0,
+      "first_sound_s": 2.48,
+      "prompt_tokens": [
+        2295
+      ],
+      "said": "That error means you're trying to multiply a Decimal object by a float. In your discount function, Python can't perform math between those two different types directly. You'll need to convert the percentage to a"
+    },
+    {
+      "way": "after",
+      "case": "limit",
+      "ok": true,
+      "calls": 2,
+      "answers": 2,
+      "first_sound_s": 1.23,
+      "prompt_tokens": [
+        2303,
+        2381,
+        4749
+      ],
+      "said": "Based on the code on your screen,Based on the shipping function shown on your screen, it is considered too heavy when the weight exceeds twenty kilograms."
+    },
+    {
+      "way": "before",
+      "case": "limit",
+      "ok": true,
+      "calls": 2,
+      "answers": 0,
+      "first_sound_s": 1.5,
+      "prompt_tokens": [
+        2303,
+        2381
+      ],
+      "said": "Based on the information on your screen, anything exceeding twenty kilograms is considered too heavy. Make sure to handle loads above that limit with extra care or assistance."
+    },
+    {
+      "way": "before",
+      "case": "why-fails",
+      "ok": false,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 2.17,
+      "prompt_tokens": [
+        2295,
+        2373
+      ],
+      "said": "It looks like the test is failing due to an assertion error where the expected value didn't match the actual output. Specifically, the function returned false instead of the expected true value."
+    },
+    {
+      "way": "silent",
+      "case": "limit",
+      "ok": true,
+      "calls": 1,
+      "answers": 1,
+      "first_sound_s": 1.09,
+      "prompt_tokens": [
+        2303,
+        4709
+      ],
+      "said": "According to your shipping function, it is considered too heavy when the weight exceeds 20 kilograms."
+    },
+    {
+      "way": "after",
+      "case": "why-fails",
+      "ok": true,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 2.2,
+      "prompt_tokens": [
+        2295,
+        2373,
+        7135
+      ],
+      "said": "The test fails because the difference between March twelfth and March first is eleven days. Since your `is_late` function requires more than fourteen days to return True, it evaluates to False."
+    },
+    {
+      "way": "before",
+      "case": "cheapest",
+      "ok": false,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 3.33,
+      "prompt_tokens": [
+        2299,
+        2377
+      ],
+      "said": "Looking at the screen, the economy sleeper option is the cheapest one available."
+    },
+    {
+      "way": "before",
+      "case": "small-print",
+      "ok": false,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 2.0,
+      "prompt_tokens": [
+        2301,
+        2379
+      ],
+      "said": "To get help with your bicycle, you can call the support number displayed on your screen: 1-800-555-0199."
+    },
+    {
+      "way": "silent",
+      "case": "why-fails",
+      "ok": true,
+      "calls": 1,
+      "answers": 1,
+      "first_sound_s": 1.66,
+      "prompt_tokens": [
+        2295,
+        4705
+      ],
+      "said": "The test fails because the difference between Marchfirst and March twelfth is only eleven days. Since your `is_late` function checks if more than fourteen days have passed, the condition evaluates to False."
+    },
+    {
+      "way": "after",
+      "case": "cheapest",
+      "ok": true,
+      "calls": 1,
+      "answers": 1,
+      "first_sound_s": 0.91,
+      "prompt_tokens": [
+        2299,
+        2377,
+        4705
+      ],
+      "said": "Looking at the schedule, the Ghat Passenger has the cheapest sleeper fare at two hundred ninety rupees."
+    },
+    {
+      "way": "before",
+      "case": "table",
+      "ok": false,
+      "calls": 2,
+      "answers": 1,
+      "first_sound_s": 2.55,
+      "prompt_tokens": [
+        2301,
+        2379
+      ],
+      "said": "Based on your screen, you spent exactly 250 dollars on food during the month of February this year."
+    },
+    {
+      "way": "after",
+      "case": "small-print",
+      "ok": true,
+      "calls": 2,
+      "answers": 2,
+      "first_sound_s": 1.34,
+      "prompt_tokens": [
+        2301,
+        2379,
+        4747
+      ],
+      "said": "To reserve a space for your bicycle,To reserve a space for your bicycle, you need to call 1800-555-0142 at least three days in advance."
+    },
+    {
+      "way": "silent",
+      "case": "cheapest",
+      "ok": true,
+      "calls": 1,
+      "answers": 1,
+      "first_sound_s": 1.25,
+      "prompt_tokens": [
+        2299,
+        4705
+      ],
+      "said": "Based on the schedule, the cheapest option is the Ghat Passenger, with sleeper tickets priced at 290 rupees."
+    },
+    {
+      "way": "after",
+      "case": "table",
+      "ok": true,
+      "calls": 2,
+      "answers": 2,
+      "first_sound_s": 0.97,
+      "prompt_tokens": [
+        2301,
+        2379,
+        4731
+      ],
+      "said": "According to According to your spreadsheet, you spent 6,900 on food in February."
+    },
+    {
+      "way": "silent",
+      "case": "small-print",
+      "ok": true,
+      "calls": 1,
+      "answers": 1,
+      "first_sound_s": 1.23,
+      "prompt_tokens": [
+        2301,
+        4707
+      ],
+      "said": "To reserve a spot for your bicycle, you need to call 1800 555 0142 at least three days in advance."
+    },
+    {
+      "way": "silent",
+      "case": "table",
+      "ok": true,
+      "calls": 1,
+      "answers": 0,
+      "first_sound_s": 1.28,
+      "prompt_tokens": [
+        2301
+      ],
+      "said": "According to your spreadsheet, you spent 6,900 on food"
+    }
+  ]
+}

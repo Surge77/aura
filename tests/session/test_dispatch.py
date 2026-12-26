@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +11,10 @@ import pytest
 from helpers import ScriptedTool, wait_until
 from jarvis.gate import Gate
 from jarvis.policy import Policy
+from jarvis.session.answer import Answer
 from jarvis.session.dispatch import CANCELLED, ToolDispatcher
 from jarvis.tools.base import Capability, ToolError, ToolRegistry
-from jarvis.voice.base import Reply, ToolCall
+from jarvis.voice.base import ToolCall
 
 
 class Sender:
@@ -22,15 +22,9 @@ class Sender:
         self.deliver = deliver
         self.results: list[tuple[int, str, str, dict[str, Any], bool]] = []
 
-    async def __call__(
-        self,
-        generation: int,
-        call_id: str,
-        name: str,
-        result: Mapping[str, Any],
-        how: Reply,
-    ) -> bool:
-        self.results.append((generation, call_id, name, dict(result), how is Reply.SILENT))
+    async def __call__(self, generation: int, answer: Answer) -> bool:
+        said = (answer.call_id, answer.name, dict(answer.result), answer.silent)
+        self.results.append((generation, *said))
         return self.deliver
 
 
@@ -201,15 +195,9 @@ async def test_abandoning_does_not_cut_a_result_already_being_sent(tmp_path: Pat
     release = asyncio.Event()
     sent: list[bool] = []
 
-    async def slow_send(
-        generation: int,
-        call_id: str,
-        name: str,
-        result: Mapping[str, Any],
-        how: Reply,
-    ) -> bool:
+    async def slow_send(_: int, answer: Answer) -> bool:
         await release.wait()
-        sent.append(how is Reply.SILENT)
+        sent.append(answer.silent)
         return True
 
     registry = ToolRegistry()

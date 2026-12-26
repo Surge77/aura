@@ -27,7 +27,9 @@ __all__ = ["FakeBackend", "NotConnectedError", "Sent"]
 class Sent:
     """One thing the client sent, in order."""
 
-    kind: str  # "audio" | "end_turn" | "turn" | "picture" | "text" | "context" | "tool_result"
+    # "audio" | "end_turn" | "turn" | "picture" | "picture turn" | "text" | "context"
+    # | "tool_result"
+    kind: str
     payload: Any = None
 
 
@@ -92,9 +94,9 @@ class FakeBackend:
         self._require_open()
         self.sent.append(Sent("turn", (pcm, note)))
 
-    async def send_picture(self, picture: Picture) -> None:
+    async def send_picture(self, picture: Picture, *, answer: bool = False) -> None:
         self._require_open()
-        self.sent.append(Sent("picture", picture))
+        self.sent.append(Sent("picture turn" if answer else "picture", picture))
 
     async def send_text(self, text: str, *, answer: bool = True) -> None:
         self._require_open()

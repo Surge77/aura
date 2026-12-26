@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
 
+from jarvis.voice.base import Picture
+
 
 class Capability(StrEnum):
     READ = "read"  # inspect the project: allowed inside the root, minus sensitive paths
@@ -18,6 +20,7 @@ class Capability(StrEnum):
     WRITE = "write"  # changes files: always needs a physical confirmation
     NOTES = "notes"  # changes Jarvis's own notes: not in a turn that read untrusted data (ADR-0025)
     CONTROL = "control"  # reversible things on the PC: a key only after untrusted data
+    SCREEN = "screen"  # sends a picture of the user's screen to the model: a confirmation
     NETWORK = "network"  # sends data anywhere but the voice session: a physical confirmation
 
 
@@ -30,12 +33,16 @@ class ToolResult:
 
     `then` is the second half of a call that does two things. The first half is done, and this
     result stays true whatever comes of the second.
+
+    `picture` follows the result as a turn of its own, and that is what the model answers: inside
+    a result it is too blurred to read (ADR-0041).
     """
 
     output: str
     untrusted: bool = True
     error: bool = False
     then: Callable[[], Awaitable[ToolResult]] | None = None
+    picture: Picture | None = None
 
 
 class ToolError(Exception):

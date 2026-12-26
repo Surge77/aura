@@ -128,9 +128,9 @@ class TracedBackend:
         self._trace.mark("end_turn", whole=True)
         await self._inner.send_turn(pcm, note)
 
-    async def send_picture(self, picture: Picture) -> None:
+    async def send_picture(self, picture: Picture, *, answer: bool = False) -> None:
         self._trace.mark("picture", bytes=len(picture.jpeg))
-        await self._inner.send_picture(picture)
+        await self._inner.send_picture(picture, answer=answer)
 
     async def send_text(self, text: str, *, answer: bool = True) -> None:
         if answer:

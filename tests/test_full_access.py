@@ -13,11 +13,13 @@ from jarvis.audit import AuditLog, entries
 from jarvis.cli import build_parser
 from jarvis.confirm import Confirmer
 from jarvis.gate import Gate
+from jarvis.look import Eye
 from jarvis.pc import Window
 from jarvis.prompt import SYSTEM_INSTRUCTION, system_instruction
+from jarvis.session.answer import Answer
 from jarvis.session.dispatch import ToolDispatcher
 from jarvis.toolbox import Desk
-from jarvis.voice.base import Reply, ToolCall
+from jarvis.voice.base import Picture, Reply, ToolCall
 
 
 class Free:
@@ -30,23 +32,30 @@ class Free:
         (self.project / ".env").write_text("KEY=1")
         self.pc = FakePc(tmp_path, windows=[Window(1, "Notepad", "Notepad")])
         notes, projects = tmp_path / "n.md", tmp_path / "p.txt"
-        self.desk = Desk(
-            self.project, self.pc, print, notes=notes, projects=projects, full_access=True
-        )
         self.card, self.log = RecordingCard(), log or tmp_path / "a.jsonl"
+        audit = AuditLog(self.log)
+        self.desk = Desk(
+            self.project,
+            self.pc,
+            print,
+            notes=notes,
+            projects=projects,
+            full_access=True,
+            eye=Eye(self.pc, audit, print),
+        )
         gate = Gate(
             self.desk.policy,
             confirmer=Confirmer(self.card),
-            audit=AuditLog(self.log),
+            audit=audit,
             full_access=True,
         )
         self.results: dict[str, Mapping[str, object]] = {}
+        self.pictures: list[Picture] = []
 
-        async def send(
-            _: int, call_id: str, _name: str, result: Mapping[str, object], how: Reply
-        ) -> bool:
-            assert how is not Reply.INTERIM  # that would say that a request waits for the key
-            self.results[call_id] = result
+        async def send(_: int, answer: Answer) -> bool:
+            assert answer.how is not Reply.INTERIM  # it would say that a request waits for the key
+            self.results[answer.call_id] = answer.result
+            self.pictures += [answer.picture] if answer.picture else []
             return True
 
         self.dispatcher = ToolDispatcher(self.desk.tools(), gate, send)
@@ -99,6 +108,14 @@ async def test_secrets_and_other_folders_stay_closed(free: Free) -> None:
     assert "secrets" in await free.result("read_file", path=".env")
     assert "secrets" in await free.result("edit_file", path=".env", old="1", new="2")
     assert "outside the project" in await free.result("read_file", path="../n.md")
+
+
+async def test_jarvis_looks_at_the_screen_when_asked(free: Free) -> None:
+    assert "next" in await free.result("look_at_screen")
+    (picture,) = free.pictures
+    assert "because you called look_at_screen" in picture.note
+    assert free.card.requests == []
+    assert {"screenshot", "not asked"} <= {line["event"] for line in entries(free.log)}
 
 
 def test_the_instructions_do_not_speak_of_a_key() -> None:

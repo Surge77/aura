@@ -116,6 +116,8 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         links = traverse(os.environ)
     except ValueError as exc:
         raise SetupError(str(exc)) from exc
+    audit = AuditLog(default_log())
+    eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
     desk = Desk(
         options.root,
         pc,
@@ -125,9 +127,9 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         settings=default_settings(),
         traverse=links,
         full_access=options.full_access,
+        eye=eye,
     )
     registry = desk.tools()
-    audit = AuditLog(default_log())
     full = options.full_access
     gate = Gate(
         desk.policy, confirmer=Confirmer(shown), audit=audit, warn=announce, full_access=full
@@ -190,8 +192,6 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             gate.press(approve=approve, at=at)
         else:
             announce("That request is over.")
-
-    eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
 
     def look() -> None:  # on the hotkey thread: what the user sees now, not a moment later
         conversation.look(eye.look)

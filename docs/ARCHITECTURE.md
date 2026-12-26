@@ -87,11 +87,12 @@ Every tool declares a capability class:
 | WRITE | change a file, create a file | ask |
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
+| SCREEN | `look_at_screen`: one picture of the screen, for the model | ask |
 | NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
 
-The screen has no class, because no tool can see it: the user's look key takes one picture, and
-`session/sight.py` sends it right before their next words. Until their next question the model then
-counts as having read untrusted data ([ADR-0029](adr/0029-the-look-key.md)).
+The user's look key takes a picture too, without the gate: `session/sight.py` sends it right before
+their next words. Either way, until their next question the model counts as having read untrusted
+data ([ADR-0029](adr/0029-the-look-key.md), [ADR-0041](adr/0041-jarvis-looks-by-itself.md)).
 
 "Ask" means `jarvis.confirm` shows the exact arguments (or the diff) and waits for a **physical**
 approval: the approval key, or a click on the card. Voice cannot approve
@@ -156,6 +157,7 @@ src/jarvis/
     events.py           link states, settings and boundary events
     buffer.py           input kept in order while no connection is ready
     dispatch.py         tool calls through the gate; cancellation and SILENT results
+    answer.py           what the model gets for one call: a result, or a result and a picture
     batch.py            the calls of one turn of the model: one answer for all their results
     untrusted.py        labels tool output as data
     quota.py            tokens billed per sliding minute
@@ -193,6 +195,7 @@ src/jarvis/
     type_text.py        type_text (EXECUTE): types where the cursor is
     open_file.py        open_file (CONTROL): folders, documents and media
     rest.py             rest (CONTROL): lock and sleep
+    look.py             look_at_screen (SCREEN)
     repeat.py           what the model asks for twice in a row is done once
     pc.py               pc_status (READ) and sound (CONTROL)
     timer.py            set_timer, cancel_timer (CONTROL)
@@ -209,7 +212,7 @@ src/jarvis/
   policy.py             allow / ask / deny decisions
   gate.py               every tool call: policy, then the key, then the log
   confirm.py            the one open request and what a key press does to it
-  look.py               the look key: one picture, checked, logged and labelled
+  look.py               one picture of the screen, checked, logged and labelled
   audit.py              hash-chained append-only JSONL
   trace.py              timing events as JSON lines, from wrappers around the seams
   latency.py            per-turn and barge-in spans, percentiles

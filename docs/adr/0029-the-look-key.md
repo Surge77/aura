@@ -1,6 +1,6 @@
 # ADR-0029: The look key takes a picture; the model has no tool for it
 
-- **Status:** accepted
+- **Status:** accepted; since [ADR-0041](0041-jarvis-looks-by-itself.md) the model has a tool for it
 - **Date:** 2026-12-22
 - **Refines:** [ADR-0006](0006-on-demand-screen.md). Replaces its `look_at_screen` tool and the
   SCREEN class; the rest stands: no streaming, one picture at a time, only if the user asks.
