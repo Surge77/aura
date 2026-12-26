@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from jarvis.browser.errand import Errands
 from jarvis.claude_code import ClaudeCode, Job
 from jarvis.look import Eye
 from jarvis.notes import Notes
@@ -15,6 +16,7 @@ from jarvis.redact import redact
 from jarvis.timers import Timer, TimerError, Timers, local_now
 from jarvis.tools.apps import CloseApp, OpenApp, StartMenu
 from jarvis.tools.base import Tool, ToolRegistry
+from jarvis.tools.browse import BrowserTask, UseBrowser
 from jarvis.tools.claude_code import AskClaudeCode, ClaudeCodeStatus
 from jarvis.tools.command import RunCommand
 from jarvis.tools.create import CreateFile
@@ -68,6 +70,7 @@ class Desk:
         eye: Eye | None = None,  # without it, only the look key shows the screen
         search_key: str | None = None,  # Tavily's: more searches than without
         claude: Sequence[str] | None = None,  # the command that starts Claude Code
+        errands: Errands | None = None,  # tasks in the user's browser (ADR-0052)
     ) -> None:
         self._pc = pc
         self._eye = eye
@@ -80,6 +83,7 @@ class Desk:
         self.projects = Projects(projects, root, self._switched)
         self.timers = Timers(self._ring, path=timers)
         self.menu = StartMenu(pc)
+        self._errands = errands if unlimited else None
         self._links = CodeLinks(self.policy, traverse) if traverse else None
         done = self._claude_is_done
         self._claude = ClaudeCode(claude, done, unlimited=unlimited) if claude else None
@@ -121,6 +125,9 @@ class Desk:
             delete = DeleteFiles(self.policy, pc, say, off_limits=self._own_files)
             for tool in (delete, Click(pc, say), PressKeys(pc, say), Scroll(pc)):
                 registry.register(tool)
+        if self._errands is not None:
+            registry.register(UseBrowser(self._errands, say, self._tell_and_ring))
+            registry.register(BrowserTask(self._errands))
         if self._eye is not None:
             registry.register(LookAtScreen(self._eye))
         if self._links is not None:
@@ -146,6 +153,8 @@ class Desk:
     async def aclose(self) -> None:
         if self._claude is not None and (job := await self._claude.stop()) is not None:
             self._announce(f"Claude Code had not finished, and was stopped: {job.task}")
+        if self._errands is not None:
+            await self._errands.aclose()
         if self._commands is not None:
             for command in await self._commands.aclose():
                 self._announce(f"This had not finished, and was stopped: {command}")

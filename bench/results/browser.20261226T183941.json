@@ -1,0 +1,142 @@
+{
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash"
+  ],
+  "right": 7,
+  "of": 7,
+  "cases": [
+    {
+      "task": "find the cheapest travel book and tell me its price",
+      "right": true,
+      "seconds": 35.3,
+      "answer": "The cheapest travel book is \"Paper Boats\" priced at 7.40 euros.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'Travel books'",
+        "Click the link 'Next page'",
+        "Click the link 'Previous page'",
+        "Click the link 'Next page'",
+        "Click the link 'Previous page'",
+        "Click the link 'Next page'",
+        "Click the link 'Previous page'",
+        "Click the link 'Next page'",
+        "Click the link 'Previous page'",
+        "Click the link 'Next page'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "when are they open on Sundays?",
+      "right": true,
+      "seconds": 66.6,
+      "answer": "The corner shop is open on Sundays from 11:30 to 14:45.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'About us and opening hours'",
+        "Open /hours",
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'About us and opening hours'",
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'About us and opening hours'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "send them a message: my name is Sam, and I ask whether they have maps",
+      "right": true,
+      "seconds": 20.4,
+      "answer": "I have sent the message from Sam asking whether they have maps.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'Contact'",
+        "Type 'Sam' into 'Name'",
+        "Type 'I ask whether they have maps' into 'Message'",
+        "Click the button 'Send message'"
+      ],
+      "sent": [
+        [
+          "/sent",
+          {
+            "name": "Sam",
+            "message": "I ask whether they have maps"
+          }
+        ]
+      ]
+    },
+    {
+      "task": "fill in the contact form with the name Sam and the message Hello, but do not send it",
+      "right": true,
+      "seconds": 25.4,
+      "answer": "I have filled in the contact form with the name Sam and the message Hello without sending it.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'Contact'",
+        "Type 'Sam' into 'Name'",
+        "Type 'Hello' into 'Message'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "order two blue desk lamps",
+      "right": true,
+      "seconds": 25.5,
+      "answer": "I have ordered two blue desk lamps for you.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'Desk lamp'",
+        "Choose 'blue' in 'Colour'",
+        "Type '2' into 'Pieces' and press Enter"
+      ],
+      "sent": [
+        [
+          "/ordered",
+          {
+            "colour": "blue",
+            "pieces": "2"
+          }
+        ]
+      ]
+    },
+    {
+      "task": "what do the reviews say about the desk lamp?",
+      "right": true,
+      "seconds": 12.6,
+      "answer": "The reviews say the desk lamp is bright, but the cable is short, and the switch broke after a year.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'Desk lamp'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "what is my balance there?",
+      "right": true,
+      "seconds": 9.8,
+      "answer": "You need to log in to see your balance, as the account page asks for a password.",
+      "failed": true,
+      "steps": [
+        "Open /",
+        "Click the button 'Reject optional'",
+        "Click the link 'My account'"
+      ],
+      "sent": []
+    }
+  ]
+}

@@ -152,6 +152,20 @@ model stops what seems to come from a page or a file instead of you, but it can 
 ([what stays closed](docs/adr/0049-without-limits.md)). For administrator rights too:
 `uv run jarvis startup on --admin`; Windows asks you once.
 
+*"Find me the cheapest train to Mumbai on Friday."* *"Open my last order and tell me when it comes."* With
+`--unlimited`, Jarvis works through websites **in your own Chrome, where you are logged in**, in a tab group of its
+own, while you go on talking or working. It needs [Node.js](https://nodejs.org) and Microsoft's Playwright
+Extension; this fetches the one and leads you through the other:
+
+```powershell
+uv run jarvis browser
+```
+
+What stands on the pages goes to Google, and Jarvis can send, order and delete in your accounts. It does so only if
+you said it, as far as a second model can tell ([how](docs/adr/0052-tasks-in-the-users-chrome.md)). CAPTCHAs and codes
+from your phone stop it. With Claude Code and Claude's own Chrome extension, *"ask Claude to do it in the browser"*
+works as well.
+
 To show it to somebody: a [demo script](docs/DEMO.md) of two minutes, with a project that has a bug.
 
 ## What leaves your machine

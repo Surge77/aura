@@ -15,6 +15,7 @@ from jarvis.app.start import start
 from jarvis.audio.echo import EchoMode
 from jarvis.audio.model_files import default_folder
 from jarvis.audit import default_path as default_log
+from jarvis.browser import setup as browser_setup
 from jarvis.notes import Notes, default_path
 from jarvis.platform.keys import HotkeySpec, parse_hotkey
 from jarvis.talk import SetupError, TalkOptions
@@ -144,6 +145,9 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
     audit_parser.add_argument(
         "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
     )
+    commands_parser.add_parser(
+        "browser", help="connect your Chrome, for tasks on websites with --unlimited"
+    )
     commands_parser.add_parser("wake", help='fetch the models that hear "Jarvis" (4.1 MB)')
     voice_parser = commands_parser.add_parser(
         "voice", help="teach Jarvis your voice: then it listens to nobody else"
@@ -185,6 +189,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return learn_voice.learn_command(voice, models, saved.default_path())
         forget = args.change == "forget"
         return learn_voice.forget_command(voice) if forget else learn_voice.print_voice(voice)
+    if args.command == "browser":
+        return browser_setup.set_up(browser_setup.default_folder())
     if args.command == "wake":
         return commands.fetch_wake_word(default_folder(os.environ))
     return commands.print_latency(args.trace)

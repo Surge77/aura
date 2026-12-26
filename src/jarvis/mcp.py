@@ -45,11 +45,13 @@ class McpServer:
         *,
         starts_s: float = STARTS_S,
         answers_s: float = ANSWERS_S,
+        env: Mapping[str, str] | None = None,  # a secret of its own that it has to know
     ) -> None:
         self.cwd = cwd
         self._command = command
         self._starts_s = starts_s
         self._answers_s = answers_s
+        self._env = dict(env or {})
         self._one_at_a_time = asyncio.Lock()
         self._life = AsyncExitStack()
         self._starting: asyncio.Task[Pipes] | None = None
@@ -83,7 +85,7 @@ class McpServer:
 
     async def _start(self) -> Pipes:
         async with asyncio.timeout(self._starts_s):
-            env = for_others(os.environ) | NO_FETCHING
+            env = for_others(os.environ) | NO_FETCHING | self._env
             pipes = await self._life.enter_async_context(
                 processes.talking(self._command, self.cwd, env)
             )

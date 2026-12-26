@@ -57,3 +57,4 @@ by editing history.
 | [0049](0049-without-limits.md) | Without limits, if the user wants it | accepted |
 | [0050](0050-hands-and-a-second-look.md) | Hands for any app, and a second look at what they do | accepted |
 | [0051](0051-administrator-if-the-user-wants-it.md) | Administrator rights, if the user wants them | accepted |
+| [0052](0052-tasks-in-the-users-chrome.md) | Whole tasks in the user's own Chrome | accepted |

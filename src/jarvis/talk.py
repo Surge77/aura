@@ -22,6 +22,7 @@ from jarvis.audio.vad import Silero
 from jarvis.audio.wake import WakeWord
 from jarvis.audit import AuditError, AuditLog
 from jarvis.audit import default_path as default_log
+from jarvis.browser.start import errands_in_chrome
 from jarvis.claude_code import installed
 from jarvis.confirm import Confirmer
 from jarvis.console import Console
@@ -126,6 +127,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None, key: str) -> None:
         raise SetupError(str(exc)) from exc
     audit = AuditLog(default_log())
     eye = Eye(pc, audit, lambda text: loop.call_soon_threadsafe(announce, text) and None)
+    look_again = second_look(lambda: session.link.said, key) if options.unlimited else None
     desk = Desk(
         options.root,
         pc,
@@ -140,6 +142,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None, key: str) -> None:
         eye=eye,
         search_key=os.environ.get("TAVILY_API_KEY"),
         claude=installed(),
+        errands=errands_in_chrome(audit, key, look_again) if options.unlimited else None,
     )
     registry = desk.tools()
     full = options.full_access
@@ -150,7 +153,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None, key: str) -> None:
         warn=announce,
         full_access=full,
         voice=lambda: whose.last if whose else None,
-        second_look=second_look(lambda: session.link.said, key) if options.unlimited else None,
+        second_look=look_again,
     )
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
