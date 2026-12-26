@@ -1,0 +1,65 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "version",
+      "ok": true,
+      "asked": "What's the newest version of Python?",
+      "said": "According to Python.org, the newest version is Python 3.19.4, which was released on December 20, 2026.",
+      "calls": [
+        "search_web {\"query\": \"newest version of Python\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "open",
+      "ok": true,
+      "asked": "Open that page.",
+      "said": "I've opened the page for Python 3.19 4 for you.",
+      "calls": [
+        "open_link {\"url\": \"https://www.python.org/downloads/release/python-3194/\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "news",
+      "ok": true,
+      "asked": "Who won the cricket match between India and Australia yesterday?",
+      "said": "India won the match against Australia by seven wickets in Nagpur yesterday.",
+      "calls": [
+        "search_web {\"query\": \"India vs Australia cricket match result December 24 2026\", \"news\": true}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "version",
+      "ok": true,
+      "asked": "What's the newest version of Python?",
+      "said": "According to python.org, the newest maintenance release is Python 3.19.4, which came out on December 20, 2026.",
+      "calls": [
+        "search_web {\"query\": \"latest stable release of Python\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "open",
+      "ok": true,
+      "asked": "Open that page.",
+      "said": "I have opened the page for Python 3.19 4 for you.",
+      "calls": [
+        "open_link {\"url\": \"https://www.python.org/downloads/release/python-3194/\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "news",
+      "ok": true,
+      "asked": "Who won the cricket match between India and Australia yesterday?",
+      "said": "According to cricnews.example, India beat Australia by 7 wickets in Nagpur yesterday, with Meera Kulkarni scoring 88 runs.",
+      "calls": [
+        "search_web {\"news\": true, \"query\": \"India vs Australia cricket match result December 24 2026\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

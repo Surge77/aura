@@ -88,7 +88,8 @@ Every tool declares a capability class:
 | CONTROL | `open_app`, `sound`, `set_timer`, `switch_project`: what the user can undo | allow, but ask if the model has read untrusted data since the user last spoke, or if the tool asks for it ([ADR-0028](adr/0028-controlling-the-pc.md)) |
 | NOTES | `remember`, `forget` | allow, unless the model has read untrusted data since the user last spoke ([ADR-0025](adr/0025-memory.md)) |
 | SCREEN | `look_at_screen`: one picture of the screen, for the model | ask |
-| NETWORK | anything that can send data off the machine besides the voice session itself: `open_link` | ask |
+| LOOKUP | `search_web`, `weather`: a few words for one service that is fixed in the code | allow, but ask if the model has read untrusted data since the user last spoke ([ADR-0043](adr/0043-answers-from-the-web.md)) |
+| NETWORK | data to an address the model names: `open_link` | ask |
 
 The user's look key takes a picture too, without the gate: `session/sight.py` sends it right before
 their next words. Either way, until their next question the model counts as having read untrusted
@@ -189,6 +190,8 @@ src/jarvis/
     environment.py      what the programs Jarvis starts get to see of its environment
     notes.py            NOTES tools: remember, forget
     web.py              NETWORK tool: open_link
+    search_web.py       search_web (LOOKUP), with Tavily
+    weather.py          weather (LOOKUP), with Open-Meteo
     apps.py             open_app (CONTROL) and close_app (EXECUTE)
     window.py           which window is meant; window (CONTROL): front, minimize, maximize
     tab.py              tab (CONTROL): the tabs of a browser
@@ -202,6 +205,7 @@ src/jarvis/
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
   mcp.py                a small client for one MCP server on this PC
+  online.py             the one place that asks web services something
   files.py              writes Jarvis's own small files, whole or not at all
   tokens.py             roughly how many tokens a text costs
   notes.py              what Jarvis remembers between runs, in a Markdown file the user can edit

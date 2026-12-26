@@ -19,6 +19,8 @@ All notable changes to this project are recorded here. The format follows
   approval key or with full access. ADR-0041.
 - Reminders for another day, up to a year ahead: "remind me on Friday at nine". They survive a restart, and
   what came due while Jarvis was off is shown at the next start. ADR-0042.
+- Answers from the web: news, prices, results and versions with Tavily, the weather with Open-Meteo. Both work
+  without an account; a free Tavily key allows more searches. ADR-0043.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed

@@ -1,0 +1,33 @@
+{
+  "model": "gemini-4-live",
+  "real": [
+    {
+      "asked": "What's the newest stable version of Python?",
+      "searched": [
+        "newest stable version of Python"
+      ],
+      "said": "As of late 2026, the newest stable version of Python is 3.15.2, which was released in October 2026."
+    },
+    {
+      "asked": "What's the top news from India today?",
+      "searched": [
+        "top news India"
+      ],
+      "said": "I cannot check the news right now because the search service requires a personal API key to process requests."
+    },
+    {
+      "asked": "What is the price of gold in India today?",
+      "searched": [
+        "price of gold in India today"
+      ],
+      "said": "According to Goldkalkulator, the current price of 24-carat gold in India is approximately 10,897 rupees per gram, while 22-carat gold is around 9,990 rupees per gram."
+    },
+    {
+      "asked": "When is the next SpaceX launch?",
+      "searched": [
+        "next SpaceX launch"
+      ],
+      "said": "According to Smart Calendars, the next SpaceX launch is currently scheduled for Saturday, December 26, 2026, at 7 18 PM UTC."
+    }
+  ]
+}

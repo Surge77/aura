@@ -21,7 +21,8 @@ class Capability(StrEnum):
     NOTES = "notes"  # changes Jarvis's own notes: not in a turn that read untrusted data (ADR-0025)
     CONTROL = "control"  # reversible things on the PC: a key only after untrusted data
     SCREEN = "screen"  # sends a picture of the user's screen to the model: a confirmation
-    NETWORK = "network"  # sends data anywhere but the voice session: a physical confirmation
+    LOOKUP = "lookup"  # sends a few words to one fixed service: a key only after untrusted data
+    NETWORK = "network"  # sends data to an address that is not fixed: a physical confirmation
 
 
 @dataclass(frozen=True)

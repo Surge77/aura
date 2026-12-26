@@ -4,9 +4,9 @@ A voice assistant for your own Windows PC, for code and for everyday things. The
 *"why is this test failing?"* and it looks at the screen, finds the right file through code tools,
 explains the bug out loud, and runs the tests only after you approve.
 
-Jarvis answers questions, looks through your project, runs its tests and fixes them, remembers what you
-ask it to, opens and closes apps, sets timers and the volume, and looks at the screen when you ask or press a
-key. You can interrupt it at any time. Version 1.0 is the end point its [plan](docs/PLAN.md) set; the
+Jarvis answers questions, from the web too, looks through your project, runs its tests and fixes them,
+remembers what you ask it to, opens and closes apps, sets timers and the volume, and looks at the screen when
+you ask or press a key. You can interrupt it at any time. Version 1.0 is the end point its [plan](docs/PLAN.md) set; the
 [journal](docs/journal/) says how it got there.
 
 ![The display: what was said, and a request with Allow and Refuse](docs/images/display.png)
@@ -48,8 +48,8 @@ was asked, what went wrong and the run files: [docs/NUMBERS.md](docs/NUMBERS.md)
   runs code, changes files or opens a page still needs your key, unless you start it with `--full-access`.
 - **There is no sandbox.** Tests you allow run with your permissions.
 - **"Hey Jarvis" is weaker with an accent or in a noisy room.** The talk key always works.
-- **It cannot** search the web, send messages, delete files, or run programs other than your tests. It
-  runs on Windows only, and needs the internet.
+- **It cannot** send messages, delete files, or run programs other than your tests. It runs on Windows
+  only, and needs the internet.
 
 What it protects, from whom, and what it does not: the [threat model](docs/THREAT_MODEL.md).
 
@@ -113,6 +113,10 @@ five to call Priya."* *"What's my battery?"* *"Close the YouTube tab."* *"Switch
 resume, it's in my documents."* *"Type: thank you, see you on Monday."* *"Lock the PC."* *"Switch to the shop
 project"*, once you have allowed it with `uv run jarvis projects add C:\path\to\shop`.
 
+*"Will it rain in Pune tomorrow?"* *"Who won the match?"* *"What's the newest version of Python?"* Jarvis
+looks these up. Searching works without an account, but only now and then; a free key from
+[Tavily](https://app.tavily.com) in `TAVILY_API_KEY` allows 1,000 searches a month.
+
 Reminders are kept when Jarvis closes: what came due meanwhile is shown at the next start.
 
 What you cannot simply undo needs your key: opening a web page, closing an app, typing, creating a file.
@@ -135,6 +139,10 @@ ones, names of files close to one you ask for, your battery and volume, your tim
 key, a picture of the whole monitor and the title of the window in front: Jarvis cannot remove secrets
 from a picture, so look before you press. All of it goes to Google's Gemini API. On the free tier,
 Google may use it to improve its products.
+
+When Jarvis searches the web, the words it searches for go to Tavily, which may keep them and use them to
+train models; you see them each time. When you ask for the weather, the name of the place goes to
+[Open-Meteo](https://open-meteo.com).
 
 ## License
 
