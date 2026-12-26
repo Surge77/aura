@@ -80,6 +80,7 @@ async def test_without_limits_it_asks_nobody(tmp_path: Path) -> None:
     args = started(tmp_path)[0]["args"]
     assert args[args.index("--permission-mode") + 1] == "bypassPermissions"
     assert "--disallowedTools" not in args and "--allowedTools" not in args
+    assert "--chrome" in args
     about = " ".join(args[args.index("--append-system-prompt") + 1].split())
     assert "Do not commit" not in about and "commits, pushes" in about
 

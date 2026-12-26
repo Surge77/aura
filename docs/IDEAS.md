@@ -12,4 +12,5 @@ current milestone. Each entry says why it waits.
 | UI Automation text from Windows Terminal | Electron and terminal accessibility support is uneven; screenshots cover it for now. |
 | Sending messages and mail with a tool of its own | Without limits, Jarvis writes them in the open app. A tool for one mail service needs an account and its keys. |
 | Jarvis saying which timer is up | Its voice only exists during a conversation. A chime and a Windows notification do it without opening the microphone. |
+| The browser's way of working, for other programs | Whole tasks, step by step, in any app: the parts are there (names of the things in a window, clicks, keys, pictures). First see how the browser does in daily use. |
 | Paid Gemini tier toggle | v1 runs on the free tier. Screen opt-in only limits screenshots: everything else Jarvis sends, including the contents of files it reads, may be used by Google on the free tier. A paid-tier switch is what changes that; until then the README says so. |

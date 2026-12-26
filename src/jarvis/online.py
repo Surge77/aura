@@ -43,7 +43,11 @@ _OPENER = build_opener(_StayThere)
 
 
 def fetch(
-    url: str, body: Mapping[str, Any] | None = None, headers: Mapping[str, str] | None = None
+    url: str,
+    body: Mapping[str, Any] | None = None,
+    headers: Mapping[str, str] | None = None,
+    *,
+    timeout_s: float = TIMEOUT_S,
 ) -> Any:
     """The JSON answer to a GET, or to a POST if there is a body. Blocks; OnlineError."""
     if not url.startswith("https://"):
@@ -54,7 +58,7 @@ def fetch(
         asked.add_header("Content-Type", "application/json")
     host = asked.host
     try:
-        with _OPENER.open(asked, timeout=TIMEOUT_S) as answer:
+        with _OPENER.open(asked, timeout=timeout_s) as answer:
             text = answer.read(MAX_BYTES + 1)
     except HTTPError as exc:
         exc.close()

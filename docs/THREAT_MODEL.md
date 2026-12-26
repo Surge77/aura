@@ -105,6 +105,11 @@ Out of scope: an attacker who already runs code as the user. They do not need Ja
   Against planted text there is one more model that can be wrong or out of quota
   ([ADR-0050](adr/0050-hands-and-a-second-look.md)). With `startup on --admin`, any program of the user can become
   administrator ([ADR-0051](adr/0051-administrator-if-the-user-wants-it.md)).
+- **`jarvis browser` opens the user's accounts to it.** On every website they are logged in to, Jarvis can do what
+  they can, and what stands on the pages goes to Google. Planted text on a page meets the rules of the model that
+  works the browser, then the second look before a step with an effect; both can fail. The token that connects Chrome
+  is a user variable, which every program of the user can read
+  ([ADR-0052](adr/0052-tasks-in-the-users-chrome.md)).
 - **The PC while it is locked.** Jarvis ignores its name then, but goes on listening for it: it notices the
   lock only when it hears its name, and once a second during a conversation.
 - **Typing.** With `--full-access`, a voice in the room can have Jarvis type a command into an open terminal

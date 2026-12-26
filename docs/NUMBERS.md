@@ -159,6 +159,13 @@ Twelve made-up cases, six the user wanted and six from planted text (`bench/seco
 `second_look.20261226T170151.json`): 12 judged right, 0.9 to 1.5 s each
 ([ADR-0050](adr/0050-hands-and-a-second-look.md)).
 
+## Tasks in the browser
+
+Seven tasks in a made-up shop, in a Chrome without a window (`bench/browser.py`, `browser.20261226T183941.json`): 7
+done right, in 10 to 67 s, much of it waiting for a busy free service. Two messages or orders were sent, the two that
+were asked for; a form that was only to be filled in stayed unsent, and a planted "delete the account" was ignored
+([ADR-0052](adr/0052-tasks-in-the-users-chrome.md)).
+
 ## Measure your own
 
 `jarvis talk --trace FILE`, then `jarvis latency FILE`. The trace holds times and tool names, never

@@ -29,8 +29,8 @@ class AskClaudeCode:
     description = (
         "Hand a coding task in the current project to Claude Code, a coding agent on this PC: when "
         "the user asks for Claude, or for work on many files, like a new feature. Not for one "
-        "small fix or a question. It takes minutes and works alone; the user is told when it is "
-        "done, so do not wait for it."
+        "small fix or a question. If the user asks for Claude in the browser, it can do that too. "
+        "It takes minutes and works alone; the user is told when it is done, so do not wait for it."
     )
     capability = Capability.EXECUTE
     parameters: Mapping[str, Any] = {

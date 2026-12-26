@@ -205,6 +205,7 @@ src/jarvis/
     command.py          run_command (SYSTEM): only without limits, as the next two
     delete.py           delete_files (SYSTEM): into the Recycle Bin
     hands.py            click, press_keys, scroll (SYSTEM)
+    browse.py           use_browser (SYSTEM), browser_task (CONTROL): tasks on websites
     never.py            what is refused even then
     look.py             look_at_screen (SCREEN)
     repeat.py           what the model asks for twice in a row is done once
@@ -212,6 +213,9 @@ src/jarvis/
     timer.py            set_timer, cancel_timer (CONTROL)
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
+  browser/              tasks in the user's Chrome: errand.py (one task, step by step), steps.py
+                        (what a step can be), thinker.py (the model that chooses), chrome.py (the
+                        Playwright server), setup.py (`jarvis browser`), start.py
   mcp.py                a small client for one MCP server on this PC
   my_voice.py           the user's voice in a small file; learn_voice.py makes it, `jarvis voice learn`
   claude_code.py        one task at a time for Claude Code, and what it reports

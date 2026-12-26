@@ -152,7 +152,8 @@ def _line(command: Sequence[str], going_on: str | None, *, unlimited: bool) -> l
     rights = ["--permission-mode", "acceptEdits", "--allowedTools", *_MAY]
     limits = ["--disallowedTools", *_MAY_NOT]
     if unlimited:
-        rights, limits = ["--permission-mode", "bypassPermissions"], []
+        # With its extension it can work in the user's Chrome, too (ADR-0052).
+        rights, limits = ["--permission-mode", "bypassPermissions", "--chrome"], []
     resumed = ["--resume", going_on] if going_on else []
     return [*command, "-p", *options, *resumed, *rights, *limits]
 
