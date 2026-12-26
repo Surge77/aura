@@ -73,7 +73,7 @@ class VadSettings:
     stop_probability: float = 0.35  # lower than start, so a soft syllable does not end the turn
     onset_s: float = 0.09  # this much speech in a row; a key press is shorter
     end_silence_s: float = 0.4  # ending too early is cheap: see ADR-0019
-    patient_s: float = 1.0  # the same after "hey jarvis", where people wait before they go on
+    patient_s: float = 1.0  # the same after the name, where people wait before they go on
 
 
 class Endpointer:

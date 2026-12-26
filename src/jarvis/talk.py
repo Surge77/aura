@@ -68,7 +68,7 @@ class TalkOptions:
     echo: EchoMode | None = None  # None: decide from the speaker
     trace: Path | None = None  # write a latency trace here (jarvis.trace)
     display: bool = True  # if its library is installed
-    wake: bool = False  # "hey jarvis" starts a conversation, like the talk key
+    wake: bool = False  # "Jarvis" starts a conversation, like the talk key
     full_access: bool = False  # nothing waits for the approval key
     in_pictures: bool = False  # whether pictures and recordings of the screen show the display
 
@@ -76,7 +76,7 @@ class TalkOptions:
 def waiting_for_name() -> Standby:
     folder = default_folder(os.environ)
     if missing(folder, WAKE):
-        raise SetupError('Run "jarvis wake" first: it fetches what hears "hey jarvis".')
+        raise SetupError('Run "jarvis wake" first: it fetches what hears "Jarvis".')
     return Standby(WakeWord(folder), Silero())
 
 
@@ -260,7 +260,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             )
             print(f"\n{options.key} to talk, and again to interrupt or stop. Ctrl+C quits.")
             if standby is not None:
-                print('Or say "hey Jarvis": the microphone is always open for that. What it hears')
+                print('Or say "Jarvis": the microphone is always open for that. What it hears')
                 print("stays on this PC until you say it; the 1.5 seconds before then go along.")
             if no_look:
                 announce(f"No look key: {no_look}")

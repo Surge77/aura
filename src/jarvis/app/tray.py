@@ -46,7 +46,7 @@ class Tray(QSystemTrayIcon):
             self._shown = state
             self.setIcon(self._icons[state])
         waiting = state is State.IDLE and self._by_voice()
-        self.setToolTip('Jarvis: waiting for "hey Jarvis"' if waiting else _SAYS[state])
+        self.setToolTip('Jarvis: waiting for "Jarvis"' if waiting else _SAYS[state])
 
 
 def _icon(look: Look, state: State) -> QIcon:

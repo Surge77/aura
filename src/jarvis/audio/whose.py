@@ -22,7 +22,7 @@ SURE = 0.50
 # What is enough when no more speech is coming, by its seconds.
 _SECONDS = (0.3, 0.4, 0.6, 0.8, 1.0, 1.5)
 _ENOUGH = (0.20, 0.25, 0.32, 0.38, 0.44, SURE)
-_CALL = 0.25  # "hey Jarvis" alone; the question that follows is checked with it
+_CALL = 0.20  # "Jarvis" alone is half a second; the question that follows is checked with it
 _FIRST_S = 0.4  # of speech, before the first try
 _AGAIN_S = 0.4
 SPAN_S = 2.0  # the latest of it: more takes longer, and somebody else may have begun
@@ -85,10 +85,10 @@ class Whose:
         return self._yes
 
     async def called(self, pcm: bytes) -> bool:
-        """Whether it may have been the user who said "hey Jarvis" in this."""
+        """Whether it may have been the user who said "Jarvis" in this."""
         yes = await asyncio.to_thread(self._score, _without_quiet(pcm)) >= _CALL
         if not yes:
-            self.tell(f'Somebody said "hey Jarvis", but not you. {_IF_WRONG}')
+            self.tell(f'Somebody said "Jarvis", but not you. {_IF_WRONG}')
         return yes
 
 

@@ -113,7 +113,7 @@ def test_the_tray_says_whether_the_microphone_is_open(qt: object) -> None:
             tips.append(tray.toolTip())
         return tips
 
-    off, waiting = "Jarvis: not listening", 'Jarvis: waiting for "hey Jarvis"'
+    off, waiting = "Jarvis: not listening", 'Jarvis: waiting for "Jarvis"'
     assert said(by_voice=False) == [off, "Jarvis: listening", off]
     assert said(by_voice=True) == [waiting, "Jarvis: listening", waiting]
 

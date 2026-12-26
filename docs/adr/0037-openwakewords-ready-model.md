@@ -1,6 +1,7 @@
 # ADR-0037: openWakeWord's ready "hey jarvis", fetched by the user, run by our own code
 
-- **Status:** accepted; replaces the model of [ADR-0011](0011-custom-wake-word.md)
+- **Status:** accepted; replaces the model of [ADR-0011](0011-custom-wake-word.md); two more networks since
+  [ADR-0047](0047-the-name-alone.md)
 - **Date:** 2026-12-24
 
 ## Context

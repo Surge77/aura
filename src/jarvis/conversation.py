@@ -185,11 +185,11 @@ class Conversation:
         except AudioDeviceError as exc:
             if not self._deaf:
                 self._deaf = True
-                self._observer.on_notice(f'{exc} "Hey Jarvis" is off until that works.')
+                self._observer.on_notice(f'{exc} "Jarvis" by voice is off until that works.')
         else:
             if self._deaf:
                 self._deaf = False
-                self._observer.on_notice('"Hey Jarvis" works again.')
+                self._observer.on_notice('"Jarvis" by voice works again.')
 
     async def _on_press(self) -> None:
         if not self.open:

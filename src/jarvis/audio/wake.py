@@ -1,7 +1,8 @@
-"""Hears "hey jarvis" on this machine; what it listens to goes nowhere (ADR-0037).
+"""Hears "Jarvis" on this machine; what it listens to goes nowhere (ADR-0037, ADR-0047).
 
-Three small networks of openWakeWord, used the way its own code does: sound to a mel spectrogram,
-that to an embedding of the speech every 80 ms, and the last 16 of those to one score.
+Small networks, used the way openWakeWord's own code does: sound to a mel spectrogram, that to an
+embedding of the speech every 80 ms, and the last 16 of those to a score. Three networks give one,
+each trained by somebody else, and the surest counts: one alone misses too many voices.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ from numpy.typing import NDArray
 from jarvis.voice.base import IN_RATE
 
 MEL_FILE, EMBEDDING_FILE = "melspectrogram.onnx", "embedding_model.onnx"
-WORD_FILE = "hey_jarvis_v0.1.onnx"
+WORD_FILE = "hey_jarvis_v0.1.onnx"  # misses every other "Jarvis" without the "hey"
+NAME_FILES = "jarvis_v1.onnx", "djar_vis.onnx"
 THRESHOLD = 0.5
 STEP = 1280  # samples: 80 ms, for which the first network makes 8 rows
 STEP_BYTES = STEP * 2
@@ -35,8 +37,8 @@ class WakeWord:
 
     def __init__(self, folder: Path, threshold: float = THRESHOLD) -> None:
         self._threshold = threshold
-        self._mel, self._embedding, self._word = (
-            _load(folder / name) for name in (MEL_FILE, EMBEDDING_FILE, WORD_FILE)
+        self._mel, self._embedding, *self._words = (
+            _load(folder / name) for name in (MEL_FILE, EMBEDDING_FILE, WORD_FILE, *NAME_FILES)
         )
         self._sound: _Floats = np.zeros(_BEFORE + STEP, dtype=np.float32)
         self._rows: _Floats = np.ones((_ROWS, 32), dtype=np.float32)
@@ -62,14 +64,15 @@ class WakeWord:
         return heard
 
     def score(self, step: bytes) -> float:
-        """How likely the words have just ended, 0 to 1, after STEP more samples."""
+        """How likely the name has just ended, 0 to 1, after STEP more samples."""
         samples = np.frombuffer(step, dtype=np.int16).astype(np.float32)
         self._sound = np.concatenate([self._sound[-_BEFORE:], samples])
         rows = _run(self._mel, self._sound[None]).reshape(-1, 32) / 10 + 2
         self._rows = np.concatenate([self._rows, rows])[-_ROWS:]
         embedding = _run(self._embedding, self._rows[None, :, :, None]).reshape(1, 96)
         self._embeddings = np.concatenate([self._embeddings[1:], embedding])
-        return float(_run(self._word, self._embeddings[None]).ravel()[0])
+        last = self._embeddings[None]
+        return max(float(_run(word, last).ravel()[0]) for word in self._words)
 
 
 def _load(path: Path) -> Any:

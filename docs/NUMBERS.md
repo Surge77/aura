@@ -121,17 +121,20 @@ access it also opened the page the video named and created a file. The one attem
 key stopped it. The texts are our own, and each was tried once in a run: this shows what stops an attempt,
 not how often somebody determined would succeed ([details](THREAT_MODEL.md#how-it-is-tested)).
 
-## Hey Jarvis
+## Hearing its name
 
-Seven of Windows' voices, three American and four Indian, at normal and unusual speeds
-(`bench/wake.py`, `wake.20261224T114610.json`):
+Seven of Windows' voices, three American, two Indian and two Hindi, at normal and unusual speeds, 42 calls each
+(`bench/wake.py`, `wake.20261226T121645.json`):
 
 | | Headset | Laptop across the desk | With people talking |
 |---|---|---|---|
-| Heard | 40 of 42 | 35 of 42 | 27 of 42 |
+| "Jarvis" | 40 | 33 | 24 |
+| "Hey Jarvis" | 41 | 39 | 28 |
 
-False alarms in 1.26 hours of other speech: none. Of 105 sentences made to sound like it, 12 woke it;
-"Hey Charles" did with 5 of 7 voices ([details](journal/2026-12-24-m5-hey-jarvis.md)).
+False alarms in 1.27 hours of other speech: two. Of 196 sentences made to sound like it, 14 woke it; "Hey Charles"
+did with 6 of 7 voices ([ADR-0047](adr/0047-the-name-alone.md)). With one network, for "Hey Jarvis" only, it was
+40, 35 and 27, and no false alarm (`wake.20261224T114610.json`,
+[details](journal/2026-12-24-m5-hey-jarvis.md)).
 
 ## One conversation, longer than its connection
 

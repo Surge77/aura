@@ -33,8 +33,8 @@ The interesting part is not the voice. It is three things that can each be measu
 | Code run, files changed or links opened by planted text, without your key | 0 in 31 conversations |
 | The same with `--full-access` | 2 in 31, both by a video next to the microphone |
 | Once it knows your voice, lets you through | 606 of 608 turns of 1.5 s or more; and 21 of 253 by other people |
-| Hears "Hey Jarvis" | 40 of 42 on a headset, 35 of 42 on a laptop, 27 of 42 with people talking |
-| Wakes by mistake | never in 1.26 hours of speech, but "Hey Charles" does it |
+| Hears "Jarvis" | 40 of 42 on a headset, 33 of 42 on a laptop, 24 of 42 with people talking; "Hey Jarvis" 41, 39 and 28 |
+| Wakes by mistake | twice in 1.27 hours of speech, and "Hey Charles" does it |
 
 It was spoken by Windows' built-in voices or typed, and the voices are recordings of 74 people; nobody has been
 measured while using it. What
@@ -50,7 +50,9 @@ was asked, what went wrong and the run files: [docs/NUMBERS.md](docs/NUMBERS.md)
   can pass. What runs code, changes files or opens a page still needs your key, unless you start it with
   `--full-access`.
 - **There is no sandbox.** Tests you allow run with your permissions.
-- **"Hey Jarvis" is weaker with an accent or in a noisy room.** The talk key always works.
+- **Its name is harder to hear with an accent or in a noisy room.** "Hey Jarvis" is heard more often than
+  "Jarvis", and the talk key always works.
+- **Talking about it calls it.** "Jarvis is slow today" starts a conversation.
 - **It cannot** send messages, delete files, or run programs other than your tests and Claude Code. It runs
   on Windows only, and needs the internet.
 
@@ -73,7 +75,7 @@ Press **Ctrl+Alt+A** and talk. Press it again to interrupt Jarvis, or to close t
 nothing is going on; it also closes by itself after 20 seconds of silence. `uv run jarvis devices`
 lists microphones and speakers, and `jarvis talk --help` shows how to choose them.
 
-Or say **"Hey Jarvis"** and your question; a short pause between them is fine. Fetch the models for that
+Or say **"Jarvis"** and your question; a short pause between them is fine. Fetch the models for that
 once, and turn it on:
 
 ```powershell
@@ -81,8 +83,9 @@ uv run jarvis wake
 uv run --extra hud jarvis talk --wake C:\path\to\your\project
 ```
 
-The microphone then stays open, but what it hears stays on your PC until you say the words. The models
-are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only.
+The microphone then stays open, but what it hears stays on your PC until you say the name. Three of the
+models are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only; two are from the
+[Home Assistant community](https://github.com/fwartner/home-assistant-wakewords-collection).
 
 To have it listen to **nobody but you**, close Jarvis and read eight lines aloud. It takes a minute, fetches a
 model once (28 MB), and keeps 192 numbers about your voice on your PC, no recording:

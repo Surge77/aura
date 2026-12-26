@@ -1,6 +1,6 @@
 """Fetches the networks Jarvis does not come with, once, when the user asks for them.
 
-Those that hear "hey jarvis" may not be sold (ADR-0037), and the one that knows voices is large
+Those that hear "Jarvis" may not all be sold (ADR-0037), and the one that knows voices is large
 (ADR-0045). What arrives must be exactly the files this was tested with, so it does not matter who
 answers for the address.
 """
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from jarvis.audio.voiceprint import VOICE_FILE
-from jarvis.audio.wake import EMBEDDING_FILE, MEL_FILE, WORD_FILE
+from jarvis.audio.wake import EMBEDDING_FILE, MEL_FILE, NAME_FILES, WORD_FILE
 
 _TIMEOUT_S = 20.0  # without a single byte
 _PARTIAL = 206  # the server's answer to a request for the rest
@@ -27,6 +27,7 @@ class File:
     name: str
     size: int
     sha256: str
+    source: str = ""  # if not where the others are
 
 
 @dataclass(frozen=True)
@@ -36,11 +37,17 @@ class Models:
     files: tuple[File, ...]
 
 
+_COLLECTION = (  # as it was on 26 December 2026
+    "https://raw.githubusercontent.com/fwartner/home-assistant-wakewords-collection/"
+    "1ec6c2fa3d6e0e87c29605ebdf2d738620bdbf85/en/jarvis/"
+)
 WAKE = Models(
     "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/",
     """\
-The models that hear "hey jarvis" are openWakeWord's, by David Scripka: CC BY-NC-SA 4.0.
-That allows personal use, not commercial use. https://creativecommons.org/licenses/by-nc-sa/4.0/""",
+Three of the models that hear "Jarvis" are openWakeWord's, by David Scripka: CC BY-NC-SA 4.0.
+That allows personal use, not commercial use. https://creativecommons.org/licenses/by-nc-sa/4.0/
+Two are from the Home Assistant community's collection (MIT):
+https://github.com/fwartner/home-assistant-wakewords-collection""",
     (
         File(
             MEL_FILE, 1_087_958, "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
@@ -52,6 +59,18 @@ That allows personal use, not commercial use. https://creativecommons.org/licens
         ),
         File(
             WORD_FILE, 1_271_370, "94a13cfe60075b132f6a472e7e462e8123ee70861bc3fb58434a73712ee0d2cb"
+        ),
+        File(
+            NAME_FILES[0],
+            208_134,
+            "32171d04d3e4b6fdb8907412ab060c486a2b0a8bc6cff0703212a812b5dd5056",
+            _COLLECTION,
+        ),
+        File(
+            NAME_FILES[1],
+            205_647,
+            "f44708552c9176fd66eecda9cb688d72e5b23423fcaf26fddb23b1955ca34d87",
+            _COLLECTION,
         ),
     ),
 )
@@ -89,7 +108,7 @@ def fetch(folder: Path, tell: Callable[[str], None], models: Models) -> None:
         partial = folder / f"{file.name}.part"
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            _download(models.source + file.name, partial, file.size)
+            _download((file.source or models.source) + file.name, partial, file.size)
             if not _is(file, partial):
                 raise ModelFilesError(f"{file.name} is not the file that was expected. Not used.")
             partial.replace(folder / file.name)
