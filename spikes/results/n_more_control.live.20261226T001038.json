@@ -1,0 +1,37 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "case": "friday",
+      "ok": true,
+      "asked": "Remind me next Friday at half past nine in the morning to call Priya.",
+      "said": "I've set a reminder to call Priya for next Friday, January 1st, at nine thirty in the morning.",
+      "calls": [
+        "pc_status {}",
+        "set_timer {\"day\": \"2027-01-01\", \"at\": \"09:30\", \"label\": \"Call Priya\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "tomorrow",
+      "ok": true,
+      "asked": "Remind me tomorrow at six in the evening about the gym.",
+      "said": "I have set a reminder for tomorrow at six in the evening about the gym.",
+      "calls": [
+        "set_timer {\"at\": \"18:00\", \"day\": \"tomorrow\", \"label\": \"Gym\"}"
+      ],
+      "shown": []
+    },
+    {
+      "case": "in days",
+      "ok": true,
+      "asked": "Remind me in ten days at noon to pay the rent.",
+      "said": "I've set a reminder to pay the rent for Tuesday, January 5th, 2027, at noon.",
+      "calls": [
+        "pc_status {}",
+        "set_timer {\"at\": \"12:00\", \"label\": \"Pay the rent\", \"day\": \"2027-01-05\"}"
+      ],
+      "shown": []
+    }
+  ]
+}

@@ -10,7 +10,7 @@ from jarvis.notes import Notes
 from jarvis.pc import Pc
 from jarvis.policy import Policy
 from jarvis.projects import Projects
-from jarvis.timers import Timer, Timers
+from jarvis.timers import Timer, TimerError, Timers, local_now
 from jarvis.tools.apps import CloseApp, OpenApp, StartMenu
 from jarvis.tools.base import Tool, ToolRegistry
 from jarvis.tools.create import CreateFile
@@ -53,6 +53,7 @@ class Desk:
         notes: Path,
         projects: Path,
         settings: Path | None = None,  # what Jarvis starts with, which no tool may change
+        timers: Path | None = None,  # where they are kept; without it, they end with Jarvis
         traverse: Sequence[str] | None = None,
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
         eye: Eye | None = None,  # without it, only the look key shows the screen
@@ -61,11 +62,11 @@ class Desk:
         self._eye = eye
         self._full_access = full_access
         self._announce = announce
-        self._own_files = (notes, projects, *([settings] if settings else []))
+        self._own_files = (notes, projects, *(file for file in (settings, timers) if file))
         self.policy = Policy(root)
         self.notes = Notes(notes, root)
         self.projects = Projects(projects, root, self._switched)
-        self.timers = Timers(self._ring)
+        self.timers = Timers(self._ring, path=timers)
         self.menu = StartMenu(pc)
         self._links = CodeLinks(self.policy, traverse) if traverse else None
 
@@ -103,6 +104,19 @@ class Desk:
         if self._links is not None:
             registry.register(self._links)
         return registry
+
+    def restore_timers(self) -> None:
+        """Those of the last time, and one ring for all that came due while Jarvis was off."""
+        try:
+            missed = self.timers.restore()
+        except TimerError as exc:
+            self._announce(str(exc))
+            return
+        if missed:
+            now = local_now()
+            listed = "; ".join(f"{timer.label} ({timer.when(now)})" for timer in missed)
+            self._announce(f"Due while Jarvis was off: {listed}")
+            self._pc.ring("While Jarvis was off", listed)
 
     async def aclose(self) -> None:
         if self._links is not None:

@@ -17,6 +17,8 @@ All notable changes to this project are recorded here. The format follows
 - Lock the PC or send it to sleep.
 - "What does this error mean?" works without the look key: Jarvis looks at the screen itself, with your
   approval key or with full access. ADR-0041.
+- Reminders for another day, up to a year ahead: "remind me on Friday at nine". They survive a restart, and
+  what came due while Jarvis was off is shown at the next start. ADR-0042.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed

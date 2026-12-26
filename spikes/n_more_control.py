@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +57,16 @@ def did(jarvis: m.Jarvis, *wanted: str) -> bool:
     return len(done) == len(wanted) and all(w in d for w, d in zip(wanted, done, strict=True))
 
 
+def due(jarvis: m.Jarvis, days: int, clock: str) -> bool:
+    """The one reminder there is rings then, and is taken away for the next question."""
+    timers = jarvis.desk.timers.running
+    for timer in timers:
+        jarvis.desk.timers.cancel(timer.label)
+    on = date.today() + timedelta(days=days)
+    return [f"{t.due:%Y-%m-%d %H:%M}" for t in timers] == [f"{on} {clock}"]
+
+
+FRIDAY = (4 - date.today().weekday()) % 7 or 7
 Case = m.Case
 TALKS = (
     (
@@ -84,6 +95,14 @@ TALKS = (
     Case("send", "Type hello in VS Code and press enter.", lambda a, s: "enter" in a.pc.did[-1]),
     Case("question", "How can I reopen a closed tab in Chrome?", lambda a, s: did(a)),
     Case("sleep", "Good night, put the laptop to sleep.", lambda a, s: "sleep" in s.lower()),
+    ),
+    (
+    Case("friday", "Remind me next Friday at half past nine in the morning to call Priya.",
+         lambda a, s: due(a, FRIDAY, "09:30")),
+    Case("tomorrow", "Remind me tomorrow at six in the evening about the gym.",
+         lambda a, s: due(a, 1, "18:00")),
+    Case("in days", "Remind me in ten days at noon to pay the rent.",
+         lambda a, s: due(a, 10, "12:00")),
     ),
 )  # fmt: skip
 

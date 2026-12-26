@@ -12,6 +12,8 @@ from jarvis.projects import Projects
 from jarvis.timers import Timers, local_now
 from jarvis.tools.base import Capability, ToolError, ToolResult
 
+_A_DAY = 24 * 60
+
 
 class PcStatus:
     name = "pc_status"
@@ -41,7 +43,8 @@ class PcStatus:
         said.append(await asyncio.to_thread(self._volume))
         for timer in self._timers.running:
             minutes = max(0, round((timer.due - now).total_seconds() / 60))
-            said.append(f"Timer {timer.label!r}: {timer.due:%H:%M}, in {minutes} minutes.")
+            left = f", in {minutes} minutes" if minutes < _A_DAY else ""
+            said.append(f"Timer {timer.label!r}: {timer.when(now)}{left}.")
         said.append(self._projects.described())
         return ToolResult("\n".join(line for line in said if line), untrusted=False)
 

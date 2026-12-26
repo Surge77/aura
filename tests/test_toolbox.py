@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -161,7 +162,7 @@ async def test_after_a_file_the_card_names_the_one_timer_and_project(bench: Benc
     await bench.result("read_file", path="README.md")
     call_id = bench.call("cancel_timer", label="tea")
     await wait_until(lambda: len(bench.card.requests) == 1)
-    assert f"'tea', due at {tea.due:%H:%M:%S}" in bench.card.requests[0].shown
+    assert f"'tea', due at {tea.due:%H:%M}" in bench.card.requests[0].shown
     bench.desk.timers.cancel("tea")  # as if it had rung
     bench.gate.press(approve=True, at=LATER)
     await wait_until(lambda: call_id in bench.results)
@@ -218,3 +219,28 @@ async def test_traverse_is_offered_only_if_it_is_there(tmp_path: Path) -> None:
 
     assert "code_links" not in names(None)
     assert set(names(["traverse"])) - set(names(None)) == {"code_links"}
+
+
+async def test_what_came_due_while_jarvis_was_off_rings_once(tmp_path: Path) -> None:
+    def desk() -> Desk:
+        notes, projects, timers = (tmp_path / name for name in ("notes", "projects", "timers"))
+        return Desk(tmp_path, pc, shown.append, notes=notes, projects=projects, timers=timers)
+
+    shown, pc = list[str](), FakePc(tmp_path)
+    before = desk()
+    for label in ("gym", "call home"):
+        before.timers.set(label, local_now() + timedelta(seconds=0.05))
+    before.timers.stop()
+    await asyncio.sleep(0.1)
+    desk().restore_timers()
+    (line,) = shown
+    assert (
+        line.startswith("Due while Jarvis was off: ") and "gym (" in line and "call home (" in line
+    )
+    assert len([did for did in pc.did if did.startswith("ring")]) == 1
+    desk().restore_timers()
+    assert len(shown) == 1
+
+    (tmp_path / "timers").write_text("[")
+    desk().restore_timers()
+    assert "Cannot read your timers" in shown[1]
