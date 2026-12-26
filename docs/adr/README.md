@@ -54,3 +54,6 @@ by editing history.
 | [0046](0046-audio-devices-come-and-go.md) | Jarvis goes on when an audio device goes | accepted |
 | [0047](0047-the-name-alone.md) | "Jarvis" is enough to start a conversation | accepted |
 | [0048](0048-two-networks-know-the-voice.md) | Two networks decide whose voice it is | accepted |
+| [0049](0049-without-limits.md) | Without limits, if the user wants it | accepted |
+| [0050](0050-hands-and-a-second-look.md) | Hands for any app, and a second look at what they do | accepted |
+| [0051](0051-administrator-if-the-user-wants-it.md) | Administrator rights, if the user wants them | accepted |

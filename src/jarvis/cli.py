@@ -91,6 +91,13 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
         "at once. Then a video, or a text Jarvis reads, can make it do these things too",
     )
     talk_parser.add_argument(
+        "--unlimited",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="full access to the whole PC: any command, files anywhere, deleting, shutting down, "
+        "Claude Code without questions. Only with a voice it knows (see jarvis voice)",
+    )
+    talk_parser.add_argument(
         "--display",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -111,6 +118,11 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
         "startup", help="start Jarvis with Windows and from the Start menu, without a terminal"
     )
     startup_parser.add_argument("switch", choices=["on", "off"])
+    startup_parser.add_argument(
+        "--admin",
+        action="store_true",
+        help="with administrator rights: Windows asks once now, and never again",
+    )
     notes_parser = commands_parser.add_parser("notes", help="show what Jarvis remembers, and where")
     notes_parser.add_argument(
         "root",
@@ -155,7 +167,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "settings":
         return commands.print_settings(saved.default_path())
     if args.command == "startup":
-        return commands.change_startup(saved.default_path(), on=args.switch == "on")
+        return commands.change_startup(
+            saved.default_path(), on=args.switch == "on", admin=args.admin
+        )
     if args.command == "devices":
         return commands.print_devices()
     if args.command == "notes":
@@ -199,7 +213,8 @@ def _talk(argv: Sequence[str] | None) -> int:
         echo=args.echo,
         trace=args.trace,
         wake=args.wake,
-        full_access=args.full_access,
+        full_access=args.full_access or args.unlimited,
+        unlimited=args.unlimited,
         display=args.display,
         in_pictures=args.recordable,
     )

@@ -16,11 +16,14 @@ from jarvis.timers import Timer, TimerError, Timers, local_now
 from jarvis.tools.apps import CloseApp, OpenApp, StartMenu
 from jarvis.tools.base import Tool, ToolRegistry
 from jarvis.tools.claude_code import AskClaudeCode, ClaudeCodeStatus
+from jarvis.tools.command import RunCommand
 from jarvis.tools.create import CreateFile
+from jarvis.tools.delete import DeleteFiles
 from jarvis.tools.edit import EditFile
 from jarvis.tools.edit_and_test import EditAndTest
 from jarvis.tools.fs import ListDir, ReadFile
 from jarvis.tools.git import GitStatus
+from jarvis.tools.hands import Click, PressKeys, Scroll
 from jarvis.tools.look import LookAtScreen
 from jarvis.tools.notes import Forget, Remember
 from jarvis.tools.open_file import OpenFile
@@ -61,6 +64,7 @@ class Desk:
         timers: Path | None = None,  # where they are kept; without it, they end with Jarvis
         traverse: Sequence[str] | None = None,
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
+        unlimited: bool = False,  # and nothing on the PC is out of reach (ADR-0049)
         eye: Eye | None = None,  # without it, only the look key shows the screen
         search_key: str | None = None,  # Tavily's: more searches than without
         claude: Sequence[str] | None = None,  # the command that starts Claude Code
@@ -71,13 +75,15 @@ class Desk:
         self._full_access = full_access
         self._announce = announce
         self._own_files = (notes, projects, *(file for file in (settings, timers) if file))
-        self.policy = Policy(root)
+        self.policy = Policy(root, unlimited=unlimited)
         self.notes = Notes(notes, root)
         self.projects = Projects(projects, root, self._switched)
         self.timers = Timers(self._ring, path=timers)
         self.menu = StartMenu(pc)
         self._links = CodeLinks(self.policy, traverse) if traverse else None
-        self._claude = ClaudeCode(claude, self._claude_is_done) if claude else None
+        done = self._claude_is_done
+        self._claude = ClaudeCode(claude, done, unlimited=unlimited) if claude else None
+        self._commands = RunCommand(self.policy, self._tell_and_ring) if unlimited else None
 
     def tools(self) -> ToolRegistry:
         pc, say = self._pc, self._announce
@@ -100,7 +106,7 @@ class Desk:
             Tab(pc, say),
             TypeText(pc, say, opens.in_front_before),
             OpenFile(self.policy, pc, say),
-            Rest(pc, say),
+            Rest(pc, say, off=self.policy.unlimited),
             PcStatus(pc, self.timers, self.projects),
             Sound(pc, say),
             SetTimer(self.timers, say),
@@ -110,6 +116,11 @@ class Desk:
         )
         for tool in more:
             registry.register(tool)
+        if self._commands is not None:
+            registry.register(self._commands)
+            delete = DeleteFiles(self.policy, pc, say, off_limits=self._own_files)
+            for tool in (delete, Click(pc, say), PressKeys(pc, say), Scroll(pc)):
+                registry.register(tool)
         if self._eye is not None:
             registry.register(LookAtScreen(self._eye))
         if self._links is not None:
@@ -135,6 +146,9 @@ class Desk:
     async def aclose(self) -> None:
         if self._claude is not None and (job := await self._claude.stop()) is not None:
             self._announce(f"Claude Code had not finished, and was stopped: {job.task}")
+        if self._commands is not None:
+            for command in await self._commands.aclose():
+                self._announce(f"This had not finished, and was stopped: {command}")
         if self._links is not None:
             await self._links.aclose()
 
@@ -145,8 +159,11 @@ class Desk:
     def _claude_is_done(self, job: Job) -> None:
         title = "Claude Code did not finish" if job.failed else "Claude Code is done"
         said = redact(job.said).text.replace("`", "").replace("**", "")
-        self._announce(f"{title}: {said}")
-        self._pc.ring(title, said[:200])
+        self._tell_and_ring(title, said)
+
+    def _tell_and_ring(self, title: str, text: str) -> None:
+        self._announce(f"{title}: {text}")
+        self._pc.ring(title, text[:200])
 
     def _ring(self, timer: Timer) -> None:
         self._announce(f"{timer.due:%H:%M}: {timer.label}")

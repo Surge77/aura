@@ -31,7 +31,7 @@ from jarvis.greeting import Files, print_start
 from jarvis.look import Eye
 from jarvis.my_voice import VoiceError, only_user
 from jarvis.my_voice import default_path as default_voice
-from jarvis.notes import Notes, NotesError, default_path
+from jarvis.notes import default_path
 from jarvis.platform.hotkey import Hotkey, HotkeyError, held
 from jarvis.platform.keys import HotkeySpec
 from jarvis.platform.rest import locked
@@ -39,8 +39,9 @@ from jarvis.platform.single import alone
 from jarvis.platform.sound import default_devices
 from jarvis.platform.windows_pc import WindowsPc
 from jarvis.projects import default_path as default_projects
-from jarvis.prompt import system_instruction
+from jarvis.prompt import instruction
 from jarvis.saved import default_path as default_settings
+from jarvis.second_look import second_look
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import Observer
 from jarvis.session.settings import SessionSettings
@@ -71,6 +72,7 @@ class TalkOptions:
     display: bool = True  # if its library is installed
     wake: bool = False  # "Jarvis" starts a conversation, like the talk key
     full_access: bool = False  # nothing waits for the approval key
+    unlimited: bool = False  # and nothing on the PC is out of reach; needs full_access
     in_pictures: bool = False  # whether pictures and recordings of the screen show the display
 
 
@@ -81,31 +83,18 @@ def waiting_for_name() -> Standby:
     return Standby(WakeWord(folder), Silero())
 
 
-def instruction(
-    notes: Notes, project: str, announce: Callable[[str], None], *, full_access: bool = False
-) -> str:
-    """Unreadable notes are no reason not to talk, but the user should know."""
-    try:
-        told = notes.told()
-    except NotesError as exc:
-        announce(f"{exc} Going on without notes.")
-        return system_instruction({}, project, full_access=full_access)
-    if notes.left_out:
-        announce(f"Your notes are too long: the oldest {notes.left_out} are left out.")
-    return system_instruction(told, project, full_access=full_access)
-
-
 async def talk(options: TalkOptions, eyes: Watching | None = None) -> None:
     """Run until cancelled. Raises SetupError if it cannot start. `eyes`: the display, if any."""
-    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not key:
         raise SetupError("Set GEMINI_API_KEY in your environment first.")
     with alone() as first:
         if not first:
             raise SetupError("Jarvis is running already. Its ring is in the tray, by the clock.")
-        await _talk(options, eyes)
+        await _talk(options, eyes, key)
 
 
-async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
+async def _talk(options: TalkOptions, eyes: Watching | None, key: str) -> None:
     choose_again = partial(pick, options.microphone, options.speaker, options.echo)
     try:
         sound = choose_again()
@@ -116,6 +105,11 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         whose = only_user(default_voice(), default_folder(os.environ))
     except VoiceError as exc:
         raise SetupError(str(exc)) from exc
+    if options.unlimited and whose is None:
+        raise SetupError(
+            "Without limits, Jarvis must obey nobody else. Teach it your voice first: "
+            "jarvis voice learn"
+        )
 
     loop = asyncio.get_running_loop()
     trace = Trace(options.trace) if options.trace else None
@@ -142,6 +136,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         timers=default_timers(),
         traverse=links,
         full_access=options.full_access,
+        unlimited=options.unlimited,
         eye=eye,
         search_key=os.environ.get("TAVILY_API_KEY"),
         claude=installed(),
@@ -155,12 +150,17 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         warn=announce,
         full_access=full,
         voice=lambda: whose.last if whose else None,
+        second_look=second_look(lambda: session.link.said, key) if options.unlimited else None,
     )
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
         LiveSettings(
             system_instruction=lambda: instruction(
-                desk.notes, desk.policy.project_root.name, announce, full_access=full
+                desk.notes,
+                desk.policy.project_root.name,
+                announce,
+                full_access=full,
+                unlimited=options.unlimited,
             )
         ),
     )

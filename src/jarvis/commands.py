@@ -14,6 +14,7 @@ from jarvis.audit import AuditError, entries, verify
 from jarvis.console import visible
 from jarvis.latency import describe, summary
 from jarvis.notes import Notes, NotesError
+from jarvis.platform import admin as administrator
 from jarvis.platform import startup
 from jarvis.prompt import TITLES
 from jarvis.trace import read_trace
@@ -129,14 +130,18 @@ def print_settings(path: Path) -> int:
     if not values:
         print(_NOT_SAVED)
     command = startup.command_at_login()
+    if administrator.is_on():
+        command = "yes, with administrator rights"
     print(f"With Windows: {command or 'no (jarvis startup on)'}")
     return 0
 
 
-def change_startup(path: Path, *, on: bool) -> int:
+def change_startup(path: Path, *, on: bool, admin: bool = False) -> int:
     try:
         if not on:
             startup.turn_off()
+            if administrator.is_on():
+                administrator.turn_off()
             print("Jarvis does not start with Windows any more, and is out of the Start menu.")
             return 0
         if "root" not in saved.load(path):  # else it would open on whatever folder Windows is in
@@ -145,8 +150,13 @@ def change_startup(path: Path, *, on: bool) -> int:
         if find_spec("PySide6") is None:
             print("jarvis: This needs the display: uv sync --extra hud", file=sys.stderr)
             return 1
-        startup.turn_on(_ICON)
-    except (saved.SavedError, startup.StartupError) as exc:
+        startup.turn_on(_ICON, at_login=not admin)
+        if admin:
+            print("Windows asks now if PowerShell may make changes. Say yes: it is for Jarvis.")
+            administrator.turn_on(startup.program(), startup.arguments(startup.AT_LOGIN))
+        elif administrator.is_on():
+            administrator.turn_off()  # else there would be two of them at login
+    except (saved.SavedError, startup.StartupError, administrator.AdminError) as exc:
         print(f"jarvis: {exc}", file=sys.stderr)
         return 1
     print(

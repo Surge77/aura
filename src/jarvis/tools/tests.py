@@ -19,14 +19,12 @@ from typing import Any, cast
 
 from jarvis.platform import processes
 from jarvis.policy import PathDeniedError, Policy
-from jarvis.redact import redact
 from jarvis.tools.base import Capability, ToolError, ToolResult
 from jarvis.tools.environment import for_others
 from jarvis.tools.find_tests import may_exist
+from jarvis.tools.shorten import shortened
 
 TIMEOUT_S = 100.0  # the voice service hangs up on a conversation silent for 120 s
-MAX_CHARS = 6_000  # about 2,000 tokens
-_START_CHARS = 1_000
 _OPTIONS = ("-q", "--tb=short", "--color=no")
 _NAME = re.compile(r"\w[\w ]{0,99}")  # part of a test's name, or several with "and", "or", "not"
 _NONE_FOUND = 5  # pytest's exit code
@@ -91,7 +89,7 @@ class RunTests:
         if done.code == _NONE_FOUND and "pytest" in plan.command:
             raise ToolError(_NO_MATCH if "-k" in plan.command else _NOTHING_RAN)
         verdict = "The tests passed" if done.code == 0 else "The tests did not pass"
-        return ToolResult(f"{verdict} (exit code {done.code}).\n{_shortened(done.output)}")
+        return ToolResult(f"{verdict} (exit code {done.code}).\n{shortened(done.output)}")
 
     def _plan(self, args: Mapping[str, Any]) -> _Plan:
         root = self._policy.project_root.resolve()
@@ -189,12 +187,3 @@ def _npm() -> tuple[str, ...]:
         if script.is_file():
             return (node, str(script), "test")
     raise ToolError("npm is not installed.")
-
-
-def _shortened(output: str) -> str:
-    """Redacted first, so that no secret can straddle the cut."""
-    text = redact(output).text.strip()
-    if len(text) <= MAX_CHARS:
-        return text
-    end = text[_START_CHARS - MAX_CHARS :]
-    return f"{text[:_START_CHARS]}\n... (output left out)\n{end}"

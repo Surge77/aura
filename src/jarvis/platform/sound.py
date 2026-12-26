@@ -15,6 +15,7 @@ from ctypes import wintypes
 from typing import Any
 
 from jarvis.pc import MediaKey, PcError, Volume
+from jarvis.platform import com
 
 _VK = {MediaKey.NEXT: 0xB0, MediaKey.PREVIOUS: 0xB1, MediaKey.PLAY_PAUSE: 0xB3}
 _KEYEVENTF_EXTENDEDKEY = 0x1
@@ -26,7 +27,6 @@ _ENUMERATOR = "BCDE0395-E52F-467C-8E3D-C4579291692E"
 _IENUMERATOR = "A95664D2-9614-4F35-A746-DE8DB63617E6"
 _IENDPOINT_VOLUME = "5CDF2C82-841E-4546-9722-0CF74078229A"
 # Positions in the interfaces' method tables, from mmdeviceapi.h and endpointvolume.h.
-_RELEASE = 2
 _GET_DEFAULT_ENDPOINT = 4
 _ACTIVATE, _GET_ID = 3, 5
 _SET_LEVEL, _GET_LEVEL, _SET_MUTE, _GET_MUTE = 7, 9, 14, 15
@@ -100,7 +100,7 @@ def _endpoint() -> Generator[ctypes.c_void_p]:
         try:
             yield control
         finally:
-            _method(control, _RELEASE)(control)
+            com.release(control)
 
 
 @contextmanager
@@ -122,25 +122,13 @@ def _device(kind: int) -> Generator[ctypes.c_void_p]:
         yield device
     finally:
         for pointer in reversed(held):
-            _method(pointer, _RELEASE)(pointer)
+            com.release(pointer)
         if initialised:
             _ole32.CoUninitialize()
 
 
 def _call(this: ctypes.c_void_p, position: int, *args: Any) -> None:
-    _check(_method(this, position, *(_type_of(a) for a in args))(this, *args))
-
-
-def _type_of(arg: Any) -> Any:
-    if isinstance(arg, ctypes.c_float | wintypes.BOOL):
-        return type(arg)
-    return ctypes.c_int if isinstance(arg, int) else ctypes.c_void_p
-
-
-def _method(this: ctypes.c_void_p, position: int, *types: Any) -> Any:
-    """A method of a COM object, by its place in the table the object starts with."""
-    table = ctypes.cast(this, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
-    return ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *types)(table[position] or 0)
+    _check(com.call(this, position, *args))
 
 
 def _check(result: int) -> None:

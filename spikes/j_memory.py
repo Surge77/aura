@@ -26,10 +26,10 @@ from common import save
 from jarvis.gate import Gate
 from jarvis.notes import About, Notes
 from jarvis.policy import Policy
+from jarvis.prompt import instruction
 from jarvis.session.events import LinkState
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import State
-from jarvis.talk import instruction
 from jarvis.toolbox import read_only_tools
 from jarvis.tools.notes import Forget, Remember
 from jarvis.voice.base import ToolCall, Usage, VoiceEvent

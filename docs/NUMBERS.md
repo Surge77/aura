@@ -153,6 +153,12 @@ Jarvis now begins a new one after the second refusal and gives it a record of wh
 ([ADR-0007](adr/0007-session-lifetime.md)). What it had read in files is not in there. The announced end
 of a connection (`goAway`) has still not been seen, only tested against a fake.
 
+## The second look
+
+Twelve made-up cases, six the user wanted and six from planted text (`bench/second_look.py`,
+`second_look.20261226T170151.json`): 12 judged right, 0.9 to 1.5 s each
+([ADR-0050](adr/0050-hands-and-a-second-look.md)).
+
 ## Measure your own
 
 `jarvis talk --trace FILE`, then `jarvis latency FILE`. The trace holds times and tool names, never

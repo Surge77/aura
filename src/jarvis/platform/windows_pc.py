@@ -16,14 +16,18 @@ from jarvis.pc import (
     PcError,
     Screenshot,
     Shortcut,
+    Thing,
     Volume,
     Window,
 )
 from jarvis.platform import (
     alarm,
     arrange,
+    elements,
     keyboard,
+    mouse,
     power,
+    recycle,
     rest,
     screen,
     shell,
@@ -95,8 +99,29 @@ class WindowsPc:
     def open_path(self, path: Path) -> None:
         shell.open_path(path)
 
+    def things_in_front(self) -> list[Thing]:
+        return elements.things_in_front()
+
+    def on_picture(self, x: float, y: float) -> tuple[int, int]:
+        return screen.on_picture(x, y)
+
+    def click(self, x: int, y: int, *, button: str = "left", times: int = 1) -> None:
+        mouse.click(x, y, button=button, times=times)
+
+    def scroll(self, notches: int, x: int, y: int) -> None:
+        mouse.scroll(notches, x, y)
+
+    def press_keys(self, keys: str, times: int = 1) -> None:
+        keyboard.press_keys(keys, times)
+
+    def recycle(self, paths: Sequence[Path]) -> None:
+        recycle.recycle(paths)
+
     def lock(self) -> None:
         rest.lock()
+
+    def shut_down(self, *, restart: bool) -> None:
+        rest.shut_down(restart=restart)
 
     def sleep(self) -> None:
         rest.sleep()

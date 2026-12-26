@@ -72,6 +72,18 @@ async def test_a_task_from_start_to_end(
     assert rig.told == ["Claude Code is working on: --version größer"]
 
 
+async def test_without_limits_it_asks_nobody(tmp_path: Path) -> None:
+    done = list[Job]()
+    claude = ClaudeCode([sys.executable, str(FAKE)], done.append, unlimited=True)
+    claude.start("Ship it", tmp_path)
+    await wait_until(lambda: len(done) == 1, 15)
+    args = started(tmp_path)[0]["args"]
+    assert args[args.index("--permission-mode") + 1] == "bypassPermissions"
+    assert "--disallowedTools" not in args and "--allowedTools" not in args
+    about = " ".join(args[args.index("--append-system-prompt") + 1].split())
+    assert "Do not commit" not in about and "commits, pushes" in about
+
+
 async def test_a_follow_up_goes_on_with_its_conversation(rig: Rig, tmp_path: Path) -> None:
     with pytest.raises(ToolError, match="no task in this project yet"):
         await rig.ask.run({"task": "And blue", "follow_up": True})

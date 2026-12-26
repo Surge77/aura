@@ -38,6 +38,10 @@ def test_on_and_off(run_key: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert "-I -m jarvis.windowless".encode("utf-16-le") in written
     assert "it's an icon.ico".encode("utf-16-le") in written
 
+    startup.turn_on(tmp_path / "icon.ico", run_key=run_key, at_login=False)
+    assert startup.command_at_login(run_key=run_key) is None  # a task does that
+    assert link.exists()
+
     startup.turn_off(run_key=run_key)
     assert startup.command_at_login(run_key=run_key) is None
     assert not link.exists()

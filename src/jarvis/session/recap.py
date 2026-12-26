@@ -44,6 +44,11 @@ class Recap:
     @property
     def text(self) -> str:
         """Empty if nothing was said."""
+        return _NOTE + self.lines if self._said else ""
+
+    @property
+    def lines(self) -> str:
+        """Who said what, one after the other."""
         lines: list[str] = []
         before = ""
         for who, text in self._said:  # they come in pieces, of a word or two
@@ -52,7 +57,7 @@ class Recap:
             else:
                 lines.append(f"{who}: {text.lstrip()}")
             before = who
-        return _NOTE + "\n".join(line.rstrip() for line in lines) if lines else ""
+        return "\n".join(line.rstrip() for line in lines)
 
     async def tell(self, backend: VoiceBackend, *, wanted: bool) -> None:
         """Not `wanted`: this is to be a new conversation, so forget the old one."""

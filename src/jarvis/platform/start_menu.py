@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from jarvis.pc import App, PcError
+from jarvis.platform.shell import start
 
 # Get-StartApps ships with Windows. Its output is fixed here: nothing the model says goes in.
 _SCRIPT = (
@@ -39,6 +40,6 @@ def installed_apps() -> list[App]:
 def launch(app: App) -> None:
     """Open an entry that `installed_apps` returned."""
     try:
-        os.startfile(f"shell:AppsFolder\\{app.app_id}")  # noqa: S606 - the id is Windows' own
+        start(f"shell:AppsFolder\\{app.app_id}")  # the id is Windows' own
     except OSError as exc:
         raise PcError(f"Windows could not open {app.name}: {exc.strerror}.") from exc

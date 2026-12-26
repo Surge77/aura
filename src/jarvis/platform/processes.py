@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import ctypes
 import subprocess
-from collections.abc import AsyncGenerator, Generator, Mapping, Sequence
+from collections.abc import AsyncGenerator, Callable, Generator, Mapping, Sequence
 from contextlib import asynccontextmanager, contextmanager, suppress
 from ctypes import wintypes
 from dataclasses import dataclass
@@ -21,6 +21,7 @@ _EXTENDED_LIMITS = 9
 _CREATE_SUSPENDED = 0x0004
 _TO_ASSIGN_AND_RESUME = 0x0100 | 0x0001 | 0x0800  # set quota, terminate, suspend and resume
 _POLL_S = 0.05
+_LAST_WORDS_S = 1.0  # for output still on its way, if a child that stays keeps it open
 _CHUNK = 64 * 1024
 _KEPT = 256 * 1024  # bytes at the start, and as many at the end
 _LONGEST_LINE = 8 * 1024 * 1024
@@ -67,9 +68,12 @@ class Finished:
     output: str  # both streams, in order; the middle is left out if there is very much
 
 
-async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Finished:
+async def run(
+    command: Sequence[str], cwd: Path, env: Mapping[str, str], *, leave_children: bool = False
+) -> Finished:
     """Run it to its end. Cancelling ends it, with everything it started. OSError if it cannot
-    start, or not in a way that it can be ended."""
+    start, or not in a way that it can be ended. `leave_children`: what it has started, and is
+    still running at its end, goes on."""
     process = await asyncio.create_subprocess_exec(
         *command,
         cwd=cwd,
@@ -81,15 +85,18 @@ async def run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> Fini
     )
     if process.stdout is None:
         raise OSError("no output")
-    reading = asyncio.create_task(_read(process.stdout))
+    output = _Output()
+    reading = asyncio.create_task(output.read(process.stdout))
     try:
-        with _job(process.pid):
+        with _job(process.pid) as let_go:
             # process.wait() would also wait for the output, which a child left behind keeps open.
             while process.returncode is None:  # noqa: ASYNC110
                 await asyncio.sleep(_POLL_S)
-        code = process.returncode
+            if leave_children:
+                let_go()
         # The job is closed: what was left running is gone, and lets go of the output.
-        return Finished(code, await reading)
+        await asyncio.wait([reading], timeout=_LAST_WORDS_S if leave_children else None)
+        return Finished(process.returncode, output.text())
     finally:
         reading.cancel()
         if process.returncode is None:
@@ -132,15 +139,20 @@ async def talking(
 
 
 @contextmanager
-def _job(pid: int) -> Generator[None]:
-    """Puts the suspended process into a job, lets it run, and ends all of the job at the end."""
+def _job(pid: int) -> Generator[Callable[[], None]]:
+    """Puts the suspended process into a job, lets it run, and ends all of the job at the end,
+    unless what this yields has been called."""
     job = _worked(_kernel32.CreateJobObjectW(None, None))
-    try:
-        limits = _Limits(flags=_KILL_ON_CLOSE)
+
+    def at_close(flags: int) -> None:
+        limits = _Limits(flags=flags)
         size = ctypes.sizeof(limits)
         _worked(
             _kernel32.SetInformationJobObject(job, _EXTENDED_LIMITS, ctypes.byref(limits), size)
         )
+
+    try:
+        at_close(_KILL_ON_CLOSE)
         process = _worked(_kernel32.OpenProcess(_TO_ASSIGN_AND_RESUME, False, pid))
         try:
             _worked(_kernel32.AssignProcessToJobObject(job, process))
@@ -148,7 +160,7 @@ def _job(pid: int) -> Generator[None]:
                 raise OSError(0, "Windows did not let it run")
         finally:
             _kernel32.CloseHandle(process)
-        yield
+        yield lambda: at_close(0)
     finally:
         _kernel32.CloseHandle(job)
 
@@ -159,14 +171,21 @@ def _worked(result: int | None) -> int:
     return result
 
 
-async def _read(stream: asyncio.StreamReader) -> str:
-    start, end, cut = bytearray(), bytearray(), False
-    while chunk := await stream.read(_CHUNK):
-        room = _KEPT - len(start)
-        start += chunk[:room]
-        end += chunk[room:]
-        if len(end) > 2 * _KEPT:
-            del end[:-_KEPT]
-            cut = True
-    middle = b"\n... (output left out)\n" if cut else b""
-    return (start + middle + end).decode("utf-8", errors="replace")
+class _Output:
+    """The start and the end of what a program prints."""
+
+    def __init__(self) -> None:
+        self._start, self._end, self._cut = bytearray(), bytearray(), False
+
+    async def read(self, stream: asyncio.StreamReader) -> None:
+        while chunk := await stream.read(_CHUNK):
+            room = _KEPT - len(self._start)
+            self._start += chunk[:room]
+            self._end += chunk[room:]
+            if len(self._end) > 2 * _KEPT:
+                del self._end[:-_KEPT]
+                self._cut = True
+
+    def text(self) -> str:
+        middle = b"\n... (output left out)\n" if self._cut else b""
+        return (self._start + middle + self._end).decode("utf-8", errors="replace")

@@ -10,6 +10,7 @@ from jarvis.policy import Policy
 from jarvis.tools import tests as module
 from jarvis.tools.base import ToolError
 from jarvis.tools.find_tests import MAX_FILES
+from jarvis.tools.shorten import MAX_CHARS, shortened
 from jarvis.tools.tests import RunTests
 
 FAILING = """
@@ -144,7 +145,7 @@ def test_uses_the_projects_own_python(project: Path) -> None:
 
 
 def test_long_output_keeps_both_ends() -> None:
-    text = module._shortened("first\n" + "x\n" * 9_000 + "last")  # pyright: ignore[reportPrivateUsage]
+    text = shortened("first\n" + "x\n" * 9_000 + "last")
     assert text.startswith("first")
     assert text.endswith("last")
-    assert len(text) < module.MAX_CHARS + 50
+    assert len(text) < MAX_CHARS + 50

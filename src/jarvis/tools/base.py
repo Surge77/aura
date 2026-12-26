@@ -23,6 +23,7 @@ class Capability(StrEnum):
     SCREEN = "screen"  # sends a picture of the user's screen to the model: a confirmation
     LOOKUP = "lookup"  # sends a few words to one fixed service: a key only after untrusted data
     NETWORK = "network"  # sends data to an address that is not fixed: a physical confirmation
+    SYSTEM = "system"  # anything on the PC: only if the user has taken the limits off (ADR-0049)
 
 
 @dataclass(frozen=True)

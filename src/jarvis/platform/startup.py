@@ -54,13 +54,17 @@ def shortcut_path(environ: Mapping[str, str] = os.environ) -> Path:
     return Path(base) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / f"{NAME}.lnk"
 
 
-def turn_on(icon: Path, *, run_key: str = _RUN) -> None:
+def turn_on(icon: Path, *, run_key: str = _RUN, at_login: bool = True) -> None:
+    """Not `at_login`: only the Start menu; a task of admin.py starts it at login."""
     command = f'"{program()}" {arguments(AT_LOGIN)}'
     if not program().is_file():
         raise StartupError(f"{program()} is missing.")
     if len(command) > _MAX_COMMAND:
         raise StartupError(f"The path of this folder is too long for Windows: {program()}")
     _make_shortcut(shortcut_path(), icon)
+    if not at_login:
+        _forget(run_key)
+        return
     try:
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, run_key) as key:
             winreg.SetValueEx(key, NAME, 0, winreg.REG_SZ, command)
@@ -69,6 +73,14 @@ def turn_on(icon: Path, *, run_key: str = _RUN) -> None:
 
 
 def turn_off(*, run_key: str = _RUN) -> None:
+    _forget(run_key)
+    try:
+        shortcut_path().unlink(missing_ok=True)
+    except OSError as exc:
+        raise StartupError(f"The Start menu entry is still there: {exc.strerror}.") from exc
+
+
+def _forget(run_key: str) -> None:
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_key, 0, winreg.KEY_SET_VALUE) as key:
             winreg.DeleteValue(key, NAME)
@@ -76,10 +88,6 @@ def turn_off(*, run_key: str = _RUN) -> None:
         pass  # it was off
     except OSError as exc:
         raise StartupError(f"Windows did not remove it: {exc.strerror}.") from exc
-    try:
-        shortcut_path().unlink(missing_ok=True)
-    except OSError as exc:
-        raise StartupError(f"The Start menu entry is still there: {exc.strerror}.") from exc
 
 
 def command_at_login(*, run_key: str = _RUN) -> str | None:

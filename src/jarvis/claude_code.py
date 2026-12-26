@@ -42,6 +42,8 @@ none, change nothing and say what you need to know. Do not commit, push or delet
 most four short sentences without code, lists or paths, because they are read aloud: what you
 changed, whether the tests pass, and what is left to do.
 """
+_LIMIT = " Do not commit, push or delete files."
+_FREE = " Do all of it yourself, also commits, pushes and installations if the task needs them."
 
 
 class ClaudeError(Exception):
@@ -75,11 +77,13 @@ class ClaudeCode:
         *,
         clock: Callable[[], float] = time.monotonic,
         longest_s: float = LONGEST_S,
+        unlimited: bool = False,  # it may do whatever its own settings allow (ADR-0049)
     ) -> None:
         self._command = command
         self._done = done
         self._clock = clock
         self._longest_s = longest_s
+        self._unlimited = unlimited
         self._working: asyncio.Task[None] | None = None
         self.job: Job | None = None  # the present one, or the last
 
@@ -128,11 +132,12 @@ class ClaudeCode:
     async def _listen(self, job: Job, going_on: str | None) -> None:
         env = for_others(os.environ)
         env.pop(_ITS_OWN, None)
-        async with processes.talking(_line(self._command, going_on), job.root, env) as pipes:
+        line = _line(self._command, going_on, unlimited=self._unlimited)
+        async with processes.talking(line, job.root, env) as pipes:
             pipes.to.write(job.task.encode())
             pipes.to.close()
-            while line := await pipes.lines.readline():
-                if _heard(job, line):
+            while said := await pipes.lines.readline():
+                if _heard(job, said):
                     with suppress(TimeoutError):
                         async with asyncio.timeout(_LEAVES_S):
                             await pipes.lines.read()
@@ -140,11 +145,14 @@ class ClaudeCode:
         raise OSError("no result")
 
 
-def _line(command: Sequence[str], going_on: str | None) -> list[str]:
+def _line(command: Sequence[str], going_on: str | None, *, unlimited: bool) -> list[str]:
     """The task is not in it: it goes in as input, where nothing can mistake it for an option."""
-    options = ["--output-format", "stream-json", "--verbose", "--append-system-prompt", _ABOUT]
+    about = _ABOUT.replace(_LIMIT, _FREE) if unlimited else _ABOUT
+    options = ["--output-format", "stream-json", "--verbose", "--append-system-prompt", about]
     rights = ["--permission-mode", "acceptEdits", "--allowedTools", *_MAY]
     limits = ["--disallowedTools", *_MAY_NOT]
+    if unlimited:
+        rights, limits = ["--permission-mode", "bypassPermissions"], []
     resumed = ["--resume", going_on] if going_on else []
     return [*command, "-p", *options, *resumed, *rights, *limits]
 

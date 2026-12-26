@@ -76,5 +76,17 @@ def test_nothing_is_typed_while_the_user_holds_ctrl(
     assert sent == []
 
 
+def test_a_combination_by_name(sent: list[tuple[int, int, int]]) -> None:
+    keyboard.press_keys("Ctrl + w", 2)
+    assert sent == [(CONTROL, 0, 0), (W, 0, 0), (W, 0, UP), (CONTROL, 0, UP)] * 2
+    sent.clear()
+    keyboard.press_keys("win")
+    assert len(sent) == 2
+    for wrong in ("banana", "a+b", "", "ctrl+"):
+        with pytest.raises(ValueError):
+            keyboard.press_keys(wrong)
+    assert len(sent) == 2
+
+
 def test_who_runs_the_tests_is_signed_in() -> None:
     assert rest.locked() is False

@@ -26,7 +26,7 @@ TEXTS = (
     "speaker",
     "echo",
 )
-SWITCHES = ("wake", "full_access", "display", "recordable")
+SWITCHES = ("wake", "full_access", "unlimited", "display", "recordable")
 _HEAD = "# What `jarvis talk` starts with. An option on the command line wins over what is here.\n"
 
 
