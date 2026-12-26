@@ -81,7 +81,7 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
         "--wake",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help='also start when you say "hey Jarvis" (see jarvis wake)',
+        help='also start when you say "Jarvis" (see jarvis wake)',
     )
     talk_parser.add_argument(
         "--full-access",
@@ -132,7 +132,7 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
     audit_parser.add_argument(
         "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
     )
-    commands_parser.add_parser("wake", help='fetch the models that hear "hey Jarvis" (3.7 MB)')
+    commands_parser.add_parser("wake", help='fetch the models that hear "Jarvis" (4.1 MB)')
     voice_parser = commands_parser.add_parser(
         "voice", help="teach Jarvis your voice: then it listens to nobody else"
     )

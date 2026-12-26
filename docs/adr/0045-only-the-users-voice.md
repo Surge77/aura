@@ -21,7 +21,8 @@ otherwise Jarvis asks again every 0.4 s with more speech, and decides when the s
 back then goes out whole, so nothing is lost, and what other people say never leaves the PC.
 
 **How alike it has to be depends on how much there is.** 0.50 for 1.5 s or more, 0.25 for 0.4 s: "stop" is
-too short to know better. "Hey Jarvis" has to reach 0.25, because the question after it is checked again.
+too short to know better. The wake word has to reach 0.25 (0.20 since
+[ADR-0047](0047-the-name-alone.md)), because the question after it is checked again.
 
 **The same check comes before an interruption** and before the wake word opens a conversation. Somebody
 else's talk does not keep a conversation open either.

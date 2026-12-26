@@ -1,4 +1,4 @@
-"""The microphone while there is no conversation: waits for "hey jarvis", and keeps nothing else.
+"""The microphone while there is no conversation: waits for "Jarvis", and keeps nothing else.
 
 The wake word's networks cost 12 % of a core, so they only run while somebody is talking: the
 speech detector, thirty times cheaper, says when.
@@ -12,9 +12,9 @@ from typing import Protocol
 from jarvis.audio.echo import FRAME_S
 from jarvis.audio.vad import WINDOW_BYTES, WINDOW_S, SpeechModel
 
-KEPT_S = 1.5  # sent once the words were said: they, and what followed in the same breath
-_LEAD_S = 0.5  # the detector is late, and the "h" of "hey" is soft
-_HANGOVER_S = 1.0  # between "hey" and "jarvis", and until the networks have made up their mind
+KEPT_S = 1.5  # sent once the name was said: it, and what followed in the same breath
+_LEAD_S = 0.5  # the detector is late, and the start of the name is soft
+_HANGOVER_S = 1.0  # until the networks have made up their mind, also after a pause
 _SPEECH = 0.3
 
 
@@ -40,7 +40,7 @@ class Standby:
         self._awake_s = 0.0
 
     def hear(self, frame: bytes) -> list[bytes]:
-        """One 10 ms frame. The latest ones, with the words in them, if they were just said."""
+        """One 10 ms frame. The latest ones, with the name in them, if it was just said."""
         self._recent.append(frame)
         was_awake = self._awake_s > 0
         self._listen_for_speech(frame)

@@ -31,9 +31,9 @@ NOTE = (
 )
 # After the wake word: the name alone is short, and the server misses it every other time.
 CALLED = (
-    '[The user has just called you: this begins with "Hey Jarvis". If nothing follows the name, '
-    'say only "Yes?". If something does, answer it, or if you cannot make it out, say only that '
-    "you did not catch that and ask them to say it again.]"
+    '[The user has just called you: this begins with your name, "Jarvis". If nothing follows the '
+    'name, say only "Yes?". If something does, answer it, or if you cannot make it out, say only '
+    "that you did not catch that and ask them to say it again.]"
 )
 # In the words the note asks for; the captions use either apostrophe.
 _APOLOGY = re.compile(r"\b(?:did not|didn['\u2019]?t)\s+(?:quite\s+)?catch\b", re.IGNORECASE)

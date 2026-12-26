@@ -143,10 +143,10 @@ async def test_jarvis_may_have_begun_to_talk_before_it_was_clear() -> None:
 
 
 async def test_the_wake_word_has_to_be_the_users() -> None:
-    ears, _, voice, told = make(0.2)
+    ears, _, voice, told = make(0.15)
     call = [bytes([QUIET]) * 320] * 50 + [bytes([SPEECH]) * 320] * 70 + [bytes([QUIET]) * 320] * 30
     assert not await ears.called_by_user(call)
-    assert "hey Jarvis" in told[0]
+    assert "Jarvis" in told[0]
     assert len(voice.heard[0]) == 75 * 320  # without the quiet around it
     voice.like = 0.3
     assert await ears.called_by_user(call)

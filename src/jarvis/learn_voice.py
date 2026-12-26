@@ -22,13 +22,13 @@ from jarvis.platform.single import alone
 from jarvis.voice.base import IN_RATE
 
 LINES = (
-    "Hey Jarvis, what is the weather going to be like tomorrow morning?",
+    "Jarvis, what is the weather going to be like tomorrow morning?",
     "Open the browser, please, and turn the volume down a little.",
     "Run all the tests again, and tell me which ones are still failing.",
     "Hey Jarvis, remind me at half past six to call my family.",
     "What did I change in this project yesterday, and why did it break?",
     "Now lean back and say this from there: close the window I do not need.",
-    "Hey Jarvis, stop the music, I would like to think for a moment.",
+    "Jarvis, stop the music, I would like to think for a moment.",
     "This is how I talk when I am tired and do not want to speak up.",
 )
 _SHORTEST_S = 1.2  # of speech, or it was not the line

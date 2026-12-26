@@ -61,7 +61,7 @@ class Controls:
     talk_key: str
     approve_key: str
     deny_key: str
-    by_voice: Callable[[], bool] = lambda: False  # whether "hey jarvis" starts one, right now
+    by_voice: Callable[[], bool] = lambda: False  # whether "Jarvis" starts one, right now
 
 
 class Watching:

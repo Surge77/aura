@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- "Jarvis" is enough to start a conversation; "Hey Jarvis" still works. Run `jarvis wake` once more: it fetches two
+  small models. ADR-0047.
 - `jarvis talk ... --save` remembers the options, `jarvis settings` shows them, and `--no-wake` and
   `--no-full-access` switch one off for once. ADR-0039.
 - Browser tabs: close, open, reopen, or find one by its title. ADR-0040.

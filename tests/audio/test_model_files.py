@@ -105,3 +105,10 @@ def test_a_folder_that_cannot_be_made_is_said(tmp_path: Path) -> None:
 def test_they_are_kept_with_the_log() -> None:
     folder = default_folder({"LOCALAPPDATA": "C:/Local"})
     assert folder == Path("C:/Local/jarvis/models")
+
+
+def test_a_file_can_come_from_elsewhere(server: str, tmp_path: Path) -> None:
+    (good,) = NOBODY.files
+    elsewhere = File(good.name, good.size, good.sha256, server)
+    fetch(tmp_path, lambda _: None, Models(NOBODY.source, "free", (elsewhere,)))
+    assert (tmp_path / good.name).read_bytes() == GOOD

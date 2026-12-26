@@ -1,4 +1,4 @@
-"""Does "hey jarvis" wake Jarvis, and does anything else? (M5.3, ADR-0037)
+"""Does "Jarvis" wake Jarvis, and does anything else? (M5.3, ADR-0037, ADR-0047)
 
 Windows' voices say it, at three speeds, in the simulated rooms of room.py; then they say what only
 sounds like it (wake.txt), and read this repository's documents aloud for over an hour. Everything
@@ -40,7 +40,7 @@ from room import HEADPHONES, LAPTOP, Acoustics, Floats, Samples, impulse, rumble
 HERE = Path(__file__).parent
 SPOKEN = HERE.parent / "runs" / "local" / "wake"
 VOICES = ("David", "Zira", "Mark", "Ravi", "Heera", "Hemant", "Kalpana")  # US, Indian, Hindi
-CALLS = ("Hey Jarvis", "Hey Jarvis, what time is it?")
+CALLS = ("Jarvis", "Jarvis, what time is it?", "Hey Jarvis", "Hey Jarvis, what time is it?")
 SPEEDS = (-3, 0, 3)
 ROOMS = ("headset", "laptop", "people")  # the last: a laptop, with others talking nearby
 PEOPLE = 0.04  # their gain; the user's is 0.1
@@ -48,7 +48,7 @@ WORDS_EACH = 1500  # for every voice; together about an hour
 WORDS_AT_ONCE = 60
 THRESHOLDS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 APART = 25  # steps: two seconds between two false alarms, else it is the same one
-WORKERS = 4
+WORKERS = 6
 PAUSE_S = 2
 
 
@@ -202,7 +202,11 @@ def report(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "hours_of_speech": round(sum(speech) / 3600, 2),
         "by_threshold": {
             str(limit): {
-                **{f"calls, {room}": woken("call", limit, room=room) for room in ROOMS},
+                **{
+                    f'"{call}", {room}': woken("call", limit, room=room, text=call)
+                    for call in CALLS
+                    for room in ROOMS
+                },
                 "sounds like it": woken("near", limit),
                 "false alarms in the speech": sum(peak >= limit for peak in alarms),
             }

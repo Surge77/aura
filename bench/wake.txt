@@ -1,4 +1,4 @@
-# What sounds like "hey jarvis" and is not (bench/wake.py). Nobody means the assistant with these.
+# What sounds like "Jarvis" and is not (bench/wake.py). Nobody means the assistant with these.
 Hey Travis, how are you?
 Hey Charles, come over here.
 Hey, service was great today.
@@ -11,6 +11,19 @@ Hey, chargers are over there.
 Hey Google, set a timer.
 Alexa, what is the weather?
 Hey Siri, call my mother.
-I watched a film with Jarvis in it yesterday.
-Jarvis is the name of the assistant.
 The jar is on the shelf.
+Travis, how are you?
+Charles, come over here.
+Service was great today.
+Jarred is here.
+Marvin, is it raining?
+Chargers are over there.
+Harvest is in September.
+The jars are empty.
+Is Java installed on this machine?
+JavaScript is slow today.
+Just a minute, please.
+Nervous people talk fast.
+Garbage goes out on Monday.
+Open the drawer, please.
+Drive us home, please.

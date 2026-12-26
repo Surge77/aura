@@ -1,4 +1,4 @@
-"""Starting a conversation with "hey jarvis" instead of the key (ADR-0037)."""
+"""Starting a conversation with "Jarvis" instead of the key (ADR-0037)."""
 
 from __future__ import annotations
 
@@ -220,4 +220,4 @@ async def test_a_speaker_that_fails_leaves_it_waiting(rig: Rig) -> None:
     rig.conversation.press()
     await settle()
     assert rig.observer.notices[-2] == "no speaker"
-    assert 'Hey Jarvis" is off' in rig.observer.notices[-1]
+    assert 'Jarvis" by voice is off' in rig.observer.notices[-1]
