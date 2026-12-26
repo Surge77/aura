@@ -7,10 +7,10 @@ because being on it lets Jarvis read everything in the folder that is not sensit
 from __future__ import annotations
 
 import os
-import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
+from jarvis.files import write_whole
 from jarvis.names import Found, find_only
 
 
@@ -85,17 +85,7 @@ class Projects:
 
 
 def _write(path: Path, folders: list[Path]) -> None:
-    """All or nothing, like the notes."""
-    temporary: str | None = None
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            "w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
-        ) as file:
-            temporary = file.name
-            file.write("".join(f"{folder}\n" for folder in folders))
-        Path(temporary).replace(path)
+        write_whole(path, "".join(f"{folder}\n" for folder in folders))
     except OSError as exc:
-        if temporary is not None:
-            Path(temporary).unlink(missing_ok=True)
         raise ProjectsError(f"Cannot write {path}: {exc.strerror}.") from exc

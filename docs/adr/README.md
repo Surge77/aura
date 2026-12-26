@@ -44,3 +44,4 @@ by editing history.
 | [0036](0036-the-name-is-jarvis.md) | The name is Jarvis | accepted |
 | [0037](0037-openwakewords-ready-model.md) | openWakeWord's ready "hey jarvis", fetched by the user | accepted |
 | [0038](0038-full-access-if-the-user-wants-it.md) | Full access, if the user asks for it | accepted |
+| [0039](0039-started-by-windows.md) | Options are said once, and Windows can start Jarvis | accepted |

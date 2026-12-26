@@ -42,6 +42,15 @@ class Device:
         return _ON_EARS.search(self.name) is not None
 
 
+def look_again() -> None:
+    """PortAudio lists the devices once: this makes it list them anew. Only without open streams."""
+    try:
+        _sd._terminate()
+        _sd._initialize()
+    except _sd.PortAudioError as exc:
+        raise AudioDeviceError(f"Windows does not list its audio devices: {exc}.") from exc
+
+
 def list_devices() -> list[Device]:
     apis: list[dict[str, Any]] = list(_sd.query_hostapis())
     wasapi = next((i for i, api in enumerate(apis) if "WASAPI" in api["name"]), None)

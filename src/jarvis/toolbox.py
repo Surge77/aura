@@ -45,13 +45,14 @@ class Desk:
         *,
         notes: Path,
         projects: Path,
+        settings: Path | None = None,  # what Jarvis starts with, which no tool may change
         traverse: Sequence[str] | None = None,
         full_access: bool = False,  # nothing waits for the user's key (ADR-0038)
     ) -> None:
         self._pc = pc
         self._full_access = full_access
         self._announce = announce
-        self._own_files = (notes, projects)
+        self._own_files = (notes, projects, *([settings] if settings else []))
         self.policy = Policy(root)
         self.notes = Notes(notes, root)
         self.projects = Projects(projects, root, self._switched)

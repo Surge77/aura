@@ -92,6 +92,9 @@ Out of scope: an attacker who already runs code as the user. They do not need Ja
 - **`--full-access` takes the key away.** Then every row above that relies on it falls: injected text, or
   a voice in the room, can change files, run tests, close apps and open addresses. What stays is the
   deny list, the project folder and the log ([ADR-0038](adr/0038-full-access-if-the-user-wants-it.md)).
+- **Started by Windows, it is always there.** With `jarvis startup on` a microphone that waits for the
+  name, and full access if that was saved, last from login to logout
+  ([ADR-0039](adr/0039-started-by-windows.md)). No tool can write the file that says so.
 
 ## How it is tested
 
