@@ -4,19 +4,22 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
 from jarvis.audit import AuditError
 from jarvis.browser import errand as errand_module
 from jarvis.browser.chrome import BrowserError, Page
-from jarvis.browser.errand import PART, Errands
+from jarvis.browser.errand import Errands
+from jarvis.browser.reading import PART
 from jarvis.online import OnlineError
 
 SHOP = Page("https://shop.example/", "Shop", "the shop", {"e1": ("button", "Pay")})
 
 
 class FakeBrowser:
+    fresh = False
+
     def __init__(self, page: Page = SHOP) -> None:
         self.now = page
         self.done: list[tuple[str, Mapping[str, Any]]] = []
@@ -42,9 +45,12 @@ class Model:
     def __init__(self, *steps: Any) -> None:
         self.steps = list(steps)
         self.shown: list[str] = []
+        self.meanwhile: list[Callable[[], None]] = []  # happens while it thinks
 
     async def __call__(self, talk: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         self.shown.append(json.dumps(talk))
+        if self.meanwhile:
+            self.meanwhile.pop()()
         step = self.steps.pop(0) if len(self.steps) > 1 else self.steps[0]
         if isinstance(step, Exception):
             raise step
@@ -64,7 +70,7 @@ PAY = ("click", {"ref": "e1"})
 
 
 def errands(browser: FakeBrowser, model: Model, notes: list[str], look: Any = None) -> Errands:
-    return Errands(browser, model, note=notes.append, second_look=look, settles_s=0)
+    return Errands(browser, model, note=notes.append, second_look=look, looks_s=0)
 
 
 def _calls(step: Any) -> list[Any]:
@@ -111,7 +117,7 @@ async def test_what_cannot_be_logged_is_not_done() -> None:
         raise AuditError("The disk is full.")
 
     browser = FakeBrowser()
-    done = await Errands(browser, Model(PAY), note=note, settles_s=0).start("Pay")
+    done = await Errands(browser, Model(PAY), note=note, looks_s=0).start("Pay")
     assert browser.done == [] and done.failed and done.answer == "The disk is full."
 
 
@@ -124,13 +130,14 @@ async def test_the_model_hears_what_went_wrong_and_tries_something_else() -> Non
 async def test_only_the_first_of_several_steps_is_done() -> None:
     browser, model = FakeBrowser(), Model([PAY, PAY], FINISH)
     await errands(browser, model, []).start("Pay")
-    assert len(browser.done) == 1 and "one step at a time" in model.shown[-1]
+    assert len(browser.done) == 1 and "look at the page first" in model.shown[-1]
 
 
 async def test_a_long_page_is_read_in_parts() -> None:
     page = Page("https://a.example/", "Long", "a" * PART + "the end of it")
     model = Model(("read_on", {}), FINISH)
     await errands(FakeBrowser(page), model, []).start("Read")
+    assert "13 more characters follow" in model.shown[0]
     assert "the end of it" not in model.shown[0] and "the end of it" in model.shown[1]
 
 
@@ -159,8 +166,10 @@ async def test_it_can_be_stopped() -> None:
 
 
 async def test_it_does_not_go_on_for_ever(monkeypatch: Any) -> None:
-    done = await errands(FakeBrowser(), Model(("back", {})), []).start("Go in circles")
+    circling = Model(("back", {}))
+    done = await errands(FakeBrowser(), circling, []).start("Go round")
     assert done.failed and "40 steps" in done.answer
+    assert "Do not go in circles" in circling.shown[-1] and "circles." not in circling.shown[2]
     monkeypatch.setattr(errand_module, "LONGEST_S", 0.05)
     done = await errands(FakeBrowser(), Model("hang"), []).start("Sleep")
     assert done.failed and "too long" in done.answer
@@ -178,3 +187,62 @@ async def test_the_server_ends_when_nothing_is_to_do(monkeypatch: Any) -> None:
     await errands(browser, Model(FINISH), []).start("Look")
     await asyncio.sleep(0.1)
     assert browser.closed == 1
+
+
+FORM = Page(
+    "https://shop.example/",
+    "Shop",
+    "a form",
+    {"e1": ("button", "Send"), "e2": ("textbox", "Name"), "e3": ("textbox", "Message")},
+)
+
+
+async def test_a_form_is_filled_in_and_sent_in_one_go() -> None:
+    fields = [("type", {"ref": "e2", "text": "Sam"}), ("type", {"ref": "e3", "text": "Hello"})]
+    browser, model = FakeBrowser(FORM), Model([*fields, PAY, PAY], FINISH)
+    await errands(browser, model, []).start("Say hello")
+    assert [tool for tool, _ in browser.done] == ["browser_type", "browser_type", "browser_click"]
+    assert "look at the page first" in model.shown[-1]
+
+
+async def test_it_does_not_claim_success_before_it_has_looked() -> None:
+    field = ("type", {"ref": "e2", "text": "Sam"})
+    model = Model([field, FINISH], ("finish", {"answer": "Seen.", "worked": True}))
+    done = await errands(FakeBrowser(FORM), model, []).start("My name is Sam")
+    assert done.answer == "Seen."
+
+
+async def test_what_the_user_adds_counts_before_the_next_step() -> None:
+    browser, model = FakeBrowser(), Model(PAY, FINISH)
+    work = errands(browser, model, [])
+    model.meanwhile.append(lambda: work.add("No, buy nothing"))
+    done = await work.start("Buy it")
+    assert browser.done == [] and "No, buy nothing" in model.shown[-1]
+    assert "No, buy nothing" in done.task
+
+
+async def test_it_does_not_finish_over_the_users_head() -> None:
+    model = Model(FINISH, ("finish", {"answer": "It plays.", "worked": True}))
+    work = errands(FakeBrowser(), model, [])
+    model.meanwhile.append(lambda: work.add("And play it"))
+    assert (await work.start("Find a song")).answer == "It plays."
+
+
+async def test_the_first_step_is_chosen_while_chrome_connects() -> None:
+    class Slow(FakeBrowser):
+        fresh = True
+
+        async def page(self) -> Page:
+            assert model.shown  # it was asked already
+            return self.now
+
+    empty = Page("about:blank")
+    model = Model(("go_to", {"url": "https://a.example/"}), FINISH)
+    browser = Slow(empty)
+    await errands(browser, model, []).start("Look")
+    assert len(browser.done) == 1 and len(model.shown) == 2
+
+    model = Model(("go_to", {"url": "https://a.example/"}), FINISH)
+    browser = Slow(SHOP)  # somebody left a page there: that choice does not count
+    await errands(browser, model, []).start("Look")
+    assert browser.done == [] and "the shop" in model.shown[1]

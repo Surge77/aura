@@ -11,8 +11,9 @@ from jarvis.redact import redact
 from jarvis.tools.base import Capability, ToolError, ToolResult
 from jarvis.tools.repeat import Repeat
 
-PATIENCE_S = 45.0  # then the conversation goes on without it
+PATIENCE_S = 25.0  # then the conversation goes on without it
 MAX_TASK_CHARS = 2_000
+_PASSED_ON = "Passed on to the browser, which is still at work. Say so in a few words."
 _AT_WORK = "The browser is at work. Say so in a few words: the user is told when it is done."
 
 
@@ -22,7 +23,8 @@ class UseBrowser:
         "Do a task on websites in the user's own Chrome, where they are logged in: find, read, "
         "compare, fill in forms, send, post, play, order. It works alone in its own tab, step by "
         "step, until it is done. Use it for anything that takes more than opening a page, instead "
-        "of clicking yourself. It remembers its last task, so it can go on from there."
+        "of clicking yourself. It remembers its last task, so it can go on from there, and hears "
+        "what the user adds or changes while it is at work: call it again with that."
     )
     capability = Capability.SYSTEM
     timeout_s = PATIENCE_S + 15
@@ -59,13 +61,18 @@ class UseBrowser:
         task = _task(args)
         if self._repeat.is_one(task):
             return ToolResult(_AT_WORK, untrusted=False)
-        if self._errands.busy and self._errands.last is not None:
-            busy = redact(self._errands.last.task).text
-            raise ToolError(f"The browser is still busy with: {busy}. browser_task can stop it.")
         self._repeat.done(task)
+        if self._errands.busy:
+            self._errands.add(task)
+            self._announce(f"Also in the browser: {task}")
+            return ToolResult(_PASSED_ON, untrusted=False)
         self._announce(f"In the browser: {task}")
         work = self._errands.start(task)
-        await asyncio.wait([work], timeout=self._patience_s)
+        try:
+            await asyncio.wait([work], timeout=self._patience_s)
+        except asyncio.CancelledError:  # the user talked on; the work goes on, too
+            work.add_done_callback(self._late)
+            raise
         if work.done():
             errand = work.result()
             self._announce(f"Browser: {errand.answer}")

@@ -25,6 +25,8 @@ SNAPSHOT = """### Page
   - button "Next page" [ref=e7]
   - button [ref=e8]
   - link "Delete my account" [ref=e9]
+  - checkbox "Gift wrap" [ref=e10]
+  - checkbox "I agree" [ref=e11]
 ```
 """
 PAGE = read_page(SNAPSHOT)
@@ -49,6 +51,8 @@ def test_an_empty_tab_is_an_empty_page() -> None:
         ("click", {"ref": "e8"}, True),  # nobody knows what it does
         ("click", {"ref": "e9"}, True),  # a link, but a dangerous one
         ("click", {"ref": "e2"}, False),
+        ("click", {"ref": "e10"}, False),
+        ("click", {"ref": "e11"}, True),
         ("click", {"ref": "e7"}, False),
         ("type", {"ref": "e4", "text": "hi"}, False),
         ("type", {"ref": "e4", "text": "hi", "enter": True}, True),
@@ -84,6 +88,11 @@ def test_steps_with_an_effect_are_looked_at_twice(
 def test_steps_that_make_no_sense_are_refused(name: str, args: dict[str, Any]) -> None:
     with pytest.raises(BrowserError):
         step_for(name, args, PAGE)
+
+
+def test_nothing_can_be_carried_away_from_an_empty_tab() -> None:
+    address = {"url": "https://shop.example/find?q=shoes"}
+    assert not step_for("go_to", address, Page("about:blank")).careful
 
 
 def test_an_address_may_be_short() -> None:

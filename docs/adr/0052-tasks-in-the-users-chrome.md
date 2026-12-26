@@ -12,15 +12,21 @@ own Chrome, with their logins.
 ## Decision
 
 **A helper of its own does the task** (`use_browser`): a text model chooses one step at a time, from what stands on the
-page, until it is done. The conversation goes on. A task done within 45 seconds is answered at once; a longer one
-ends with a notification. `browser_task` tells how far it is, and stops it. Only with `--unlimited`.
+page, until it is done. The conversation goes on. A task done within 25 seconds is answered at once; a longer one
+ends with a notification. What the user says meanwhile is passed on, and counts before the next step. `browser_task`
+tells how far it is, and stops it. Only with `--unlimited`.
 
 **Microsoft's Playwright MCP server works the browser**, through its extension. Since version 136 Chrome no longer lets
 a program control the usual profile from outside; an extension is the way that is left. Checked: Apache 2.0, active,
 one known hole, fixed long before this version. Its three packages are pinned with their hashes, and none of their
 install scripts runs. `jarvis browser` fetches it, only for those who want it.
 
-**Four models take turns,** as each is often busy on the free tier.
+**Four models race.** On the free tier each is often busy, and sometimes hangs for half a minute. If one has not
+answered after 2 seconds, the next is asked too, and the first answer counts. This uses up the free quota faster.
+
+**The model sees only the present page,** as each can be as long as a chapter. What it will need later it writes down
+with the step that leaves the page. Without that it went back and forth between two pages. The fields of a form are
+filled in in one go.
 
 **A step with an effect gets a second look first** (ADR-0050): a button unless its name is harmless, a link that says
 delete or pay, Enter in a form, an address on another site that carries data. If nobody answers twice, the step is done,

@@ -56,6 +56,11 @@ class Chrome:
         self._connected = False
         self._server = McpServer(command, folder, answers_s=_ANSWERS_S, env={TOKEN: token})
 
+    @property
+    def fresh(self) -> bool:
+        """The next page will be an empty tab."""
+        return not self._connected
+
     async def act(self, tool: str, args: Mapping[str, Any]) -> str:
         """What the browser says. BrowserError if it did not work."""
         try:
@@ -65,9 +70,9 @@ class Chrome:
         except (McpError, PcError, OSError) as exc:
             self._connected = False
             raise BrowserError(f"The browser does not answer: {exc}") from exc
-        self._connected = not answer.error
         if answer.error:
             raise BrowserError(answer.text[:600])
+        self._connected = True
         return answer.text
 
     async def page(self) -> Page:

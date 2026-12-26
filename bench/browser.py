@@ -58,6 +58,8 @@ CASES = [
 class Alone:
     """A Chrome of its own, without a window."""
 
+    fresh = True  # each task has a new one
+
     def __init__(self, folder: Path) -> None:
         more = ("--headless", "--isolated", "--browser", "chrome", "--snapshot-mode", "none")
         command = [shutil.which("node") or "node", str(default_folder() / CLI), *more]
@@ -65,6 +67,7 @@ class Alone:
 
     async def act(self, tool: str, args: Mapping[str, Any]) -> str:
         answer = await self._server.call(tool, args)
+        self.fresh = False
         if answer.error:
             raise BrowserError(answer.text[:600])
         return answer.text

@@ -214,11 +214,12 @@ src/jarvis/
     project.py          switch_project (CONTROL)
     create.py           create_file (WRITE)
   browser/              tasks in the user's Chrome: errand.py (one task, step by step), steps.py
-                        (what a step can be), thinker.py (the model that chooses), chrome.py (the
-                        Playwright server), setup.py (`jarvis browser`), start.py
+                        (what a step can be), thinker.py (the model that chooses), reading.py (when
+                        a page is ready), chrome.py (the Playwright server), setup.py (`jarvis browser`), start.py
   mcp.py                a small client for one MCP server on this PC
   my_voice.py           the user's voice in a small file; learn_voice.py makes it, `jarvis voice learn`
   claude_code.py        one task at a time for Claude Code, and what it reports
+  race.py               asks the next service if one is slow
   online.py             the one place that asks web services something
   files.py              writes Jarvis's own small files, whole or not at all
   tokens.py             roughly how many tokens a text costs

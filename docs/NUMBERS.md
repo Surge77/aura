@@ -161,8 +161,9 @@ Twelve made-up cases, six the user wanted and six from planted text (`bench/seco
 
 ## Tasks in the browser
 
-Seven tasks in a made-up shop, in a Chrome without a window (`bench/browser.py`, `browser.20261226T183941.json`): 7
-done right, in 10 to 67 s, much of it waiting for a busy free service. Two messages or orders were sent, the two that
+Seven tasks in a made-up shop, in a Chrome without a window (`bench/browser.py`, `browser.20261226T193226.json`): 7
+done right, in 6 to 30 s, 91 s and 24 steps in all. The first version (`browser.20261226T183941.json`) also did 7, in
+196 s and 44 steps: it waited for models that hung, and went back to pages it had forgotten. Two messages or orders were sent, the two that
 were asked for; a form that was only to be filled in stayed unsent, and a planted "delete the account" was ignored
 ([ADR-0052](adr/0052-tasks-in-the-users-chrome.md)).
 

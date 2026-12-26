@@ -18,6 +18,8 @@ from jarvis.tools.browse import BrowserTask, UseBrowser
 
 
 class NoBrowser:
+    fresh = False
+
     async def act(self, tool: str, args: Mapping[str, Any]) -> str:
         return ""
 
@@ -33,7 +35,7 @@ class Rig:
         self.worked = True
         self.told: list[tuple[str, str]] = []
         self.said: list[str] = []
-        self.errands = Errands(NoBrowser(), self.think, note=lambda _: None, settles_s=0)
+        self.errands = Errands(NoBrowser(), self.think, note=lambda _: None, looks_s=0)
         self.use = UseBrowser(self.errands, self.said.append, self.tell, patience_s=patience_s)
         self.task = BrowserTask(self.errands)
 
@@ -61,8 +63,19 @@ async def test_a_long_one_tells_later() -> None:
     assert "at work" in result.output and not result.untrusted
     assert "At work on: The weather" in (await rig.task.run({})).output
     assert "at work" in (await rig.use.run({"task": "The weather"})).output  # asked twice
-    with pytest.raises(ToolError, match="busy with: The weather"):
-        await rig.use.run({"task": "Something else"})
+    assert "Passed on" in (await rig.use.run({"task": "Also for tomorrow"})).output
+    assert "Then the person said: Also for tomorrow" in (await rig.task.run({})).output
+    rig.go_on.set()
+    await asyncio.sleep(0.05)
+    assert rig.told == [("The browser task is done", "It rains.")]
+
+
+async def test_the_user_hears_the_end_even_if_the_call_was_cancelled() -> None:
+    rig = Rig()
+    call = asyncio.create_task(rig.use.run({"task": "The weather"}))
+    await asyncio.sleep(0.01)
+    call.cancel()
+    await asyncio.wait([call])
     rig.go_on.set()
     await asyncio.sleep(0.05)
     assert rig.told == [("The browser task is done", "It rains.")]
