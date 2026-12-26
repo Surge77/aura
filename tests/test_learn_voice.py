@@ -23,7 +23,7 @@ SECOND = 32_000
 
 def person(number: int) -> Floats:
     voice = np.zeros(SIZE, dtype=np.float32)
-    voice[number] = 1
+    voice[number] = voice[-1 - number] = 0.5**0.5  # both networks say so
     return voice
 
 

@@ -18,11 +18,11 @@ from jarvis.voice.base import IN_RATE
 
 Score = Callable[[bytes], float]  # how much like the user's voice this is, 0 to 1
 
-SURE = 0.50
+SURE = 0.54
 # What is enough when no more speech is coming, by its seconds.
-_SECONDS = (0.3, 0.4, 0.6, 0.8, 1.0, 1.5)
-_ENOUGH = (0.20, 0.25, 0.32, 0.38, 0.44, SURE)
-_CALL = 0.20  # "Jarvis" alone is half a second; the question that follows is checked with it
+_SECONDS = (0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0)
+_ENOUGH = (0.25, 0.28, 0.35, 0.41, 0.45, 0.50, SURE)
+_CALL = 0.25  # "Jarvis" alone is half a second; the question that follows is checked with it
 _FIRST_S = 0.4  # of speech, before the first try
 _AGAIN_S = 0.4
 SPAN_S = 2.0  # the latest of it: more takes longer, and somebody else may have begun
@@ -42,6 +42,7 @@ class Whose:
     def __init__(self, score: Score) -> None:
         self._score = score
         self.tell: Callable[[str], None] = lambda text: None  # the user, who may have been refused
+        self.last: float | None = None  # how alike the last voice was that passed, for the log
         self.start_over()
 
     def start_over(self) -> None:
@@ -79,6 +80,8 @@ class Whose:
             return False
         score = await asyncio.to_thread(self._score, said)
         self._yes = score >= (enough(seconds) if over else SURE)
+        if self._yes:
+            self.last = round(score, 2)
         if over and not self._yes and not self._told and seconds >= _WORTH_TELLING_S:
             self._told = True
             self.tell(f"I heard somebody, but not you. {_IF_WRONG}")

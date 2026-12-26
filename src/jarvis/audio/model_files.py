@@ -14,7 +14,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from jarvis.audio.voiceprint import VOICE_FILE
+from jarvis.audio.voiceprint import SECOND_FILE, VOICE_FILE
 from jarvis.audio.wake import EMBEDDING_FILE, MEL_FILE, NAME_FILES, WORD_FILE
 
 _TIMEOUT_S = 20.0  # without a single byte
@@ -77,12 +77,18 @@ https://github.com/fwartner/home-assistant-wakewords-collection""",
 VOICE = Models(
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/",
     """\
-The model that knows voices is CAM++ of Alibaba's 3D-Speaker: Apache License 2.0.""",
+Two models know voices: CAM++ of Alibaba's 3D-Speaker, Apache License 2.0, and ResNet34-LM of
+WeSpeaker, trained on VoxCeleb, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/""",
     (
         File(
             VOICE_FILE,
             28_281_165,
             "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+        ),
+        File(
+            SECOND_FILE,
+            26_530_589,
+            "ce2c5db3fb2c438f1d58de35577c951bc27ea0d41ef74968de4a480a1a59e39b",
         ),
     ),
 )

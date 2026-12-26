@@ -27,6 +27,7 @@ from jarvis.confirm import Confirmer
 from jarvis.console import Console
 from jarvis.conversation import Conversation
 from jarvis.gate import Gate
+from jarvis.greeting import Files, print_start
 from jarvis.look import Eye
 from jarvis.my_voice import VoiceError, only_user
 from jarvis.my_voice import default_path as default_voice
@@ -148,7 +149,12 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
     registry = desk.tools()
     full = options.full_access
     gate = Gate(
-        desk.policy, confirmer=Confirmer(shown), audit=audit, warn=announce, full_access=full
+        desk.policy,
+        confirmer=Confirmer(shown),
+        audit=audit,
+        warn=announce,
+        full_access=full,
+        voice=lambda: whose.last if whose else None,
     )
     backend: VoiceBackend = GeminiLiveBackend(
         registry.declarations(),
@@ -248,28 +254,15 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             desk.menu.preload()
             desk.restore_timers()
             await session.start()
-            print(f"Project     {options.root}\nMicrophone  {sound.microphone.name}")
-            print(f"Speaker     {sound.speaker.name} (echo: {sound.echo})")
-            print(f"Listens to  {'whoever talks (jarvis voice)' if whose is None else 'you only'}")
-            print(f"Notes       {desk.notes.path}\nLog         {audit.path}")
-            if options.trace:
-                print(f"Trace       {options.trace}")
-            print(
-                "What you say, notes, pictures and files Jarvis reads go to Google. "
-                "On the free tier, Google may use them."
+            print_start(
+                options,
+                sound,
+                Files(desk.notes.path, audit.path),
+                one_voice=whose is not None,
+                look=no_look is None,
             )
-            print(f"\n{options.key} to talk, and again to interrupt or stop. Ctrl+C quits.")
-            if standby is not None:
-                print('Or say "Jarvis": the microphone is always open for that. What it hears')
-                print("stays on this PC until you say it; the 1.5 seconds before then go along.")
             if no_look:
                 announce(f"No look key: {no_look}")
-            else:
-                print(f"{options.look} to talk about what is on the screen: it sends one picture.")
-            if full:
-                print("Full access: Jarvis acts without asking. Everything it does is in the log.")
-            else:
-                print(f"When Jarvis asks: {options.approve} allows, {options.deny} refuses.")
             if eyes is not None:
                 eyes.unplayed_s = lambda: playback.unplayed / (OUT_RATE * 2)
                 eyes.ready(

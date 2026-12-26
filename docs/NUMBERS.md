@@ -51,15 +51,15 @@ voice: 10 of 10, and the others never stopped it. Without that: 6 of 9, and they
 ## Whose voice it is
 
 74 people, each of them the user once, after 20 seconds of learning, in the simulated laptop room
-(`bench/voices.py`, `voices.laptop.20261226T013212.json`):
+(`bench/voices.py`, `voices.laptop.20261226T165724.json`):
 
 | Speech | 0.5 s | 1 s | 1.5 s | 2 s | 3 s |
 |---|---|---|---|---|---|
-| The user is let through | 200 of 222 | 217 of 222 | 220 of 222 | 211 of 211 | 175 of 175 |
-| Somebody else is | 18 of 96 | 11 of 95 | 4 of 100 | 6 of 80 | 11 of 73 |
+| The user is let through | 186 of 222 | 212 of 222 | 219 of 222 | 210 of 211 | 174 of 175 |
+| Somebody else is | 2 of 96 | 3 of 95 | 1 of 100 | 1 of 80 | 2 of 73 |
 
-Of 61 who talked for 15 seconds without a break, 12 got through at some point. Each person was recorded in one
-session; the same person on another day is less alike ([ADR-0045](adr/0045-only-the-users-voice.md)).
+Of 61 who talked for 15 seconds without a break, 6 got through at some point. Each person was recorded in one
+session; the same person on another day is less alike ([ADR-0048](adr/0048-two-networks-know-the-voice.md)).
 
 ## What "this" is
 
