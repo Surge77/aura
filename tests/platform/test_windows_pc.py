@@ -18,6 +18,7 @@ from jarvis.platform.front_watch import (
     EVENT_SYSTEM_FOREGROUND,
     front_changes,
 )
+from jarvis.platform.sound import default_devices
 from jarvis.platform.windows_pc import WindowsPc
 
 
@@ -127,3 +128,9 @@ def test_a_picture_leaves_the_messages_of_the_look_key_alone(pc: WindowsPc) -> N
 def test_a_picture_is_of_the_window_the_key_was_pressed_in() -> None:
     with pytest.raises(PcError, match=r"No window|Another window"):
         screen._screenshot(-1)  # pyright: ignore[reportPrivateUsage]
+
+
+def test_windows_names_its_default_devices() -> None:
+    names = default_devices()  # empty on a machine without sound
+    assert names == default_devices()
+    assert all(name == "" or name.startswith("{") for name in names)

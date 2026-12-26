@@ -142,6 +142,10 @@ class Ears:
             await self._end_turn()
         self.forget()
 
+    def use(self, cleaner: Cleaner) -> None:
+        """Other devices."""
+        self._cleaner = cleaner
+
     def start_over(self) -> None:
         """A new conversation."""
         self.forget()

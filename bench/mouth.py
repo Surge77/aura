@@ -27,6 +27,11 @@ RATE, BLOCK = 16_000, 160
 
 
 class Mouth:
+    stale = False
+
+    def lost(self) -> None:
+        raise RuntimeError("the bench stood still")
+
     def __init__(
         self, streams: AudioStreams, speaker: Device, *, on_said: Callable[[float], None]
     ) -> None:

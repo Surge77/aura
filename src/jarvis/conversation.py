@@ -27,10 +27,20 @@ from jarvis.voice.base import Picture
 IDLE_CLOSE_S = 20.0
 WOKEN_CLOSE_S = 8.0  # if it was by voice: the next one is as easy, and the word may be a mistake
 _CHECK_S = 1.0  # whether the PC has been locked meanwhile
+LOOK_S = 3.0  # whether there is another microphone; without a sound for as long, this one is dead
 _MAX_FRAMES = 500  # 5 s: past this the event loop is badly stuck, and old audio is useless
 
 
 class Streams(Protocol):
+    @property
+    def stale(self) -> bool:
+        """Are other devices to be used now? The next `open` or `listen` does."""
+        ...
+
+    def lost(self) -> None:
+        """Nothing comes from the microphone any more."""
+        ...
+
     def open(self) -> float:
         """Start the microphone and the speaker; returns the output latency in seconds."""
         ...
@@ -65,6 +75,7 @@ class Conversation:
         self._ears = ears
         self._observer = observer
         self._standby = standby
+        self._deaf = False  # there was no microphone to wait for the wake word with
         self._locked = locked
         self._checked_at = 0.0
         self._idle_close_s = self._patience_s = idle_close_s
@@ -83,7 +94,7 @@ class Conversation:
     @property
     def by_voice(self) -> bool:
         """Whether the wake word would start one."""
-        return self._standby is not None
+        return self._standby is not None and not self._deaf
 
     def press(self) -> None:
         """The talk key."""
@@ -118,7 +129,8 @@ class Conversation:
         self._rest()
         try:
             while True:
-                await self._news.wait()
+                if not await self._something_new():
+                    continue
                 self._news.clear()
                 while self._signals or self._frames:
                     if self._signals:
@@ -135,7 +147,26 @@ class Conversation:
             self._close()
             self._streams.close()
 
+    async def _something_new(self) -> bool:
+        """A key or a frame. An open microphone sends a hundred a second, also of silence."""
+        try:
+            async with asyncio.timeout(LOOK_S):
+                await self._news.wait()
+        except TimeoutError:
+            if self._deaf and self._standby is not None:
+                self._listen(self._standby)
+            elif self.open or self._standby is not None:
+                self._streams.lost()
+            return False
+        return True
+
     async def _wait_for_word(self, standby: Standby, frame: bytes) -> None:
+        now = self._clock()
+        if now - self._checked_at >= LOOK_S:
+            self._checked_at = now
+            if self._streams.stale:
+                self._listen(standby)
+                return
         said = standby.hear(frame)
         if said and not self._locked() and await self._ears.called_by_user(said):
             self._start(WOKEN_CLOSE_S)
@@ -152,11 +183,13 @@ class Conversation:
         try:
             self._streams.listen()
         except AudioDeviceError as exc:
-            self._deaf(str(exc))
-
-    def _deaf(self, reason: str) -> None:
-        self._standby = None
-        self._observer.on_notice(f'{reason} "Hey Jarvis" is off; the talk key may still work.')
+            if not self._deaf:
+                self._deaf = True
+                self._observer.on_notice(f'{exc} "Hey Jarvis" is off until that works.')
+        else:
+            if self._deaf:
+                self._deaf = False
+                self._observer.on_notice('"Hey Jarvis" works again.')
 
     async def _on_press(self) -> None:
         if not self.open:
@@ -183,11 +216,9 @@ class Conversation:
             self._session.sight.show(picture)
 
     async def _on_lost(self) -> None:
-        if self.open or self._standby is not None:
-            self._standby = None  # not again on a device that is gone
-            self._close()
-            self._streams.close()
-            self._observer.on_notice("The audio device went away. Restart Jarvis to pick another.")
+        if self.open or self.by_voice:
+            self._observer.on_notice("The audio device went away. Looking for another.")
+            self._close() if self.open else self._rest()
 
     def _start(self, patience_s: float | None = None) -> None:
         try:

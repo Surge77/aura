@@ -170,6 +170,7 @@ src/jarvis/
     fake.py             scripted server events for tests
   audio/
     devices.py          device selection and streams; the only sounddevice import
+    following.py        other devices when these are gone, or not Windows' default any more
     echo.py             echo canceller, half-duplex fallback; the only livekit import
     playback.py         output queue: duck, flush, and what the canceller must remove
     vad.py              speech detector (Silero) and the onset / end-of-speech rules

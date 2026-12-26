@@ -1,4 +1,4 @@
-"""The volume of Windows' default speaker, and the media keys.
+"""The volume of Windows' default speaker, which devices are the default, and the media keys.
 
 The volume goes through Core Audio (COM, called by hand: two interfaces do not justify a
 dependency). The media keys are three fixed codes. Jarvis never sends a key the model chose: that
@@ -21,14 +21,14 @@ _KEYEVENTF_EXTENDEDKEY = 0x1
 _KEYEVENTF_KEYUP = 0x2
 
 _CLSCTX_ALL = 23
-_RENDER, _MULTIMEDIA = 0, 1
+_RENDER, _CAPTURE, _MULTIMEDIA = 0, 1, 1
 _ENUMERATOR = "BCDE0395-E52F-467C-8E3D-C4579291692E"
 _IENUMERATOR = "A95664D2-9614-4F35-A746-DE8DB63617E6"
 _IENDPOINT_VOLUME = "5CDF2C82-841E-4546-9722-0CF74078229A"
 # Positions in the interfaces' method tables, from mmdeviceapi.h and endpointvolume.h.
 _RELEASE = 2
 _GET_DEFAULT_ENDPOINT = 4
-_ACTIVATE = 3
+_ACTIVATE, _GET_ID = 3, 5
 _SET_LEVEL, _GET_LEVEL, _SET_MUTE, _GET_MUTE = 7, 9, 14, 15
 
 _user32 = ctypes.WinDLL("user32")
@@ -47,6 +47,26 @@ _ole32.CoCreateInstance.argtypes = (
     ctypes.c_char_p,
     ctypes.POINTER(ctypes.c_void_p),
 )
+_ole32.CoTaskMemFree.argtypes = (ctypes.c_void_p,)
+_ole32.CoTaskMemFree.restype = None
+
+
+def default_devices() -> tuple[str, str]:
+    """What Windows calls its default microphone and speaker; empty where there is none."""
+    return _default(_CAPTURE), _default(_RENDER)
+
+
+def _default(kind: int) -> str:
+    try:
+        with _device(kind) as device:
+            name = ctypes.c_void_p()
+            _call(device, _GET_ID, ctypes.byref(name))
+            try:
+                return ctypes.wstring_at(name.value or 0) if name.value else ""
+            finally:
+                _ole32.CoTaskMemFree(name)
+    except PcError:
+        return ""
 
 
 def volume() -> Volume:
@@ -73,7 +93,19 @@ def press_media(key: MediaKey) -> None:
 
 @contextmanager
 def _endpoint() -> Generator[ctypes.c_void_p]:
-    """The default speaker's volume control, on whichever thread this runs."""
+    """The default speaker's volume control."""
+    with _device(_RENDER) as device:
+        control, wanted = ctypes.c_void_p(), _guid(_IENDPOINT_VOLUME)
+        _call(device, _ACTIVATE, wanted, _CLSCTX_ALL, None, ctypes.byref(control))
+        try:
+            yield control
+        finally:
+            _method(control, _RELEASE)(control)
+
+
+@contextmanager
+def _device(kind: int) -> Generator[ctypes.c_void_p]:
+    """Windows' default device, on whichever thread this runs."""
     initialised = _ole32.CoInitializeEx(None, 0) >= 0  # < 0: the thread has COM its own way
     held: list[ctypes.c_void_p] = []
     try:
@@ -85,12 +117,9 @@ def _endpoint() -> Generator[ctypes.c_void_p]:
         )
         held.append(enumerator)
         device = ctypes.c_void_p()
-        _call(enumerator, _GET_DEFAULT_ENDPOINT, _RENDER, _MULTIMEDIA, ctypes.byref(device))
+        _call(enumerator, _GET_DEFAULT_ENDPOINT, kind, _MULTIMEDIA, ctypes.byref(device))
         held.append(device)
-        control, wanted = ctypes.c_void_p(), _guid(_IENDPOINT_VOLUME)
-        _call(device, _ACTIVATE, wanted, _CLSCTX_ALL, None, ctypes.byref(control))
-        held.append(control)
-        yield control
+        yield device
     finally:
         for pointer in reversed(held):
             _method(pointer, _RELEASE)(pointer)
