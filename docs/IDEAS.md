@@ -5,7 +5,6 @@ current milestone. Each entry says why it waits.
 
 | Idea | Why it waits |
 |---|---|
-| Telling the user's voice from others ([ADR-0023](adr/0023-interruptions-go-out-whole.md)) | The best next step, above all with `--full-access`: today a video counts as the user. It needs a speaker model that passes the dependency review, the user's own recordings, and a bench with real voices. |
 | Asking whether the connection is alive before sending a question a second time | When the internet stands still for some seconds, Jarvis now answers twice: it starts, stops and starts again (5 of 100 questions on a bad day). The library hides the connection that would have to be asked. |
 | Hold-to-talk (key down / key up) via a low-level keyboard hook | Toggle-to-talk via `RegisterHotKey` is enough to measure latency; a global keyboard hook is a bigger security surface. |
 | Switching audio devices without a restart | PortAudio lists devices once per process; re-initialising it under open streams is not worth the risk for v1. Jarvis says what happened instead. |

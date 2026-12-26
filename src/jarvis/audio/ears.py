@@ -7,6 +7,9 @@ a word's first consonant is usually over before any detector is sure.
 Over Jarvis's voice, speech is held back until it is over, then sent whole if it was the user's
 (ADR-0023). Two things tell: echo the canceller missed also sounds like speech to the detector,
 but the canceller removed most of its energy; and other people are quieter than the user.
+
+If Jarvis knows the user's voice, all speech is held back until it is sure whose it is, and other
+people's never leaves this machine (ADR-0045).
 """
 
 from __future__ import annotations
@@ -22,12 +25,14 @@ import numpy as np
 from jarvis.audio.echo import MIC_FRAME_BYTES, Cleaner
 from jarvis.audio.loudness import Loudness, level_db
 from jarvis.audio.vad import WINDOW_BYTES, WINDOW_S, Edge, Endpointer, SpeechModel, VadSettings
+from jarvis.audio.whose import Whose
 from jarvis.session.ports import Onset
 
 PRE_ROLL_S = 0.3
 LEAD_OVER_JARVIS_S = 1.0  # the canceller garbles first words, so the detector fires late
 AFTER_NAME_S = 0.25  # more speech than the end of the name itself
 MAX_HELD_S = 30.0  # a room that never goes quiet: keep the latest speech
+STRANGERS_S = 3.0  # of somebody else's speech, kept in case the user is joining in
 _LOOK_BACK_FRAMES = 10  # 100 ms of energy before the onset counts towards the barge-in
 
 
@@ -39,7 +44,7 @@ class Turns(Protocol):
         """Counts up whenever the server makes out words in a turn."""
         ...
 
-    def voice_onset(self) -> Onset: ...
+    def voice_onset(self, *, sure: bool = True) -> Onset: ...
 
     def confirm_barge_in(self) -> None: ...
 
@@ -72,6 +77,7 @@ class Ears:
         endpointer: Endpointer | None = None,
         rule: BargeInRule | None = None,
         loudness: Loudness | None = None,
+        whose: Whose | None = None,  # None: whoever talks is the user
     ) -> None:
         self._turns = turns
         self._cleaner = cleaner
@@ -79,13 +85,16 @@ class Ears:
         self._endpointer = endpointer or Endpointer()
         self._rule = rule or BargeInRule()
         self._loudness = loudness or Loudness()
+        self._whose = whose
         self._vad = VadSettings()
         self._partial = bytearray()
         self._recent: deque[bytes] = deque(maxlen=round(LEAD_OVER_JARVIS_S / WINDOW_S))
-        self._held: deque[bytes] = deque(maxlen=round(MAX_HELD_S / WINDOW_S))  # said over Jarvis
+        self._held: deque[bytes] = deque(maxlen=round(MAX_HELD_S / WINDOW_S))  # not sent yet
         self._energy: deque[tuple[float, float]] = deque(maxlen=_LOOK_BACK_FRAMES)
         self._over_jarvis = False
-        self._confirmed = False  # over Jarvis, and the user's
+        self._passed = False  # over Jarvis, and not its echo
+        self._confirmed = False  # and the user's
+        self._unsure = False  # not over Jarvis, and maybe not the user's
         self._understood = turns.understood
         self._spoken_s = 0.0
         self._after_name_s = 0.0  # speech since the wake word
@@ -98,6 +107,8 @@ class Ears:
     @property
     def has_turn(self) -> bool:
         """Somebody is talking, and Jarvis takes it for the user's turn."""
+        if self._unsure and self._whose is not None and self._whose.no:
+            return False
         return self.talking and (self._confirmed or not self._over_jarvis)
 
     @property
@@ -127,7 +138,7 @@ class Ears:
         """Stop listening to this utterance, ending the turn if one was under way."""
         if self._over_jarvis:
             self._let_go()
-        elif self.talking:
+        elif self.talking and await self._take(Edge.END):
             await self._end_turn()
         self.forget()
 
@@ -135,6 +146,8 @@ class Ears:
         """A new conversation."""
         self.forget()
         self._cleaner.start_over()
+        if self._whose is not None:
+            self._whose.start_over()
 
     async def called(self, frames: Sequence[bytes]) -> None:
         """It begins with the wake word, which is in these frames. The question may come after a
@@ -153,7 +166,11 @@ class Ears:
         self._partial.clear()
         self._recent.clear()
         self._held.clear()
-        self._over_jarvis = self._confirmed = False
+        self._over_jarvis = self._confirmed = self._unsure = False
+
+    async def called_by_user(self, frames: Sequence[bytes]) -> bool:
+        """Whether it may be the user who says the wake word in these frames."""
+        return self._whose is None or await self._whose.called(b"".join(frames))
 
     async def _judge(self, window: bytes) -> None:
         self._recent.append(window)
@@ -163,7 +180,7 @@ class Ears:
             probability = 0.0  # somebody else, farther away
         edge = self._endpointer.feed(probability)
         if edge is Edge.ONSET:
-            self._start(self._turns.voice_onset())
+            self._start(self._turns.voice_onset(sure=self._whose is None))
             heard = [*self._recent]
             if not self._over_jarvis:
                 heard = heard[-round(PRE_ROLL_S / WINDOW_S) :]
@@ -177,18 +194,48 @@ class Ears:
         else:
             return
         self._recent.clear()
+        if self._whose is not None:
+            self._whose.hear(heard, speech=probability >= self._vad.start_probability)
+        self._held.extend(heard)
         if self._over_jarvis:
-            self._held.extend(heard)
-            self._weigh(edge)
-            return
-        for part in heard:
-            await self._turns.send_audio(part)
-        if edge is Edge.END:
+            await self._weigh(edge)
+        elif await self._take(edge) and edge is Edge.END:
             await self._end_turn()
+
+    async def _take(self, edge: Edge | None) -> bool:
+        """Send what is held back, if it is the user's as far as can be told."""
+        if self._unsure and self._whose is not None:
+            if not await self._whose.users(over=edge is Edge.END):
+                if edge is Edge.END:
+                    self._drop()
+                elif self._whose.no:
+                    while len(self._held) > round(STRANGERS_S / WINDOW_S):
+                        self._held.popleft()
+                return False
+            self._unsure = False
+            if self._turns.voice_onset() is Onset.OVER_JARVIS:  # it has begun to talk meanwhile
+                self._over_jarvis = self._confirmed = True
+                self._turns.confirm_barge_in()
+                if edge is Edge.END:
+                    self._let_go()
+                return False
+        for part in self._held:
+            await self._turns.send_audio(part)
+        self._held.clear()
+        return True
+
+    def _drop(self) -> None:
+        """Somebody else's."""
+        self._held.clear()
+        self._unsure = False
+        self._turns.dismiss_barge_in()
 
     def _start(self, onset: Onset) -> None:
         self._learn()
-        self._over_jarvis = onset is Onset.OVER_JARVIS
+        self._over_jarvis, self._passed = onset is Onset.OVER_JARVIS, False
+        self._unsure = onset is Onset.UNSURE
+        if self._whose is not None:
+            self._whose.start()
         self._spoken_s = self._vad.onset_s
         self._mic = sum(heard for heard, _ in self._energy)
         self._kept = sum(kept for _, kept in self._energy)
@@ -203,13 +250,17 @@ class Ears:
         self._understood = self._turns.understood  # what comes next is about this turn
         await self._turns.end_turn()
 
-    def _weigh(self, edge: Edge | None) -> None:
+    async def _weigh(self, edge: Edge | None) -> None:
         """Is the speech over Jarvis the user's, and is it over?"""
-        if edge is Edge.END:
-            self._let_go()
-        elif not self._confirmed and self._is_user():
+        self._passed = self._passed or (edge is not Edge.END and self._is_user())
+        if self._passed and not self._confirmed and await self._known(edge):
             self._confirmed = True
             self._turns.confirm_barge_in()
+        if edge is Edge.END:
+            self._let_go()
+
+    async def _known(self, edge: Edge | None) -> bool:
+        return self._whose is None or await self._whose.users(over=edge is Edge.END)
 
     def _is_user(self) -> bool:
         rule = self._rule

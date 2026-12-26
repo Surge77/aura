@@ -16,9 +16,9 @@ class Turns:
         self.whole: list[bytes] = []
         self.understood = 0
 
-    def voice_onset(self) -> Onset:
-        self.log.append("onset")
-        return self.onset
+    def voice_onset(self, *, sure: bool = True) -> Onset:
+        self.log.append("onset" if sure else "onset?")
+        return self.onset if sure or self.onset is Onset.OVER_JARVIS else Onset.UNSURE
 
     def confirm_barge_in(self) -> None:
         self.log.append("confirm")

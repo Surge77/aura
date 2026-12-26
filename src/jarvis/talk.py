@@ -13,11 +13,11 @@ from jarvis.app.view import Controls, Everywhere, Place, Watching
 from jarvis.audio.devices import AudioDeviceError, AudioStreams, choose, echo_mode, list_devices
 from jarvis.audio.ears import Ears, Turns
 from jarvis.audio.echo import EchoMode, make_cleaner
+from jarvis.audio.model_files import WAKE, default_folder, missing
 from jarvis.audio.playback import Playback
 from jarvis.audio.standby import Standby
 from jarvis.audio.vad import Silero
 from jarvis.audio.wake import WakeWord
-from jarvis.audio.wake_files import default_folder, missing
 from jarvis.audit import AuditError, AuditLog
 from jarvis.audit import default_path as default_log
 from jarvis.claude_code import installed
@@ -26,6 +26,8 @@ from jarvis.console import Console
 from jarvis.conversation import Conversation
 from jarvis.gate import Gate
 from jarvis.look import Eye
+from jarvis.my_voice import VoiceError, only_user
+from jarvis.my_voice import default_path as default_voice
 from jarvis.notes import Notes, NotesError, default_path
 from jarvis.platform.hotkey import Hotkey, HotkeyError, held
 from jarvis.platform.keys import HotkeySpec
@@ -37,6 +39,7 @@ from jarvis.prompt import system_instruction
 from jarvis.saved import default_path as default_settings
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import Observer
+from jarvis.session.settings import SessionSettings
 from jarvis.timers import default_path as default_timers
 from jarvis.timers import local_now
 from jarvis.toolbox import Desk
@@ -69,7 +72,7 @@ class TalkOptions:
 
 def waiting_for_name() -> Standby:
     folder = default_folder(os.environ)
-    if missing(folder):
+    if missing(folder, WAKE):
         raise SetupError('Run "jarvis wake" first: it fetches what hears "hey jarvis".')
     return Standby(WakeWord(folder), Silero())
 
@@ -107,6 +110,10 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         raise SetupError(str(exc)) from exc
     echo = options.echo or echo_mode(speaker)
     standby = waiting_for_name() if options.wake else None
+    try:
+        whose = only_user(default_voice(), default_folder(os.environ))
+    except VoiceError as exc:
+        raise SetupError(str(exc)) from exc
 
     loop = asyncio.get_running_loop()
     trace = Trace(options.trace) if options.trace else None
@@ -114,6 +121,8 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
     shown: Place = console if eyes is None else Everywhere(console, eyes)
     observer: Observer = shown
     announce = shown.on_notice  # not the traced one: a trace never holds what was said
+    if whose is not None:
+        whose.tell = announce
     pc = WindowsPc()
     try:
         links = traverse(os.environ)
@@ -155,10 +164,17 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
         loop.call_soon_threadsafe(session.playback_drained)
 
     playback = Playback(on_drained=drained)
-    session = Session(backend, registry, gate, playback, observer=observer)
+    session = Session(
+        backend,
+        registry,
+        gate,
+        playback,
+        observer=observer,
+        settings=SessionSettings(knows_voice=whose is not None),
+    )
     turns: Turns = session if trace is None else TracedTurns(session, trace)
     render = playback.render if trace is None else SoundWatch(playback.render, trace)
-    ears = Ears(turns, make_cleaner(echo, playback), Silero())
+    ears = Ears(turns, make_cleaner(echo, playback), Silero(), whose=whose)
     conversation = Conversation(
         session,
         playback,
@@ -218,6 +234,7 @@ async def _talk(options: TalkOptions, eyes: Watching | None) -> None:
             await session.start()
             print(f"Project     {options.root}\nMicrophone  {microphone.name}")
             print(f"Speaker     {speaker.name} (echo: {echo})")
+            print(f"Listens to  {'whoever talks (jarvis voice)' if whose is None else 'you only'}")
             print(f"Notes       {desk.notes.path}\nLog         {audit.path}")
             if options.trace:
                 print(f"Trace       {options.trace}")

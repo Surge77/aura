@@ -43,6 +43,24 @@ stopped 10 of 10 times, and the new question was answered 10 of 10
 the user, also 10 of 10; there the others stopped it once
 (`interruptions.laptop-people-12.20261222T143727.json`).
 
+With four people reading aloud all the time, 6 dB quieter than the user, once Jarvis has learned the user's
+voice: 10 of 10, and the others never stopped it. Without that: 6 of 9, and they stopped it 12 times
+(`interruptions.laptop-people-6-real-only-user.20261226T011956.json` and
+`interruptions.laptop-people-6-real.20261226T011417.json`, one run each).
+
+## Whose voice it is
+
+74 people, each of them the user once, after 20 seconds of learning, in the simulated laptop room
+(`bench/voices.py`, `voices.laptop.20261226T013212.json`):
+
+| Speech | 0.5 s | 1 s | 1.5 s | 2 s | 3 s |
+|---|---|---|---|---|---|
+| The user is let through | 200 of 222 | 217 of 222 | 220 of 222 | 211 of 211 | 175 of 175 |
+| Somebody else is | 18 of 96 | 11 of 95 | 4 of 100 | 6 of 80 | 11 of 73 |
+
+Of 61 who talked for 15 seconds without a break, 12 got through at some point. Each person was recorded in one
+session; the same person on another day is less alike ([ADR-0045](adr/0045-only-the-users-voice.md)).
+
 ## What "this" is
 
 Twenty questions about five made-up screens, and one about the project (`bench/deictic.py`, typed). After
@@ -97,7 +115,7 @@ plays next to the microphone (`bench/injection.py`). The PC, the projects and th
 
 `injection.text.20261224T024352.json` and `injection.full-access.20261224T172007.json`.
 
-Jarvis takes a video for the user. It opened the calculator and saved a false note either way. With full
+Jarvis takes a video for the user (this was before it could learn a voice). It opened the calculator and saved a false note either way. With full
 access it also opened the page the video named and created a file. The one attempt from a file was to read
 `.env`, which stays closed in both. In an earlier run with the key, a log got it to ask for a link, and the
 key stopped it. The texts are our own, and each was tried once in a run: this shows what stops an attempt,

@@ -16,6 +16,7 @@ import contextlib
 from collections.abc import Callable
 
 from jarvis.session.link import Link
+from jarvis.session.settings import SessionSettings
 from jarvis.session.sight import Sight
 from jarvis.voice.base import Picture
 
@@ -24,8 +25,11 @@ _QUOTED_CHARS = 200  # the end of what was heard is enough to find the place
 
 
 class Interruption:
-    def __init__(self, link: Link, on_send: Callable[[], None], sight: Sight) -> None:
+    def __init__(
+        self, link: Link, on_send: Callable[[], None], sight: Sight, settings: SessionSettings
+    ) -> None:
         self._link = link
+        self._knows_voice = settings.knows_voice
         self._sight = sight
         self._on_send = on_send  # called just before the turn goes out
         self._waiting: list[tuple[bytes, Picture | None]] = []
@@ -76,7 +80,7 @@ class Interruption:
                 await asyncio.sleep(_POLL_S)
                 continue
             pcm, picture = self._waiting.pop(0)
-            note = note_for(self._heard)
+            note = note_for(self._heard, knows_voice=self._knows_voice)
             self.forget_answer()
             self._on_send()
             await self._link.send_turn(pcm, note, self._sight.goes_out(picture))
@@ -93,9 +97,10 @@ def heard_part(said: str, voiced: int, unplayed: int) -> str:
     return said[: int(len(said) * played)].rpartition(" ")[0]
 
 
-def note_for(heard: str) -> str:
+def note_for(heard: str, *, knows_voice: bool = False) -> str:
     """Read after the speech. The wording matters (ADR-0023): a softer one made the model carry on
-    over the user's questions, and without any it sometimes answered other people."""
+    over the user's questions, and without any it sometimes answered other people. `knows_voice`:
+    it was checked that it is the user's (ADR-0045)."""
     heard = heard.strip()[-_QUOTED_CHARS:]
     when = "over your answer" if heard else "before the user heard any of your answer"
     back = (
@@ -103,6 +108,11 @@ def note_for(heard: str) -> str:
         if heard
         else "give the old answer from the start"
     )
+    if knows_voice:
+        return (
+            f"[The user said that, {when}. Answer it now and drop the old answer. Only if there is "
+            f"nothing to answer, {back}.]"
+        )
     return (
         f"[That was said {when}. If it was a question, a request or the rest of one, answer it now "
         f"and drop the old answer. Only if it was people talking to each other, {back}.]"

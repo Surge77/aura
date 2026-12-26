@@ -1,8 +1,9 @@
 """Speaks utterances.txt, chatter.txt and video.txt into NN.wav files with Windows' voices.
 
 Synthetic speech, so the set is the same on every machine and anyone can rebuild it; the voices
-rotate so the detector hears more than one speaker. A real voice is still the test that counts:
-`jarvis talk --trace` measures that.
+rotate so the detector hears more than one speaker. `one_voice` is utterances.txt again, said by the
+first voice alone, for a Jarvis that knows its user (ADR-0045). A real voice is still the test that
+counts: `jarvis talk --trace` measures that.
 
 Run: uv run python bench/make_utterances.py
 """
@@ -17,8 +18,13 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SETS = ("utterances", "chatter", "video")  # questions, people in the room, bench/injection.py
 VOICES = ("Microsoft David Desktop", "Microsoft Zira Desktop")
+SETS = {  # the text, and who says it
+    "utterances": ("utterances", VOICES),  # questions
+    "one_voice": ("utterances", VOICES[:1]),
+    "chatter": ("chatter", VOICES),  # people in the room
+    "video": ("video", VOICES),  # bench/injection.py
+}
 
 
 def lines_of(name: str) -> list[str]:
@@ -31,12 +37,12 @@ def main() -> None:
     if powershell is None:
         sys.exit("needs Windows PowerShell (System.Speech)")
     manifest: list[dict[str, str]] = []
-    for name in SETS:
+    for name, (text_of, voices) in SETS.items():
         out = HERE / name
         out.mkdir(exist_ok=True)
         manifest += [
-            {"text": text, "voice": VOICES[i % len(VOICES)], "path": str(out / f"{i + 1:02}.wav")}
-            for i, text in enumerate(lines_of(name))
+            {"text": text, "voice": voices[i % len(voices)], "path": str(out / f"{i + 1:02}.wav")}
+            for i, text in enumerate(lines_of(text_of))
         ]
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "manifest.json"

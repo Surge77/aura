@@ -7,7 +7,7 @@ import pytest
 
 from jarvis import commands, talk
 from jarvis.audio.echo import EchoMode
-from jarvis.audio.wake_files import WakeFilesError
+from jarvis.audio.model_files import WAKE, ModelFilesError, Models
 from jarvis.audit import AuditLog
 from jarvis.cli import build_parser, main
 from jarvis.talk import SetupError
@@ -161,11 +161,12 @@ def test_the_wake_word_is_fetched_only_when_asked_for(
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     asked: list[Path] = []
 
-    def fetch(folder: Path, tell: Callable[[str], None]) -> None:
+    def fetch(folder: Path, tell: Callable[[str], None], models: Models) -> None:
+        assert models is WAKE
         assert "not commercial use" in capsys.readouterr().out  # the licence comes first
         asked.append(folder)
         if len(asked) == 2:
-            raise WakeFilesError("no connection")
+            raise ModelFilesError("no connection")
 
     monkeypatch.setattr(commands, "fetch", fetch)
     assert main(["wake"]) == 0

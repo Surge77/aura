@@ -18,9 +18,8 @@ class Onset(Enum):
 
     REFUSED = auto()  # the quota said no: send none of it
     TURN = auto()  # the user's turn: send it all
-    OVER_JARVIS = (
-        auto()
-    )  # Jarvis is talking: hold it until the voice detector confirms the barge-in
+    UNSURE = auto()  # hold it until it is known whose voice it is, then ask again
+    OVER_JARVIS = auto()  # Jarvis is talking: hold it until it is known to be the user
 
 
 class Speaker(Protocol):

@@ -10,10 +10,10 @@ import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from jarvis import commands, projects, saved
+from jarvis import commands, learn_voice, my_voice, projects, saved
 from jarvis.app.start import start
 from jarvis.audio.echo import EchoMode
-from jarvis.audio.wake_files import default_folder
+from jarvis.audio.model_files import default_folder
 from jarvis.audit import default_path as default_log
 from jarvis.notes import Notes, default_path
 from jarvis.platform.keys import HotkeySpec, parse_hotkey
@@ -133,6 +133,10 @@ def build_parser(settings: Mapping[str, saved.Value] | None = None) -> argparse.
         "check", nargs="?", choices=["verify"], help="check that no line was changed or removed"
     )
     commands_parser.add_parser("wake", help='fetch the models that hear "hey Jarvis" (3.7 MB)')
+    voice_parser = commands_parser.add_parser(
+        "voice", help="teach Jarvis your voice: then it listens to nobody else"
+    )
+    voice_parser.add_argument("change", nargs="?", choices=["learn", "forget"])
     commands_parser.add_parser("devices", help="list microphones and speakers")
     latency_parser = commands_parser.add_parser("latency", help="latency numbers from a trace")
     latency_parser.add_argument("trace", type=Path, help="a file written by jarvis talk --trace")
@@ -160,6 +164,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         return commands.change_projects(projects.default_path(), args.change, args.folder)
     if args.command == "audit":
         return commands.print_audit(default_log(), check=args.check == "verify")
+    if args.command == "voice":
+        voice = my_voice.default_path()
+        if args.change == "learn":
+            models = default_folder(os.environ)
+            return learn_voice.learn_command(voice, models, saved.default_path())
+        forget = args.change == "forget"
+        return learn_voice.forget_command(voice) if forget else learn_voice.print_voice(voice)
     if args.command == "wake":
         return commands.fetch_wake_word(default_folder(os.environ))
     return commands.print_latency(args.trace)

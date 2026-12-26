@@ -1,0 +1,75 @@
+{
+  "model": "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+  "room": "laptop",
+  "taught_s": 20,
+  "the_user": {
+    "0.5 s": {
+      "turns": 222,
+      "let_through": 200,
+      "percent": 90.1,
+      "known_after_s": 0.97
+    },
+    "1 s": {
+      "turns": 222,
+      "let_through": 217,
+      "percent": 97.7,
+      "known_after_s": 0.84
+    },
+    "1.5 s": {
+      "turns": 222,
+      "let_through": 220,
+      "percent": 99.1,
+      "known_after_s": 0.84
+    },
+    "2 s": {
+      "turns": 211,
+      "let_through": 211,
+      "percent": 100.0,
+      "known_after_s": 0.84
+    },
+    "3 s": {
+      "turns": 175,
+      "let_through": 175,
+      "percent": 100.0,
+      "known_after_s": 0.84
+    }
+  },
+  "others": {
+    "0.5 s": {
+      "turns": 96,
+      "let_through": 18,
+      "percent": 18.8,
+      "known_after_s": 1.0
+    },
+    "1 s": {
+      "turns": 95,
+      "let_through": 11,
+      "percent": 11.6,
+      "known_after_s": 1.48
+    },
+    "1.5 s": {
+      "turns": 100,
+      "let_through": 4,
+      "percent": 4.0,
+      "known_after_s": 1.8
+    },
+    "2 s": {
+      "turns": 80,
+      "let_through": 6,
+      "percent": 7.5,
+      "known_after_s": 1.4
+    },
+    "3 s": {
+      "turns": 73,
+      "let_through": 11,
+      "percent": 15.1,
+      "known_after_s": 1.38
+    },
+    "15 s": {
+      "turns": 61,
+      "let_through": 12,
+      "percent": 19.7,
+      "known_after_s": 3.04
+    }
+  }
+}

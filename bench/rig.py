@@ -28,6 +28,7 @@ from jarvis.audio.ears import Ears
 from jarvis.audio.echo import EchoMode, make_cleaner
 from jarvis.audio.playback import Playback
 from jarvis.audio.vad import Silero
+from jarvis.audio.whose import Whose
 from jarvis.audit import AuditLog
 from jarvis.conversation import Conversation
 from jarvis.gate import Gate
@@ -35,6 +36,7 @@ from jarvis.prompt import system_instruction
 from jarvis.session.events import LinkState
 from jarvis.session.orchestrator import Session
 from jarvis.session.ports import State
+from jarvis.session.settings import SessionSettings
 from jarvis.toolbox import Desk
 from jarvis.trace import SoundWatch, Trace, TracedBackend, TracedObserver, TracedTurns
 from jarvis.voice.gemini_live import GeminiLiveBackend, LiveSettings
@@ -97,6 +99,7 @@ class Bench:
         acoustics: Acoustics | None,  # None: the real room
         trace: Trace,
         people: Sequence[Samples] = (),
+        whose: Whose | None = None,
     ) -> None:
         self.trace = trace
         loop = asyncio.get_running_loop()
@@ -117,11 +120,16 @@ class Bench:
 
         self.playback = Playback(on_drained=drained)
         self.session = Session(
-            TracedBackend(live, trace), registry, gate, self.playback, observer=observer
+            TracedBackend(live, trace),
+            registry,
+            gate,
+            self.playback,
+            observer=observer,
+            settings=SessionSettings(knows_voice=whose is not None),
         )
         echo = EchoMode.CANCEL if acoustics is None or acoustics.echo else EchoMode.OFF
         cleaner = make_cleaner(echo, self.playback)
-        self.ears = ears = Ears(TracedTurns(self.session, trace), cleaner, Silero())
+        self.ears = ears = Ears(TracedTurns(self.session, trace), cleaner, Silero(), whose=whose)
         watch = SoundWatch(self.playback.render, trace)
         rooms: list[Room | Mouth] = []
 

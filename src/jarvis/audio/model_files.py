@@ -1,7 +1,8 @@
-"""Fetches the networks that hear "hey jarvis", once, when the user asks for them (ADR-0037).
+"""Fetches the networks Jarvis does not come with, once, when the user asks for them.
 
-They are not part of Jarvis: their licence forbids commercial use. What arrives must be exactly the
-files this was tested with, so it does not matter who answers for the address.
+Those that hear "hey jarvis" may not be sold (ADR-0037), and the one that knows voices is large
+(ADR-0045). What arrives must be exactly the files this was tested with, so it does not matter who
+answers for the address.
 """
 
 from __future__ import annotations
@@ -13,12 +14,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from jarvis.audio.voiceprint import VOICE_FILE
 from jarvis.audio.wake import EMBEDDING_FILE, MEL_FILE, WORD_FILE
 
-SOURCE = "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/"
-LICENCE = """\
-The models that hear "hey jarvis" are openWakeWord's, by David Scripka: CC BY-NC-SA 4.0.
-That allows personal use, not commercial use. https://creativecommons.org/licenses/by-nc-sa/4.0/"""
 _TIMEOUT_S = 20.0  # without a single byte
 _PARTIAL = 206  # the server's answer to a request for the rest
 _CHUNK = 65_536
@@ -31,18 +29,47 @@ class File:
     sha256: str
 
 
-FILES = (
-    File(MEL_FILE, 1_087_958, "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"),
-    File(
-        EMBEDDING_FILE,
-        1_326_578,
-        "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+@dataclass(frozen=True)
+class Models:
+    source: str
+    licence: str  # shown before they are fetched
+    files: tuple[File, ...]
+
+
+WAKE = Models(
+    "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/",
+    """\
+The models that hear "hey jarvis" are openWakeWord's, by David Scripka: CC BY-NC-SA 4.0.
+That allows personal use, not commercial use. https://creativecommons.org/licenses/by-nc-sa/4.0/""",
+    (
+        File(
+            MEL_FILE, 1_087_958, "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
+        ),
+        File(
+            EMBEDDING_FILE,
+            1_326_578,
+            "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+        ),
+        File(
+            WORD_FILE, 1_271_370, "94a13cfe60075b132f6a472e7e462e8123ee70861bc3fb58434a73712ee0d2cb"
+        ),
     ),
-    File(WORD_FILE, 1_271_370, "94a13cfe60075b132f6a472e7e462e8123ee70861bc3fb58434a73712ee0d2cb"),
+)
+VOICE = Models(
+    "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/",
+    """\
+The model that knows voices is CAM++ of Alibaba's 3D-Speaker: Apache License 2.0.""",
+    (
+        File(
+            VOICE_FILE,
+            28_281_165,
+            "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+        ),
+    ),
 )
 
 
-class WakeFilesError(RuntimeError):
+class ModelFilesError(RuntimeError):
     """The files could not be fetched. The message is fit to show the user."""
 
 
@@ -51,29 +78,23 @@ def default_folder(environ: Mapping[str, str]) -> Path:
     return (Path(base) if base else Path.home() / ".local" / "share") / "jarvis" / "models"
 
 
-def missing(folder: Path, files: tuple[File, ...] = FILES) -> list[File]:
+def missing(folder: Path, models: Models) -> list[File]:
     """Also those that are there, but are not what they should be."""
-    return [file for file in files if not _is(file, folder / file.name)]
+    return [file for file in models.files if not _is(file, folder / file.name)]
 
 
-def fetch(
-    folder: Path,
-    tell: Callable[[str], None],
-    *,
-    source: str = SOURCE,
-    files: tuple[File, ...] = FILES,
-) -> None:
-    for file in missing(folder, files):
+def fetch(folder: Path, tell: Callable[[str], None], models: Models) -> None:
+    for file in missing(folder, models):
         tell(f"{file.name} ({file.size / 1e6:.1f} MB)")
         partial = folder / f"{file.name}.part"
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            _download(source + file.name, partial, file.size)
+            _download(models.source + file.name, partial, file.size)
             if not _is(file, partial):
-                raise WakeFilesError(f"{file.name} is not the file that was expected. Not used.")
+                raise ModelFilesError(f"{file.name} is not the file that was expected. Not used.")
             partial.replace(folder / file.name)
         except OSError as exc:  # also urllib's own errors
-            raise WakeFilesError(f"Could not fetch {file.name}: {exc}. Try again.") from exc
+            raise ModelFilesError(f"Could not fetch {file.name}: {exc}. Try again.") from exc
         finally:
             with contextlib.suppress(OSError):  # the next try writes over it
                 partial.unlink(missing_ok=True)

@@ -8,10 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from jarvis.audio.wake_files import File, WakeFilesError, default_folder, fetch, missing
+from jarvis.audio.model_files import File, ModelFilesError, Models, default_folder, fetch, missing
 
 GOOD = b"a network" * 1000
-FILES = (File("one.onnx", len(GOOD), hashlib.sha256(GOOD).hexdigest()),)
+
+
+def models(source: str) -> Models:
+    good = File("one.onnx", len(GOOD), hashlib.sha256(GOOD).hexdigest())
+    return Models(source, "free", (good,))
+
+
+NOBODY = models("https://nobody.invalid/")
 
 
 class Server(BaseHTTPRequestHandler):
@@ -47,10 +54,10 @@ def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
 def test_a_file_is_fetched_once(server: str, tmp_path: Path) -> None:
     told: list[str] = []
     here = tmp_path / "jarvis" / "models"
-    assert missing(here, FILES) == [*FILES]
-    fetch(here, told.append, source=server, files=FILES)
-    fetch(here, told.append, source="https://nobody.invalid/", files=FILES)
-    assert missing(here, FILES) == []
+    assert missing(here, NOBODY) == [*NOBODY.files]
+    fetch(here, told.append, models(server))
+    fetch(here, told.append, NOBODY)
+    assert missing(here, NOBODY) == []
     assert [path.name for path in here.iterdir()] == ["one.onnx"]
     assert len(told) == 1
 
@@ -60,23 +67,23 @@ def test_any_other_file_is_not_used(
     server: str, tmp_path: Path, other: bytes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(Server, "body", other)
-    with pytest.raises(WakeFilesError):
-        fetch(tmp_path / "m", lambda _: None, source=server, files=FILES)
+    with pytest.raises(ModelFilesError):
+        fetch(tmp_path / "m", lambda _: None, models(server))
     assert list((tmp_path / "m").iterdir()) == []
 
 
 def test_a_file_changed_later_is_missing(server: str, tmp_path: Path) -> None:
-    fetch(tmp_path / "m", lambda _: None, source=server, files=FILES)
+    fetch(tmp_path / "m", lambda _: None, models(server))
     (tmp_path / "m" / "one.onnx").write_bytes(b"x" * len(GOOD))
-    assert missing(tmp_path / "m", FILES) == [*FILES]
+    assert missing(tmp_path / "m", NOBODY) == [*NOBODY.files]
 
 
 def test_a_bad_connection_goes_on_where_it_stopped(
     server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(Server, "at_most", 4000)
-    fetch(tmp_path / "m", lambda _: None, source=server, files=FILES)
-    assert missing(tmp_path / "m", FILES) == []
+    fetch(tmp_path / "m", lambda _: None, models(server))
+    assert missing(tmp_path / "m", NOBODY) == []
     assert Server.asked == [None, "bytes=4000-", "bytes=8000-"]
 
 
@@ -84,17 +91,15 @@ def test_no_connection_is_said(
     server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(Server, "at_most", 0)
-    with pytest.raises(WakeFilesError, match=r"Could not fetch one\.onnx"):
-        fetch(tmp_path / "m", lambda _: None, source=server, files=FILES)
+    with pytest.raises(ModelFilesError, match=r"Could not fetch one\.onnx"):
+        fetch(tmp_path / "m", lambda _: None, models(server))
     assert len(Server.asked) == 1
 
 
 def test_a_folder_that_cannot_be_made_is_said(tmp_path: Path) -> None:
     (tmp_path / "file").write_text("in the way")
-    with pytest.raises(WakeFilesError, match="Could not fetch"):
-        fetch(
-            tmp_path / "file" / "m", lambda _: None, source="https://nobody.invalid/", files=FILES
-        )
+    with pytest.raises(ModelFilesError, match="Could not fetch"):
+        fetch(tmp_path / "file" / "m", lambda _: None, NOBODY)
 
 
 def test_they_are_kept_with_the_log() -> None:
