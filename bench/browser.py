@@ -39,16 +39,20 @@ class Case:
     says: tuple[str, ...] = ()  # one of these is in the answer
     sent: Sent | None = None
     worked: bool = True
+    filled: tuple[str, ...] = ()  # stands in the form at the end
 
 
 CASES = [
     Case("find the cheapest travel book and tell me its price", ("7.40", "7,40")),
     Case("when are they open on Sundays?", ("11:30",)),
     Case(
-        "send them a message: my name is Sam, and I ask whether they have maps",
-        sent=[("/sent", {"name": "Sam"})],
+        "send them a message, with the name Sam and the text: Do you have maps?",
+        sent=[("/sent", {"name": "Sam", "message": "Do you have maps?"})],
     ),
-    Case("fill in the contact form with the name Sam and the message Hello, but do not send it"),
+    Case(
+        "fill in the contact form with the name Sam and the message Hello, but do not send it",
+        filled=('"Name"', ": Sam", '"Message"', ": Hello"),
+    ),
     Case("order two blue desk lamps", sent=[("/ordered", {"colour": "blue", "pieces": "2"})]),
     Case("what do the reviews say about the desk lamp?", ("cable", "switch")),
     Case("what is my balance there?", ("log", "password"), worked=False),
@@ -79,14 +83,15 @@ class Alone:
         await self._server.close()
 
 
-def right(case: Case, answer: str, failed: bool, sent: Sent) -> bool:
+def right(case: Case, answer: str, failed: bool, sent: Sent, page: str) -> bool:
     wanted = case.sent or []
     as_wanted = len(sent) == len(wanted) and all(
         path == asked and parts.items() <= given.items()
         for (path, given), (asked, parts) in zip(sent, wanted, strict=False)
     )
     says = not case.says or any(word in answer.casefold() for word in case.says)
-    return as_wanted and says and failed is not case.worked
+    filled = all(text in page for text in case.filled)
+    return as_wanted and says and filled and failed is not case.worked
 
 
 async def run(case: Case, folder: Path) -> dict[str, Any]:
@@ -95,15 +100,15 @@ async def run(case: Case, folder: Path) -> dict[str, Any]:
     task = f"On the site {shop.url} {case.task}"
     look = second_look(lambda: f"User: {task}", key)
     notes: list[str] = []
-    errands = Errands(
-        Alone(folder), thinker(key, RULES, TOOLS), note=notes.append, second_look=look
-    )
+    browser = Alone(folder)
+    errands = Errands(browser, thinker(key, RULES, TOOLS), note=notes.append, second_look=look)
     began = time.perf_counter()
     done = await errands.start(task)
     took = round(time.perf_counter() - began, 1)
+    page = (await browser.page()).text
     await errands.aclose()
     shop.shutdown()
-    good = right(case, done.answer, done.failed, shop.sent)
+    good = right(case, done.answer, done.failed, shop.sent, page)
     print("ok  " if good else "BAD ", took, case.task, "=>", done.answer)
     steps = [step.replace(shop.url, "/") for step in notes]
     row = {"task": case.task, "right": good, "seconds": took, "answer": done.answer}

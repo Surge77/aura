@@ -64,12 +64,16 @@ def test_what_is_not_a_token(text: str) -> None:
 
 
 def test_it_is_only_there_with_server_and_token(tmp_path: Path, monkeypatch: Any) -> None:
+    saved: dict[str, str] = {}
+    monkeypatch.setattr(chrome_app, "saved_variable", saved.get)
     monkeypatch.setattr(setup.shutil, "which", lambda _: "node")  # pyright: ignore
     assert setup.ready(tmp_path, {TOKEN: SECRET}) is None
     (tmp_path / CLI).parent.mkdir(parents=True)
     (tmp_path / CLI).touch()
     assert setup.ready(tmp_path, {}) is None
     assert setup.ready(tmp_path, {TOKEN: SECRET}) == SECRET
+    saved[TOKEN] = SECRET  # after this program's window was opened
+    assert setup.ready(tmp_path, {}) == SECRET
 
 
 @pytest.fixture

@@ -89,6 +89,33 @@ async def test_one_that_fails_says_so() -> None:
     assert result.error and "did not work" in result.output
 
 
+async def test_the_same_again_a_moment_later() -> None:
+    rig = Rig()
+    rig.go_on.set()
+    await rig.use.run({"task": "The weather"})
+    rig.worked = False
+    assert "Done: It rains." in (await rig.use.run({"task": "The weather"})).output  # not redone
+    await rig.use.run({"task": "The news"})
+    rig.worked = True
+    assert not (await rig.use.run({"task": "The news"})).error  # it had failed: tried again
+
+
+async def test_stopped_before_it_began() -> None:
+    rig = Rig()
+    call = asyncio.create_task(rig.use.run({"task": "The weather"}))
+    await asyncio.sleep(0)
+    assert await rig.errands.stop()
+    assert "stopped before it began" in (await call).output
+
+
+async def test_a_step_that_was_cut_off_is_named() -> None:
+    rig = Rig(patience_s=0.01)
+    await rig.use.run({"task": "The weather"})
+    assert rig.errands.last is not None
+    rig.errands.last.trying = "Click the button 'Pay'"
+    assert "may have been done or not: Click" in (await rig.task.run({"stop": True})).output
+
+
 async def test_stop() -> None:
     rig = Rig(patience_s=0.01)
     assert "no task" in (await rig.task.run({"stop": True})).output

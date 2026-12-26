@@ -28,8 +28,9 @@ answered after 2 seconds, the next is asked too, and the first answer counts. Th
 with the step that leaves the page. Without that it went back and forth between two pages. The fields of a form are
 filled in in one go.
 
-**A step with an effect gets a second look first** (ADR-0050): a button unless its name is harmless, a link that says
-delete or pay, Enter in a form, an address on another site that carries data. If nobody answers twice, the step is done,
+**A step with an effect gets a second look first** (ADR-0050): a button unless its name is harmless ("Close" is,
+"Close account" is not), a link that says delete or pay, Enter in a form, an address on another site that says more than
+the name of the site and does not stand on the page. The second model is told which words are the website's own. If nobody answers twice, the step is done,
 as elsewhere, and the log says so. Every step is in the log before it is done.
 
 **Only websites, no files and no code.** The server can also run scripts in a page and upload files; the model is

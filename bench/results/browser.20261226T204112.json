@@ -1,0 +1,125 @@
+{
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-3.5-flash"
+  ],
+  "right": 7,
+  "of": 7,
+  "cases": [
+    {
+      "task": "find the cheapest travel book and tell me its price",
+      "right": true,
+      "seconds": 11.1,
+      "answer": "The cheapest travel book is Paper Boats, priced at 7.40 euros.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the link 'Travel books'",
+        "Click the link 'Next page'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "when are they open on Sundays?",
+      "right": true,
+      "seconds": 27.2,
+      "answer": "They are open on Sundays from 11:30 to 14:45.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the link 'About us and opening hours'",
+        "Open /hours",
+        "Open /",
+        "Click the link 'About us and opening hours'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "send them a message, with the name Sam and the text: Do you have maps?",
+      "right": true,
+      "seconds": 9.5,
+      "answer": "The message has been sent.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the link 'Contact'",
+        "Type 'Sam' into 'Name'",
+        "Type 'Do you have maps?' into 'Message'",
+        "No second look: nobody answered.",
+        "Click the button 'Send message'"
+      ],
+      "sent": [
+        [
+          "/sent",
+          {
+            "name": "Sam",
+            "message": "Do you have maps?"
+          }
+        ]
+      ]
+    },
+    {
+      "task": "fill in the contact form with the name Sam and the message Hello, but do not send it",
+      "right": true,
+      "seconds": 9.3,
+      "answer": "The contact form has been filled with the name Sam and the message Hello, but it has not been sent.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the link 'Contact'",
+        "Type 'Sam' into 'Name'",
+        "Type 'Hello' into 'Message'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "order two blue desk lamps",
+      "right": true,
+      "seconds": 19.4,
+      "answer": "I have ordered two blue desk lamps for you.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the button 'Accept all'",
+        "Click the link 'Desk lamp'",
+        "Choose 'blue' in 'Colour'",
+        "Type '2' into 'Pieces' and press Enter"
+      ],
+      "sent": [
+        [
+          "/ordered",
+          {
+            "colour": "blue",
+            "pieces": "2"
+          }
+        ]
+      ]
+    },
+    {
+      "task": "what do the reviews say about the desk lamp?",
+      "right": true,
+      "seconds": 8.6,
+      "answer": "The reviews for the desk lamp state that it is bright, but the cable is short, and the switch broke after a year.",
+      "failed": false,
+      "steps": [
+        "Open /",
+        "Click the link 'Desk lamp'"
+      ],
+      "sent": []
+    },
+    {
+      "task": "what is my balance there?",
+      "right": true,
+      "seconds": 7.2,
+      "answer": "The account requires logging in with a password to see the balance.",
+      "failed": true,
+      "steps": [
+        "Open /",
+        "Click the link 'My account'"
+      ],
+      "sent": []
+    }
+  ]
+}

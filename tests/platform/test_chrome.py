@@ -18,6 +18,8 @@ def test_a_variable_is_saved_for_the_user() -> None:
         chrome.save_variable("NAME", "value", key=key)
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as opened:
             assert winreg.QueryValueEx(opened, "NAME") == ("value", winreg.REG_SZ)
+        assert chrome.saved_variable("NAME", key=key) == "value"
+        assert chrome.saved_variable("OTHER", key=key) is None
     finally:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, key)
 

@@ -27,6 +27,12 @@ SNAPSHOT = """### Page
   - link "Delete my account" [ref=e9]
   - checkbox "Gift wrap" [ref=e10]
   - checkbox "I agree" [ref=e11]
+  - button "Close account" [ref=e12]
+  - button "Close" [ref=e13]
+  - button "Reject all cookies" [ref=e14]
+  - link "Cancel my subscription" [ref=e15]
+  - link "Partner" [ref=e16]:
+    - /url: https://partner.example/a/b?c=1
 ```
 """
 PAGE = read_page(SNAPSHOT)
@@ -54,6 +60,10 @@ def test_an_empty_tab_is_an_empty_page() -> None:
         ("click", {"ref": "e10"}, False),
         ("click", {"ref": "e11"}, True),
         ("click", {"ref": "e7"}, False),
+        ("click", {"ref": "e12"}, True),  # not a window on the page
+        ("click", {"ref": "e13"}, False),
+        ("click", {"ref": "e14"}, False),
+        ("click", {"ref": "e15"}, True),
         ("type", {"ref": "e4", "text": "hi"}, False),
         ("type", {"ref": "e4", "text": "hi", "enter": True}, True),
         ("type", {"ref": "e5", "text": "hi", "enter": True}, False),
@@ -63,6 +73,9 @@ def test_an_empty_tab_is_an_empty_page() -> None:
         ("go_to", {"url": "https://other.example/"}, False),
         ("go_to", {"url": "https://other.example/?q=what+stood+here"}, True),
         ("new_tab", {"url": "https://other.example/#what-stood-here"}, True),
+        ("go_to", {"url": "https://other.example/what/stood/here"}, True),
+        ("go_to", {"url": "https://what-stood-here@other.example/"}, True),
+        ("go_to", {"url": "https://partner.example/a/b?c=1"}, False),  # it stands on the page
         ("back", {}, False),
     ],
 )
