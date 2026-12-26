@@ -38,7 +38,7 @@ def make(like: float, onset: Onset = Onset.TURN) -> tuple[Ears, Turns, Voice, li
 
 
 def test_the_longer_it_is_the_more_alike_it_has_to_be() -> None:
-    bars = [enough(seconds) for seconds in (0.3, 0.5, 0.8, 1.2, 1.5, 9.0)]
+    bars = [enough(seconds) for seconds in (0.3, 0.5, 0.8, 1.2, 2.0, 9.0)]
     assert bars == sorted(bars)
     assert bars[-1] == bars[-2] == SURE
 
@@ -72,7 +72,7 @@ async def test_nothing_other_people_say_goes_out() -> None:
 
 
 async def test_a_short_word_has_to_be_only_a_little_alike() -> None:
-    ears, turns, _, _ = make(0.3)
+    ears, turns, _, _ = make(0.35)
     await hear(ears, SPEECH, windows(0.5))
     await hear(ears, QUIET, windows(1.0))
     assert turns.log == ["onset?", "onset", "end"]
@@ -155,3 +155,15 @@ async def test_the_wake_word_has_to_be_the_users() -> None:
 async def test_without_a_voice_everybody_is_the_user() -> None:
     ears = Ears(Turns(), Trusting(), LoudnessModel())
     assert await ears.called_by_user([b"\0" * 320])
+
+
+async def test_the_log_can_say_how_alike_it_was() -> None:
+    whose = Whose(voice := Voice(0.2))
+    whose.hear([bytes([SPEECH]) * WINDOW_BYTES] * 5, speech=True)
+    whose.hear([bytes([SPEECH]) * WINDOW_BYTES] * 5, speech=True)
+    whose.hear([bytes([SPEECH]) * WINDOW_BYTES] * 5, speech=True)
+    assert not await whose.users(over=True)
+    assert whose.last is None
+    voice.like = 0.654
+    assert await whose.users(over=True)
+    assert whose.last == 0.65

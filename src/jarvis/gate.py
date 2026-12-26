@@ -37,12 +37,14 @@ class Gate:
         audit: AuditLog | None = None,
         warn: Callable[[str], None] = lambda _: None,
         full_access: bool = False,
+        voice: Callable[[], float | None] = lambda: None,
     ) -> None:
         self._policy = policy
         self._confirmer = confirmer
         self._audit = audit
         self._warn = warn
         self._warned = False
+        self._voice = voice  # how much like the user's the last voice was
         self._full_access = full_access  # the user does not want to be asked (ADR-0038)
 
     @property
@@ -76,6 +78,8 @@ class Gate:
             "class": str(tool.capability),
         }
         about["args"] = _args(tool, call.args)
+        if (alike := self._voice()) is not None:
+            about["voice"] = alike
         if decision is Decision.ALLOW:
             self._note("allowed", **about)
             return None

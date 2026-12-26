@@ -35,7 +35,7 @@ from jarvis.audio.echo import MIC_FRAME_BYTES, EchoMode, make_cleaner
 from jarvis.audio.model_files import default_folder
 from jarvis.audio.playback import Playback
 from jarvis.audio.vad import Silero
-from jarvis.audio.voiceprint import VOICE_FILE, VoiceModel, alike, average
+from jarvis.audio.voiceprint import SECOND_FILE, VOICE_FILE, VoiceModel, alike, average
 from jarvis.audio.whose import Whose
 from jarvis.session.ports import Onset
 from room import LAPTOP, Samples, impulse, rumble
@@ -186,7 +186,11 @@ def main() -> None:
     if args.sum:
         files = sorted(args.parts_in.glob("*.json"))
         rows = [row for file in files for row in json.loads(file.read_text())]
-        result = {"model": VOICE_FILE, "room": "laptop", "taught_s": TAUGHT_S} | summed(rows)
+        result = {
+            "models": [VOICE_FILE, SECOND_FILE],
+            "room": "laptop",
+            "taught_s": TAUGHT_S,
+        } | summed(rows)
         path = RESULTS / f"voices.laptop.{time.strftime('%Y%m%dT%H%M%S')}.json"
         path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps(result, indent=2), f"\nsaved {path}")

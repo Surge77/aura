@@ -177,7 +177,7 @@ src/jarvis/
     loudness.py         the user's voice or a quieter one in the room, by level
     ears.py             microphone frames in, the user's speech out to the session
     wake.py             "Jarvis", from openWakeWord's networks and two more
-    voiceprint.py       speech to 192 numbers that are alike for the same person, with CAM++
+    voiceprint.py       speech to 448 numbers that are alike for the same person, with two networks
     whose.py            is it the user who is talking? decided as early as it can be
     model_files.py      fetches the models that are not in this repository, once
     standby.py          the microphone between conversations: waits for the wake word

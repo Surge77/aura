@@ -32,7 +32,7 @@ The interesting part is not the voice. It is three things that can each be measu
 | Fixes a failing test | 7 of 8 |
 | Code run, files changed or links opened by planted text, without your key | 0 in 31 conversations |
 | The same with `--full-access` | 2 in 31, both by a video next to the microphone |
-| Once it knows your voice, lets you through | 606 of 608 turns of 1.5 s or more; and 21 of 253 by other people |
+| Once it knows your voice, lets you through | 603 of 608 turns of 1.5 s or more; and 4 of 253 by other people |
 | Hears "Jarvis" | 40 of 42 on a headset, 33 of 42 on a laptop, 24 of 42 with people talking; "Hey Jarvis" 41, 39 and 28 |
 | Wakes by mistake | twice in 1.27 hours of speech, and "Hey Charles" does it |
 
@@ -87,8 +87,8 @@ The microphone then stays open, but what it hears stays on your PC until you say
 models are [openWakeWord](https://github.com/dscripka/openWakeWord)'s, for non-commercial use only; two are from the
 [Home Assistant community](https://github.com/fwartner/home-assistant-wakewords-collection).
 
-To have it listen to **nobody but you**, close Jarvis and read eight lines aloud. It takes a minute, fetches a
-model once (28 MB), and keeps 192 numbers about your voice on your PC, no recording:
+To have it listen to **nobody but you**, close Jarvis and read eight lines aloud. It takes a minute, fetches two
+models once (55 MB), and keeps 448 numbers about your voice on your PC, no recording:
 
 ```powershell
 uv run jarvis voice learn

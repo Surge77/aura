@@ -1,4 +1,4 @@
-"""The user's voice as Jarvis remembers it: 192 numbers in a file, not a recording (ADR-0045).
+"""The user's voice as Jarvis remembers it: 448 numbers in a file, not a recording (ADR-0045).
 
 If the file is there, Jarvis listens to nobody else. `jarvis voice learn` makes it.
 """
@@ -82,4 +82,4 @@ def only_user(path: Path, models: Path) -> Whose | None:
 
 def _model() -> str:
     """Voices of different models cannot be compared."""
-    return VOICE.files[0].sha256[:12]
+    return "+".join(file.sha256[:12] for file in VOICE.files)

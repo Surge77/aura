@@ -1,6 +1,6 @@
 # ADR-0045: Jarvis can learn the user's voice, and then listens to nobody else
 
-- **Status:** accepted
+- **Status:** accepted; the model and the limits are now those of [ADR-0048](0048-two-networks-know-the-voice.md)
 - **Date:** 2026-12-26
 - **Solves:** what [ADR-0023](0023-interruptions-go-out-whole.md) left open: people as loud as the user.
 

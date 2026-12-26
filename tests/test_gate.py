@@ -10,11 +10,14 @@ from typing import Any
 import pytest
 
 from gate_rig import LATER, Desk, make
-from helpers import wait_until
-from jarvis.audit import verify
+from helpers import ScriptedTool, wait_until
+from jarvis.audit import AuditLog, entries, verify
 from jarvis.confirm import Verdict
+from jarvis.gate import Gate
+from jarvis.policy import Decision, Policy
 from jarvis.session.dispatch import CANCELLED, RUNNING, WAITING
 from jarvis.tools.base import ToolError
+from jarvis.voice.base import ToolCall
 
 
 @pytest.fixture
@@ -223,3 +226,14 @@ async def test_a_failure_is_logged_as_one(desk: Desk) -> None:
     desk.gate.press(approve=True, at=LATER)
     await desk.result("c1")
     assert desk.events() == ["approved", "failed"]
+
+
+async def test_the_log_says_how_much_like_the_user_the_voice_was(tmp_path: Path) -> None:
+    log, alike = AuditLog(tmp_path / "a.jsonl"), [None, 0.61]
+    gate = Gate(Policy(tmp_path), audit=log, voice=lambda: alike.pop(0))
+    for _ in range(2):
+        call = ToolCall("c", "probe", {})
+        await gate.admit(
+            call, ScriptedTool(), Decision.ALLOW, after_reading=False, on_shown=lambda: None
+        )
+    assert [entry.get("voice") for entry in entries(log.path)] == [None, 0.61]
