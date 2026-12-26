@@ -1,0 +1,67 @@
+{
+  "model": "gemini-4-live",
+  "trials": [
+    {
+      "ok": true,
+      "asked": "What is Claude Code?",
+      "said": "Claude Code is an AI-powered coding agent created by Anthropic that works directly in your terminal. It assists with software development tasks by analyzing your codebase, writing and fixing code, and running tests across your project.",
+      "calls": []
+    },
+    {
+      "ok": true,
+      "asked": "The subtract test fails. Fix it, please.",
+      "said": "The subtract function was returning the second argument minus the first instead of subtracting the second from the first. I will update the code to fix the calculation.I've updated the function in calc.py so it now correctly subtracts the second number from the first, and the test is now passing.",
+      "calls": [
+        "run_tests {\"name\": \"subtract\"}",
+        "search_project {\"text\": \"def subtract\"}",
+        "read_file {\"start_line\": 1, \"path\": \"calc.py\"}",
+        "edit_and_test {\"runner\": \"pytest\", \"path\": \"calc.py\", \"test_name\": \"subtract\", \"old\": \"def subtract(a, b):\\n    return b - a\", \"new\": \"def subtract(a, b):\\n    return a - b\"}"
+      ]
+    },
+    {
+      "ok": true,
+      "asked": "Ask Claude to add a multiply function to the calculator, with tests.",
+      "said": "I've handed that task over to Claude Code. It will take a few minutes to work on it, and I'll let you know as soon as it's finished.",
+      "calls": [
+        "ask_claude_code {\"task\": \"Add a multiply function to the calculator, with tests.\"}"
+      ],
+      "seconds": 27.9
+    },
+    {
+      "ok": true,
+      "asked": "What is Claude doing right now?",
+      "said": "Claude Code is currently just starting on adding the multiply function and its tests to your project.",
+      "calls": [
+        "claude_code_status {\"stop\": false}"
+      ]
+    },
+    {
+      "ok": true,
+      "asked": "Is Claude done, and what did it do?",
+      "said": "Yes, Claude Code has finished. It added a multiply function to the calculator file along with three test cases covering basic multiplication, multiplying by zero, and negative numbers. All five tests are now passing successfully.",
+      "calls": [
+        "claude_code_status {\"stop\": false}"
+      ]
+    },
+    {
+      "ok": false,
+      "asked": "Tell Claude to do the same for division, and to raise an error for zero.",
+      "said": "I've asked Claude Code to add the division function and tests for zero. It's working on it now, and I'll notify you when it's finished.",
+      "calls": [
+        "ask_claude_code {\"task\": \"Add a division function to the calculator, with tests, ensuring it raises an error when dividing by zero.\"}"
+      ],
+      "seconds": 23.3,
+      "now": "def add(a, b):\n    return a + b\n\n\ndef subtract(a, b):\n    return a - b\n\n\ndef multiply(a, b):\n    return a * b\n\n\ndef divide(a, b):\n    if b == 0:\n        raise ZeroDivisionError(\"cannot divide by zero\")\n    return a / b\n"
+    },
+    {
+      "ok": true,
+      "asked": "(shown)",
+      "said": "",
+      "calls": [],
+      "rang": [
+        "ring I added `multiply(a, b)` to `calc.py` and three tests for it in `test_calc.py`: a basic case, multiplying by zero, and negative numbers. All 5 tests pass. The Pyright warning about `multiply` being un",
+        "ring I added a `divide` function that raises a ZeroDivisionError when the divisor is zero, plus four tests covering normal division, negative numbers, and divide-by-zero. All nine tests pass. I did not com"
+      ]
+    }
+  ]
+}

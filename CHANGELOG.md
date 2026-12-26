@@ -21,6 +21,8 @@ All notable changes to this project are recorded here. The format follows
   what came due while Jarvis was off is shown at the next start. ADR-0042.
 - Answers from the web: news, prices, results and versions with Tavily, the weather with Open-Meteo. Both work
   without an account; a free Tavily key allows more searches. ADR-0043.
+- "Ask Claude to add a login page": bigger coding tasks go to Claude Code, if it is installed. Jarvis tells you
+  when it is done, and what it did. ADR-0044.
 - `jarvis startup on`: Jarvis starts with Windows and from the Start menu, without a terminal.
 
 ### Changed
