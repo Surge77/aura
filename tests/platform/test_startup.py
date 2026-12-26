@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import sys
 import uuid
 import winreg
@@ -76,3 +77,32 @@ def test_only_one_at_a_time() -> None:
         assert not second
     with alone(name) as again:
         assert again
+
+
+def test_one_that_runs_as_administrator_counts_too() -> None:
+    """Windows then refuses the name instead of saying that it is taken."""
+
+    class Security(ctypes.Structure):
+        _fields_ = (
+            ("size", ctypes.c_uint32),
+            ("descriptor", ctypes.c_void_p),
+            ("inherit", ctypes.c_int),
+        )
+
+    kernel32, advapi32 = ctypes.WinDLL("kernel32"), ctypes.WinDLL("advapi32")
+    kernel32.CreateMutexW.restype = ctypes.c_void_p
+    kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+    descriptor = ctypes.c_void_p()
+    only_windows = "D:(A;;GA;;;SY)"
+    assert advapi32.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+        only_windows, 1, ctypes.byref(descriptor), None
+    )
+    security = Security(ctypes.sizeof(Security), descriptor, 0)
+    name = rf"Local\jarvis-test-{uuid.uuid4().hex}"
+    other = kernel32.CreateMutexW(ctypes.byref(security), 0, name)
+    assert other
+    try:
+        with alone(name) as first:
+            assert not first
+    finally:
+        kernel32.CloseHandle(other)

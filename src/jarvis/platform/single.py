@@ -21,7 +21,8 @@ def alone(name: str = NAME) -> Generator[bool]:
     """Whether this is the first one. Windows lets go of the name when the process ends."""
     ctypes.set_last_error(0)
     mark = _kernel32.CreateMutexW(None, False, name)
-    first = ctypes.get_last_error() != _ERROR_ALREADY_EXISTS
+    # No mark at all: the other one runs as administrator, and Windows lets nobody else near it.
+    first = bool(mark) and ctypes.get_last_error() != _ERROR_ALREADY_EXISTS
     try:
         yield first
     finally:
