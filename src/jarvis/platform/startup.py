@@ -38,8 +38,29 @@ class StartupError(Exception):
 
 
 def program() -> Path:
-    """Python without a terminal, from the environment this one runs in."""
-    return Path(sys.executable).with_name("pythonw.exe")
+    """Python without a terminal, from the environment this one runs in.
+
+    uv's own pythonw.exe opens a console, and Jarvis ends when the user closes that. Python brings
+    a starter for environments that opens none: `turn_on` puts a copy beside it.
+    """
+    beside = Path(sys.executable)
+    return beside.with_name("pythonw.exe" if _starter() is None else "jarvisw.exe")
+
+
+def _starter() -> Path | None:
+    if sys.prefix == sys.base_prefix:  # no environment: its pythonw.exe is Python's own
+        return None
+    folder = Path(sys.base_prefix) / "Lib" / "venv" / "scripts" / "nt"
+    names = ("pythonw.exe", "venvwlauncher.exe")  # before and since Python 3.13
+    return next((folder / name for name in names if (folder / name).is_file()), None)
+
+
+def _put_program() -> None:
+    starter = _starter()
+    if starter is not None:
+        wanted = starter.read_bytes()
+        if not program().is_file() or program().read_bytes() != wanted:  # it may be running
+            program().write_bytes(wanted)
 
 
 def arguments(*more: str) -> str:
@@ -57,6 +78,10 @@ def shortcut_path(environ: Mapping[str, str] = os.environ) -> Path:
 def turn_on(icon: Path, *, run_key: str = _RUN, at_login: bool = True) -> None:
     """Not `at_login`: only the Start menu; a task of admin.py starts it at login."""
     command = f'"{program()}" {arguments(AT_LOGIN)}'
+    try:
+        _put_program()
+    except OSError as exc:
+        raise StartupError(f"{program()} cannot be written: {exc.strerror}.") from exc
     if not program().is_file():
         raise StartupError(f"{program()} is missing.")
     if len(command) > _MAX_COMMAND:
