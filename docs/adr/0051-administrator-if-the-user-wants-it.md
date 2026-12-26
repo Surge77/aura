@@ -24,5 +24,7 @@ programs treat it so.
 - **Every program of the user can become administrator this way:** the task starts Python from a folder that the
   user, and so any of their programs, can write to. For a PC with one user who wants this, that is the price.
 - Commands and Claude Code have administrator rights then, too.
-- Tested without the last step: the script is valid PowerShell. **It has not been switched on on a real PC yet**, because
-  only the user can answer Windows' question.
+- Switched on on one real PC: one question from Windows, and Jarvis runs with those rights. That showed two faults, both
+  fixed. uv's `pythonw.exe` opens a console, and closing it ended Jarvis; now a copy of the starter that Python itself
+  brings for environments is used (`jarvisw.exe`, beside it). And a second Jarvis without those rights did not notice
+  the first.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import subprocess
 import sys
 import uuid
 import winreg
@@ -48,9 +49,22 @@ def test_on_and_off(run_key: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert not link.exists()
 
 
-def test_it_runs_the_python_without_a_window() -> None:
-    assert startup.program().parent == Path(sys.executable).parent
-    assert startup.program().is_file()
+def test_it_runs_the_python_without_a_window(
+    run_key: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    startup.shortcut_path().parent.mkdir(parents=True)
+    startup.turn_on(tmp_path / "icon.ico", run_key=run_key)
+    program = startup.program()
+    assert program.parent == Path(sys.executable).parent
+    start = program.read_bytes()[:4096]
+    header = int.from_bytes(start[0x3C:0x40], "little")
+    assert int.from_bytes(start[header + 0x5C : header + 0x5E], "little") == 2  # not a console
+
+    says = tmp_path / "says.txt"
+    script = "import sys, jarvis; open(sys.argv[1], 'w').write(sys.prefix)"
+    subprocess.run([str(program), "-I", "-c", script, str(says)], check=True, timeout=30)  # noqa: S603
+    assert says.read_text() == sys.prefix  # with everything that is installed here
 
 
 def test_it_must_know_where_to_start(
