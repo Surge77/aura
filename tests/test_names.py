@@ -60,3 +60,16 @@ def test_one_thing_can_have_two_names() -> None:
     named = [("Windows Terminal Host", 1), ("WindowsTerminal", 1), ("Notepad", 2)]
     assert find("terminal", named, spare_words=2).item == 1
     assert find("windows terminal", named).item == 1
+
+
+def test_a_name_written_exactly_so_comes_first() -> None:
+    named = [("Notepad++", 1), ("Notepad", 2)]
+    assert find("notepad", named).item == 2
+    assert find("Notepad++", reversed(named)).item == 1
+
+
+def test_signs_that_are_said_are_meant() -> None:
+    assert find("Notepad++", [("Notepad", 1)]).item is None
+    assert find("Notepad++", [("Notepad", 1)]).choices == ("Notepad",)
+    assert find("notepad ++", [("Notepad", 1), ("Notepad++", 2)]).item == 2
+    assert find("Notepad", [("Notepad++", 2), ("Notepad", 1)]).item == 1

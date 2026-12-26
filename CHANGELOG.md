@@ -6,6 +6,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- "Close Chrome" could close a different app. The model repeats a call that has worked, and the
+  second one found the next closest name, for example Google Chrome Dev. A name now goes on meaning the
+  app that was just closed, and never an app that is not the one meant.
+- With Google Chrome and Google Chrome Dev both open, the one in front was closed: both are
+  `chrome.exe`.
+- "Notepad++" and "Notepad" are two different names.
+
 ## [1.0.0] - 2026-12-24
 
 The first release: the end point that the plan set on 14 December.
